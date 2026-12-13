@@ -1,0 +1,227 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using Object=UnityEngine.Object;
+
+namespace Vysota
+{
+    /// <summary>Local mix. World event edges come from simulation snapshots, so a late join
+    /// does not replay the last departure or warning. Direct feedback comes from local input.</summary>
+    public sealed class FarmSound : IDisposable
+    {
+        const int VoiceCount=12;
+        readonly AudioSource[] voices=new AudioSource[VoiceCount];
+        readonly float[] gains=new float[VoiceCount];
+        readonly Dictionary<string,AudioClip> clips=new Dictionary<string,AudioClip>();
+        readonly HashSet<int> ripe=new HashSet<int>();
+        readonly System.Random variance=new System.Random();
+        static readonly string[] Steps={"Step0","Step1","Step2"};
+        static readonly string[] Effects={"Click","Step0","Step1","Step2","Sow","Gather","Pour","Refill",
+            "Build","Craft","Swing","Impact","Depart","Warning","Clear","Intruder","Hurt"};
+
+        GameObject group;
+        AudioSource song,day,night,pulse;
+        float music=.65f, sound=.8f, nightMix, bossMix, stride, fade, swingWait, burstWait;
+        int seed, orders, kills, bosses, hp, step, highWater, previousDay, voice;
+        bool playing, warned;
+        Phase phase;
+        ulong worker;
+
+        public void Build(GameObject root)
+        {
+            Dispose();
+            group=new GameObject("Радиоточка");
+            group.transform.SetParent(root.transform,false);
+            foreach(string name in Effects) clips[name]=Load(name);
+            for(int i=0;i<voices.Length;i++) voices[i]=Bus("Канал "+i);
+            // Signals and Pressure share a tempo and a common downbeat. Their lengths
+            // divide evenly, so intensity can change at any time without restarting the music.
+            song=Loop("Signals");
+            day=Loop("FieldAir");
+            night=Loop("NightAir");
+            pulse=Loop("Pressure");
+            double start=AudioSettings.dspTime+.28;
+            foreach(var source in new[]{song,day,night,pulse})
+                if(source.clip) source.PlayScheduled(start);
+        }
+
+        AudioClip Load(string name)
+        {
+            var clip=Resources.Load<AudioClip>("Audio/"+name);
+            if(!clip) Debug.LogWarning("Не найден звук Audio/"+name);
+            return clip;
+        }
+
+        AudioSource Bus(string name)
+        {
+            var obj=new GameObject(name);
+            obj.transform.SetParent(group.transform,false);
+            var source=obj.AddComponent<AudioSource>();
+            source.playOnAwake=false;
+            source.spatialBlend=0;
+            source.volume=0;
+            source.dopplerLevel=0;
+            return source;
+        }
+
+        AudioSource Loop(string name)
+        {
+            var source=Bus(name);
+            source.clip=Load(name);
+            source.loop=true;
+            source.priority=48;
+            return source;
+        }
+
+        public void Volume(float music01,float sound01)
+        {
+            music=Mathf.Clamp01(music01);
+            sound=Mathf.Clamp01(sound01);
+            if(!group) return;
+            for(int i=0;i<VoiceCount;i++) voices[i].volume=gains[i]*sound;
+            Mix();
+        }
+
+        void Mix()
+        {
+            song.volume=music*fade*Mathf.Lerp(playing?.39f:.46f,.10f,bossMix);
+            pulse.volume=music*fade*.42f*bossMix;
+            float wind=sound*fade*(playing?.112f:.066f);
+            day.volume=wind*Mathf.Sqrt(1-nightMix);
+            night.volume=wind*Mathf.Sqrt(nightMix);
+        }
+
+        float RandomRange(float a,float b) => Mathf.Lerp(a,b,(float)variance.NextDouble());
+
+        void Play(string name,float gain,float pitch=1,float pan=0)
+        {
+            if(!group || sound<=0 || !clips.TryGetValue(name,out var clip) || !clip) return;
+            int i=voice;
+            for(int k=0;k<VoiceCount;k++)
+            {
+                i=(voice+k)%VoiceCount;
+                if(!voices[i].isPlaying) break;
+                if(k==VoiceCount-1) i=voice;
+            }
+            voice=(i+1)%VoiceCount;
+            var source=voices[i];
+            source.Stop();
+            source.clip=clip;
+            source.pitch=pitch;
+            source.panStereo=Mathf.Clamp(pan,-.9f,.9f);
+            source.volume=(gains[i]=gain)*sound;
+            source.Play();
+        }
+
+        public void Click() => Play("Click",.24f,RandomRange(.94f,1.08f));
+
+        public void Action(FarmCommand command,SiteKind? site,bool success)
+        {
+            if(command.Action==Verb.Attack)
+            {
+                if(swingWait>0) return;
+                swingWait=.23f;
+                Play("Swing",.30f,RandomRange(.89f,1.1f),.12f);
+                if(success) Play("Impact",.51f,RandomRange(.89f,1.08f));
+                return;
+            }
+            if(!success)
+            {
+                if(burstWait<=0) Play("Click",.18f,.63f);
+                burstWait=.22f;
+                return;
+            }
+            float pitch=RandomRange(.93f,1.07f);
+            if(command.Action==Verb.Remove) Play("Build",.31f,.76f);
+            else if(command.Action==Verb.Craft) Play("Craft",.41f,pitch);
+            else if(site==SiteKind.Well) Play("Refill",.44f,pitch);
+            else if(site==SiteKind.Depot) Click(); // The whistle belongs to the shared dispatch.
+            else if(site==SiteKind.Plot) Play(ripe.Contains(command.Target)?"Gather":"Pour",.42f,pitch);
+            else if(site==SiteKind.Stump) Play("Build",.36f,.88f*pitch);
+            else if(site==SiteKind.Scrap) Play("Gather",.43f,.75f*pitch);
+            else if(command.Tool==Tool.Sprinkler || command.Tool==Tool.Beacon) Play("Build",.45f,pitch);
+            else Play("Sow",.46f,pitch);
+        }
+
+        public void Tick(WorldState w, Worker p, float walk01)
+        {
+            if(!group) return;
+            float dt=Mathf.Min(.15f,Time.unscaledDeltaTime);
+            fade=Mathf.MoveTowards(fade,1,dt*1.8f);
+            swingWait-=dt;
+            burstWait-=dt;
+            bool active=w!=null && p!=null;
+            bool same=active && playing && seed==w.Seed && worker==p.Id;
+            playing=active;
+            bool boss=false, windup=false;
+            float dusk=0;
+            ripe.Clear();
+            if(active)
+            {
+                dusk=Mathf.InverseLerp(Farm.SunsetAt,Farm.NightAt,w.Time)*
+                    (1-Mathf.InverseLerp(Farm.DayLength-16,Farm.DayLength,w.Time));
+                foreach(var s in w.Sites)
+                    if(s.Kind==SiteKind.Plot && s.Growth>=1) ripe.Add(s.Id);
+                bool arrived=false;
+                foreach(var b in w.Beasts)
+                {
+                    if(Farm.Boss(b.Kind))
+                    {
+                        boss=true;
+                        windup|=b.Intent==Intent.Windup;
+                    }
+                    if(b.Id>highWater) arrived=true;
+                }
+                if(same)
+                {
+                    if(w.Orders>orders) Play("Depart",.50f);
+                    if(p.Hp<hp) Play("Hurt",.54f,p.Hp==0?.69f:1);
+                    if(w.Bosses>bosses || w.Day>previousDay) Play("Clear",.49f);
+                    else if(w.Kills>kills) Play("Gather",.26f,.77f);
+                    if(w.Phase==Phase.Sunset && phase!=Phase.Sunset) Play("Warning",.36f);
+                    if(arrived) Play(boss?"Warning":"Intruder",boss?.57f:.39f,boss?.84f:1);
+                    if(windup && !warned) Play("Intruder",.30f,1.23f);
+                    if(p.Hp>0 && walk01>.03f)
+                    {
+                        float pace=Mathf.Clamp01(walk01);
+                        stride+=dt*Mathf.Lerp(1.28f,3.08f,pace);
+                        if(stride>=1)
+                        {
+                            stride-=1;
+                            step=(step+1+variance.Next(2))%Steps.Length;
+                            Play(Steps[step],.121f+pace*.124f,RandomRange(.87f,1.09f),RandomRange(-.12f,.12f));
+                        }
+                    }
+                    else stride=.46f;
+                }
+                seed=w.Seed;
+                worker=p.Id;
+                previousDay=w.Day;
+                orders=w.Orders;
+                kills=w.Kills;
+                bosses=w.Bosses;
+                phase=w.Phase;
+                highWater=w.NextId;
+                hp=p.Hp;
+                warned=windup;
+            }
+            nightMix=Mathf.MoveTowards(nightMix,dusk,dt*.42f);
+            bossMix=Mathf.MoveTowards(bossMix,boss?1:0,dt*(boss?.69f:.34f));
+            Mix();
+        }
+
+        public void Dispose()
+        {
+            if(group)
+            {
+                group.SetActive(false);
+                Object.Destroy(group);
+            }
+            group=null;
+            playing=false;
+            fade=bossMix=nightMix=swingWait=burstWait=0;
+            clips.Clear();
+            ripe.Clear();
+        }
+    }
+}

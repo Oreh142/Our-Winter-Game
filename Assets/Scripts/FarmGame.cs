@@ -1,0 +1,280 @@
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using VContainer;
+using Vysota.Net;
+using static UnityEngine.Mathf;
+
+namespace Vysota
+{
+    public sealed partial class FarmGame : MonoBehaviour
+    {
+        Camera cam;
+        Visuals visual;
+        readonly FarmSound sound=new();
+        StationUI ui;
+        Transform scenery;
+        FarmArt art;
+        FarmLevel level;
+        IObjectResolver root;
+        Session session;
+        CharacterController body;
+        WorldState backdrop,loaded;
+        float walk,swing,fall,autoSave,attackLock,uiRefresh,suppressInput;
+        int hp,notice,seed;
+        Tool selected;
+        bool closing,wasDead;
+        public float Sensitivity{get;private set;}
+        public float Music{get;private set;}
+        public float Effects{get;private set;}
+        public Mode Mode{get;private set;}
+        public Session Play=>session;
+        public Tool Selected=>selected;
+        public Camera View=>cam;
+
+        void Awake()
+        {
+            QualitySettings.vSyncCount=0;
+            Application.targetFrameRate=90;
+            Application.runInBackground=true;
+            cam=Camera.main;
+            Sensitivity=PlayerPrefs.GetFloat("look",.13f);
+            Music=PlayerPrefs.GetFloat("music",.65f);
+            Effects=PlayerPrefs.GetFloat("sfx",.8f);
+            sound.Build(gameObject);
+            sound.Volume(Music,Effects);
+            ui=new StationUI(this);
+            visual=new Visuals(cam,ui.Canvas);
+            CreateBody();
+            Lobby();
+#if VYSOTA_QA
+            BeginTest();
+#endif
+        }
+        void CreateBody()
+        {
+            var go=new GameObject("Работник");
+            go.layer=2; // Ignore Raycast. Never pick our own capsule while walking or turning.
+            body=go.AddComponent<CharacterController>();
+            body.enabled=false;body.radius=.31f;body.height=1.82f;
+            body.center=new Vector3(0,.915f,0);body.stepOffset=.29f;body.skinWidth=.025f;body.minMoveDistance=0;
+        }
+        void Scene(int worldSeed)
+        {
+            if(scenery){scenery.gameObject.SetActive(false);art.Dispose();level.Dispose();Destroy(scenery.gameObject);}
+            scenery=new GameObject("Архипелаг").transform;
+            level=new FarmLevel();level.Build(worldSeed,scenery);
+            art=new FarmArt();art.Build(scenery,cam);
+            Physics.SyncTransforms();
+        }
+        void Lobby()
+        {
+            body.enabled=false;
+            loaded=null;selected=Tool.Rye;walk=swing=fall=attackLock=0;
+            seed=UnityEngine.Random.Range(100000,1000000);
+            backdrop=Farm.Create(1978);
+            foreach(var s in backdrop.Sites)if(s.Kind==SiteKind.Plot){s.Watered=true;s.Growth=1;}
+            Scene(backdrop.Seed);
+            visual.Title();ui.Home();
+            Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
+        }
+        public void Click()=>sound.Click();
+        public void Setting(int index,float value)
+        {
+            if(index==0)Music=Clamp01(value);
+            if(index==1)Effects=Clamp01(value);
+            if(index==2)Sensitivity=Clamp(value,.03f,.33f);
+            sound.Volume(Music,Effects);
+            PlayerPrefs.SetFloat("music",Music);PlayerPrefs.SetFloat("sfx",Effects);PlayerPrefs.SetFloat("look",Sensitivity);
+            PlayerPrefs.Save();
+        }
+        public void Begin(Mode mode,bool host,bool resume,string address="")
+        {
+            if(session!=null)return;
+            try{
+                var world=host?(resume?FarmSave.Load():Farm.Create(seed)):null;
+                Mode=mode;
+                root=Session.Build(mode);session=root.Resolve<Session>();
+                session.Feedback=text=>ui.Toast(text);
+                session.Start(host,address.Trim(),world);
+                if(host)Ready();else ui.Wait();
+            }catch(Exception ex){End(false);ui.Toast(ex.GetBaseException().Message);}
+        }
+        void Ready()
+        {
+            loaded=session.World;
+            Scene(loaded.Seed);
+            notice=loaded.NoticeId;hp=session.Me.Hp;
+            wasDead=hp<=0;
+            Teleport(session.Me);
+            visual.Eye(session.Me,0,0);
+            autoSave=25;
+            ui.Hud();Resume();
+        }
+        void Teleport(Worker p)
+        {
+            body.enabled=false;body.transform.position=p.Pos+Vector3.up*.025f;body.enabled=true;
+            fall=0;
+        }
+        public void Resume()
+        {
+            suppressInput=Time.unscaledTime+.15f;
+            ui.CloseSheet();
+            Cursor.lockState=CursorLockMode.Locked;Cursor.visible=false;
+        }
+        public void Save()
+        {
+            #if VYSOTA_QA
+            if(!string.IsNullOrEmpty(output))return;
+#endif
+            if(session==null||!session.Host||loaded==null)return;
+            try{FarmSave.Save(session.World);}
+            catch(Exception e){ui.Toast("Не удалось сохранить смену   "+e.Message);}
+        }
+        public void End(bool save=true)
+        {
+            if(save)Save();
+            root?.Dispose();root=null;session=null;
+            Lobby();
+        }
+        public void Quit()
+        {
+            Save();closing=true; Application.Quit();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying=false;
+#endif
+        }
+        void OnApplicationQuit(){if(!closing)Save();closing=true;}
+        void OnDestroy()
+        {
+            root?.Dispose();art?.Dispose();level?.Dispose();visual?.Dispose();
+            sound.Dispose();
+        }
+        void Update()
+        {
+            if(closing)return;
+            float dt=Min(Time.deltaTime,.12f);
+            var k=Keyboard.current;
+            if(k!=null&&k.escapeKey.wasPressedThisFrame)ui.Back();
+            if(session!=null&&!(Mode==Mode.Solo&&ui.Blocked))session.Tick(dt);
+            if(session?.Failure!=null){var msg=session.Failure;End(false);ui.Toast(msg);return;}
+            if(session!=null&&loaded==null&&session.Me!=null)Ready();
+            if(loaded==null){
+                visual.Title();level.Tick(142f/Farm.DayLength,0);
+                art.Tick(backdrop,0,Tool.Rye,0,0);
+                sound.Tick(null,null,0);
+                return;
+            }
+            var w=session.World;var p=session.Me;
+            if(p==null)return;
+            if(w.NoticeId!=notice){notice=w.NoticeId;ui.Toast(w.Notice,4.2f);}
+            if(hp>p.Hp)visual.Hit();
+            hp=p.Hp;
+            if(wasDead&&hp>0)Teleport(p);
+            wasDead=hp<=0;
+            if(session.Host&&(autoSave-=dt)<=0){Save();autoSave=25;}
+            if(k!=null&&k.tabKey.wasPressedThisFrame&&p.Hp>0)ui.ToggleCraft();
+            bool play=!ui.Blocked&&p.Hp>0&&Time.unscaledTime>suppressInput;
+            if(play&&k!=null&&k.f2Key.wasPressedThisFrame)art.HideHands=!art.HideHands;
+            if((ui.Blocked||p.Hp<=0)&&art.HideHands)art.HideHands=false;
+            ui.SetVisible(!art.HideHands);
+            if(play&&k!=null&&Mouse.current!=null)Move(p,k,Mouse.current,dt);
+            else walk=0;
+            if(swing>0){swing+=dt*(art.Pouring?1.75f:2.53f);if(swing>=1)swing=0;}
+            attackLock-=dt;
+            visual.Light(w.Time,false);visual.Eye(p,walk,swing);
+            level.Tick(w.Time/Farm.DayLength,w.Dispatch);
+            art.Tick(w,session.LocalId,selected,walk,swing);
+            sound.Tick(w,p,walk);
+            string hint=play?Aim(w,p):"";
+            if(!play||art.HideHands)art.HidePreview();
+            uiRefresh-=dt;
+            if(uiRefresh<=0){uiRefresh=.073f;ui.Refresh(w,p,hint);}
+            ui.Animate(w,p);
+        }
+        void Move(Worker p,Keyboard k,Mouse m,float dt)
+        {
+            Vector2 delta=Application.isFocused?Vector2.ClampMagnitude(m.delta.ReadValue(),315)*Sensitivity:Vector2.zero;
+            p.Yaw=Repeat(p.Yaw+delta.x,360);
+            p.Pitch=Clamp(p.Pitch-delta.y,-83,82);
+            Vector3 dir=new Vector3((k.dKey.isPressed?1:0)-(k.aKey.isPressed?1:0),0,(k.wKey.isPressed?1:0)-(k.sKey.isPressed?1:0));
+            float speed=k.leftShiftKey.isPressed?6:3.55f;
+            dir=Quaternion.Euler(0,p.Yaw,0)*dir.normalized*speed;
+            if(body.isGrounded)fall=-2;
+            if(k.spaceKey.wasPressedThisFrame&&body.isGrounded)fall=5;
+            fall=Max(-22,fall-14.6f*dt);
+            var old=body.transform.position;
+            body.Move((dir+Vector3.up*fall)*dt);
+            var pos=body.transform.position;
+            if(new Vector2(pos.x,pos.z).sqrMagnitude>31.54f*31.54f||pos.y< -1){
+                p.Pos=pos.y< -1?new Vector3(0,0,-4):old;
+                Teleport(p);
+            }else p.Pos=pos;
+            walk=MoveTowards(walk,dir.magnitude/6,dt*7);
+            int n=(int)selected;
+            if(Abs(m.scroll.y.ReadValue())>.01f)n=(n+(m.scroll.y.ReadValue()>0?4:1))%5;
+            for(int i=0;i<5;i++)if(k[(Key)((int)Key.Digit1+i)].wasPressedThisFrame)n=i;
+            if(n!=(int)selected)Select((Tool)n);
+        }
+        public void Select(Tool t)
+        {
+            selected=t;ui.Pulse((int)t);sound.Click();uiRefresh=0;
+        }
+        public void Craft(Tool t)
+        {
+            Perform(new FarmCommand{Action=Verb.Craft,Tool=t});
+        }
+        void Perform(FarmCommand command)
+        {
+            var w=session.World;
+            bool ok=Farm.Preview(w,session.LocalId,command);
+            var target=Farm.FindSite(w,command.Target);
+            var kind=target?.Kind;
+            bool pour=ok&&kind==SiteKind.Plot&&!target.Watered&&command.Action==Verb.Use;
+            sound.Action(command,kind,ok);
+            session.Do(command);
+            if(command.Action!=Verb.Craft&&(ok||command.Action==Verb.Attack)){
+                swing=.001f;
+                art.UseTool(command,pour,target?.Pos??Vector3.zero);
+            }
+            uiRefresh=0;
+        }
+        string Aim(WorldState w,Worker p)
+        {
+            var k=Keyboard.current;var m=Mouse.current;
+            var tr=cam.transform;
+            if(k==null||m==null)return "";
+            var point=tr.position+tr.forward*5.4f;
+            var cmd=new FarmCommand{Point=point,Tool=selected};
+            bool hit=Physics.Raycast(tr.position,tr.forward,out var r,5.4f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Collide);
+            if(hit){
+                cmd.Point=r.point;cmd.Target=art.Target(r.collider);
+                int landmark=level.Landmark(r.collider);
+                if(landmark!=0)cmd.Target=landmark;
+                if(cmd.Target==0&&r.collider.name!="Ground")hit=false;
+            }
+            var b=Farm.FindBeast(w,cmd.Target);
+            if(m.leftButton.isPressed&&attackLock<=0&&p.AttackCd<=0){
+                var atk=cmd;atk.Action=Verb.Attack;atk.Point=point;
+                Perform(atk);attackLock=.34f;
+            }
+            if(!hit||b!=null)art.HidePreview();
+            if(!hit)return "";
+            if(b!=null)return $"ЛКМ   {Farm.Name(b.Kind)}   {b.Hp}/{b.MaxHp}";
+            var s=Farm.FindSite(w,cmd.Target);
+            if(s==null){
+                var tile=Farm.Snap(cmd.Point);
+                foreach(var item in w.Sites)
+                    if((item.Pos-tile).sqrMagnitude<.01f){s=item;cmd.Target=item.Id;break;}
+            }
+            bool valid=Farm.Preview(w,p.Id,cmd);
+            if(s==null&&(Farm.Snap(cmd.Point)-p.Pos).sqrMagnitude<20)art.Preview(cmd,valid);
+            else art.HidePreview();
+            string hint=(valid?"E   /   ":"")+Farm.Hint(w,p.Id,cmd);
+            if(k.eKey.wasPressedThisFrame||m.rightButton.wasPressedThisFrame)
+                Perform(cmd);
+            else if(k.rKey.wasPressedThisFrame&&s!=null){cmd.Action=Verb.Remove;Perform(cmd);}
+            return hint;
+        }
+    }
+}

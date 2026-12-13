@@ -1,0 +1,90 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Vysota
+{
+    // Data only. Workers use the connection id, all other ids share the farm sequence.
+    public enum Tool : byte { Rye, Beet, Moon, Sprinkler, Beacon, Bread, Sickle, Fertilizer }
+    public enum Verb : byte { Use, Attack, Craft, Remove }
+    public enum SiteKind : byte { Well, Depot, Stump, Scrap, Plot, Sprinkler, Beacon }
+    public enum BeastKind : byte { Mite, Wisp, Bell, Reaper }
+    public enum Intent : byte { Hunt, Windup, Recover }
+    public enum Phase : byte { Day, Sunset, Night }
+
+    [Serializable] public struct FarmCommand
+    {
+        public Verb Action;
+        public Tool Tool;
+        public Vector3 Point; // world space, ground at y=0
+        public int Target; // Site or Beast id. 0 for ground.
+    }
+    [Serializable] public sealed class Worker
+    {
+        public ulong Id;
+        public string Name;
+        public Vector3 Pos;
+        public float Yaw, Pitch;
+        public int Hp=100, Water=6;
+        public float AttackCd, HurtCd, Respawn;
+    }
+    [Serializable] public sealed class Site
+    {
+        public int Id;
+        public SiteKind Kind;
+        public Vector3 Pos;
+        public Tool Crop;
+        public bool Watered;
+        public float Growth; // 0..1, ripe at 1
+        public float Cooldown; // depleted stump/scrap, or beacon pulse
+    }
+    [Serializable] public sealed class Beast
+    {
+        public int Id;
+        public BeastKind Kind;
+        public Vector3 Pos, Aim; // center of telegraphed impact
+        public float Yaw, Timer, Radius, Hurt;
+        public int Hp, MaxHp;
+        public Intent Intent;
+    }
+    [Serializable] public sealed class WorldState
+    {
+        public int Seed, NextId, Day=1, Orders, Bosses, Kills;
+        public float Time; // seconds in current day, 0..Farm.DayLength
+        public Phase Phase;
+        public int Wood=3, Iron=1, Money, Fertilizer, SickleLevel;
+        public int[] Seeds={8,4,2}, Harvest={0,0,0};
+        public List<Worker> Workers=new List<Worker>();
+        public List<Site> Sites=new List<Site>();
+        public List<Beast> Beasts=new List<Beast>();
+        public int Wave, BossOrder; // boss sequence advances once on spawning, including after save/load
+        public float Dispatch; // seconds left of train departure
+        public string Notice=""; // last global event
+        public int NoticeId;
+    }
+
+    public static partial class Farm
+    {
+        public const float Grid=1.5f, Reach=4f, AttackReach=3.6f, DayLength=240f;
+        public const float SunsetAt=132f, NightAt=168f, TrainDuration=25f;
+        public const int WaterCapacity=6, MaxSickle=3;
+        public static readonly Vector3 Well=new Vector3(-5,0,2), Depot=new Vector3(0,0,17);
+        public static Vector3 Snap(Vector3 p) => new Vector3(Mathf.Round(p.x/Grid)*Grid,0,Mathf.Round(p.z/Grid)*Grid);
+        public static Worker Player(WorldState w,ulong id)
+        {
+            foreach (var p in w.Workers) if(p.Id==id) return p;
+            return null;
+        }
+        public static Site FindSite(WorldState w,int id)
+        {
+            foreach (var s in w.Sites) if(s.Id==id) return s;
+            return null;
+        }
+        public static Beast FindBeast(WorldState w,int id)
+        {
+            foreach (var b in w.Beasts) if(b.Id==id) return b;
+            return null;
+        }
+        public static bool Boss(BeastKind kind) => kind==BeastKind.Bell || kind==BeastKind.Reaper;
+    }
+}
