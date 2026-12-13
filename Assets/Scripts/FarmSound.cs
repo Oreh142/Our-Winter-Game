@@ -28,6 +28,7 @@ namespace Vysota
         float music=.65f, sound=.8f, nightMix, bossMix, stride, fade, swingWait, burstWait;
         int seed, orders, kills, bosses, hp, step, highWater, previousDay, voice;
         bool playing, warned;
+        int lastStorm, lastWave;
         Phase phase;
         ulong worker;
 
@@ -199,6 +200,7 @@ namespace Vysota
             else if(command.Action==Verb.Craft) Play("Craft",.41f,pitch);
             else if(site==SiteKind.Well) Creak();
             else if(site==SiteKind.Depot) Click(); // The whistle belongs to the shared dispatch.
+            else if(site==SiteKind.Sprinkler) Play("Pour",.44f,.91f*pitch);
             else if(site==SiteKind.Plot) Play(ripe.Contains(command.Target)?"Gather":"Pour",.42f,pitch);
             else if(site==SiteKind.Stump) Play("Build",.36f,.88f*pitch);
             else if(site==SiteKind.Scrap) Play("Gather",.43f,.75f*pitch);
@@ -238,6 +240,7 @@ namespace Vysota
                     {
                         boss=true;
                         windup|=b.Intent==Intent.Windup;
+                        if(b.Storm!=null) StormAudio(b.Storm,same);
                     }
                     if(b.Id>highWater) arrived=true;
                 }
@@ -289,6 +292,22 @@ namespace Vysota
             nightMix=Mathf.MoveTowards(nightMix,dusk,dt*.42f);
             bossMix=Mathf.MoveTowards(bossMix,boss?1:0,dt*(boss?.69f:.34f));
             Mix();
+        }
+
+        void StormAudio(LeviathanStorm s,bool same)
+        {
+            int wave=Farm.StormFired(s);
+            if(same && s.Active)
+            {
+                if(lastStorm!=s.Serial && wave==0)Play("Intruder",.35f,.65f+.125f*s.Phase);
+                if(wave>lastWave && s.Serial==lastStorm)
+                {
+                    Play("Swing",.54f,.56f+.13f*wave);
+                    Play("Impact",.28f,.58f+.08f*s.Phase);
+                }
+            }
+            lastStorm=s.Serial;
+            lastWave=wave;
         }
 
         public void Dispose()

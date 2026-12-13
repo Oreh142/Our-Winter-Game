@@ -7,10 +7,10 @@ namespace Vysota
 {
     public sealed partial class FarmLevel
     {
+        // Local tree mesh shared by the grove's live instances. Each trunk has
+        // its own collider and shadow, both removed when the tree is felled.
         void Tree(V p,float h,bool birch)
         {
-            Shade(p.x+.55f,p.z-1.72f,2.45f,3.86f,.37f);
-            Shade(p.x,p.z,.63f,.73f,.49f);
             float r=h*.031f;
             V middle=p+At(F(-.32f,.32f),h*.53f,F(-.32f,.32f));
             V tip=p+At(F(-.55f,.55f),h,F(-.55f,.55f));
@@ -23,8 +23,10 @@ namespace Vysota
                     V axis=Circle(2.4f*i+F(-.53f,.53f));
                     V branch=V.Lerp(p,tip,.36f+.075f*i);
                     V outer=branch+axis*F(.127f,.25f)*h+V.up*F(.45f,1.36f);
-                    m.Beam(branch,outer,.09f,i<3?Coal:0xcfc9b1,Birch);
                     float d=h*F(.138f,.225f);
+                    // Keep the lower crown above eye level along the chopping approach.
+                    outer.y=Max(outer.y,p.y+2.54f+1.74f*d);
+                    m.Beam(branch,outer,.09f,i<3?Coal:0xcfc9b1,Birch);
                     int color=i<3?Pick(0x747d40,0x657334):Pick(0x9fa336,0x938d42);
                     m.Bulb(outer,At(d,d*1.34f,d),color,5,Leaf,170);
                     if(i%2==0)
@@ -40,7 +42,7 @@ namespace Vysota
                 m.Ring(p,p+V.up*h*.54f,r,r*.45f,6,Bark,Timber,false);
                 for(int i=0;i<4;i++)
                 {
-                    V baseRing=p+V.up*(.19f+i*.172f)*h;
+                    V baseRing=p+V.up*(.31f+i*.141f)*h;
                     float w=(.255f-i*.044f)*h;
                     m.Ring(baseRing,baseRing+V.up*(.40f-.025f*i)*h,w,.016f,7,
                         i==0?Pine:Pick(0x4d6545,0x4b654b),Leaf,false,84);
@@ -48,7 +50,6 @@ namespace Vysota
                         m.Triangle(baseRing,baseRing+Circle((n+1)*2*PI/7)*w,baseRing+Circle(n*2*PI/7)*w,0x394d3f,Leaf,70);
                 }
             }
-            Solid("Лесополоса",p+V.up*1.5f,At(r*1.73f,3,r*1.73f));
         }
 
         void Fence(V a,V b)
@@ -226,16 +227,6 @@ namespace Vysota
             Group("Межи и провода");
             for(int i=0;i<4;i++)
             {
-                for(int j=0;j<23;j++)
-                {
-                    float a=F(0,PI*.5f)+i*PI*.5f;
-                    V p=Circle(a)*F(21.75f,29.60f);
-                    // Keep a clear view across the southern lip for takeoffs and returning riders.
-                    if(ReservedForTransport(p,2.32f))continue;
-                    if(p.x>16 && p.z>=8 && p.z<18)continue;
-                    if(Abs(p.z-20.7f)<4.56f || p.z>14 && Abs(p.x)<15 || (p-At(-17.7f,0,13.8f)).sqrMagnitude<12) continue;
-                    Tree(p,F(4.13f,8.63f),j%4!=1);
-                }
                 for(int j=0;j<20;j++)
                 {
                     V p=Circle(F(0,PI*.5f)+i*PI*.5f)*F(22,29.6f);
@@ -248,10 +239,6 @@ namespace Vysota
                 }
                 Group("Берёзовая роща "+i);
             }
-            Tree(At(-13.97f,0,6.17f),7.6f,true);
-            Tree(At(-15.72f,0,8.05f),5.55f,true);
-            Tree(At(14.02f,0,.85f),8.17f,true);
-            Tree(At(14.10f,0,12.22f),6.20f,true);
             for(int i=0;i<4200;i++)
             {
                 V p=Circle(F(0,PI*2))*Sqrt(F(0,31.75f*31.75f));

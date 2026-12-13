@@ -6,8 +6,8 @@ namespace Vysota
 {
     // Data only. Workers use the connection id, all other ids share the farm sequence.
     public enum Tool : byte { Rye, Beet, Moon, Sprinkler, Beacon, Bread, Sickle, Fertilizer, Pack }
-    public enum Verb : byte { Use, Attack, Craft, Remove, Sell, Flight, Cast, Reel, Cancel, Tame, Mount, Sit, Skin, BuyCar, Recall, Passenger, Rail, PackMove, BuyIsland, Tractor, Tow, Trick, Winch, Jump, Snag, Struggle, Study, Slide, Voice, Tune, BuildPen, Stock, SellRoe, FeedRoe, DismantlePen }
-    public enum SiteKind : byte { Well, Depot, Stump, Scrap, Plot, Sprinkler, Beacon }
+    public enum Verb : byte { Use, Attack, Craft, Remove, Sell, Flight, Cast, Reel, Cancel, Tame, Mount, Sit, Skin, BuyCar, Recall, Passenger, Rail, PackMove, BuyIsland, Tractor, Tow, Trick, Winch, Jump, Snag, Struggle, Study, Slide, Voice, Tune, BuildPen, Stock, SellRoe, FeedRoe, DismantlePen, PlantTree, ChopTree, Produce, BuildTable }
+    public enum SiteKind : byte { Well, Depot, Stump, Scrap, Plot, Sprinkler, Beacon, Tree, Workbench }
     public enum BeastKind : byte { Mite, Wisp, Bell, Reaper, Leviathan }
     public enum Intent : byte { Hunt, Windup, Recover }
     public enum Phase : byte { Day, Sunset, Night }
@@ -37,6 +37,7 @@ namespace Vysota
         public int Seat, Car, RailSeat;
         public bool Speaking;
         public int SlideFrom;
+        public ulong Bumped;
         public float SlideLeft;
         public float FallTime;
         public bool Fan, Passenger, Tractor;
@@ -63,6 +64,7 @@ namespace Vysota
         public SiteKind Kind;
         public Vector3 Pos;
         public Tool Crop;
+        public int Tank, Cuts, Table;
         public bool Watered;
         public float Growth; // 0..1, ripe at 1
         public float Cooldown; // depleted stump/scrap, or beacon pulse
@@ -75,6 +77,7 @@ namespace Vysota
         public float Yaw, Timer, Radius, Hurt;
         public int Hp, MaxHp;
         public Intent Intent;
+        public LeviathanStorm Storm;
     }
     [Serializable] public sealed class WorldState
     {
@@ -93,6 +96,8 @@ namespace Vysota
         public TractorState Tractor=new();
         public Career Career=new();
         public Hatchery Nursery=new();
+        public int Saplings=4;
+        public Workshop Workshop=new();
         public byte Tamed;
         public ulong Caught;
         public int Wave, BossOrder; // boss sequence advances once on spawning, including after save/load

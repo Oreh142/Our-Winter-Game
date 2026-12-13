@@ -29,8 +29,8 @@ namespace Vysota
         public static float Mastery(WorldState w,Discipline d)=>w.Career.Skills[(int)d]/(float)MaxSkill;
         public static int Tier(int g)=>g>=200?4:g>=100?3:g>=50?2:g>=10?1:0;
         public static int Tier(WorldState w,Discipline d)=>Tier(w.Career.Skills[(int)d]);
-        public static float Irrigation(WorldState w)=>SprayRadius+.5f*Tier(w,Discipline.Field);
-        public static float BeaconRange(WorldState w)=>BeaconRadius+.5f*Tier(w,Discipline.Freight);
+        public static float Irrigation(WorldState w)=>SprayRadius+.5f*(Tier(w,Discipline.Field)+w.Workshop.Rank);
+        public static float BeaconRange(WorldState w)=>BeaconRadius+.5f*(Tier(w,Discipline.Freight)+w.Workshop.Rank);
         public static float TrickTime(WorldState w)=>ComboWindow+.4f*Tier(w,Discipline.Stunts);
         public static float BiteDelay(WorldState w,int fish)=>1.12f+fish%4*.23f-.15f*Tier(w,Discipline.Fishing);
         public static int Yield(WorldState w,bool wood){

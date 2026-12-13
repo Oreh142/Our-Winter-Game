@@ -7,8 +7,9 @@ namespace Vysota
     {
         // Aggregate stocks drive the economy. Slots are the brigade's persistent layout.
         // Low nibble is the item id; zero means empty. 1..7 are weighed goods, 8 is
-        // fertilizer, 9..11 are seed packets (separate from the carrying allowance).
-        public const int PackColumns=8, PackSlots=24, PackKinds=11;
+        // fertilizer, 9..11 are seed packets and 12..15 are workshop components.
+        // Component storage is shared with the workshop and has no cargo weight.
+        public const int PackColumns=8, PackSlots=24, PackKinds=15;
         public static int StackKind(int slot)=>slot&15;
         public static int StackCount(int slot)=>slot>>4;
         public static int StackLimit(int kind)=>kind<=7?8:999999;
@@ -27,7 +28,8 @@ namespace Vysota
             var a=w.Slots;
             Span<int> delta=stackalloc int[PackKinds+1] {
                 0,w.Harvest[0],w.Harvest[1],w.Harvest[2],w.Wood,w.Iron,
-                w.SmallFish,w.BigFish,w.Fertilizer,w.Seeds[0],w.Seeds[1],w.Seeds[2]
+                w.SmallFish,w.BigFish,w.Fertilizer,w.Seeds[0],w.Seeds[1],w.Seeds[2],
+                w.Workshop.Boards,w.Workshop.Frames,w.Workshop.Plates,w.Workshop.Drives
             };
             // Spend from the last stack first, preserving the player's front row.
             for(int i=0;i<a.Length;i++)

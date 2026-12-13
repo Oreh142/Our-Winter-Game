@@ -7,7 +7,7 @@ namespace Vysota
     {
         static readonly string[] Names={"Рожь","Свёкла","Лунник","Поливалка","Маяк","Хлеб","Серп","Подкормка","Рюкзак"};
         static readonly string[] Costs={
-            "1 семя", "1 семя", "1 семя", "3 дерева, 1 железо", "4 дерева, 3 железа",
+            "1 семя", "1 семя", "1 семя", "Изготовить на станках", "Изготовить на станках",
             "2 ржи", "2 железа, 1 лунник, 4 руб.", "1 свёкла, 1 руб.", "Два уровня расширения"
         };
         public static string Name(Tool t) => (int)t<Names.Length ? Names[(int)t]:"?";
@@ -109,6 +109,11 @@ namespace Vysota
                 return LineAction(w,p,cmd,act,out ok);
             if(p.WellId!=0||cmd.Action==Verb.Winch)return Winch(w,p,cmd,act,out ok);
             if(p.RailSeat!=0||cmd.Action==Verb.Rail)return RideTrain(w,p,cmd,act,out ok);
+            if(cmd.Action is Verb.PlantTree or Verb.ChopTree or Verb.Produce or Verb.BuildTable){
+                if(p.Flying||p.Tractor||p.Seat!=0)return "Сначала встаньте на землю";
+                if(cmd.Action is Verb.PlantTree or Verb.ChopTree)return TreeAction(w,p,cmd,act,out ok);
+                return ProductionAction(w,p,cmd,act,out ok);
+            }
             if(cmd.Action==Verb.Slide)return Slide(w,p,cmd.Target,act,out ok);
             if(cmd.Action==Verb.Tune)return Tune(w,p,cmd,act,out ok);
             if(cmd.Action is Verb.BuildPen or Verb.Stock or Verb.SellRoe or Verb.FeedRoe or Verb.DismantlePen)
@@ -145,6 +150,8 @@ namespace Vysota
                 return Place(w,cmd.Tool,Snap(cmd.Point),act,out ok);
             }
             if(!Near(p.Pos,s.Pos,Reach)) return "Подойдите ближе";
+            if(s.Kind==SiteKind.Tree)return "ЛКМ   Рубить дерево";
+            if(s.Kind==SiteKind.Workbench)return TableAction(w,p,s,cmd,act,out ok);
             if(cmd.Action==Verb.Remove)
             {
                 if(s.Kind==SiteKind.Plot)
@@ -157,12 +164,10 @@ namespace Vysota
                 }
                 if(s.Kind!=SiteKind.Beacon && s.Kind!=SiteKind.Sprinkler) return "Нельзя разобрать";
                 ok=true;
-                if(!act) return "Разобрать и вернуть материалы";
-                bool beacon=s.Kind==SiteKind.Beacon;
-                w.Wood+=beacon?4:3;
-                w.Iron+=beacon?3:1;
+                if(!act) return "Вернуть установку на склад";
+                ReturnMachine(w,s.Kind);
                 w.Sites.Remove(s);
-                return "Материалы возвращены"+Overflow(FitPack(w));
+                return "Установка на складе";
             }
             switch(s.Kind)
             {
@@ -190,7 +195,7 @@ namespace Vysota
                 case SiteKind.Beacon:
                     return $"Маяк  ·  Радиус {BeaconRange(w):0.#} м";
                 case SiteKind.Sprinkler:
-                    return $"Поливалка  ·  Радиус {Irrigation(w):0.#} м";
+                    return FillTank(p,s,act,out ok);
                 case SiteKind.Scrap:
                 case SiteKind.Stump:
                     if(s.Cooldown>0) return "Восстановится через "+Mathf.CeilToInt(s.Cooldown)+" с";
@@ -249,15 +254,12 @@ namespace Vysota
             }
             if(tool!=Tool.Beacon && tool!=Tool.Sprinkler) return "Выберите семена или постройку";
             bool beacon=tool==Tool.Beacon;
-            int wood=beacon?4:3, iron=beacon?3:1;
-            if(w.Wood<wood||w.Iron<iron) return "Нужно  ·  "+Cost(tool);
             foreach(var p in w.Workers) if(!p.Flying && Near(tile,p.Pos,1f)) return "Участок занят";
+            if(!TakeMachine(w,tool,act,out string reason))return reason;
             ok=true;
             if(!act) return "Поставить  ·  "+Name(tool);
-            w.Wood-=wood;
-            w.Iron-=iron;
             Add(w,beacon?SiteKind.Beacon:SiteKind.Sprinkler,tile);
-            return "Постройка  ·  "+Name(tool);
+            return beacon?"Постройка  ·  "+Name(tool):"Бак пуст   ·   E у поливалки, чтобы налить воду";
         }
 
         static string Craft(WorldState w,Worker p,Tool t,bool act,out bool ok)

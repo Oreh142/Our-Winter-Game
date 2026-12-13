@@ -41,9 +41,15 @@ namespace Vysota
             }else if(!p.Flying)Teleport(p);
             uiRefresh=0;
         }
+        float previousContact;
         void BenchInput(Worker p,Keyboard k,Mouse m,bool play)
         {
             if(!play||k==null||m==null)return;
+            var pusher=p.Bumped!=0?p:Farm.BumpingNeighbour(session.World,p);
+            float current=pusher?.SlideLeft??0;
+            float contact=Farm.BumpDuration*(1-Farm.ContactAt);
+            if(previousContact>contact&&current<=contact&&current>0){sound.Grab();sound.Creak();}
+            previousContact=current;
             var look=Application.isFocused?Vector2.ClampMagnitude(m.delta.ReadValue(),256)*Sensitivity:Vector2.zero;
             photoYaw=Repeat(photoYaw+look.x,360);
             photoPitch=Clamp(photoPitch-look.y,-9,62);

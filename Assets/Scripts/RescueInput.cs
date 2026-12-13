@@ -67,6 +67,8 @@ namespace Vysota
         }
         string ContextAction(WorldState w,Worker p)
         {
+            var building=TablePlacement(w,p);
+            if(building!=null)return building;
             var placement=PenHint(w,p);
             if(placement!=null)return placement;
             if(p.RailSeat!=0)return RailHint(w,p);
@@ -104,6 +106,7 @@ namespace Vysota
             bool wasFlying=p.Flying;
             string tractorHint=TractorHint(w,p,true);
             if(p.Tractor||!wasFlying&&tractorHint.Length>0)return tractorHint;
+            if(!wasFlying&&TreeAim(w,p) is string treeHint)return treeHint;
             if(!wasFlying)return Aim(w,p);
             string fishing=AirAim(w,p);
             if(tractorHint.Length!=0&&p.Hook==0)return tractorHint;

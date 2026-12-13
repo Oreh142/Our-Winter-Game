@@ -16,9 +16,11 @@ namespace Vysota
         {
             public Transform root, body, head, left, right, armL, armR, warning, strip, cap;
             public Transform rotorL, rotorR, sensor, focus, bolt;
+            public Transform waterLevel,spray,protest;
             public float angular, wait, impulse, adjust, born;
             public BeastKind kind;
             public SpiderRig walker;
+            public StormRig storm;
             public CrewHead headgear;
             public float previousSlide,slidePose;
             public RailRig rail;
@@ -95,7 +97,7 @@ namespace Vysota
             AnimateHand(tool,walking01,swing01,Farm.Player(w,local),w.SickleLevel);
             foreach(var s in w.Sites)
             {
-                if(s.Kind==SiteKind.Well || s.Kind==SiteKind.Depot) continue;
+                if(s.Kind is SiteKind.Well or SiteKind.Depot or SiteKind.Tree) continue;
                 if(!things.TryGetValue(s.Id,out var v))
                 {
                     v=MakeSite(s);
@@ -119,6 +121,7 @@ namespace Vysota
                     if(w.Incursion>0) v.walker.sawBreach=true;
                 }
                 AnimateBeast(v,b);
+                if(v.walker!=null) DrawStorm(v,b);
             }
             foreach(var p in w.Workers)
             {
@@ -134,7 +137,7 @@ namespace Vysota
                     farmers[p.Id]=v;
                 }
                 v.seen=frame;
-                AnimateWorker(v,p);
+                AnimateWorker(v,p,w);
             }
 
             retired.Clear();
@@ -143,6 +146,7 @@ namespace Vysota
             {
                 var v=things[id];
                 targets.Remove(v.hit);
+                if(v.storm!=null) v.storm.root.gameObject.SetActive(false);
                 // Killing the last machine also clears Incursion in this snapshot.
                 if(v.walker!=null) RetireLeviathan(v,w.Incursion<=0 && v.walker.sawBreach && w.Bosses==v.walker.bossCount);
                 else
@@ -236,6 +240,7 @@ namespace Vysota
 
         Puppet MakeSite(Site s)
         {
+            if(s.Kind==SiteKind.Workbench)return MakeTable(s);
             bool plot=s.Kind==SiteKind.Plot;
             bool beacon=s.Kind==SiteKind.Beacon;
             var size=plot?V(1.37f,.29f,1.37f):beacon?V(.81f,2.15f,.81f):V(.92f,.93f,.92f);
@@ -259,12 +264,17 @@ namespace Vysota
                 int key=beacon?66:64;
                 v.skin.sharedMesh=Shape(key,"Опора",m=>Machine(m,beacon,false));
                 v.head=Part("Вертушка",v.root,Shape(key+1,"Вертушка",m=>Machine(m,beacon,true)));
+                if(!beacon){
+                    v.waterLevel=Part("Уровень воды",v.body,Shape(780,"Столб воды",WaterColumn),Up(.21f));
+                    v.spray=Part("Струи",v.head,Shape(781,"Дождевание",WaterJets));
+                }
             }
             return v;
         }
 
         void Tend(Puppet v,Site site)
         {
+            if(site.Kind==SiteKind.Workbench){AnimateTable(v,site);return;}
             if(site.Kind==SiteKind.Plot)
             {
                 int status=(int)site.Crop*2+(site.Watered?1:0);
@@ -286,11 +296,11 @@ namespace Vysota
                 int state=(site.Kind==SiteKind.Stump?2:0)+(site.Cooldown>0?1:0);
                 if(v.status!=state) UpdateResource(v,state);
             }
-            else
+            else if(site.Kind==SiteKind.Sprinkler)AnimateTank(v,site);
+            else if(site.Kind==SiteKind.Beacon)
             {
-                bool beacon=site.Kind==SiteKind.Beacon;
-                v.head.localRotation=Quaternion.Euler(0,clock*(beacon?62:142)+v.phase*8,0);
-                if(site.Cooldown>v.recovery+.08f && beacon && frame>1)
+                v.head.localRotation=Quaternion.Euler(0,clock*62+v.phase*8,0);
+                if(site.Cooldown>v.recovery+.08f && frame>1)
                 {
                     Flurry(v.root.position+Up(1.81f),Mote.Spark,5,.9f,1.1f);
                     Ripple(v.root.position,2.4f,Mote.AmberRing,.36f);

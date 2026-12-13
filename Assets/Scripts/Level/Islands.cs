@@ -233,29 +233,23 @@ namespace Vysota
         {
             // All collectible nodes use the inner belt at R-7 m. High detail stays
             // outside it, preserving a carriageway each side of the north landmark.
-            const int trees=24;
+            const int trees=Farm.GroveSegments;
             for(int j=0;j<trees;j++)
             {
                 float heading=j*2*PI/trees+F(-.075f,.075f);
-                if(Abs(Sin(heading))<.36f||random.Next(8)==0)continue;
+                if(Farm.GroveSlot(id,j)||Abs(Sin(heading))<.36f||random.Next(8)==0)continue;
                 V local=Circle(heading)*(radius-F(1.88f,4.08f));
                 V p=center+local;
                 float scale=F(.78f,1.18f);
                 Shade(local.x+.42f,local.z-.72f,2.38f*scale,2.56f*scale,.39f);
                 Shade(local.x,local.z,.59f,.49f,.48f);
-                if(id==1)
-                {
-                    if(j%4==0)ParcelTree(p,2,3.7f*scale);
-                    else Haycock(p,scale);
-                }
-                if(id==2)ParcelTree(p,id,4.47f*scale);
+                if(id==1)Haycock(p,scale);
                 if(id==3)
                 {
                     for(int s=-1;s<=1;s++)
                         Quartz(p+At(s*.54f,0,s*.19f),s*.33f,(s==0?3.48f:1.42f)*scale,s==0?.73f:.4f);
                     Solid("Кварц",p+V.up*1.53f*scale,At(1.66f,3.06f*scale,1.2f));
                 }
-                if(id==4)ParcelTree(p,id,F(5.7f,9.68f)*scale);
                 if(id==5)
                 {
                     for(int n=0;n<4;n++)
@@ -267,7 +261,6 @@ namespace Vysota
                     }
                     Solid("Отвал",p+V.up*scale,At(2.04f,2,2.01f)*scale);
                 }
-                if(id==6)ParcelTree(p,id,F(4.1f,6.81f)*scale);
             }
             for(int j=0;j<510;j++)
             {
@@ -316,7 +309,6 @@ namespace Vysota
             bool pine=id==4,willow=id==6;
             V fork=p+At(F(-.31f,.31f),h*.52f,F(-.31f,.31f));
             m.Ring(p,fork,h*.05f,h*.024f,7,Bark,Timber);
-            Solid("Ствол",p+V.up*h*.29f,At(.49f,.58f*h,.48f));
             if(pine)
             {
                 for(int i=0;i<4;i++)

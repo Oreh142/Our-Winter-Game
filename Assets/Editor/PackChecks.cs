@@ -12,7 +12,8 @@ namespace Vysota
         static void Verify(WorldState w)
         {
             int[] stock={0,w.Harvest[0],w.Harvest[1],w.Harvest[2],w.Wood,w.Iron,
-                w.SmallFish,w.BigFish,w.Fertilizer,w.Seeds[0],w.Seeds[1],w.Seeds[2]};
+                w.SmallFish,w.BigFish,w.Fertilizer,w.Seeds[0],w.Seeds[1],w.Seeds[2],
+                w.Workshop.Boards,w.Workshop.Frames,w.Workshop.Plates,w.Workshop.Drives};
             Check(w.Slots.Length==Farm.PackSlots,"grid shape");
             int load=0;
             foreach(int slot in w.Slots)

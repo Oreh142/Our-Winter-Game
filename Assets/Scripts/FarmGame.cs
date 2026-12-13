@@ -65,7 +65,7 @@ namespace Vysota
         }
         void Scene(int worldSeed)
         {
-            DisposeTractor();ResetPenTool();voice.Stop();sentSpeech=false;ui.HideWell();usingWell=0;guided=false;
+            DisposeTractor();ResetPenTool();ResetTableTool();ResetSproutTool();voice.Stop();sentSpeech=false;ui.HideWell();usingWell=0;guided=false;
             backrooms?.Dispose();backrooms=null;
             if(scenery){scenery.gameObject.SetActive(false);fleet.Dispose();art.Dispose();level.Dispose();Destroy(scenery.gameObject);}
             scenery=new GameObject("Архипелаг").transform;
@@ -88,6 +88,7 @@ namespace Vysota
             visual.Title();visual.Seasons(backdrop,null,0);ui.Home();
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
         }
+        public void ResetSproutTool(){if(level!=null)level.Planting=false;chopping=false;}
         public void Click()=>sound.Click();
         public void Setting(int index,float value)
         {
@@ -175,6 +176,7 @@ namespace Vysota
             if(loaded==null){
                 visual.Title();visual.Seasons(backdrop,null,dt);level.Tick(Daylight.Postcard,0);
                 art.Tick(backdrop,0,Tool.Rye,0,0);
+                level.Grove(backdrop,dt,art);
                 sound.Motor(false,0,false);sound.Tick(null,null,0);
                 return;
             }
@@ -236,13 +238,15 @@ namespace Vysota
             }
             sound.Train(level.TrainPosition,level.Rail.Speed,p,w);
             art.Tick(w,session.LocalId,selected,walk,swing);
+            level.Grove(w,elapsed,art);
+            level.HideSprout();
             sound.Tick(w,p,walk);
             sound.Motor(p.Tractor||p.Flying&&!Farm.Riding(p),p.Tractor?TractorSpeed:AirSpeed,p.Reeling);
             string hint=play&&p.Seat==0?ContextAction(w,p):"";
             if(!play||art.HideHands)art.HidePreview();
             uiRefresh-=dt;
             if(uiRefresh<=0){uiRefresh=.073f;ui.Refresh(w,p,hint);}
-            ui.PackTick();ui.LedgerTick(w,p);ui.HatcheryTick(w);ui.TuningTick(w);
+            ui.PackTick();ui.LedgerTick(w,p);ui.HatcheryTick(w);ui.TuningTick(w);ui.WorkshopTick(w);
             ui.Animate(w,p);
             if(play&&p.Seat!=0&&k!=null&&k.f3Key.wasPressedThisFrame)Photograph();
         }
@@ -287,14 +291,15 @@ namespace Vysota
             bool ok=Farm.Preview(w,session.LocalId,command);
             var target=Farm.FindSite(w,command.Target);
             var kind=target?.Kind;
-            bool pour=ok&&kind==SiteKind.Plot&&!target.Watered&&command.Action==Verb.Use;
+            bool pour=ok&&command.Action==Verb.Use&&(kind==SiteKind.Plot&&!target.Watered||kind==SiteKind.Sprinkler);
             sound.Action(command,kind,ok);
             if(command.Action==Verb.Attack)visual.Impulse(ok?.61f:.12f);
             else if(ok&&command.Action!=Verb.Craft)visual.Impulse(pour?.075f:command.Tool==Tool.Sprinkler||command.Tool==Tool.Beacon?.43f:.23f);
             session.Do(command);
             if(command.Action!=Verb.Craft&&(ok||command.Action==Verb.Attack)){
                 swing=.001f;
-                art.UseTool(command,pour,target?.Pos??Vector3.zero);
+                var point=target?.Pos??Vector3.zero;
+                art.UseTool(command,pour,kind==SiteKind.Sprinkler?point+Vector3.up*.44f:point);
             }
             uiRefresh=0;
         }
@@ -349,10 +354,11 @@ namespace Vysota
                 foreach(var item in w.Sites)
                     if((item.Pos-tile).sqrMagnitude<.01f){s=item;cmd.Target=item.Id;break;}
             }
+            if(s?.Kind==SiteKind.Workbench){art.HidePreview();return TableHint(w,p,s);}
             bool valid=Farm.Preview(w,p.Id,cmd);
             if(s==null&&(Farm.Snap(cmd.Point)-p.Pos).sqrMagnitude<20)art.Preview(cmd,valid);
             else art.HidePreview();
-            string hint=s==null&&!valid?"":(valid?"E   /   ":"")+Farm.Hint(w,p.Id,cmd);
+            string hint=s==null&&!valid&&cmd.Tool<Tool.Sprinkler?"":(valid?"E   /   ":"")+Farm.Hint(w,p.Id,cmd);
             if(k.eKey.wasPressedThisFrame||m.rightButton.wasPressedThisFrame)
                 {if(s?.Kind==SiteKind.Well)session.Do(cmd);else Perform(cmd);}
             else if(k.rKey.wasPressedThisFrame&&s!=null){cmd.Action=Verb.Remove;Perform(cmd);}

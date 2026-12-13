@@ -37,6 +37,8 @@ namespace Vysota
                     Add(w,(i%2==0)==(side<0)?SiteKind.Stump:SiteKind.Scrap,new Vector3(x,0,z));
                 }
             }
+            EnsureTables(w);
+            SeedGrove(w,0);
             return w;
         }
 
@@ -87,6 +89,8 @@ namespace Vysota
             var a=Snap(point);
             if(!Finite(a.x)||!Finite(a.z))return false;
             if(PenBlocked(w,a)||InParking(a))return false;
+            foreach(var site in w.Sites)
+                if(site.Kind==SiteKind.Workbench&&Near(site.Pos,a,1.95f))return false;
             if(IslandAt(a)>0)return IslandPlot(w,a);
             if(Near(a,TractorHome,2.6f))return false;
             if(Mathf.Abs(a.x)>12f||a.z< -10||a.z>13) return false;
@@ -105,13 +109,9 @@ namespace Vysota
             foreach(var s in w.Sites)
             {
                 if(s.Cooldown>0) s.Cooldown=Mathf.Max(0,s.Cooldown-dt);
-                if(s.Kind==SiteKind.Sprinkler && s.Cooldown<=0)
-                {
-                    foreach(var plant in w.Sites)
-                        if(plant.Kind==SiteKind.Plot && Near(s.Pos,plant.Pos,radius))
-                            plant.Watered=true;
-                    s.Cooldown=2f;
-                }
+                if(s.Kind==SiteKind.Tree)GrowTree(w,s,dt);
+                if(s.Kind==SiteKind.Sprinkler && s.Cooldown<=0 && s.Tank>0)
+                    Irrigate(w,s,radius);
                 if(s.Kind==SiteKind.Plot && s.Watered && s.Growth<1)
                 {
                     float rate=s.Crop==Tool.Moon && w.Phase==Phase.Night ? 1.5f:1f;

@@ -33,8 +33,12 @@ namespace Vysota
                 Do(a,Verb.Slide,-1);
                 Farm.Tick(w,.44f);
                 Check(a.Pos.x<start.x-.27f&&a.Seat==first+1&&b.Pos==other,"nudge");
-                Farm.Tick(w,1);
-                Check(a.Pos==start&&b.Pos==other,"nudge return");
+                Check(Farm.BumpingNeighbour(w,b)==a&&Farm.BumpingNeighbour(w,c)==null,"right neighbour flinches");
+                Do(b,Verb.Slide,1,valid:false);
+                var copy=Wire.Decode<WorldState>(Wire.Encode(w));
+                Check(Farm.BumpingNeighbour(copy,copy.Workers[1])==copy.Workers[0],"bump in late snapshot");
+                Farm.Tick(w,Farm.BumpDuration);
+                Check(a.Pos==start&&b.Pos==other&&Farm.BumpingNeighbour(w,b)==null,"nudge return");
                 Do(a,Verb.Sit);Do(b,Verb.Sit);
             }
             Do(a,Verb.Skin,1);Do(a,Verb.Voice,1);

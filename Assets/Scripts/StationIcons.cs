@@ -124,6 +124,35 @@ namespace Vysota
                     Bar(17,6,2,6,metal);Bar(2,3,13,2,gold);Bar(11,11,11,6,red);Bar(13,12,8,1,orange);
                     Oval(7,16,5,5,dark);Oval(7,16,3,3,gold);Oval(7,16,1,1,metal);
                     Oval(18,18,3,3,dark);Oval(18,18,1,1,gold);Bar(19,12,2,2,cream);break;
+                case 21:
+                    for(int row=0;row<3;row++){
+                        int x=2+row%2*2,y=5+row*5;
+                        Bar(x,y,18,5,dark);Bar(x,y,18,4,bark);Bar(x,y,17,3,orange);
+                        Bar(x+1,y,15,1,cream);Bar(x+3+2*row,y+2,4,1,bark);
+                    }
+                    break;
+                case 22:
+                    for(int side=0;side<2;side++){
+                        int u=3+side*14;
+                        Bar(u,3,4,18,bark);Bar(u+1,3,2,18,orange);
+                        Bar(3,u,18,4,bark);Bar(4,u,16,2,gold);
+                    }
+                    Line(5,17,17,5,orange,2);
+                    for(int i=0;i<4;i++)Bar(4+i%2*14,4+i/2*14,2,2,cream);
+                    break;
+                case 23:
+                    for(int i=0;i<3;i++){
+                        int u=2+i,v=11-i*4;
+                        Bar(u,v,16,9,0x455368);Bar(u,v,16,7,metal);Bar(u,v,16,2,edge);
+                        Bar(u+1,v+6,14,1,0xaacbcd);Bar(u+2,v+3,2,2,dark);Bar(u+12,v+3,2,2,dark);
+                    }
+                    break;
+                case 24:
+                    Bar(1,10,22,4,metal);Bar(1,10,22,1,ice);Bar(3,7,17,10,0x26535b);
+                    for(int i=0;i<3;i++){Bar(10+i*3,6,2,12,0x57a693);Bar(10+i*3,7,2,3,ice);}
+                    Oval(7,11,5,7,dark);Oval(7,11,4,6,orange);Oval(7,11,3,4,gold);
+                    Oval(7,11,2,3,dark);Bar(5,10,3,3,metal);Bar(5,10,3,1,ice);
+                    break;
                 case 17:case 18:case 19:
                     int seed=id==17?gold:id==18?0xf45165:0x84e2fe;
                     Bar(5,3,14,18,bark);Bar(5,3,13,17,0xcc9360);

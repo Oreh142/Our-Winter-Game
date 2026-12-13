@@ -109,26 +109,47 @@ namespace Vysota
         {
             var w=Farm.Create(39);
             var p=Farm.Join(w,7,"А");
+            void Fabricate(params byte[] steps){
+                Vector3 old=p.Pos;
+                foreach(byte step in steps){
+                    int id=w.Workshop.Home[Farm.RecipeTable(step)-1];
+                    p.Pos=Farm.FindSite(w,id).Pos+Vector3.back;
+                    var cmd=new FarmCommand{Action=Verb.Produce,Target=id,Count=step};
+                    Check(Farm.Preview(w,p.Id,cmd),"manufacture "+step);
+                    Farm.Apply(w,p.Id,cmd);
+                }
+                p.Pos=old;
+            }
+            Fabricate(1,1,1,2,3,4,5);
             Act(w,p,Verb.Use,Tool.Sprinkler,pos:new Vector3(0,0,-1.5f));
             var spr=w.Sites.Find(s=>s.Kind==SiteKind.Sprinkler);
             Check(spr!=null && w.Wood==0&&w.Iron==0,"sprinkler cost");
             Farm.Tick(w,2.1f);
+            Check(!w.Sites[2].Watered&&spr.Tank==0,"tank starts empty");
+            Act(w,p,Verb.Use,target:spr.Id);
+            Farm.Tick(w,2.1f);
             Check(w.Sites.TrueForAll(s=>s.Kind!=SiteKind.Plot || s.Watered),"irrigation");
             Act(w,p,Verb.Remove,target:spr.Id);
-            Check(w.Wood==3&&w.Iron==1,"refund");
+            Check(w.Wood==0&&w.Iron==0&&w.Workshop.Sprinklers==1,"return built item");
             var wood=w.Sites.Find(s=>s.Kind==SiteKind.Stump);
             var iron=w.Sites.Find(s=>s.Kind==SiteKind.Scrap);
             p.Pos=wood.Pos;
             Act(w,p,Verb.Use,target:wood.Id);
             Farm.Apply(w,p.Id,new FarmCommand {Target=wood.Id});
-            Check(w.Wood==6 && wood.Cooldown>0,"renewal cooldown");
+            Check(w.Wood==3 && wood.Cooldown>0,"renewal cooldown");
             p.Pos=iron.Pos;
             Act(w,p,Verb.Use,target:iron.Id);
+            var moreWood=w.Sites.Find(s=>s.Kind==SiteKind.Stump&&s!=wood);
+            var moreIron=w.Sites.Find(s=>s.Kind==SiteKind.Scrap&&s!=iron);
+            p.Pos=moreWood.Pos;Act(w,p,Verb.Use,target:moreWood.Id);
+            p.Pos=moreIron.Pos;Act(w,p,Verb.Use,target:moreIron.Id);
+            Fabricate(1,1,1,1,2,3,3,3,4,4,6);
+            int ironBefore=w.Iron;
             p.Pos=Vector3.zero;
             Act(w,p,Verb.Use,Tool.Beacon,pos:new Vector3(0,0,-1.5f));
             w.Beasts.Add(new Beast { Id=++w.NextId, Hp=10, MaxHp=10, Pos=p.Pos });
             Farm.Tick(w,.2f);
-            Check(w.Kills==1 && w.Iron==1,"beacon and loot");
+            Check(w.Kills==1 && w.Iron==ironBefore+1,"beacon and loot");
             Farm.Tick(w,60f);
             Check(wood.Cooldown>0&&iron.Cooldown>0,"longer resource rotation");
             Farm.Tick(w,116f);

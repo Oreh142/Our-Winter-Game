@@ -51,9 +51,14 @@ namespace Vysota
             var rotor=FanBlades();
             if(!rotor){Debug.LogError("QA no fan");Application.Quit(41);yield break;}
             float angle=rotor.localEulerAngles.z;
-            yield return Until(()=>session.World.Workers[0].SlideLeft<.54f,"lean");
+            yield return Until(()=>session.World.Workers[0].SlideLeft<Farm.BumpDuration*(1-Farm.ContactAt),"lean");
             if(host)yield return Snap("110-push",.02f);
             bool running=Mathf.Abs(Mathf.DeltaAngle(angle,rotor.localEulerAngles.z))>3;
+            yield return Until(()=>session.World.Workers[0].SlideLeft<.65f,"reaction");
+            bool reaction=false;
+            foreach(var part in scenery.GetComponentsInChildren<Transform>())
+                if(part.name=="Недовольство"&&part.localScale.x>.2f)reaction=true;
+            if(host)yield return Snap("133-protest",.02f);
             yield return Until(()=>session.World.Workers[0].SlideLeft==0,"return");
             bool fixedSeats=session.World.Workers[0].Seat==1&&session.World.Workers[1].Seat==2;
             if(host)session.Do(new FarmCommand{Action=Verb.Voice,Target=0});
@@ -72,9 +77,9 @@ namespace Vysota
                 yield return Snap("112-shuffle",.01f);
             }
             yield return Until(()=>session.World.Workers[0].Seat==2&&session.World.Workers[0].SlideLeft<=0,"swap complete");
-            Debug.Log($"QA seat fixed={fixedSeats} running={running} silent={still} newSeat={session.World.Workers[0].Seat}");
+            Debug.Log($"QA seat fixed={fixedSeats} protest={reaction} running={running} silent={still} newSeat={session.World.Workers[0].Seat}");
             yield return new WaitForSecondsRealtime(host?1.5f:.4f);
-            End(false);Application.Quit(fixedSeats&&running&&still?0:42);
+            End(false);Application.Quit(fixedSeats&&reaction&&running&&still?0:42);
         }
 
         IEnumerator ParkingTest(){
@@ -139,7 +144,7 @@ namespace Vysota
                     if(f==96)Hold(Key.D);
                     if(f==195)Hold(Key.D);
                     if(f==41||f==98||f==162||f==197)Hold();
-                    if(f==90)Farm.Apply(w,q.Id,new FarmCommand{Action=Verb.Slide,Target=-1});
+                    if(f==86)Farm.Apply(w,q.Id,new FarmCommand{Action=Verb.Slide,Target=-1});
                     if(f==133)Farm.Apply(w,q.Id,new FarmCommand{Action=Verb.Sit});
                     if(f==134)q.Yaw=132;
                     if(f>133&&f<156)q.Pos+=new Vector3(.12f,0,-.06f);

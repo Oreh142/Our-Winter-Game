@@ -1,0 +1,67 @@
+using System;
+using System.Linq;
+using UnityEngine;
+using Vysota.Net;
+
+namespace Vysota
+{
+    public static class TankChecks
+    {
+        static void Check(bool test,string reason)
+        {
+            if(!test)throw new Exception("Irrigation: "+reason);
+        }
+
+        public static void Run()
+        {
+            var w=Farm.Create(700);
+            var a=Farm.Join(w,88,"Аня");
+            var b=Farm.Join(w,89,"Павел");
+            var here=Vector3.back*1.5f;
+            var place=new FarmCommand{Tool=Tool.Sprinkler,Point=here};
+            Check(!Farm.Preview(w,a.Id,place),"assembly is required");
+            w.Workshop.Sprinklers=2;
+            b.Pos=here;
+            Farm.Apply(w,a.Id,place);
+            Check(w.Workshop.Sprinklers==2,"occupied tile keeps the item");
+            b.Pos=a.Pos;
+            Farm.Apply(w,a.Id,place);
+            var tank=w.Sites.Find(s=>s.Kind==SiteKind.Sprinkler);
+            var pour=new FarmCommand{Target=tank.Id};
+            var dry=w.Sites[2];
+            Farm.Tick(w,3);
+            Check(!dry.Watered&&tank.Tank==0,"empty");
+            var before=Wire.Encode(w);
+            Check(Farm.Preview(w,a.Id,pour)&&before.SequenceEqual(Wire.Encode(w)),"read-only preview");
+            a.Water=1;
+            Farm.Apply(w,a.Id,pour);
+            Check(tank.Tank==1&&a.Water==0&&!Farm.Preview(w,a.Id,pour),"one dose");
+            Farm.Tick(w,2);
+            Check(dry.Watered&&tank.Tank==0&&w.Sites.Count(s=>s.Kind==SiteKind.Plot&&!s.Watered)==2,"one plot");
+            Farm.Apply(w,b.Id,pour);
+            a.Water=Farm.WaterCapacity;
+            Farm.Apply(w,a.Id,pour);
+            Check(tank.Tank==Farm.TankCapacity&&b.Water==0&&a.Water==0,"two watering cans");
+            a.Water=Farm.WaterCapacity;
+            Farm.Apply(w,a.Id,pour);
+            Check(a.Water==Farm.WaterCapacity,"full");
+            Farm.Tick(w,4);
+            Check(tank.Tank==10,"only two dry beds");
+            Farm.Apply(w,a.Id,pour);
+            Check(a.Water==4&&tank.Tank==12,"partial transfer");
+            var second=new Vector3(1.5f,0,-1.5f);
+            Farm.Apply(w,a.Id,new FarmCommand{Tool=Tool.Sprinkler,Point=second});
+            var other=w.Sites.Last(s=>s.Kind==SiteKind.Sprinkler);
+            Farm.Apply(w,a.Id,new FarmCommand{Target=other.Id});
+            dry.Watered=false;
+            Farm.Tick(w,20);
+            Check(other!=tank&&tank.Tank+other.Tank==15,"overlap and idle");
+            var copy=Wire.Decode<WorldState>(Wire.Encode(w));
+            Check(Farm.FindSite(copy,other.Id).Tank==other.Tank,"replication");
+            var remote=Farm.Join(w,90,"Далеко");
+            remote.Pos=Farm.Depot;
+            Check(!Farm.Preview(w,remote.Id,pour),"distance");
+            Debug.Log("Vysota water OK | empty | overlapping | partial refill | idle | snapshot");
+        }
+    }
+}

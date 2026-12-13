@@ -119,6 +119,7 @@ namespace Vysota
 
         public void Dispose()
         {
+            DisposeGrove();
             DisposePens();
             if(root) { root.gameObject.SetActive(false); Object.Destroy(root.gameObject); }
             foreach(Object asset in assets) if(asset) Object.Destroy(asset);

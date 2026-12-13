@@ -12,7 +12,7 @@ namespace Vysota
         public static void Review()=>Build(true);
         static void Build(bool review)
         {
-            var dir=Path.GetFullPath(review?"Builds/Review06":"Builds/Windows-0.6.0");
+            var dir=Path.GetFullPath(review?"Builds/Review07":"Builds/Windows-0.7.0");
             Directory.CreateDirectory(dir);
             var options=new BuildPlayerOptions {
                 target=BuildTarget.StandaloneWindows64,

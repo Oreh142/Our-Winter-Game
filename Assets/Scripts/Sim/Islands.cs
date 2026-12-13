@@ -108,6 +108,7 @@ namespace Vysota
             w.Money-=price;
             w.Islands|=1<<(id-1);
             OpenParcel(w,id);
+            SeedGrove(w,id);
             Announce(w,"Участок наш  ·  "+IslandName(id)+"  ·  "+IslandBonus(id));
             return w.Notice;
         }

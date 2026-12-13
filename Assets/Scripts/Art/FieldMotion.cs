@@ -206,7 +206,7 @@ namespace Vysota
             return v;
         }
 
-        void AnimateWorker(Puppet v,Worker p)
+        void AnimateWorker(Puppet v,Worker p,WorldState w)
         {
             bool alive=p.Hp>0 && !p.Tractor && !p.Flying && p.FallTime<2.8f;
             if(v.root.gameObject.activeSelf!=alive) v.root.gameObject.SetActive(alive);
@@ -215,7 +215,7 @@ namespace Vysota
             v.headgear.Tick(clock+(p.Id%31)*.31f);
             v.paint.sharedMaterial=p.HurtCd>.78f?hitFlash:fabric;
             if(v.rail!=null){AnimateRail(v,p);return;}
-            if(v.seat!=0){AnimateSeat(v,p);return;}
+            if(v.seat!=0){AnimateSeat(v,p,w);return;}
             Follow(v,p.Pos,p.Yaw,4.7f);
             float step=v.pace*S(v.phase);
             float breathing=S(clock*3.134f);

@@ -1,0 +1,91 @@
+using System;
+using System.Linq;
+using UnityEngine;
+using Vysota.Net;
+using V=UnityEngine.Vector3;
+
+namespace Vysota
+{
+    public static class GroveChecks
+    {
+        static void Require(bool ok,string reason)
+        {
+            if(!ok)throw new InvalidOperationException("Grove: "+reason);
+        }
+
+        static FarmCommand Plant(V pos)=>new FarmCommand{Action=Verb.PlantTree,Point=pos};
+        static FarmCommand Chop(int id)=>new FarmCommand{Action=Verb.ChopTree,Target=id};
+
+#if UNITY_EDITOR
+        [UnityEditor.MenuItem("Vysota/Check forestry")]
+#endif
+        public static void Run()
+        {
+            var w=Farm.Create(1978);
+            var p=Farm.Join(w,11,"Лесник");
+            var q=Farm.Join(w,12,"Плотник");
+            Require(w.Saplings==4,"starter seedlings");
+            var forest=w.Sites.FindAll(s=>s.Kind==SiteKind.Tree);
+            Require(forest.Count>=16&&forest.TrueForAll(s=>s.Growth==1&&s.Cuts==0),"initial mature grove");
+            int n=w.Sites.Count;
+            Farm.SeedGrove(w,0);
+            Farm.SeedGrove(w,4);
+            Require(w.Sites.Count==n,"migration is idempotent");
+            var first=forest.Find(s=>s.Pos==Farm.MeadowBirch);
+            Require(first!=null,"meadow tree");
+            Require(!Farm.Preview(w,p.Id,Chop(1))&&!Farm.Preview(w,p.Id,Chop(first.Id)),"invalid and far targets");
+            p.Pos=first.Pos-V.forward*2.36f;
+            q.Pos=first.Pos-V.right*2.23f;
+            var cut=Chop(first.Id);
+            var before=Wire.Encode(w);
+            Require(Farm.Preview(w,p.Id,cut)&&before.SequenceEqual(Wire.Encode(w)),"read-only hint");
+            int wood=w.Wood;
+            Farm.Apply(w,p.Id,cut);
+            Farm.Apply(w,p.Id,cut);
+            Require(first.Cuts==1&&w.Wood==wood,"one hit per swing");
+            var copy=Wire.Decode<WorldState>(Wire.Encode(w));
+            Require(Farm.FindSite(copy,first.Id).Cuts==1&&copy.Saplings==4,"partial cut late join");
+            Farm.Apply(w,q.Id,cut);
+            Require(first.Cuts==2,"shared progress");
+            Farm.Tick(w,Farm.ChopInterval+.07f);
+            Farm.Apply(w,p.Id,cut);
+            Farm.Apply(w,q.Id,cut);
+            Require(Farm.FindSite(w,first.Id)==null&&w.Saplings==5&&w.Wood==wood+5,"one harvest");
+            Require(!Farm.Preview(w,q.Id,cut),"stale id");
+
+            V spot=new(-7.13f,0,7.38f);
+            p.Pos=spot-V.forward*2.45f;
+            q.Pos=spot-V.right*2.51f;
+            var sow=Plant(spot);
+            Require(!Farm.Preview(w,p.Id,Plant(new V(float.NaN,0,8))),"finite");
+            Require(!Farm.Preview(w,p.Id,Plant(p.Pos)),"occupied by player");
+            Require(!Farm.Preview(w,p.Id,Plant(Farm.Well)),"protected well");
+            before=Wire.Encode(w);
+            Require(Farm.Preview(w,p.Id,sow)&&before.SequenceEqual(Wire.Encode(w)),"preview costs nothing");
+            Farm.Apply(w,p.Id,Wire.Decode<FarmCommand>(Wire.Encode(sow)));
+            Farm.Apply(w,q.Id,sow);
+            var young=w.Sites.Find(s=>s.Kind==SiteKind.Tree&&s.Pos==spot);
+            Require(young!=null&&young.Pos!=Farm.Snap(spot)&&w.Saplings==4,"free placement race");
+            Require(!Farm.CanPlace(w,spot)&&!Farm.Preview(w,p.Id,Chop(young.Id)),"immature and occupied");
+            Farm.Tick(w,10);
+            Require(young.Growth>0&&young.Growth<1,"growth");
+            copy=Wire.Decode<WorldState>(Wire.Encode(w));
+            Require(Farm.FindSite(copy,young.Id).Growth==young.Growth,"growth late join");
+            Farm.Tick(w,Farm.TreeSeconds*1.2f);
+            Require(young.Growth==1&&Farm.Preview(w,p.Id,Chop(young.Id)),"grown");
+
+            V cedar=Farm.IslandCenter(4)+new V(.43f,0,1.23f);
+            p.Pos=cedar-V.forward*2.25f;
+            Require(!Farm.Preview(w,p.Id,Plant(cedar)),"closed island");
+            w.Money=Farm.IslandPrice(4);
+            Farm.Apply(w,p.Id,new FarmCommand{Action=Verb.BuyIsland,Target=4});
+            Require(w.Sites.Exists(s=>s.Kind==SiteKind.Tree&&Farm.IslandAt(s.Pos)==4),"cedar reserve");
+            Require(Farm.Preview(w,p.Id,Plant(cedar)),"owned island");
+            w.Saplings=0;
+            Require(!Farm.Preview(w,p.Id,Plant(cedar)),"out of seedlings");
+#if UNITY_EDITOR
+            Debug.Log("Vysota grove checks passed");
+#endif
+        }
+    }
+}

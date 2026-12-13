@@ -121,7 +121,7 @@ namespace Vysota
             p.Flying=false;
             p.Passenger=false;
             p.Car=0;
-            p.Seat=p.SlideFrom=0;p.SlideLeft=0;
+            p.Seat=p.SlideFrom=0;p.SlideLeft=0;p.Bumped=0;
             p.Pos=GroundPoint(pos);
             p.HurtCd=Mathf.Max(p.HurtCd,2);
         }
@@ -178,7 +178,7 @@ namespace Vysota
         {
             if(p.Seat<=0) return;
             p.Pos=SeatPoint(p.Seat)+(p.Seat<=2?Vector3.forward:Vector3.back)*1.25f;
-            p.Seat=p.SlideFrom=0;p.SlideLeft=0;
+            p.Seat=p.SlideFrom=0;p.SlideLeft=0;p.Bumped=0;
         }
 
         static string Sit(WorldState w,Worker p,int seat,bool act,out bool ok)

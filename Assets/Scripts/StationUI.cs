@@ -24,7 +24,7 @@ namespace Vysota
         Text message;
 
         int motion;
-        enum Page{Tuning,Hatchery,Atlas,Ledger,Garage,None,Title,Link,Options,Help,Pause,Recipes,Connect,Reset}
+        enum Page{Workshop,Tuning,Hatchery,Atlas,Ledger,Garage,None,Title,Link,Options,Help,Pause,Recipes,Connect,Reset}
         Page page;
         public bool Blocked=>page!=Page.None;
 
@@ -136,7 +136,7 @@ namespace Vysota
         }
         RectTransform Sheet(Page next,string title,float height=480,float width=680)
         {
-            game.ResetPenTool();
+            game.ResetPenTool();game.ResetTableTool();game.ResetSproutTool();
             if(page==Page.Tuning)DisposeTuning();
             Remove(ref sheet);page=next;
             if(toast)toast.gameObject.SetActive(false);
@@ -259,9 +259,9 @@ namespace Vysota
                 "WASD    Мышь","Идите и осматривайтесь. Shift — бег, пробел — прыжок.",
                 "E    или ПКМ","Полить и собрать. У колодца крутите ручку мышью.",
                 "1  2  3","Выберите семена. Посадите их на свободной земле.",
-                "4  5","Поставьте поливалку или защитный маяк. R — разобрать.",
+                "4   5   /   E","Станки в Tab. Установите технику. E — заполнить бак.",
                 "Tab   /   B   /   G","Рюкзак, загоны и икра, оседлать рыбу или слезть.",
-                "ЛКМ   /   C","Серп. C из машины или с рыбы — подцепить друга.",
+                "ЛКМ   /   N   /   C","Серп или рубка, посадка дерева, леска из авто или седла.",
                 "Станция","E — сдать груз у почты. F — зацепиться за поезд.",
                 "Скамья","E — сесть, A/D — подвинуться, F3 — фото.",
                 "F   /   Q   /   H","Водитель, пассажир, гараж и тюнинг. X — выпрыгнуть.",
@@ -287,15 +287,20 @@ namespace Vysota
                 message.resizeTextForBestFit=true;message.resizeTextMinSize=12;message.resizeTextMaxSize=17;
             }
             toast.SetAsLastSibling();toast.gameObject.SetActive(true);
-            bool inMenu=page==Page.Recipes||page==Page.Garage||page==Page.Atlas||page==Page.Ledger||page==Page.Tuning||page==Page.Hatchery;
+            bool inMenu=page==Page.Workshop||page==Page.Recipes||page==Page.Garage||page==Page.Atlas||page==Page.Ledger||page==Page.Tuning||page==Page.Hatchery;
             float height=inMenu?32f:44f;
             toast.sizeDelta=new Vector2(Mathf.Clamp(text.Length*10.4f+62,234,760),height);
             message.rectTransform.sizeDelta=new Vector2(736,height-2);
             message.text=text;
             int token=++motion;
-            float top=inMenu?3f:93f;
+            // Keep the centre clear for phase telegraphs and the dispatch countdown.
+            bool fight=!inMenu&&game.Play?.World?.Incursion>0;
+            float edge=Canvas.rect.width*.5f-toast.sizeDelta.x-30f;
+            bool side=fight&&edge>219f;
+            float x=side?edge+toast.sizeDelta.x*.5f:0;
+            float top=inMenu?3f:side?19f:fight?137f:93f;
             LMotion.Create(-9f,0f,.18f).WithEase(Ease.OutCubic).Bind(y=>{
-                if(toast&&token==motion)toast.anchoredPosition=new Vector2(0,-top+y);
+                if(toast&&token==motion)toast.anchoredPosition=new Vector2(x,-top+y);
             });
             LMotion.Create(0f,1f,seconds).Bind(t=>{
                 if(toast&&token==motion&&t>=.9999f)toast.gameObject.SetActive(false);

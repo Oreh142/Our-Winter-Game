@@ -153,12 +153,25 @@ namespace Vysota
             {
                 m.Rim(.013f,.152f,.48f,.441f,Slate,8);
                 m.Rim(.15f,.19f,.444f,.42f,Rust,8);
-                m.Rim(.176f,.49f,.314f,.299f,beacon?Rust:Enamel,8);
+                if(!beacon){
+                    // A dark empty barrel, four gauges and a separate rising water surface.
+                    m.Rim(.18f,.49f,.313f,.313f,Sea,12);
+                    m.Rim(.175f,.217f,.366f,.366f,Brass,12);
+                    m.Rim(.474f,.516f,.364f,.364f,Brass,12);
+                    for(int i=0;i<4;i++){
+                        float a=i*Mathf.PI*.5f;
+                        for(int j=0;j<5;j++)
+                            m.Box(Turn(a,.356f,.22f+.061f*j),V(.027f,.013f,j%2==0?.133f:.061f),Wax,58,-90*i);
+                        m.Rod(Turn(a+.7854f,.343f,.18f),Turn(a+.7854f,.343f,.51f),.026f,.026f,Tin,6);
+                    }
+                    m.Rod(V(0,.49f,.19f),V(0,.62f,.32f),.074f,.09f,Rust,8);
+                    m.Rod(V(0,.62f,.32f),V(0,.65f,.345f),.102f,.102f,Ochre,8);
+                }else m.Rim(.176f,.49f,.314f,.299f,Rust,8);
                 for(int j=0;j<4;j++)
                 {
                     float f=j*1.571f+.785f;
                     m.Rod(Turn(f,.35f,.094f),Turn(f,.188f,.544f),.047f,.035f,Iron,5);
-                    m.Box(Turn(f,.277f,.312f),V(.123f,.143f,.123f),beacon?Ochre:Pool,147);
+                    if(beacon)m.Box(Turn(f,.277f,.312f),V(.123f,.143f,.123f),Ochre,147);
                 }
                 m.Rim(.45f,.54f,.32f,.316f,Iron,8);
                 m.Rim(.531f,beacon?1.49f:.82f,.11f,.074f,Tin);
@@ -191,12 +204,6 @@ namespace Vysota
                 {
                     m.Rod(Up(.84f),V(.33f*s,.56f*s*.16f+.89f,0),.052f,.042f,Brass);
                     m.Box(V(.34f*s,.56f*s*.16f+.89f,0),V(.12f,.091f,.129f),Sea);
-                    for(int j=1;j<8;j++)
-                    {
-                        float t=j/8f;
-                        m.Oval(V(s*(.35f+t),(.921f+.09f*s)*(1-t)+2.31f*t*(1-t),.21f*t*t*s),
-                            V(.022f,.036f,.022f),Pool,4,2,152);
-                    }
                 }
             }
         }

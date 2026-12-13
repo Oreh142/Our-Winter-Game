@@ -7,9 +7,10 @@ namespace Vysota
     public sealed partial class StationUI
     {
         const int CellSize=60;
-        static readonly int[] PackIcons={0,0,1,2,9,10,11,12,7,17,18,19};
+        static readonly int[] PackIcons={0,0,1,2,9,10,11,12,7,17,18,19,21,22,23,24};
         static readonly string[] PackNames={"","Рожь","Свёкла","Лунник","Дерево","Железо",
-            "Искра","Китолёт","Подкормка","Семена ржи","Семена свёклы","Семена лунника"};
+            "Искра","Китолёт","Подкормка","Семена ржи","Семена свёклы","Семена лунника",
+            "Доски","Рама","Пластины","Привод"};
         static readonly Color Rim=C(0x4d5e56),Recess=C(0x1d2b2d),Stock=C(0x2c403f);
         sealed class Pocket
         {
@@ -243,7 +244,7 @@ namespace Vysota
             else
             {
                 packLine.color=Muted;
-                packLine.text="Семена и подкормка не занимают места";
+                packLine.text="Семена, подкормка и детали не занимают места";
             }
         }
     }

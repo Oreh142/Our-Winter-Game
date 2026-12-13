@@ -39,13 +39,24 @@ namespace Vysota
         void BeginTest()
         {
             InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
+            // Only scripted input belongs to this hidden QA instance. Native clicks
+            // from a simultaneously running game must not trigger an attack or cast.
+            InputSystem.onEvent+=(input,device)=>{
+                if(device!=null&&device.native&&(device is Keyboard||device is Mouse)&&
+                    (input.IsA<StateEvent>()||input.IsA<DeltaStateEvent>()))input.handled=true;
+            };
             InputSystem.AddDevice<Keyboard>().MakeCurrent();
             reviewMouse=InputSystem.AddDevice<Mouse>();
             reviewMouse.MakeCurrent();
-            output=Path.Combine(Application.dataPath,"../../Frames06");
+            output=Path.Combine(Application.dataPath,"../../Frames07");
             Directory.CreateDirectory(output);
             var args=Environment.GetCommandLineArgs();
-            if(Array.IndexOf(args,"-benchFilm")>=0)StartCoroutine(BenchFilm());
+            if(Array.IndexOf(args,"-stormTest")>=0)StartCoroutine(StormTest());
+            else if(Array.IndexOf(args,"-stormFilm")>=0)StartCoroutine(StormFilm());
+            else if(Array.IndexOf(args,"-groveTest")>=0)StartCoroutine(GroveTest());
+            else if(Array.IndexOf(args,"-workshopTest")>=0)StartCoroutine(WorkshopTest());
+            else if(Array.IndexOf(args,"-tankTest")>=0)StartCoroutine(TankTest());
+            else if(Array.IndexOf(args,"-benchFilm")>=0)StartCoroutine(BenchFilm());
             else if(Array.IndexOf(args,"-tuningTest")>=0)StartCoroutine(TuningTest());
             else if(Array.IndexOf(args,"-hatcheryTest")>=0)StartCoroutine(HatcheryTest());
             else if(Array.IndexOf(args,"-seasonsTest")>=0)StartCoroutine(SeasonsTest());
@@ -107,7 +118,10 @@ namespace Vysota
                 session.Me.Pos=new Vector3(0,0,-2.75f);
                 Teleport(session.Me);
                 session.Do(new FarmCommand{Target=3});
+                session.World.Workshop.Sprinklers=1;
                 session.Do(new FarmCommand{Tool=Tool.Sprinkler,Point=new Vector3(1.5f,0,-1.5f)});
+                var pump=session.World.Sites.Find(s=>s.Kind==SiteKind.Sprinkler);
+                session.Do(new FarmCommand{Target=pump.Id});
                 session.Me.Pitch=4;session.Me.Yaw=14;
                 session.World.Time=Farm.NightAt+2;
                 session.World.Phase=Phase.Night;
@@ -123,7 +137,7 @@ namespace Vysota
             if(session?.Me==null||session.World.Workers.Count!=2){Debug.LogError("QA connection timeout");Application.Quit(2);yield break;}
             if(!host){
                 var w=session.World;
-                bool late=w.Workers[0].Flying&&w.PackLevel==1&&w.Sites[2].Watered&&w.Sites.Exists(x=>x.Kind==SiteKind.Sprinkler);
+                bool late=w.Workers[0].Flying&&w.PackLevel==1&&w.Sites[2].Watered&&w.Sites.Exists(x=>x.Kind==SiteKind.Sprinkler&&x.Tank>0);
                 Debug.Log("QA client late join, sprinkler & wet plot = "+late+" seed="+w.Seed);
                 session.Me.Pos=new Vector3(2,0,.74f);session.Me.Yaw=210;session.Me.Pitch=4;
                 Teleport(session.Me);
@@ -273,9 +287,9 @@ namespace Vysota
         }
         static void CheckLegacy(string sample)
         {
-            if(File.Exists(sample)&&File.ReadAllBytes(sample)[0]<8){
+            if(File.Exists(sample)&&File.ReadAllBytes(sample)[0]<9){
                 var original=File.ReadAllBytes(sample);
-                string suffix=original[0]==3?".v01":original[0]==4?".v02":original[0]==5?".v03":original[0]==6?".v04":".v05";
+                string suffix=original[0]==3?".v01":original[0]==4?".v02":original[0]==5?".v03":original[0]==6?".v04":original[0]==7?".v05":".v06";
                 var legacy=FarmSave.Load(sample);
                 Farm.Tick(legacy,.02f);
                 string path=Path.Combine(Application.temporaryCachePath,Guid.NewGuid()+".test");
@@ -341,6 +355,7 @@ namespace Vysota
             foreach(var s in w.Sites)if(s.Kind==SiteKind.Plot){s.Growth=1;s.Watered=true;}
             yield return Snap("05-sunset");
             p.Pitch=33;p.Yaw=-34;
+            w.Workshop.Sprinklers=1;
             Select(Tool.Sprinkler);
             yield return Snap("06-sprinkler");
             p.Pos=new Vector3(0,0,13.8f);p.Yaw=0;p.Pitch=13;Teleport(p);

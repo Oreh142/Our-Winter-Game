@@ -28,6 +28,8 @@ namespace Vysota
             FitHood(v);
             v.armL=Part("Левый рукав",v.body,Shape(423,"Левая рукавица",m=>RestSleeve(m,-1)));
             v.armR=Part("Правый рукав",v.body,Shape(424,"Правая рукавица",m=>RestSleeve(m,1)));
+            v.protest=Part("Недовольство",v.root,Shape(782,"Недовольство",ProtestMark));
+            v.protest.gameObject.SetActive(false);
             float deck=tower?.047f:.119f;
             float height=tower?.511f:.600f;
             int first=tower?425:427;
@@ -77,7 +79,27 @@ namespace Vysota
             m.Oval(palm+V(-s*.064f,-.007f,.013f),V(.028f,.032f,.057f),Wood,6,4);
         }
 
-        void AnimateSeat(Puppet v,Worker p)
+        // A small enamel comic stress mark at the temple, in world space for photographs.
+        static void ProtestMark(Weave m)
+        {
+            for(int k=0;k<4;k++){
+                var q=Quaternion.Euler(0,0,k*90);
+                var a=q*V(.021f,.093f,0);
+                var b=q*V(.045f,.045f,0);
+                var c=q*V(.093f,.021f,0);
+                m.Rod(a,b,.015f,.022f,Vermilion,5,245);
+                m.Rod(b,c,.022f,.015f,Vermilion,5,245);
+            }
+        }
+
+        static void Gesture(Transform arm,int side,Vector3 direction,float amount){
+            var shoulder=V(.25f*side,.442f,.016f);
+            var resting=V(-.088f*side,-.304f,.353f+side*.019f);
+            arm.localRotation=Quaternion.Slerp(arm.localRotation,Quaternion.FromToRotation(resting,direction),amount);
+            arm.localPosition=shoulder-arm.localRotation*shoulder;
+        }
+
+        void AnimateSeat(Puppet v,Worker p,WorldState w)
         {
             bool tower=v.seat<=2;
             float age=Mathf.Clamp01((clock-v.born)*3.2f);
@@ -90,13 +112,13 @@ namespace Vysota
             if(p.SlideLeft<=0||p.SlideLeft>v.previousSlide+.08f)v.slidePose=p.SlideLeft;
             else v.slidePose=Mathf.MoveTowards(v.slidePose,p.SlideLeft,Time.deltaTime*1.3f);
             v.previousSlide=p.SlideLeft;
-            float progress=1-v.slidePose/Farm.SlideDuration;
             bool stuck=p.Seat==p.SlideFrom;
+            float progress=1-v.slidePose/(stuck?Farm.BumpDuration:Farm.SlideDuration);
             int side=(tower?1:-1)*(stuck?p.Seat%2==1?1:-1:p.Seat-p.SlideFrom);
             float push=stuck?Farm.PushAmount(progress):0;
-            float lift=stuck?push:Mathf.Abs(S(progress*2*Mathf.PI));
+            float lift=stuck?Mathf.Abs(push):Mathf.Abs(S(progress*2*Mathf.PI));
             if(p.SlideLeft<=0){lift=push=0;side=0;}
-            float swivel=lift*side;
+            float swivel=(stuck?push:lift)*side;
             v.root.localPosition=Farm.SeatPosition(p,v.slidePose)+Up(.047f*lift);
             v.left.localRotation=Quaternion.Euler(lift*6,0,-swivel*13);
             v.right.localRotation=Quaternion.Euler(lift*7,0,swivel*13);
@@ -106,17 +128,42 @@ namespace Vysota
                 look*.68f+24*glance,2*S(t));
             v.armL.localRotation=Quaternion.Euler(-2-1.5f*breath-9*settle,0,0);
             v.armR.localRotation=Quaternion.Euler(-1-1.6f*breath-7*settle,0,0);
-            v.body.localRotation*=Quaternion.Euler(lift*5,swivel*(stuck?19:9),-swivel*(stuck?14:8));
-            v.head.localRotation*=Quaternion.Euler(-5*lift,swivel*28,swivel*8);
+            v.body.localRotation*=Quaternion.Euler(lift*5,swivel*(stuck?-18:9),-swivel*(stuck?18:8));
+            v.head.localRotation*=Quaternion.Euler(-5*lift,swivel*(stuck?34:28),swivel*8);
             v.armL.localPosition=v.armR.localPosition=Vector3.zero;
             if(push>0){
-                // Rotate around the shoulder, so the mitten reaches the neighbour while the coat stays seated.
-                Transform arm=side<0?v.armL:v.armR;
-                var joint=V(.25f*side,.442f,.016f);
-                var resting=V(-.088f*side,-.304f,.353f+side*.019f);
-                arm.localRotation=Quaternion.Slerp(arm.localRotation,
-                    Quaternion.FromToRotation(resting,V(.408f*side,-.083f,.18f)),push);
-                arm.localPosition=joint-arm.localRotation*joint;
+                // Tuck the near elbow in. The shoulder, not the hand, makes contact.
+                Gesture(side>0?v.armR:v.armL,side,V(-.14f*side,-.22f,.38f),push);
+                Gesture(side>0?v.armL:v.armR,-side,V(-.23f*side,-.34f,.21f),push);
+            }
+            var instigator=Farm.BumpingNeighbour(w,p);
+            float since=instigator!=null?Farm.BumpDuration*(1-Farm.ContactAt)-instigator.SlideLeft:-1;
+            if(since<0){
+                if(v.protest.gameObject.activeSelf)v.protest.gameObject.SetActive(false);
+                return;
+            }
+            // Flinch away, turn to the culprit, throw up the mittens, shake the head twice.
+            int toward=(tower?1:-1)*(p.Seat%2==1?1:-1);
+            float jolt=Mathf.Sin(Mathf.Clamp01(since/.31f)*Mathf.PI);
+            float protest=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.08f,.32f,since))*
+                Mathf.SmoothStep(1,0,Mathf.InverseLerp(.74f,1.04f,since));
+            float shake=S((since-.22f)*22);
+            v.body.localPosition+=V(-toward*jolt*.051f,.055f*jolt+.02f*protest,.045f*protest);
+            v.body.localRotation*=Quaternion.Euler(-13*jolt+8*protest,toward*protest*27,toward*(17*jolt-6*protest));
+            v.head.localRotation=Quaternion.Slerp(v.head.localRotation,
+                Quaternion.Euler(7+6*shake,30*toward+shake*17,-11*toward),protest);
+            v.right.localRotation*=Quaternion.Euler(-17*jolt-9*protest*(1+shake),0,0);
+            v.left.localRotation*=Quaternion.Euler(-13*jolt-7*protest*(1-shake),0,0);
+            for(int s=-1;s<=1;s+=2){
+                float up=(s==toward?.23f:.09f)+.085f*s*shake;
+                Gesture(s>0?v.armR:v.armL,s,V(s*.25f,up,.32f),Mathf.Clamp01(.55f*jolt+protest));
+            }
+            bool mark=protest>.025f;
+            if(v.protest.gameObject.activeSelf!=mark)v.protest.gameObject.SetActive(mark);
+            if(mark){
+                v.protest.localPosition=V(-toward*.328f,(tower?1.77f:1.86f)+.044f*shake,.24f);
+                v.protest.localScale=Vector3.one*(protest*(1.29f+.18f*shake));
+                v.protest.localRotation=Quaternion.Euler(0,0,12*shake);
             }
         }
     }

@@ -43,6 +43,7 @@ namespace Vysota
             bossName=Shadow(Label(bossPanel,"",0,0,290,24,18,Paper,true,TextAnchor.MiddleCenter));
             Box(bossPanel,0,30,290,10,Ink);
             bossHealth=Box(bossPanel,2,32,286,6,Rust);
+            CreateStormHud();
             bossPanel.gameObject.SetActive(false);
             alert=Shadow(Label(hud,"",0,62,760,25,15,Amber,true,TextAnchor.MiddleCenter,TC));
             crosshair=Rect(hud,"Прицел",0,0,7,7,Mid);
@@ -71,7 +72,7 @@ namespace Vysota
             pull=Box(meters,12,9,1,11,Sky);tension=Box(meters,12,26,1,9,Amber);
             Box(meters,199,23,2,15,Paper);
             focus=Shadow(Label(hud,"",0,0,1,1,23,Sky,true,TextAnchor.MiddleCenter,Mid));
-            prompt=Rect(hud,"Действие",0,59,752,29,Mid);
+            prompt=Box(hud,0,77,752,30,C(0x111c20,.72f),Mid).rectTransform;
             command=Shadow(Center(prompt,"",16,Paper,true));
             location=Shadow(Label(hud,"",0,0,1,1,15,Amber,true,TextAnchor.MiddleCenter,Mid));
             for(int i=0;i<tags.Length;i++)
@@ -118,10 +119,11 @@ namespace Vysota
                         counters[i].color=need>0&&w.Harvest[i]>=need?Sky:Paper;
                         items[i].text=w.Seeds[i].ToString();
                     }
+                    else items[i].text=(i==3?w.Workshop.Sprinklers:w.Workshop.Beacons).ToString();
                     slots[i].color=n==i?C(0xaa5429):Soot;
                     slots[i].rectTransform.anchoredPosition=new Vector2(i*58,n==i?7:0);
                 }
-                selection.text=Time.unscaledTime<showName?Farm.Name(game.Selected)+(n>=3?"   "+Farm.Cost(game.Selected):""):"";
+                selection.text=Time.unscaledTime<showName?Farm.Name(game.Selected)+((game.Selected is Tool.Sprinkler or Tool.Beacon)&&Farm.MachineStock(w,game.Selected)==0?"   Tab   Станки":""):"";
                 overage.text=Farm.PackUsed(w)>=Farm.PackCapacity(w)?"Полон":"";
             }else if(p.Tractor){
                 var t=w.Tractor;
@@ -145,8 +147,12 @@ namespace Vysota
                 tension.color=p.Tension>.73f?C(0xff4b27):Amber;
             }
             if(p.Tractor){prompt.anchoredPosition=new Vector2(0,-Canvas.rect.height*.5f+72);}
-            else prompt.anchoredPosition=new Vector2(0,-59);
-            command.text=hint;command.color=p.Tension>.73f?C(0xff7343):Paper;
+            else prompt.anchoredPosition=new Vector2(0,-77);
+            if(command.text!=hint){
+                command.text=hint;
+                prompt.sizeDelta=new Vector2(Mathf.Clamp(command.preferredWidth+28,85,1160),30);
+            }
+            command.color=p.Tension>.73f?C(0xff7343):Paper;
             Active(prompt,!string.IsNullOrEmpty(hint));
             if(page==Page.Garage&&count)GarageStatus(w,p);
             if(page==Page.Recipes&&capacity)UpdateBag(w,p);
@@ -155,6 +161,7 @@ namespace Vysota
             if(boss!=null){
                 bossName.text=Farm.Name(boss.Kind).ToUpperInvariant()+"   "+boss.Hp;
                 bossHealth.rectTransform.sizeDelta=new Vector2(286f*boss.Hp/boss.MaxHp,6);
+                StormHud(boss);
             }
             Active(wipe,p.Hp<=0);
             if(p.Hp<=0)death.text="ВОЗВРАЩЕНИЕ НА ПОЛЕ     "+Mathf.CeilToInt(p.Respawn);
@@ -200,7 +207,7 @@ namespace Vysota
         }
         public void ToggleCraft()
         {
-            if(page==Page.Recipes||page==Page.Garage)game.Resume();
+            if(page==Page.Recipes||page==Page.Garage||page==Page.Workshop)game.Resume();
             else if(page==Page.None)Recipes();
         }
         void Recipes()
@@ -219,7 +226,8 @@ namespace Vysota
             trade=ButtonAt(tr,"",280,389,234,48,game.Sell,false,14).GetComponent<Button>();
             sale=trade.GetComponentInChildren<Text>();
             Box(tr,535,98,1,338,C(0x53665e));
-            Label(tr,"МАСТЕРСКАЯ",560,94,270,26,16,Paper,true);
+            Label(tr,"СНАРЯЖЕНИЕ",560,94,210,26,16,Paper,true);
+            ButtonAt(tr,"СТАНКИ",835,85,179,36,ToggleWorkshop,true,15);
             string[] desc={"+45 ОЗ","+9 урона","4 посева",$"Радиус {Farm.Irrigation(game.Play.World):0.#} м",$"Радиус {Farm.BeaconRange(game.Play.World):0.#} м"};
             for(int i=0;i<5;i++){
                 int y=128+64*i;Tool t=tools[i];
@@ -227,7 +235,8 @@ namespace Vysota
                 Icon(tr,(int)t,560,y+4,44);
                 Label(tr,Farm.Name(t),618,y,121,28,17,Paper,true);
                 Label(tr,desc[i],759,y,127,28,14,Sky);
-                Label(tr,Farm.Cost(t),618,y+25,277,25,14,Amber);
+                var need=Label(tr,Farm.Cost(t),618,y+25,277,25,14,Amber);
+                if(i>=3)assembled[i-3]=need;
                 recipes[i]=ButtonAt(tr,i<3?"СОЗДАТЬ":"ВЫБРАТЬ",903,y+4,111,43,()=>{
                     if(t>=Tool.Bread)game.Craft(t);else{game.Select(t);game.Resume();}
                 },i<3,13).GetComponent<Button>();
@@ -251,6 +260,7 @@ namespace Vysota
             button.interactable=enable;
             button.GetComponentInChildren<Text>().color=enable?Paper:C(0xbac1ae);
         }
+        readonly Text[] assembled=new Text[2];
         void UpdateBag(WorldState w,Worker p)
         {
             int space=Farm.PackCapacity(w),load=Farm.PackUsed(w);
@@ -265,7 +275,12 @@ namespace Vysota
             EnableRecipe(improve,Farm.Preview(w,p.Id,new FarmCommand{Action=Verb.Craft,Tool=Tool.Pack}));
             sale.text="ПРОДАТЬ ИЗЛИШКИ\n+"+Farm.PackSale(w)+" руб.";
             EnableRecipe(trade,Farm.Preview(w,p.Id,new FarmCommand{Action=Verb.Sell}));
-            for(int i=0;i<5;i++)EnableRecipe(recipes[i],!p.Flying&&(i>=3||Farm.Preview(w,p.Id,new FarmCommand{Action=Verb.Craft,Tool=tools[i]})));
+            for(int i=0;i<3;i++)EnableRecipe(recipes[i],Farm.Preview(w,p.Id,new FarmCommand{Action=Verb.Craft,Tool=tools[i]}));
+            for(int i=0;i<2;i++){
+                int available=i==0?w.Workshop.Sprinklers:w.Workshop.Beacons;
+                assembled[i].text="Сборочный стол   ·   Готово  "+available;
+                EnableRecipe(recipes[i+3],available>0&&!p.Flying);
+            }
             for(int i=0;i<2;i++){
                 var kind=(MountKind)(i+1);
                 bool trained=Farm.Tamed(w,kind);

@@ -19,7 +19,9 @@ namespace Vysota
 
         static int Damage(WorldState w,Beast b,int amount)
         {
-            b.Hp=Mathf.Max(0,b.Hp-amount);
+            int floor=StormFloor(b);
+            if(b.Hp==floor)return 0;
+            b.Hp=Mathf.Max(floor,b.Hp-amount);
             b.Hurt=.18f;
             if(b.Hp>0) return 0;
             w.Beasts.Remove(b);
@@ -92,8 +94,10 @@ namespace Vysota
             string name=Name(target.Kind);
             if(!act) return name+"  ·  "+target.Hp+"/"+target.MaxHp;
             p.AttackCd=.55f;
-            int n=Mathf.Min(target.Hp,Power(w));
-            int extra=Damage(w,target,n);
+            int before=target.Hp;
+            int extra=Damage(w,target,Power(w));
+            int n=before-target.Hp;
+            if(n==0)return "Левиафан   ·   Щит до залпа";
             if(target.Hp>0) return name+"  −"+n;
             return name+"  ·  Машина остановлена"+(Boss(target.Kind)?"":target.Kind==BeastKind.Mite?"  ·  +1 железо":"  ·  +1 лунник")+Overflow(extra);
         }
@@ -101,13 +105,18 @@ namespace Vysota
         static void Behave(WorldState w,Beast b,float dt)
         {
             b.Hurt=Mathf.Max(0,b.Hurt-dt);
-            if(InTransit(w,b,dt)) return;
+            if(InTransit(w,b,dt))
+            {
+                b.Storm=null;
+                return;
+            }
             b.Timer=Mathf.Max(0,b.Timer-dt);
             if(b.Intent==Intent.Windup)
             {
                 if(b.Timer<=0) Impact(w,b);
                 return;
             }
+            if(b.Kind==BeastKind.Leviathan && ContinueStorm(w,b,dt)) return;
             Worker prey=null;
             float d=float.MaxValue;
             foreach(var p in w.Workers)
@@ -125,6 +134,12 @@ namespace Vysota
             var delta=ground-b.Pos;
             b.Yaw=Mathf.Atan2(delta.x,delta.z)*Mathf.Rad2Deg;
             bool late=b.Hp*2<=b.MaxHp;
+            if(b.Kind==BeastKind.Leviathan && b.Storm.Pending && b.Timer<=1.16f &&
+                d<=16*16 && Route(b.Pos,approach)==approach)
+            {
+                StartStorm(b);
+                return;
+            }
             if(b.Timer>0)
             {
                 // Leave the first 0.2 s of recovery still so the impact can be read.
@@ -269,7 +284,7 @@ namespace Vysota
             bool rush=b.Kind==BeastKind.Reaper || (giant && (b.Aim-b.Pos).sqrMagnitude>.1f);
             int damage=b.Kind switch {
                 BeastKind.Mite=>12, BeastKind.Wisp=>16, BeastKind.Bell=>30,
-                BeastKind.Leviathan=>rush?35:42, _=>36
+                BeastKind.Leviathan=>rush?23:27, _=>36
             };
             foreach(var p in w.Workers)
             {
@@ -282,17 +297,21 @@ namespace Vysota
                     at=b.Pos+Mathf.Clamp01(f)*line;
                 }
                 if(!Near(p.Pos,at,b.Radius)) continue;
-                p.Hp=Mathf.Max(0,p.Hp-damage);
-                p.HurtCd=.9f;
-                if(p.Hp==0)
-                {
-                    Stand(p);
-                    p.Respawn=5f;
-                }
+                HitWorker(p,damage);
             }
             if(rush || b.Kind==BeastKind.Mite) b.Pos=OutsideHouse(b.Aim);
             b.Intent=Intent.Recover;
+            if(giant) (b.Storm??=new LeviathanStorm()).Pending=true;
             b.Timer=giant?(b.Hp*2<=b.MaxHp?1.8f:2.3f):b.Kind==BeastKind.Wisp?2.05f:rush?1.8f:1.25f;
+        }
+
+        static void HitWorker(Worker p,int damage)
+        {
+            p.Hp=Mathf.Max(0,p.Hp-damage);
+            p.HurtCd=.9f;
+            if(p.Hp!=0) return;
+            Stand(p);
+            p.Respawn=5f;
         }
     }
 }
