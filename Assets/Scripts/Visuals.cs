@@ -12,7 +12,33 @@ namespace Vysota
         readonly Material sky,print;
         readonly RawImage view;
         RenderTexture target;
-        float hurt,phase;
+        float hurt,phase,trauma,lean,previousYaw,punch;
+        readonly System.Collections.Generic.Dictionary<int,Intent> previous=new();
+        public float Motion=1;
+        public void Impulse(float force)
+        {
+            trauma=Min(1,trauma+force);
+            punch=Max(punch,force);
+        }
+        public void Impacts(WorldState world,Worker p)
+        {
+            if(world.Beasts.Count==0){previous.Clear();return;}
+            foreach(var b in world.Beasts){
+                if(previous.TryGetValue(b.Id,out var old)&&old==Intent.Windup&&b.Intent==Intent.Recover){
+                    float range=Farm.Boss(b.Kind)?19:8;
+                    float distance=(p.Pos-b.Aim).magnitude;
+                    Impulse(Clamp01(1-distance/range)*(Farm.Boss(b.Kind)?.92f:.43f));
+                }
+                previous[b.Id]=b.Intent;
+            }
+        }
+        Vector3 Shake()
+        {
+            float now=Time.time;
+            trauma=MoveTowards(trauma,0,Time.deltaTime*2.15f);
+            punch=MoveTowards(punch,0,Time.deltaTime*4.4f);
+            return Motion*trauma*trauma*new Vector3(Sin(97*now)+.72f*Sin(54*now),Cos(83*now),Sin(68*now)*1.53f);
+        }
         public Visuals(Camera cam,Transform canvas)
         {
             // Render an explicit display pass. Layer 5 is full-resolution UI.
@@ -58,6 +84,10 @@ namespace Vysota
             Resize();
             float night=Ramp(t,144,176)*Ramp(t,240,224);
             float dusk=Ramp(t,104,146)*(1-night);
+            var sunRay=new Vector3(-.235f,Lerp(.31f,.107f,dusk)+night*.082f,1).normalized;
+            Shader.SetGlobalVector("_ShaftSun",new Vector4(sunRay.x,sunRay.y,sunRay.z,night));
+            Shader.SetGlobalFloat("_DuskFactor",dusk);
+            Shader.SetGlobalVector("_MotorPos",Vector4.zero);
             sky.SetFloat("_Night",night);sky.SetFloat("_Dusk",dusk);
             sky.SetFloat("_Clock",Time.time);
             print.SetFloat("_Menu",title?1:0);
@@ -74,19 +104,44 @@ namespace Vysota
         public void Title()
         {
             camera.fieldOfView=56;
+            hurt=trauma=punch=lean=previousYaw=0;previous.Clear();
             camera.transform.SetPositionAndRotation(new Vector3(-6.7f,3.2f+Sin(Time.time*.16f)*.08f,-9.1f),
                 Quaternion.Euler(6.8f,11.5f+Sin(Time.time*.074f)*2.7f,0));
             Light(142,true);
         }
-        public void Hit()=>hurt=1;
+        public void Hit(){hurt=1;Impulse(.85f);}
         public void Eye(Worker p,float speed,float swing)
         {
-            phase+=Time.deltaTime*speed*12.8f;
+            float dt=Min(.1f,Time.deltaTime);
+            phase+=dt*speed*13.6f;
+            Vector3 shake=Shake();
+            float turn=DeltaAngle(previousYaw,p.Yaw);previousYaw=p.Yaw;
+            lean=Lerp(lean,Clamp(-turn/Max(dt,.001f)*.009f,-2.45f,2.45f),1-Exp(-dt*9));
             var tr=camera.transform;
             float down=p.Hp>0?1.64f:.64f;
-            tr.position=p.Pos+Vector3.up*(down+Sin(phase)*.034f*speed+Sin(Time.time*1.68f)*.004f);
-            tr.rotation=Quaternion.Euler(p.Pitch+Sin(swing*PI)*1.35f+hurt*2.6f,p.Yaw,Sin(phase*.5f)*.64f*speed+hurt*1.6f);
-            camera.fieldOfView=Lerp(camera.fieldOfView,68+Max(0,speed-.62f)*9f,Time.deltaTime*8);
+            float sway=Sin(phase*.5f)*speed;
+            float lift=Sin(phase)*.064f*speed+Sin(Time.time*1.68f)*.009f-.081f*punch;
+            float action=Sin(swing*PI);
+            tr.position=p.Pos+Vector3.up*down+Quaternion.Euler(0,p.Yaw,0)*
+                (new Vector3(sway*.059f,lift,action*.063f)+shake*.033f)*Motion;
+            var tilt=new Vector3(action*1.85f+hurt*2.9f+.48f*speed*Cos(phase),sway*.46f,
+                lean+sway*1.34f+hurt*2.15f+Sin(2*PI*swing)*1.28f);
+            tr.rotation=Quaternion.Euler(new Vector3(p.Pitch,p.Yaw,0)+tilt*Motion+shake*1.65f);
+            camera.fieldOfView=Lerp(camera.fieldOfView,68+(Max(0,speed-.55f)*14+2.7f*punch)*Motion,1-Exp(-dt*9));
+        }
+        public void Chase(Worker p,float speed,float bank)
+        {
+            var shake=Shake();
+            var tr=camera.transform;
+            var aim=Quaternion.Euler(p.Pitch,p.Yaw,0);
+            var boom=aim*new Vector3(1.46f,2.69f,-9.48f);
+            var dir=Quaternion.Euler(0,p.Yaw,0)*Vector3.forward;
+            Shader.SetGlobalVector("_MotorPos",new Vector4(p.Pos.x,p.Pos.y,p.Pos.z,1));
+            Shader.SetGlobalVector("_MotorFacing",dir);
+            float idle=Sin(Time.time*2.85f)*.087f;
+            tr.position=p.Pos+boom+Vector3.up*(1.02f+Motion*idle)+shake*.064f;
+            tr.rotation=Quaternion.Euler(new Vector3(p.Pitch+4,p.Yaw,bank*.29f*Motion)+shake*1.4f);
+            camera.fieldOfView=Lerp(camera.fieldOfView,62+(speed*.49f+3*punch)*Motion,1-Exp(-Time.deltaTime*6));
         }
         public void Dispose()
         {

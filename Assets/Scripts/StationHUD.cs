@@ -1,61 +1,71 @@
 using UnityEngine;
 using UnityEngine.UI;
 using LitMotion;
-using Vysota.Net;
 
 namespace Vysota
 {
     public sealed partial class StationUI
     {
-        Text health,water,day,order,goal,command,count,money,legend,bossName,stores,location,death,stats;
-        Image life,jar,bossHealth;
-        readonly Text[] items=new Text[5];
+        Text health,water,day,command,bossName,location,death,flightKeys,flightMeter,focus,selection,capacity,overage,balance,order,goal,packCost,sale;
+        Image life,jar,bossHealth,pull,tension,used;
+        readonly Text[] items=new Text[5],tags=new Text[8],resources=new Text[8],counters=new Text[3];
         readonly Image[] slots=new Image[5];
-        readonly Text[] tags=new Text[8];
-        RectTransform strip,objective,prompt,bossPanel,wipe;
+        readonly Button[] recipes=new Button[5];
+        Button improve,trade;
+        RectTransform strip,prompt,bossPanel,wipe,vitals,manifest,flying,meters;
+        float showName;
         readonly Color[] crops={C(0xf3bd51),C(0xff7854),C(0x95dbd9),C(0x86c3e8),C(0xf9e8b1)};
-        readonly string[] names={"РОЖЬ","СВЁКЛА","ЛУННИК","ПОЛИВАЛКА","МАЯК"};
+        readonly Tool[] tools={Tool.Bread,Tool.Sickle,Tool.Fertilizer,Tool.Sprinkler,Tool.Beacon};
 
         public void Hud()
         {
             Remove(ref home);Remove(ref hud);Remove(ref toast);
             hud=Fill(Canvas,"Смена");
-            var vitals=Box(hud,24,22,228,92,Soot).rectTransform;
-            Box(vitals,0,0,5,92,Rust);
-            day=Label(vitals,"",19,6,203,27,16,Paper,true);
-            life=Box(vitals,20,42,115,8,Rust);
-            jar=Box(vitals,20,65,115,8,Sky);
-            health=Label(vitals,"",145,33,80,26,14,Paper);
-            water=Label(vitals,"",145,56,80,26,14,Sky);
-            objective=Box(hud,-24,22,448,94,Soot,TR).rectTransform;
-            Box(objective,443,0,5,94,Amber);
-            count=Label(objective,"",18,7,414,24,14,Amber,true);
-            money=Label(objective,"",269,7,153,24,14,Amber,true,TextAnchor.MiddleRight);
-            order=Label(objective,"",18,32,414,24,16,Paper,true);
-            goal=Label(objective,"",18,58,421,26,14,Muted);
-            goal.resizeTextMaxSize=14;goal.resizeTextMinSize=11;goal.resizeTextForBestFit=true;
-            goal.horizontalOverflow=HorizontalWrapMode.Wrap;
-            bossPanel=Box(hud,0,23,330,65,Soot,TC).rectTransform;
-            bossName=Label(bossPanel,"",0,6,325,31,19,Paper,true,TextAnchor.MiddleCenter,TC);
-            Box(bossPanel,18,43,294,8,Ink);
-            bossHealth=Box(bossPanel,18,43,294,8,Rust);
+            day=Shadow(Label(hud,"",23,14,260,23,15,Paper,true));
+            vitals=Rect(hud,"Здоровье и вода",17,39,163,54);
+            Icon(vitals,13,0,0,24);Icon(vitals,14,0,22,24);
+            Box(vitals,27,8,88,9,Ink);Box(vitals,27,30,88,9,Ink);
+            life=Box(vitals,29,10,84,5,C(0xff6540));
+            jar=Box(vitals,29,32,84,5,Sky);
+            health=Shadow(Label(vitals,"",121,0,45,22,14,Paper,true));
+            water=Shadow(Label(vitals,"",121,22,45,22,14,Paper,true));
+            manifest=Rect(hud,"Заказ", -19,15,252,36,TR);
+            Icon(manifest,16,0,2,29);
+            for(int i=0;i<3;i++){
+                Icon(manifest,i,34+i*72,3,27);
+                counters[i]=Shadow(Label(manifest,"",62+i*72,3,44,27,15,Paper,true));
+            }
+            bossPanel=Rect(hud,"Цель",0,17,290,48,TC);
+            bossName=Shadow(Label(bossPanel,"",0,0,290,24,18,Paper,true,TextAnchor.MiddleCenter));
+            Box(bossPanel,0,30,290,10,Ink);
+            bossHealth=Box(bossPanel,2,32,286,6,Rust);
             bossPanel.gameObject.SetActive(false);
             Box(hud,0,0,7,7,Ink,Mid);Box(hud,0,0,4,4,Paper,Mid);
-            strip=Rect(hud,"Инструменты",0,-23,596,55,BC);
+            strip=Rect(hud,"Пояс",0,-19,286,52,BC);
             for(int i=0;i<5;i++){
-                var t=slots[i]=Box(strip,i*120,0,116,55,Soot);
-                Box(t.transform,0,51,116,4,crops[i]);
-                Label(t.transform,(i+1).ToString("00"),9,3,31,21,12,crops[i]);
-                items[i]=Label(t.transform,names[i],10,22,108,24,15,Paper,true);
+                var t=slots[i]=Box(strip,58*i,0,52,52,Soot);
+                Bevel(t.transform,52,52);
+                Box(t.transform,1,47,50,3,crops[i]);
+                Icon(t.transform,i,7,3,38);
+                Shadow(Label(t.transform,(i+1).ToString(),4,2,15,14,11,Paper,true));
+                items[i]=Shadow(Label(t.transform,"",12,28,36,19,14,Paper,true,TextAnchor.MiddleRight));
             }
-            legend=Label(hud,"",0,-84,730,23,15,Paper,false,TextAnchor.MiddleCenter,BC);
-            Shadow(legend);
-            Shadow(Label(hud,"TAB   Мастерская\nESC   Меню",24,-23,245,53,15,Paper,false,TextAnchor.LowerLeft,BL));
-            Shadow(Label(hud,"ЛКМ   Серп\nE   Действие",-24,-23,250,53,15,Paper,false,TextAnchor.LowerRight,BR));
-            prompt=Box(hud,0,65,410,37,Soot,Mid).rectTransform;
-            command=Center(prompt,"",17,Paper,true);
-            location=Label(hud,"",0,0,1,1,14,Amber,true,TextAnchor.MiddleCenter,Mid);
-            Shadow(location);
+            selection=Shadow(Label(strip,"",0,-35,480,25,15,Paper,true,TextAnchor.MiddleCenter,TC));
+            Icon(strip,8,-57,9,32);
+            Shadow(Label(strip,"TAB",-65,37,48,15,11,Paper,true,TextAnchor.MiddleCenter));
+            overage=Shadow(Label(strip,"",-170,14,110,22,14,Amber,true,TextAnchor.MiddleRight));
+            flying=Rect(hud,"Полёт",0,-18,850,100,BC);
+            flightKeys=Shadow(Label(flying,"",0,70,850,25,15,Paper,true,TextAnchor.MiddleCenter));
+            flightMeter=Shadow(Label(hud,"",23,39,325,26,15,Sky,true));
+            meters=Box(flying,562,8,280,44,Soot).rectTransform;
+            Bevel(meters,280,44);
+            Box(meters,12,9,256,11,Ink);Box(meters,12,26,256,9,Ink);
+            pull=Box(meters,12,9,1,11,Sky);tension=Box(meters,12,26,1,9,Amber);
+            Box(meters,199,23,2,15,Paper);
+            focus=Shadow(Label(hud,"",0,0,1,1,23,Sky,true,TextAnchor.MiddleCenter,Mid));
+            prompt=Rect(hud,"Действие",0,59,370,29,Mid);
+            command=Shadow(Center(prompt,"",16,Paper,true));
+            location=Shadow(Label(hud,"",0,0,1,1,15,Amber,true,TextAnchor.MiddleCenter,Mid));
             for(int i=0;i<tags.Length;i++)
                 tags[i]=Shadow(Label(hud,"",0,0,1,1,14,Sky,true,TextAnchor.MiddleCenter,Mid));
             wipe=Fill(hud,"Обморок");
@@ -67,51 +77,65 @@ namespace Vysota
         static Text Shadow(Text label)
         {
             var shadow=label.gameObject.AddComponent<Shadow>();
-            shadow.effectDistance=new Vector2(1,-2);shadow.effectColor=C(0x0d1113,.94f);return label;
+            shadow.effectDistance=new Vector2(1,-2);shadow.effectColor=C(0x0d1113,.98f);return label;
         }
         public void Pulse(int index)
         {
-            if(!slots[index])return;
+            if(index<0||index>=slots.Length||!slots[index])return;
+            showName=Time.unscaledTime+1.52f;
             var t=slots[index].rectTransform;
             LMotion.Create(1.12f,1f,.19f).WithEase(Ease.OutCubic).Bind(f=>{if(t)t.localScale=Vector3.one*f;});
         }
+        static void Active(Component c,bool show){if(c.gameObject.activeSelf!=show)c.gameObject.SetActive(show);}
         public void Refresh(WorldState w,Worker p,string hint)
         {
             string time=w.Phase==Phase.Day?"ДЕНЬ":w.Phase==Phase.Sunset?"ЗАКАТ":"НОЧЬ";
-            day.text=$"{time}  {w.Day:00}     {Mathf.FloorToInt(w.Time/60):00}:{Mathf.FloorToInt(w.Time%60):00}";
-            health.text="ОЗ  "+p.Hp;
-            water.text="ВОДА "+p.Water;
-            life.rectTransform.sizeDelta=new Vector2(p.Hp*1.15f,8);
-            jar.rectTransform.sizeDelta=new Vector2(p.Water*115f/Farm.WaterCapacity,8);
-            goal.text=Farm.Goal(w);order.text=Farm.Order(w);
-            count.text=$"СОСТАВ  № {w.Orders+1:000}";money.text=$"{w.Money} РУБ.";
-            command.text=hint;
-            prompt.gameObject.SetActive(!string.IsNullOrEmpty(hint));
-            prompt.sizeDelta=new Vector2(Mathf.Clamp(command.preferredWidth+48,170,810),37);
-            int n=(int)game.Selected;
-            for(int i=0;i<5;i++){
-                items[i].text=names[i]+(i<3?"   "+w.Seeds[i]:"");
-                slots[i].color=n==i?C(0x94462b):Soot;
+            day.text=$"{time}  {w.Day:00}   {Mathf.FloorToInt(w.Time/60):00}:{Mathf.FloorToInt(w.Time%60):00}";
+            bool foot=!p.Flying;
+            Active(vitals,foot);Active(manifest,foot);Active(strip,foot);Active(flying,!foot);Active(flightMeter,!foot);
+            if(foot){
+                health.text=p.Hp.ToString();water.text=p.Water.ToString();
+                life.rectTransform.sizeDelta=new Vector2(p.Hp*.84f,5);
+                jar.rectTransform.sizeDelta=new Vector2(p.Water*84f/Farm.WaterCapacity,5);
+                int n=(int)game.Selected;
+                for(int i=0;i<5;i++){
+                    if(i<3){
+                        int need=Farm.Required(w,(Tool)i);
+                        counters[i].text=need>0?w.Harvest[i]+"/"+need:"–";
+                        counters[i].color=need>0&&w.Harvest[i]>=need?Sky:Paper;
+                        items[i].text=w.Seeds[i].ToString();
+                    }
+                    slots[i].color=n==i?C(0xaa5429):Soot;
+                    slots[i].rectTransform.anchoredPosition=new Vector2(i*58,n==i?7:0);
+                }
+                selection.text=Time.unscaledTime<showName?Farm.Name(game.Selected)+(n>=3?"   "+Farm.Cost(game.Selected):""):"";
+                overage.text=Farm.PackUsed(w)>=Farm.PackCapacity(w)?"Полон":"";
+            }else{
+                flightMeter.text=$"{p.Pos.y:0} м   {game.AirSpeed*3.6f:0} км/ч";
+                flightKeys.text=p.Hook!=0?"ПКМ   Смотать леску":game.ShowFlightKeys?
+                    "WASD   Полёт     Shift   Газ     Пробел / Ctrl   Высота     F   Домой":"F   Вернуться на ферму";
+                Active(meters,p.Hook!=0&&p.Bite<=0);
+                pull.rectTransform.sizeDelta=new Vector2(256*p.Pull,11);
+                tension.rectTransform.sizeDelta=new Vector2(256*p.Tension,9);
+                tension.color=p.Tension>.73f?C(0xff4b27):Amber;
             }
-            legend.text=n<3?"Семена   /   "+Farm.Name(game.Selected):Farm.Name(game.Selected)+"   /   "+Farm.Cost(game.Selected);
-            if(page==Page.Recipes&&stores){
-                stores.text=$"Рожь {w.Harvest[0]}    Свёкла {w.Harvest[1]}    Лунник {w.Harvest[2]}    Дерево {w.Wood}    Железо {w.Iron}    {w.Money} руб.";
-                stats.text=$"Подкормка {w.Fertilizer}    Урон {Farm.Power(w)}    Рейсов {w.Orders}    Великанов {w.Bosses}";
-            }
+            command.text=hint;command.color=p.Tension>.73f?C(0xff7343):Paper;
+            Active(prompt,!string.IsNullOrEmpty(hint));
+            if(page==Page.Recipes&&capacity)UpdateBag(w,p);
             var boss=w.Beasts.Find(b=>Farm.Boss(b.Kind));
-            bossPanel.gameObject.SetActive(boss!=null);
+            Active(bossPanel,boss!=null&&foot);
             if(boss!=null){
                 bossName.text=Farm.Name(boss.Kind).ToUpperInvariant()+"   "+boss.Hp;
-                bossHealth.rectTransform.sizeDelta=new Vector2(294f*boss.Hp/boss.MaxHp,8);
+                bossHealth.rectTransform.sizeDelta=new Vector2(286f*boss.Hp/boss.MaxHp,6);
             }
-            wipe.gameObject.SetActive(p.Hp<=0);
+            Active(wipe,p.Hp<=0);
             if(p.Hp<=0)death.text="ВОЗВРАЩЕНИЕ НА ПОЛЕ     "+Mathf.CeilToInt(p.Respawn);
         }
         void Pin(Text tag,Vector3 world,string text)
         {
             Vector3 uv=game.View.WorldToViewportPoint(world);
-            bool show=uv.z>1.9f&&uv.x>.075f&&uv.x<.925f&&uv.y>.2f&&uv.y<.818f;
-            if(tag.gameObject.activeSelf!=show)tag.gameObject.SetActive(show);
+            bool show=uv.z>1.9f&&uv.x>.075f&&uv.x<.925f&&uv.y>.16f&&uv.y<.86f;
+            Active(tag,show);
             if(!show)return;
             tag.text=text;
             tag.rectTransform.anchoredPosition=Vector2.Scale(new Vector2(uv.x-.5f,uv.y-.5f),Canvas.rect.size);
@@ -119,20 +143,24 @@ namespace Vysota
         public void Animate(WorldState w,Worker p)
         {
             if(!hud)return;
-            bool depot=Farm.Ready(w)&&w.Orders==w.Bosses;
-            if(depot||p.Water==0)
-                Pin(location,(depot?Farm.Depot:Farm.Well)+Vector3.up*(depot?2.35f:2.93f),depot?"ПОЧТА   /   СДАТЬ ЗАКАЗ":"КОЛОДЕЦ");
-            else if(location.gameObject.activeSelf)location.gameObject.SetActive(false);
+            bool depot=Farm.Ready(w)&&w.Bosses>=Mathf.Min(2,w.Orders)&&w.Dispatch<=0;
+            if(!p.Flying&&(depot||p.Water==0))
+                Pin(location,(depot?Farm.Depot:Farm.Well)+Vector3.up*(depot?2.35f:2.93f),depot?"ПОЧТА":"КОЛОДЕЦ");
+            else if(!p.Flying&&w.Phase!=Phase.Day&&Vector3.Distance(p.Pos,Farm.AirPad)>4.35f)
+                Pin(location,Farm.AirPad+Vector3.up*2.5f,"ЖИГУЛИ");
+            else Active(location,false);
+            if(p.Flying&&p.Hook==0&&game.FocusFish>0)Pin(focus,Farm.FishAt(w,game.FocusFish),"[     ]");
+            else Active(focus,false);
             int n=0;
             foreach(var other in w.Workers)
                 if(other.Id!=p.Id&&other.Hp>0&&n<tags.Length)
-                    Pin(tags[n++],other.Pos+Vector3.up*1.96f,other.Name);
-            for(;n<tags.Length;n++)if(tags[n].gameObject.activeSelf)tags[n].gameObject.SetActive(false);
+                    Pin(tags[n++],other.Pos+Vector3.up*(other.Flying?2.52f:1.96f),other.Name);
+            for(;n<tags.Length;n++)Active(tags[n],false);
         }
         public void SetVisible(bool show)
         {
-            if(hud)hud.gameObject.SetActive(show);
-            if(!show&&toast)toast.gameObject.SetActive(false);
+            if(hud)Active(hud,show&&page==Page.None);
+            if(!show&&toast)Active(toast,false);
         }
         public void ToggleCraft()
         {
@@ -141,21 +169,66 @@ namespace Vysota
         }
         void Recipes()
         {
-            var tr=Sheet(Page.Recipes,"МАСТЕРСКАЯ",610,840);
-            stores=Label(tr,"",34,92,772,29,17,Paper,true);
-            stats=Label(tr,"",34,122,772,25,16,Sky);
-            Box(tr,34,162,772,1,C(0x607067));
-            string[] desc={"Съесть и вернуть 45 ОЗ","Улучшить все серпы, +9 урона","Ускорить четыре посева","Поливает грядки в радиусе 4,6 м","Отпугивает тварей в радиусе 6 м"};
-            for(int i=0;i<5;i++){
-                int y=181+66*i; Tool t=(Tool)(i<3?i+5:i);
-                Label(tr,Farm.Name(t),34,y,205,29,19,Paper,true);
-                Label(tr,Farm.Cost(t),34,y+28,315,25,15,Amber);
-                Label(tr,desc[i],307,y,348,52,15,Muted);
-                ButtonAt(tr,i<3?"СОЗДАТЬ":"ВЫБРАТЬ",656,y,148,49,()=>{
-                    if(t>=Tool.Bread)game.Craft(t);else{game.Select(t);game.Resume();}
-                },i<3,15);
+            var tr=Sheet(Page.Recipes,"РЮКЗАК",572,952);
+            capacity=Label(tr,"",208,24,150,40,20,Sky,true);
+            Box(tr,318,40,184,10,Ink);used=Box(tr,318,40,1,10,Sky);
+            Icon(tr,15,657,27,32);balance=Label(tr,"",702,24,161,40,19,Amber,true);
+            int[] ids={0,1,2,9,10,11,12,7};
+            string[] names={"Рожь","Свёкла","Лунник","Дерево","Железо","Искра","Китолёт","Подкормка"};
+            for(int i=0;i<8;i++){
+                int x=34+i%4*106,y=104+i/4*90;
+                var pocket=Box(tr,x,y,98,81,C(0x28393a)).rectTransform;
+                Box(pocket,2,3,94,9,C(0x101e24,.25f));
+                Box(pocket,2,52,94,27,C(0x132629,.54f));
+                Bevel(pocket,98,81);Icon(pocket,ids[i],6,4,48);
+                resources[i]=Label(pocket,"",41,10,47,36,19,Paper,true,TextAnchor.MiddleRight);
+                Label(pocket,names[i],2,51,94,22,14,Muted,false,TextAnchor.MiddleCenter);
             }
-            Label(tr,"Выберите постройку и нажмите E над землёй.  R возвращает материалы.",34,530,780,37,16,Muted);
+            Icon(tr,8,32,300,48);packCost=Label(tr,"",90,294,356,53,16,Amber);
+            improve=ButtonAt(tr,"",34,355,416,46,()=>game.Craft(Tool.Pack),true,16).GetComponent<Button>();
+            trade=ButtonAt(tr,"",34,412,416,47,game.Sell,false,16).GetComponent<Button>();
+            sale=trade.GetComponentInChildren<Text>();
+            Box(tr,478,103,1,361,C(0x53665e));
+            string[] desc={"+45 ОЗ","+9 урона","4 посева","Радиус 4,6 м","Радиус 6 м"};
+            for(int i=0;i<5;i++){
+                int y=103+73*i;Tool t=tools[i];
+                Icon(tr,(int)t,493,y+5,44);
+                Label(tr,Farm.Name(t),547,y,157,28,17,Paper,true);
+                Label(tr,desc[i],690,y,111,28,14,Sky);
+                Label(tr,Farm.Cost(t),547,y+27,272,26,14,Amber);
+                recipes[i]=ButtonAt(tr,i<3?"СОЗДАТЬ":"ВЫБРАТЬ",813,y+5,105,43,()=>{
+                    if(t>=Tool.Bread)game.Craft(t);else{game.Select(t);game.Resume();}
+                },i<3,13).GetComponent<Button>();
+            }
+            Box(tr,34,480,884,1,C(0x607067));
+            order=Label(tr,"",34,492,890,30,17,Paper,true);
+            goal=Label(tr,"",34,523,890,26,16,Muted);
+            UpdateBag(game.Play.World,game.Play.Me);
+        }
+        static void EnableRecipe(Button button,bool enable)
+        {
+            button.interactable=enable;
+            button.GetComponentInChildren<Text>().color=enable?Paper:C(0xbac1ae);
+        }
+        void UpdateBag(WorldState w,Worker p)
+        {
+            int space=Farm.PackCapacity(w),load=Farm.PackUsed(w);
+            capacity.text=load+" / "+space;
+            used.rectTransform.sizeDelta=new Vector2(184f*Mathf.Clamp01((float)load/space),10);
+            used.color=load>=space?Rust:Sky;
+            balance.text=w.Money+" руб.";
+            for(int i=0;i<8;i++)resources[i].text=(i switch{
+                <3=>w.Harvest[i],3=>w.Wood,4=>w.Iron,5=>w.SmallFish,6=>w.BigFish,_=>w.Fertilizer
+            }).ToString();
+            packCost.text=Farm.PackCost(w);
+            improve.GetComponentInChildren<Text>().text=w.PackLevel>=Farm.MaxPack?"МАКСИМАЛЬНЫЙ ОБЪЁМ":
+                "СШИТЬ РЮКЗАК НА "+(w.PackLevel==0?48:72)+" МЕСТ";
+            EnableRecipe(improve,Farm.Preview(w,p.Id,new FarmCommand{Action=Verb.Craft,Tool=Tool.Pack}));
+            sale.text="ПРОДАТЬ ИЗЛИШКИ    +"+Farm.PackSale(w)+" руб.";
+            EnableRecipe(trade,Farm.Preview(w,p.Id,new FarmCommand{Action=Verb.Sell}));
+            for(int i=0;i<5;i++)EnableRecipe(recipes[i],!p.Flying&&(i>=3||Farm.Preview(w,p.Id,new FarmCommand{Action=Verb.Craft,Tool=tools[i]})));
+            order.text=$"Рейс {w.Orders+1:00}    {Farm.Order(w)}";
+            goal.text=p.Flying?"Вернитесь на ферму по F для крафта и продажи":Farm.Goal(w);
         }
     }
 }

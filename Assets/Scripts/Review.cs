@@ -39,7 +39,7 @@ namespace Vysota
             InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
             InputSystem.AddDevice<Keyboard>().MakeCurrent();
             InputSystem.AddDevice<Mouse>().MakeCurrent();
-            output=Path.Combine(Application.dataPath,"../../Frames");
+            output=Path.Combine(Application.dataPath,"../../Frames02");
             Directory.CreateDirectory(output);
             var args=Environment.GetCommandLineArgs();
             if(Array.IndexOf(args,"-tcpTestHost")>=0) StartCoroutine(SocketTest(true));
@@ -83,6 +83,13 @@ namespace Vysota
                 session.Do(new FarmCommand{Target=3});
                 session.Do(new FarmCommand{Tool=Tool.Sprinkler,Point=new Vector3(1.5f,0,-1.5f)});
                 session.Me.Pitch=4;session.Me.Yaw=14;
+                session.World.Time=Farm.NightAt+2;
+                session.World.Phase=Phase.Night;
+                session.World.Wave=1;
+                session.World.PackLevel=1;
+                session.Me.Pos=Farm.AirPad;
+                session.Do(new FarmCommand{Action=Verb.Flight});
+                session.Me.Pos=new Vector3(-6,14,1);
                 Debug.Log("QA host ready");
             }
             float limit=Time.realtimeSinceStartup+14;
@@ -90,23 +97,127 @@ namespace Vysota
             if(session?.Me==null||session.World.Workers.Count!=2){Debug.LogError("QA connection timeout");Application.Quit(2);yield break;}
             if(!host){
                 var w=session.World;
-                bool late=w.Sites[2].Watered&&w.Sites.Exists(x=>x.Kind==SiteKind.Sprinkler);
+                bool late=w.Workers[0].Flying&&w.PackLevel==1&&w.Sites[2].Watered&&w.Sites.Exists(x=>x.Kind==SiteKind.Sprinkler);
                 Debug.Log("QA client late join, sprinkler & wet plot = "+late+" seed="+w.Seed);
                 session.Me.Pos=new Vector3(2,0,.74f);session.Me.Yaw=210;session.Me.Pitch=4;
                 Teleport(session.Me);
                 session.Do(new FarmCommand{Point=new Vector3(3,0,1.5f),Tool=Tool.Beet});
-                yield return Snap("16-client");
-            }else yield return Snap("15-host");
-            yield return new WaitForSecondsRealtime(host?1.2f:.65f);
+                if(!late){Debug.LogError("late flight");Application.Quit(4);yield break;}
+                yield return new WaitForSecondsRealtime(.26f);
+                session.Me.Pos=Farm.AirPad+Vector3.right*2.55f;
+                Teleport(session.Me);session.Do(new FarmCommand{Action=Verb.Flight});
+                float waitUntil=Time.realtimeSinceStartup+6;
+                while((!session.Me.Flying||Farm.Rising(session.Me))&&Time.realtimeSinceStartup<waitUntil)yield return null;
+                session.Me.Pos=new Vector3(0,16,-8);session.Me.Pitch=6;session.Me.Yaw=-22;
+                session.Do(new FarmCommand{Action=Verb.Cast,Target=4});
+                InputSystem.QueueStateEvent(Mouse.current,new MouseState().WithButton(MouseButton.Left));
+                yield return Snap("16-client",.55f);
+            }else{
+                session.Me.Yaw=140;
+                yield return Snap("15-host",3.15f);
+            }
+            float deadline=Time.realtimeSinceStartup+11;
+            while(session?.World!=null&&session.World.SmallFish<1&&Time.realtimeSinceStartup<deadline)yield return null;
+            if(!host&&session?.World!=null){
+                InputSystem.QueueStateEvent(Mouse.current,new MouseState());
+                session.Do(new FarmCommand{Action=Verb.Flight});
+            }
+            yield return new WaitForSecondsRealtime(host?.77f:.42f);
             var farm=session?.World;
-            bool success=farm!=null&&farm.Sites.Exists(x=>x.Kind==SiteKind.Plot&&x.Pos==new Vector3(3,0,1.5f)&&x.Crop==Tool.Beet)&&farm.Seeds[1]==3;
+            Debug.Log("QA fish="+farm?.SmallFish+" pack="+farm?.PackLevel+" dock="+(host||session?.Me?.Flying==false));
+            bool success=farm!=null&&farm.SmallFish==1&&farm.PackLevel==1&&(host||!session.Me.Flying)&&farm.Sites.Exists(x=>x.Kind==SiteKind.Plot&&x.Pos==new Vector3(3,0,1.5f)&&x.Crop==Tool.Beet)&&farm.Seeds[1]==3;
             Debug.Log("QA "+(host?"host":"guest")+" shared plot = "+success+" seed="+farm?.Seed+" sent="+session?.Sent+" delta="+session?.DeltaCount);
             End(false);Application.Quit(success?0:3);
+        }
+        IEnumerator FlightReview()
+        {
+            var p=session.Me;
+            var w=session.World;
+            w.Time=170;w.Phase=Phase.Night;w.Wave=1;
+            p.Pos=new Vector3(-1.75f,0,-7.2f);p.Pitch=9;p.Yaw=-59;Teleport(p);
+            yield return Snap("21-motor",.57f);
+            void KeyPress(params Key[] keys)=>InputSystem.QueueStateEvent(Keyboard.current,new KeyboardState(keys));
+            KeyPress(Key.F);yield return null;yield return null;KeyPress();
+            float stop=Time.realtimeSinceStartup+5;
+            while((!p.Flying||Farm.Rising(p))&&Time.realtimeSinceStartup<stop)yield return null;
+            Debug.Log("QA flight input "+p.Flying+" height "+p.Pos.y);
+            if(!p.Flying){Debug.LogError("No takeoff");yield break;}
+            KeyPress(Key.W,Key.Space);
+            yield return Snap("22-night",.75f);
+            KeyPress();yield return new WaitForSecondsRealtime(.7f);
+            p.Pos=new Vector3(0,17,0);p.Pitch=4;
+            w.Time=172f;
+            p.Yaw=35;
+            yield return Snap("23-school",.35f);
+            art.HideHands=true;
+            yield return Snap("31-sky",.18f);
+            art.HideHands=false;
+            Vector3 delta=Farm.FishAt(w,1,.12f)-p.Pos;
+            p.Yaw=Mathf.Atan2(delta.x,delta.z)*Mathf.Rad2Deg;
+            p.Pitch=1;
+            yield return null;yield return null;
+            Debug.Log("QA aim fish "+FocusFish);
+            void Wind(bool hold)=>InputSystem.QueueStateEvent(Mouse.current,hold?new MouseState().WithButton(MouseButton.Left):new MouseState());
+            Wind(true);yield return null;yield return null;Wind(false);
+            Debug.Log("QA hooked "+p.Hook);
+            yield return Snap("24-line",.43f);
+            int fish=p.Hook;
+            if(fish==0){Debug.LogError("No fish in reticle");}
+            else{
+                while(p.Bite>0)yield return null;
+                Wind(true);yield return Snap("25-bite",.97f);
+                float limit=Time.realtimeSinceStartup+11;
+                bool pull=true;
+                while(p.Hook!=0&&Time.realtimeSinceStartup<limit){
+                    if(p.Tension>.76f&&pull){Wind(false);pull=false;}
+                    if(p.Tension<.14f&&!pull){Wind(true);pull=true;}
+                    yield return null;
+                }
+                Wind(false);
+                Debug.Log("QA catch "+p.Landed+" small="+w.SmallFish+" big="+w.BigFish);
+                if(p.Landed!=1)Debug.LogError("Fish escaped");
+            }
+            yield return Snap("26-caught",.31f);
+            KeyPress(Key.F);yield return null;yield return null;KeyPress();
+            yield return new WaitForSecondsRealtime(.38f);
+            Debug.Log("QA docked "+!p.Flying);
+            w.Wood=6;w.Iron=4;w.Money=14;
+            ui.ToggleCraft();yield return Snap("27-gear");
+            foreach(var btn in ui.Canvas.GetComponentsInChildren<UnityEngine.UI.Button>()){
+                var label=btn.GetComponentInChildren<UnityEngine.UI.Text>();
+                if(label&&label.text.StartsWith("СШИТЬ")&&btn.interactable){btn.onClick.Invoke();break;}
+            }
+            yield return Snap("28-pack");
+            Debug.Log("QA backpack "+w.PackLevel);
+            ui.ToggleCraft();
+            p.Pos=new Vector3(0,0,11.65f);p.Yaw=-31;p.Pitch=0;Teleport(p);
+            yield return Snap("29-beams");
+            w.Beasts.Add(new Beast{Id=++w.NextId,Kind=BeastKind.Wisp,Pos=new Vector3(-2,0,15.5f),Hp=31,MaxHp=31});
+            w.Beasts.Add(new Beast{Id=++w.NextId,Kind=BeastKind.Mite,Pos=new Vector3(.5f,0,14f),Hp=24,MaxHp=24});
+            p.Yaw=-6;p.Pitch=11;
+            yield return Snap("30-raid",.65f);
+            w.Beasts.Clear();
         }
         IEnumerator Review()
         {
             yield return new WaitForSecondsRealtime(.7f);
             yield return Snap("01-menu");
+            string sample=Environment.GetEnvironmentVariable("VYSOTA_LEGACY_TEST");
+            if(!string.IsNullOrEmpty(sample)){
+                var original=File.ReadAllBytes(sample);
+                var legacy=FarmSave.Load(sample);
+                Farm.Tick(legacy,.02f);
+                string path=Path.Combine(Application.temporaryCachePath,Guid.NewGuid()+".test");
+                try{
+                    File.WriteAllBytes(path,original);
+                    FarmSave.Save(legacy,path);FarmSave.Save(legacy,path);
+                    bool saved=System.Linq.Enumerable.SequenceEqual(original,File.ReadAllBytes(path+".v01"))
+                        &&System.Linq.Enumerable.SequenceEqual(Wire.Encode(legacy),Wire.Encode(FarmSave.Load(path)));
+                    Debug.Log("QA old save, migration, backup = "+saved);
+                }finally{
+                    File.Delete(path);File.Delete(path+".v01");File.Delete(path+".bak");
+                }
+            }
             Begin(Mode.Solo,true,false);
             yield return Snap("02-start");
             var p=session.Me;
@@ -124,6 +235,9 @@ namespace Vysota
             yield return Snap("03-water");
             Debug.Log("QA movement = "+p.Pos+" watered "+w.Sites[2].Watered);
             ui.ToggleCraft();yield return Snap("04-craft");ui.ToggleCraft();
+            yield return FlightReview();
+            w.Time=15;w.Wave=0;w.Phase=Phase.Day;
+            p.Pos=new Vector3(0,0,-4);Teleport(p);
             p.Pitch=3;p.Yaw=5;
             yield return new WaitForSecondsRealtime(1.9f);
             w.Wave=1;w.Time=142;w.Phase=Phase.Sunset;

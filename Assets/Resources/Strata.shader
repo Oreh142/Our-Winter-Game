@@ -13,6 +13,7 @@ Shader "Vysota/Strata"
             #pragma target 3.5
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
+            #include "VysotaFog.hlsl"
             float _Night, _Dusk, _Clock;
             struct V {float4 pos:SV_POSITION;float3 dir:TEXCOORD0;};
             V Vert(float3 v:POSITION){
@@ -41,7 +42,7 @@ Shader "Vysota/Strata"
                 float3 ray=normalize(i.dir);
                 float h=ray.y;
                 float dusk=_Dusk,night=_Night;
-                float3 sun=normalize(float3(-.235,lerp(.31,.107,dusk),1));
+                float3 sun=_ShaftSun.xyz;
                 float dist=length(sun-ray);
                 float3 horizon=lerp(lerp(float3(.98,.85,.64),float3(1,.56,.33),dusk),float3(.32,.39,.48),night);
                 float3 top=lerp(lerp(float3(.195,.433,.538),float3(.274,.318,.43),dusk),float3(.035,.071,.139),night);
@@ -74,7 +75,8 @@ Shader "Vysota/Strata"
                     col=lerp(col,lerp(under,under*float3(.16,.20,.36),night),fade);
                     col+=glow*float3(.4,.20,.076)*(1-night);
                 }
-                return half4(SRGBToLinear(saturate(col)),1);
+                float3 sky=SRGBToLinear(saturate(col));
+                return half4(sky+ScatterAir(ray,65.,i.pos.xy),1);
             }
             ENDHLSL
         }

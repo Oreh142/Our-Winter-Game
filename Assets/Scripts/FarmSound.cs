@@ -20,7 +20,8 @@ namespace Vysota
             "Build","Craft","Swing","Impact","Depart","Warning","Clear","Intruder","Hurt"};
 
         GameObject group;
-        AudioSource song,day,night,pulse;
+        AudioSource song,day,night,pulse,engine;
+        AudioClip motor;
         float music=.65f, sound=.8f, nightMix, bossMix, stride, fade, swingWait, burstWait;
         int seed, orders, kills, bosses, hp, step, highWater, previousDay, voice;
         bool playing, warned;
@@ -36,6 +37,19 @@ namespace Vysota
             for(int i=0;i<voices.Length;i++) voices[i]=Bus("Канал "+i);
             // Signals and Pressure share a tempo and a common downbeat. Their lengths
             // divide evenly, so intensity can change at any time without restarting the music.
+            engine=Bus("Карбюратор");
+            const int rate=24000;
+            float[] motorPcm=new float[rate*2];
+            var random=new System.Random(1948);
+            for(int i=0;i<motorPcm.Length;i++){
+                float t=i/(float)rate, cycle=t*2*Mathf.PI;
+                float beat=.62f+.26f*Mathf.Sin(26*cycle)+.12f*Mathf.Cos(cycle*4.5f);
+                float tone=Mathf.Sin(49*cycle+.44f*Mathf.Sin(2*cycle))+.38f*Mathf.Sin(98*cycle)+.19f*Mathf.Sin(147*cycle);
+                float rust=(float)(random.NextDouble()-.5)*(.1f+.35f*Mathf.Pow(Mathf.Abs(Mathf.Sin(14*cycle)),16));
+                motorPcm[i]=.51f*beat*tone+rust;
+            }
+            motor=AudioClip.Create("Роторы",motorPcm.Length,1,rate,false);
+            motor.SetData(motorPcm,0);engine.clip=motor;engine.loop=true;engine.Play();
             song=Loop("Signals");
             day=Loop("FieldAir");
             night=Loop("NightAir");
@@ -113,6 +127,14 @@ namespace Vysota
             source.Play();
         }
 
+        public void Motor(bool active,float speed,bool winding)
+        {
+            engine.volume=Mathf.MoveTowards(engine.volume,active?sound*(.136f+.004f*speed):0,Time.deltaTime*.44f);
+            engine.pitch=Mathf.Lerp(engine.pitch,.83f+speed*.036f+(winding?.14f:0),Time.deltaTime*6);
+        }
+        public void Bite(){Play("Click",.41f,1.58f);Play("Gather",.47f,1.32f);}
+        public void Catch(){Play("Refill",.43f,1.32f);Play("Craft",.37f,1.17f);}
+        public void Cast()=>Play("Swing",.29f,.73f);
         public void Click() => Play("Click",.24f,RandomRange(.94f,1.08f));
 
         public void Action(FarmCommand command,SiteKind? site,bool success)
@@ -178,7 +200,7 @@ namespace Vysota
                     if(p.Hp<hp) Play("Hurt",.54f,p.Hp==0?.69f:1);
                     if(w.Bosses>bosses || w.Day>previousDay) Play("Clear",.49f);
                     else if(w.Kills>kills) Play("Gather",.26f,.77f);
-                    if(w.Phase==Phase.Sunset && phase!=Phase.Sunset) Play("Warning",.36f);
+                    if(Farm.RaidNight(w)&&w.Phase==Phase.Sunset && phase!=Phase.Sunset) Play("Warning",.36f);
                     if(arrived) Play(boss?"Warning":"Intruder",boss?.57f:.39f,boss?.84f:1);
                     if(windup && !warned) Play("Intruder",.30f,1.23f);
                     if(p.Hp>0 && walk01>.03f)
@@ -217,6 +239,7 @@ namespace Vysota
                 group.SetActive(false);
                 Object.Destroy(group);
             }
+            if(motor)Object.Destroy(motor);
             group=null;
             playing=false;
             fade=bossMix=nightMix=swingWait=burstWait=0;

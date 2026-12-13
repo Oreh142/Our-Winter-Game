@@ -83,7 +83,20 @@ namespace Vysota.Net
             }
             foreach(var f in Fields(t)) Write(b,f.FieldType,f.GetValue(o),d+1);
         }
-        static object Read(BinaryReader b,Type t,int d)
+        // The 0.1 save stored fields alphabetically. Only these two DTOs changed.
+        static readonly HashSet<string> oldWorker=new(){ "AttackCd","Hp","HurtCd","Id","Name","Pitch","Pos","Respawn","Water","Yaw" };
+        static readonly HashSet<string> oldFarm=new(){ "Beasts","BossOrder","Bosses","Day","Dispatch","Fertilizer","Harvest","Iron","Kills","Money",
+            "NextId","Notice","NoticeId","Orders","Phase","Seed","Seeds","SickleLevel","Sites","Time","Wave","Wood","Workers" };
+        internal static WorldState DecodeOldFarm(byte[] data)
+        {
+            if(data.Length>MaxBytes)throw new InvalidDataException();
+            using var s=new MemoryStream(data,false);
+            using var b=new BinaryReader(s);
+            var state=(WorldState)Read(b,typeof(WorldState),0,true);
+            if(state==null||s.Position!=s.Length)throw new InvalidDataException("Ошибка старого сохранения");
+            return state;
+        }
+        static object Read(BinaryReader b,Type t,int d,bool legacy=false)
         {
             if(d>32) throw new InvalidDataException();
             if(t==typeof(int))return b.ReadInt32();
@@ -97,7 +110,7 @@ namespace Vysota.Net
             if(t==typeof(double))return b.ReadDouble();
             if(t==typeof(long))return b.ReadInt64();
             if(t==typeof(Vector3))return new Vector3(b.ReadSingle(),b.ReadSingle(),b.ReadSingle());
-            if(t.IsEnum)return Enum.ToObject(t,Read(b,Enum.GetUnderlyingType(t),d+1));
+            if(t.IsEnum)return Enum.ToObject(t,Read(b,Enum.GetUnderlyingType(t),d+1,legacy));
             if(!t.IsValueType&&!b.ReadBoolean())return null;
             if(t==typeof(string))return b.ReadString();
             if(t==typeof(byte[])){
@@ -112,13 +125,16 @@ namespace Vysota.Net
                 var e=t.IsArray?t.GetElementType():t.GetGenericArguments()[0];
                 var list=t.IsArray?(IList)Array.CreateInstance(e,n):(IList)Activator.CreateInstance(t);
                 for(int i=0;i<n;i++){
-                    var item=Read(b,e,d+1);
+                    var item=Read(b,e,d+1,legacy);
                     if(t.IsArray)list[i]=item;else list.Add(item);
                 }
                 return list;
             }
             object result=Activator.CreateInstance(t);
-            foreach(var f in Fields(t)) f.SetValue(result,Read(b,f.FieldType,d+1));
+            foreach(var f in Fields(t)){
+                if(legacy&&((t==typeof(WorldState)&&!oldFarm.Contains(f.Name))||(t==typeof(Worker)&&!oldWorker.Contains(f.Name))))continue;
+                f.SetValue(result,Read(b,f.FieldType,d+1,legacy));
+            }
             return result;
         }
     }
@@ -174,7 +190,7 @@ namespace Vysota.Net
     // IDs scope calls to a network object. Only explicitly registered methods can be invoked.
     public sealed class RpcBus
     {
-        public const ushort Protocol=0x5603;
+        public const ushort Protocol=0x5604;
         readonly Dictionary<(uint,ushort), (object target,MethodInfo method,Type payload)> routes=new();
         public void Register(uint objectId,object receiver,Side side)
         {

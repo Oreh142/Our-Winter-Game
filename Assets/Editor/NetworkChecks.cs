@@ -35,6 +35,7 @@ namespace Vysota
                 File.WriteAllBytes(path,new byte[37]);
                 try{FarmSave.Load(path);throw new Exception("corrupt save accepted");}catch(InvalidDataException){}
             }finally{File.Delete(path);File.Delete(path+".bak");}
+            CheckSkyRecovery();
             string address="127.0.0.1:"+rng.Next(31001,42111);
             using var server=Session.Build(Mode.Socket);
             var host=server.Resolve<Session>();
@@ -64,6 +65,33 @@ namespace Vysota
             Check(host.World.Workers.Count==2&&a.World.Workers.Count==2,"disconnect");
             Check(a.DeltaCount>50&&a.FullCount>=2,"keyframes");
             Debug.Log($"Vysota tests OK | save + corruption | 100 delta cases | 3 peers TCP | {a.FullCount} full, {a.DeltaCount} deltas | {host.Sent} B incl. headers");
+        }
+        static void CheckSkyRecovery()
+        {
+            var world=Farm.Create(431);
+            var p=Farm.Join(world,1,"Хозяин");p.Pos=Farm.AirPad;
+            var q=Farm.Join(world,2,"Гость");q.Pos=Farm.AirPad;
+            Farm.Tick(world,Farm.NightAt+.01f);
+            Farm.Apply(world,1,new FarmCommand{Action=Verb.Flight});
+            Farm.Apply(world,2,new FarmCommand{Action=Verb.Flight});
+            p.Pos=q.Pos=Vector3.up*17;
+            Farm.Apply(world,2,new FarmCommand{Action=Verb.Cast,Target=1});
+            Farm.Apply(world,2,new FarmCommand{Action=Verb.Reel,Target=1});
+            Farm.Tick(world,3.75f);
+            Check(q.Hook==0&&q.Landed==0&&Farm.InSky(world,1),"giant snaps line without consuming fish");
+            Farm.Apply(world,2,new FarmCommand{Action=Verb.Cast,Target=1});
+            Farm.Leave(world,2);
+            Check(Farm.Angler(world,1)==null,"disconnected line");
+            Farm.Apply(world,1,new FarmCommand{Action=Verb.Cast,Target=1});
+            Check(p.Hook==1,"rebind line");
+            world.PackLevel=2;world.SmallFish=4;
+            var copy=Wire.Decode<WorldState>(Wire.Encode(world));
+            using var session=Session.Build(Mode.Solo);
+            var game=session.Resolve<Session>();game.Start(true,"",copy);
+            Check(!game.Me.Flying&&game.Me.Pos.y==0&&game.Me.Hook==0&&game.World.PackLevel==2&&game.World.SmallFish==4,"dock and contents");
+            Farm.Tick(world,Farm.DayLength-world.Time+.01f);
+            Check(!Farm.InSky(world,1)&&p.Hook==0&&world.Caught==0&&p.Flying,"dawn clears lines without ejecting");
+            Debug.Log("Vysota sky recovery OK | break | disconnect | dock | dawn");
         }
     }
 }

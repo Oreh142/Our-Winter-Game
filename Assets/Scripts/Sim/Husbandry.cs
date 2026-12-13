@@ -5,15 +5,15 @@ namespace Vysota
 {
     public static partial class Farm
     {
-        static readonly string[] Names={"Рожь","Свёкла","Лунник","Поливалка","Маяк","Хлеб","Серп","Подкормка"};
+        static readonly string[] Names={"Рожь","Свёкла","Лунник","Поливалка","Маяк","Хлеб","Серп","Подкормка","Рюкзак"};
         static readonly string[] Costs={
             "1 семя", "1 семя", "1 семя", "3 дерева, 1 железо", "4 дерева, 3 железа",
-            "2 ржи", "2 железа, 1 лунник, 4 руб.", "1 свёкла, 1 руб."
+            "2 ржи", "2 железа, 1 лунник, 4 руб.", "1 свёкла, 1 руб.", "Два уровня расширения"
         };
         public static string Name(Tool t) => (int)t<Names.Length ? Names[(int)t]:"?";
         public static string Cost(Tool t) => (int)t<Costs.Length ? Costs[(int)t]:"?";
         public static string Name(BeastKind k) => k switch {
-            BeastKind.Mite => "Клещевик", BeastKind.Wisp => "Блуждающая луковица",
+            BeastKind.Mite => "Клещевик", BeastKind.Wisp => "Катушка",
             BeastKind.Bell => "Звонарь", BeastKind.Reaper => "Жнец", _ => "?"
         };
 
@@ -46,9 +46,11 @@ namespace Vysota
         }
         public static string Goal(WorldState w)
         {
-            if(w.BossOrder<w.Orders) return "Состав ушёл. Встречайте гостя у платформы";
+            if(BossPending(w)) return "Состав ушёл. Встречайте гостя у платформы";
             foreach(var b in w.Beasts)
                 if(Boss(b.Kind)) return Name(b.Kind)+"  ·  Уходите из зоны удара";
+            if(w.Beasts.Count>0) return "Отгоните ночные машины от поля";
+            if(RaidNight(w) && w.Phase==Phase.Sunset) return "Налёт через "+Mathf.CeilToInt(NightAt-w.Time)+" с  ·  Подготовьте маяк";
             if(w.Dispatch>0) return "Возврат состава через "+Mathf.CeilToInt(w.Dispatch)+" с";
             if(Ready(w)) return "Отнесите урожай к поезду на севере";
             bool dry=false;
@@ -69,7 +71,7 @@ namespace Vysota
             }
             if(dry) return "Полейте сухие грядки. Вода в колодце";
             if(need) return "Посадите на свободном месте  ·  "+Name(missing);
-            if(w.Beasts.Count>0) return "Отгоните ночных тварей от поля";
+            if(w.Phase==Phase.Night) return "Посевы растут. Самое время для рыбалки";
             return "Посевы растут. Соберите дерево и железо";
         }
 
@@ -89,6 +91,9 @@ namespace Vysota
             var p=Player(w,id);
             if(p==null) return "Ожидание работника";
             if(p.Hp<=0) return "Возвращение через "+Mathf.CeilToInt(p.Respawn)+" с";
+            if(cmd.Action>=Verb.Flight) return AirAction(w,p,cmd,act,out ok);
+            if(p.Flying) return "Сначала приземлитесь";
+            if(cmd.Action==Verb.Sell) return SellSurplus(w,act,out ok);
             if(cmd.Action==Verb.Craft) return Craft(w,p,cmd.Tool,act,out ok);
             if(cmd.Action==Verb.Attack) return Strike(w,p,cmd,act,out ok);
             if(cmd.Action!=Verb.Use && cmd.Action!=Verb.Remove) return "Нет действия";
@@ -129,7 +134,7 @@ namespace Vysota
                 w.Wood+=beacon?4:3;
                 w.Iron+=beacon?3:1;
                 w.Sites.Remove(s);
-                return "Материалы возвращены";
+                return "Материалы возвращены"+Overflow(FitPack(w));
             }
             switch(s.Kind)
             {
@@ -143,7 +148,7 @@ namespace Vysota
                         w.Harvest[i]+=2;
                         w.Seeds[i]+=2;
                         w.Sites.Remove(s);
-                        return crop+" +2  ·  Семена +2";
+                        return crop+" +2  ·  Семена +2"+Overflow(FitPack(w));
                     }
                     if(s.Watered) return crop+"  ·  "+(int)(s.Growth*100)+"%  ·  Полито";
                     if(p.Water<1) return "Наберите воду в колодце";
@@ -159,7 +164,7 @@ namespace Vysota
                     p.Water=WaterCapacity;
                     return "Лейка полна";
                 case SiteKind.Beacon:
-                    return "Маяк  ·  Отпугивает тварей в радиусе 6 м";
+                    return "Маяк  ·  Поражает машины в радиусе 6 м";
                 case SiteKind.Sprinkler:
                     return "Поливалка  ·  Радиус 4,6 м";
                 case SiteKind.Scrap:
@@ -171,19 +176,21 @@ namespace Vysota
                     if(wood) w.Wood+=3;
                     else w.Iron+=2;
                     s.Cooldown=wood?40f:55f;
-                    return wood?"Дерево +3":"Железо +2";
+                    return (wood?"Дерево +3":"Железо +2")+Overflow(FitPack(w));
                 case SiteKind.Depot:
                     if(w.Dispatch>0) return "Состав в пути  ·  "+Mathf.CeilToInt(w.Dispatch)+" с";
-                    if(w.Orders>w.Bosses) return "Отгоните гостя от платформы";
+                    if(Math.Min(w.Orders,2)>w.Bosses) return "Отгоните гостя от платформы";
                     if(!Ready(w)) return "Нужен урожай  ·  "+Order(w);
                     ok=true;
-                    int reward=8+Math.Min(12,w.Orders*2);
+                    int reward=Math.Max(8+Math.Min(12,w.Orders*2),
+                        2+Required(w,Tool.Rye)+Required(w,Tool.Beet)+2*Required(w,Tool.Moon));
                     if(!act) return "Сдать заказ  ·  +"+reward+" руб.";
                     for(int j=0;j<3;j++) w.Harvest[j]-=Required(w,(Tool)j);
                     w.Orders++;
                     w.Money+=reward;
                     w.Dispatch=TrainDuration;
-                    Announce(w,"Заказ №"+w.Orders+" отправлен. Через 6 с придёт "+Name(w.Orders%2==1?BeastKind.Bell:BeastKind.Reaper));
+                    string note=BossPending(w)?" Через 6 с придёт "+Name(w.Orders==1?BeastKind.Bell:BeastKind.Reaper):" Новый заказ принят";
+                    Announce(w,"Заказ №"+w.Orders+" отправлен."+note);
                     return "Состав ушёл  ·  +"+reward+" руб.";
                 default: return "Нет действия";
             }
@@ -209,7 +216,7 @@ namespace Vysota
             bool beacon=tool==Tool.Beacon;
             int wood=beacon?4:3, iron=beacon?3:1;
             if(w.Wood<wood||w.Iron<iron) return "Нужно  ·  "+Cost(tool);
-            foreach(var p in w.Workers) if(Near(tile,p.Pos,1f)) return "Участок занят";
+            foreach(var p in w.Workers) if(!p.Flying && Near(tile,p.Pos,1f)) return "Участок занят";
             ok=true;
             if(!act) return "Поставить  ·  "+Name(tool);
             w.Wood-=wood;
@@ -223,6 +230,8 @@ namespace Vysota
             ok=false;
             switch(t)
             {
+                case Tool.Pack:
+                    return ExpandPack(w,act,out ok);
                 case Tool.Bread:
                     if(p.Hp>=100) return "Здоровье полное";
                     if(w.Harvest[0]<2) return "Нужно  ·  "+Cost(t);

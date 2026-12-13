@@ -24,6 +24,15 @@ namespace Vysota
             var r=BuildPipeline.BuildPlayer(options);
             if(r.summary.result!=BuildResult.Succeeded)throw new Exception(r.summary.result.ToString());
             File.Copy("steam_appid.txt",Path.Combine(dir,"steam_appid.txt"),true);
+            if(!review){
+                string licenses=Path.Combine(dir,"Licenses");
+                Directory.CreateDirectory(licenses);
+                foreach(var path in Directory.GetFiles("Vendor")){
+                    if(path.EndsWith(".LICENSE")||path.EndsWith(".OFL.txt"))
+                        File.Copy(path,Path.Combine(licenses,Path.GetFileName(path)),true);
+                }
+                File.Copy("Docs/Играть.txt",Path.Combine(dir,"Играть.txt"),true);
+            }
             Debug.Log("Vysota "+r.summary.result+" | "+r.summary.totalSize+" bytes | "+r.summary.totalErrors+" errors");
         }
     }

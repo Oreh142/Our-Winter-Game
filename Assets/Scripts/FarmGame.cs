@@ -24,6 +24,7 @@ namespace Vysota
         int hp,notice,seed;
         Tool selected;
         bool closing,wasDead;
+        public float Motion{get;private set;}
         public float Sensitivity{get;private set;}
         public float Music{get;private set;}
         public float Effects{get;private set;}
@@ -45,6 +46,7 @@ namespace Vysota
             sound.Volume(Music,Effects);
             ui=new StationUI(this);
             visual=new Visuals(cam,ui.Canvas);
+            Motion=visual.Motion=PlayerPrefs.GetFloat("motion",.8f);
             CreateBody();
             Lobby();
 #if VYSOTA_QA
@@ -61,15 +63,17 @@ namespace Vysota
         }
         void Scene(int worldSeed)
         {
-            if(scenery){scenery.gameObject.SetActive(false);art.Dispose();level.Dispose();Destroy(scenery.gameObject);}
+            if(scenery){scenery.gameObject.SetActive(false);fleet.Dispose();art.Dispose();level.Dispose();Destroy(scenery.gameObject);}
             scenery=new GameObject("Архипелаг").transform;
             level=new FarmLevel();level.Build(worldSeed,scenery);
             art=new FarmArt();art.Build(scenery,cam);
+            fleet=new SkyFleet(scenery);
             Physics.SyncTransforms();
         }
         void Lobby()
         {
             body.enabled=false;
+            airborne=false;velocity=Vector3.zero;flightLock=0;FocusFish=0;
             loaded=null;selected=Tool.Rye;walk=swing=fall=attackLock=0;
             seed=UnityEngine.Random.Range(100000,1000000);
             backdrop=Farm.Create(1978);
@@ -83,6 +87,7 @@ namespace Vysota
         {
             if(index==0)Music=Clamp01(value);
             if(index==1)Effects=Clamp01(value);
+            if(index==3){Motion=visual.Motion=Clamp01(value);PlayerPrefs.SetFloat("motion",Motion);}
             if(index==2)Sensitivity=Clamp(value,.03f,.33f);
             sound.Volume(Music,Effects);
             PlayerPrefs.SetFloat("music",Music);PlayerPrefs.SetFloat("sfx",Effects);PlayerPrefs.SetFloat("look",Sensitivity);
@@ -147,7 +152,7 @@ namespace Vysota
         void OnApplicationQuit(){if(!closing)Save();closing=true;}
         void OnDestroy()
         {
-            root?.Dispose();art?.Dispose();level?.Dispose();visual?.Dispose();
+            root?.Dispose();fleet?.Dispose();art?.Dispose();level?.Dispose();visual?.Dispose();ui?.Dispose();
             sound.Dispose();
         }
         void Update()
@@ -162,12 +167,13 @@ namespace Vysota
             if(loaded==null){
                 visual.Title();level.Tick(142f/Farm.DayLength,0);
                 art.Tick(backdrop,0,Tool.Rye,0,0);
-                sound.Tick(null,null,0);
+                sound.Motor(false,0,false);sound.Tick(null,null,0);
                 return;
             }
             var w=session.World;var p=session.Me;
             if(p==null)return;
             if(w.NoticeId!=notice){notice=w.NoticeId;ui.Toast(w.Notice,4.2f);}
+            FlightState(p);
             if(hp>p.Hp)visual.Hit();
             hp=p.Hp;
             if(wasDead&&hp>0)Teleport(p);
@@ -178,15 +184,21 @@ namespace Vysota
             if(play&&k!=null&&k.f2Key.wasPressedThisFrame)art.HideHands=!art.HideHands;
             if((ui.Blocked||p.Hp<=0)&&art.HideHands)art.HideHands=false;
             ui.SetVisible(!art.HideHands);
-            if(play&&k!=null&&Mouse.current!=null)Move(p,k,Mouse.current,dt);
+            if(p.Flying)Fly(p,k,Mouse.current,dt,play);
+            else if(play&&k!=null&&Mouse.current!=null)Move(p,k,Mouse.current,dt);
             else walk=0;
             if(swing>0){swing+=dt*(art.Pouring?1.75f:2.53f);if(swing>=1)swing=0;}
             attackLock-=dt;
-            visual.Light(w.Time,false);visual.Eye(p,walk,swing);
+            visual.Light(w.Time,false);
+            visual.Impacts(w,p);
+            if(p.Flying)visual.Chase(p,velocity.magnitude,bank);
+            else visual.Eye(p,walk,swing);
             level.Tick(w.Time/Farm.DayLength,w.Dispatch);
             art.Tick(w,session.LocalId,selected,walk,swing);
+            fleet.Tick(w,p,Mode==Mode.Solo&&ui.Blocked?0:dt,bank,velocity.magnitude);
             sound.Tick(w,p,walk);
-            string hint=play?Aim(w,p):"";
+            sound.Motor(p.Flying,velocity.magnitude,p.Reeling);
+            string hint=play?(p.Flying?AirAim(w,p):Aim(w,p)):"";
             if(!play||art.HideHands)art.HidePreview();
             uiRefresh-=dt;
             if(uiRefresh<=0){uiRefresh=.073f;ui.Refresh(w,p,hint);}
@@ -201,10 +213,11 @@ namespace Vysota
             float speed=k.leftShiftKey.isPressed?6:3.55f;
             dir=Quaternion.Euler(0,p.Yaw,0)*dir.normalized*speed;
             if(body.isGrounded)fall=-2;
-            if(k.spaceKey.wasPressedThisFrame&&body.isGrounded)fall=5;
+            if(k.spaceKey.wasPressedThisFrame&&body.isGrounded){fall=5;visual.Impulse(.21f);}
             fall=Max(-22,fall-14.6f*dt);
             var old=body.transform.position;
             body.Move((dir+Vector3.up*fall)*dt);
+            if(body.isGrounded&&fall< -4.6f)visual.Impulse(Min(.92f,-fall*.084f));
             var pos=body.transform.position;
             if(new Vector2(pos.x,pos.z).sqrMagnitude>31.54f*31.54f||pos.y< -1){
                 p.Pos=pos.y< -1?new Vector3(0,0,-4):old;
@@ -232,6 +245,8 @@ namespace Vysota
             var kind=target?.Kind;
             bool pour=ok&&kind==SiteKind.Plot&&!target.Watered&&command.Action==Verb.Use;
             sound.Action(command,kind,ok);
+            if(command.Action==Verb.Attack)visual.Impulse(ok?.61f:.12f);
+            else if(ok&&command.Action!=Verb.Craft)visual.Impulse(pour?.075f:command.Tool==Tool.Sprinkler||command.Tool==Tool.Beacon?.43f:.23f);
             session.Do(command);
             if(command.Action!=Verb.Craft&&(ok||command.Action==Verb.Attack)){
                 swing=.001f;
@@ -253,6 +268,12 @@ namespace Vysota
                 if(landmark!=0)cmd.Target=landmark;
                 if(cmd.Target==0&&r.collider.name!="Ground")hit=false;
             }
+            if(fleet.Bay(r.collider)||((p.Pos-Farm.AirPad).sqrMagnitude<18.5f&&k.fKey.wasPressedThisFrame)){
+                if(!Farm.Preview(w,p.Id,new FarmCommand{Action=Verb.Flight})){art.HidePreview();return "Подойдите к машине";}
+                art.HidePreview();
+                if(k.fKey.wasPressedThisFrame||k.eKey.wasPressedThisFrame||m.rightButton.wasPressedThisFrame)SwitchDrive();
+                return "F   Взлететь на «Жигулях»";
+            }
             var b=Farm.FindBeast(w,cmd.Target);
             if(m.leftButton.isPressed&&attackLock<=0&&p.AttackCd<=0){
                 var atk=cmd;atk.Action=Verb.Attack;atk.Point=point;
@@ -270,7 +291,7 @@ namespace Vysota
             bool valid=Farm.Preview(w,p.Id,cmd);
             if(s==null&&(Farm.Snap(cmd.Point)-p.Pos).sqrMagnitude<20)art.Preview(cmd,valid);
             else art.HidePreview();
-            string hint=(valid?"E   /   ":"")+Farm.Hint(w,p.Id,cmd);
+            string hint=s==null&&!valid?"":(valid?"E   /   ":"")+Farm.Hint(w,p.Id,cmd);
             if(k.eKey.wasPressedThisFrame||m.rightButton.wasPressedThisFrame)
                 Perform(cmd);
             else if(k.rKey.wasPressedThisFrame&&s!=null){cmd.Action=Verb.Remove;Perform(cmd);}

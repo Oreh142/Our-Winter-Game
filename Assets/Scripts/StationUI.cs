@@ -85,8 +85,9 @@ namespace Vysota
             var b=bg.gameObject.AddComponent<Button>();b.targetGraphic=bg;
             var c=b.colors;c.normalColor=primary?Rust:C(0x1f3032,.96f);
             c.highlightedColor=primary?C(0xe7562f):C(0x405853);c.selectedColor=c.highlightedColor;
-            c.pressedColor=C(0x9c331e);c.fadeDuration=.07f;b.colors=c;
+            c.disabledColor=C(0x334244);c.pressedColor=C(0x9c331e);c.fadeDuration=.07f;b.colors=c;
             b.navigation=new Navigation{mode=Navigation.Mode.None};
+            Bevel(bg.transform,w,h);
             Center(bg.transform,s,font,Paper,true);
             b.onClick.AddListener(()=>{game.Click();action();});
             return bg.rectTransform;
@@ -135,11 +136,13 @@ namespace Vysota
         RectTransform Sheet(Page next,string title,float height=480,float width=680)
         {
             Remove(ref sheet);page=next;
+            if(toast)toast.gameObject.SetActive(false);
             if(home)home.gameObject.SetActive(false);
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
             sheet=Fill(Canvas,title);
             var veil=sheet.gameObject.AddComponent<Image>();veil.color=C(0x0d151a,.58f);
             var tr=Box(sheet,0,0,width,height,C(0x182427,.985f),Mid).rectTransform;
+            Bevel(tr,width,height);
             Box(tr,0,0,width,5,Rust);
             Label(tr,title,34,25,width-100,40,29,Paper,true);
             ButtonAt(tr,"X",width-72,26,40,38,Back);
@@ -210,7 +213,7 @@ namespace Vysota
                 GUIUtility.systemCopyBuffer=play.Label.Substring(play.Label.LastIndexOf(' ')+1);Toast("SteamID скопирован");
             },false,13);
             ButtonAt(tr,"ВЕРНУТЬСЯ",34,145,512,54,game.Resume,true);
-            ButtonAt(tr,"МАСТЕРСКАЯ",34,208,250,47,Recipes);
+            ButtonAt(tr,"РЮКЗАК",34,208,250,47,Recipes);
             ButtonAt(tr,"ПАМЯТКА",296,208,250,47,Help);
             ButtonAt(tr,"НАСТРОЙКИ",34,264,512,47,Options);
             ButtonAt(tr,play.Host?"СОХРАНИТЬ И ВЫЙТИ В МЕНЮ":"ПОКИНУТЬ СМЕНУ",34,320,512,47,()=>game.End());
@@ -218,53 +221,57 @@ namespace Vysota
         }
         void Options()
         {
-            var tr=Sheet(Page.Options,"НАСТРОЙКИ",438,630);
-            string[] names={"Музыка","Окружение и эффекты","Чувствительность мыши"};
-            for(int i=0;i<3;i++){
+            var tr=Sheet(Page.Options,"НАСТРОЙКИ",500,630);
+            string[] names={"Музыка","Окружение и эффекты","Чувствительность мыши","Движение камеры и тряска"};
+            for(int i=0;i<4;i++){
                 int n=i,y=107+i*63;
                 Label(tr,names[i],34,y,324,46,19,Paper);
                 var value=Label(tr,"",407,y,106,46,20,Amber,true,TextAnchor.MiddleCenter);
                 void Adjust(int dir){
-                    float v=n==0?game.Music:n==1?game.Effects:game.Sensitivity;
-                    if(dir!=0)game.Setting(n,v+dir*(n==2?.02f:.05f));
-                    v=n==0?game.Music:n==1?game.Effects:game.Sensitivity;
+                    float v=n==0?game.Music:n==1?game.Effects:n==2?game.Sensitivity:game.Motion;
+                    if(dir!=0)game.Setting(n,v+dir*(n==2?.02f:n==3?.10f:.05f));
+                    v=n==0?game.Music:n==1?game.Effects:n==2?game.Sensitivity:game.Motion;
                     value.text=n==2?v.ToString("F2"):Mathf.RoundToInt(v*100)+"%";
                 }
                 Adjust(0);
                 ButtonAt(tr,"-",353,y,47,46,()=>Adjust(-1));
                 ButtonAt(tr,"+",522,y,47,46,()=>Adjust(1));
             }
-            ButtonAt(tr,"ОКНО   /   ВЕСЬ ЭКРАН",34,322,339,55,()=>{
+            ButtonAt(tr,"ОКНО   /   ВЕСЬ ЭКРАН",34,389,339,55,()=>{
                 if(Screen.fullScreen)Screen.SetResolution(1600,900,FullScreenMode.Windowed);
                 else Screen.SetResolution(Display.main.systemWidth,Display.main.systemHeight,FullScreenMode.FullScreenWindow);
             });
-            ButtonAt(tr,"ГОТОВО",384,322,212,55,Back,true);
+            ButtonAt(tr,"ГОТОВО",384,389,212,55,Back,true);
         }
         void Help()
         {
-            var tr=Sheet(Page.Help,"ПАМЯТКА РАБОТНИКА",595,854);
+            var tr=Sheet(Page.Help,"ПАМЯТКА РАБОТНИКА",656,926);
             string[] rows={
                 "WASD    Мышь","Идите и осматривайтесь. Shift — бег, пробел — прыжок.",
                 "E    или ПКМ","Полейте всходы, соберите урожай, наполните лейку.",
                 "1  2  3","Выберите семена. Посадите их на свободной земле.",
                 "4  5","Поставьте поливалку или защитный маяк. R — разобрать.",
-                "Tab","Запасы и крафт. Ищите пни и лом на краю поля.",
+                "Tab","Общий рюкзак. Продавайте излишки, шейте рюкзаки побольше.",
                 "ЛКМ","Взмах серпом. Выходите из красных зон до удара.",
-                "Станция","Ищите ящик «ПОЧТА» у поезда. Отправка разбудит великана.",
-                "Сумерки","Ночью оживают твари. На рассвете вернётся здоровье."
+                "Станция","Почта у поезда. За первые две поставки придут великаны.",
+                "Ночь","Каждую третью ночь бывает один налёт. К утру машины уйдут.",
+                "F","Взлететь у машины слева от поля. В полёте F вернёт на ферму.",
+                "Полёт","WASD и мышь, Shift — газ, пробел — выше, левый Ctrl — ниже.",
+                "Рыбалка","Ночью наведите на рыбу. ЛКМ — забросить, ПКМ — смотать.",
+                "Поклёвка","Держите ЛКМ. При красном натяжении отпускайте и тяните снова."
             };
-            for(int i=0;i<8;i++){
-                Label(tr,rows[i*2],34,96+49*i,173,44,17,Amber,true);
-                Label(tr,rows[i*2+1],207,96+49*i,607,44,16,Paper);
+            for(int i=0;i<rows.Length/2;i++){
+                Label(tr,rows[i*2],34,90+40*i,173,44,17,Amber,true);
+                Label(tr,rows[i*2+1],207,90+40*i,607,44,16,Paper);
             }
-            ButtonAt(tr,"ПОНЯТНО",34,507,220,53,Back,true);
-            Label(tr,"F2   Скрыть или вернуть интерфейс и руки.",278,508,550,50,16,Muted);
+            ButtonAt(tr,"ПОНЯТНО",34,586,220,53,Back,true);
+            Label(tr,"F2   Скрыть или вернуть интерфейс и руки.",278,587,550,50,16,Muted);
         }
         public void Toast(string text,float seconds=2.7f)
         {
             if(string.IsNullOrEmpty(text))return;
             if(!toast){
-                toast=Box(Canvas,0,124,760,44,C(0x111c20,.94f),TC).rectTransform;
+                toast=Box(Canvas,0,94,760,44,C(0x111c20,.94f),TC).rectTransform;
                 message=Center(toast,"",17,Paper);
                 message.rectTransform.sizeDelta=new Vector2(736,42);
                 message.horizontalOverflow=HorizontalWrapMode.Wrap;
@@ -274,8 +281,9 @@ namespace Vysota
             toast.sizeDelta=new Vector2(Mathf.Clamp(text.Length*10.4f+62,234,760),44);
             message.text=text;
             int token=++motion;
+            float top=page==Page.Recipes?18f:93f;
             LMotion.Create(-9f,0f,.18f).WithEase(Ease.OutCubic).Bind(y=>{
-                if(toast&&token==motion)toast.anchoredPosition=new Vector2(0,-123+y);
+                if(toast&&token==motion)toast.anchoredPosition=new Vector2(0,-top+y);
             });
             LMotion.Create(0f,1f,seconds).Bind(t=>{
                 if(toast&&token==motion&&t>=.9999f)toast.gameObject.SetActive(false);

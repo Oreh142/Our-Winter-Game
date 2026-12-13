@@ -49,6 +49,7 @@ namespace Vysota
 
         public static Worker Join(WorldState w,ulong id,string name)
         {
+            NormalizePack(w);
             var p=Player(w,id);
             if(p!=null) return p;
             p=new Worker { Id=id, Name=name??"", Pos=Spawn };
@@ -82,6 +83,7 @@ namespace Vysota
             var a=Snap(point);
             if(!Finite(a.x)||!Finite(a.z)||Mathf.Abs(a.x)>12f||a.z< -10||a.z>13) return false;
             if(a.x>=4.5f && a.z>=0f && a.z<=7.5f) return false; // house and porch
+            if(Near(a,AirPad,3.1f)) return false;
             if(Near(a,Well,2f)||Near(a,Spawn,.9f)) return false;
             foreach(var s in w.Sites) if(Near(s.Pos,a,1.35f)) return false;
             return true;
@@ -130,11 +132,20 @@ namespace Vysota
         public static void Tick(WorldState w,float dt)
         {
             if(!Finite(dt)) return;
+            NormalizePack(w);
+            // Saves from the old repeating boss cycle can contain a third active
+            // visitor. Retire it once, without awarding another drop or losing kills.
+            if(w.BossOrder>2)
+            {
+                w.BossOrder=2;
+                w.Beasts.RemoveAll(b=>Boss(b.Kind));
+            }
             while(dt>0)
             {
                 float step=Mathf.Min(dt,.1f);
                 dt-=step;
                 Clock(w,step);
+                AirTick(w,step);
                 foreach(var p in w.Workers)
                 {
                     p.HurtCd=Mathf.Max(0,p.HurtCd-step);
@@ -152,6 +163,9 @@ namespace Vysota
             }
         }
 
+        public static bool RaidNight(WorldState w) => w.Day>0 && w.Day%3==0;
+        static bool BossPending(WorldState w) => w.Orders<=2 && w.Orders>w.BossOrder && w.Bosses<w.Orders;
+
         static void Clock(WorldState w,float dt)
         {
             w.Time+=dt;
@@ -162,44 +176,44 @@ namespace Vysota
                 w.Wave=0;
                 w.Beasts.RemoveAll(b=>!Boss(b.Kind));
                 foreach(var p in w.Workers) if(p.Hp>0) p.Hp=Mathf.Min(100,p.Hp+25);
-                Announce(w,"Рассвет. Ночные твари ушли. Здоровье +25");
+                Announce(w,"Рассвет. Здоровье +25");
             }
             w.Phase=w.Time<NightAt?(w.Time<SunsetAt?Phase.Day:Phase.Sunset):Phase.Night;
             if(w.Wave==0 && w.Time>=SunsetAt)
             {
-                Announce(w,"Гудок с насыпи. Скоро сумерки");
+                Announce(w,RaidNight(w)?"Сирена! К ночи ждём налёт. Подготовьте маяк":
+                    "Сводка с вышки. Ночь тихая, клёв ожидается хороший");
                 w.Wave=1;
             }
-            if(w.Wave==1 && w.Time>=NightAt)
+            if(w.Wave==1&&w.Time>=NightAt&&!RaidNight(w)){
+                w.Wave=2;
+                Announce(w,"Ночная рыбалка   ·   F у «Жигулей» слева от поля");
+            }
+            if(w.Wave==1 && w.Time>=NightAt && RaidNight(w))
             {
-                Wave(w,1);
-                Announce(w,"Сквозь облака лезут клещевики");
+                Raid(w);
+                Announce(w,"На поле идут машины. Уходите из зоны удара");
                 w.Wave=2;
             }
-            if(w.Wave==2 && w.Time>=NightAt+34f)
-            {
-                Wave(w,2);
-                Announce(w,"Огоньки в тумане. Следите за землёй");
-                w.Wave=3;
-            }
             w.Dispatch=Mathf.Max(0,w.Dispatch-dt);
-            if(w.BossOrder<w.Orders && w.Dispatch<=TrainDuration-6f)
+            if(BossPending(w) && w.Dispatch<=TrainDuration-6f)
             {
-                w.BossOrder++;
-                var kind=w.BossOrder%2==1?BeastKind.Bell:BeastKind.Reaper;
+                w.BossOrder=w.Orders;
+                var kind=w.BossOrder==1?BeastKind.Bell:BeastKind.Reaper;
                 SpawnBeast(w,kind,new Vector3(-7,0,11));
                 Announce(w,Name(kind)+" вышел у платформы");
             }
         }
 
-        static void Wave(WorldState w,int wave)
+        static void Raid(WorldState w)
         {
-            int count=Mathf.Min(7,Mathf.Max(1,w.Workers.Count)+1+(w.Day-1)/2);
+            // One incursion every third night. A defeated squad never respawns that night.
+            int count=Mathf.Min(4,2+w.Workers.Count/3);
             for(int i=0;i<count;i++)
             {
-                int side=(i+wave+w.Day)%2==0 ? 1:-1;
-                var start=(i%3==2)?new Vector3(0,0,-13):new Vector3(side*14,0, -i);
-                SpawnBeast(w,wave==2 && i%2==0?BeastKind.Wisp:BeastKind.Mite,start);
+                int side=(i+w.Day)%2==0 ? 1:-1;
+                var start=i==2?new Vector3(0,0,-13):new Vector3(side*14,0,-2*i);
+                SpawnBeast(w,i%2==1?BeastKind.Wisp:BeastKind.Mite,start);
             }
         }
     }

@@ -5,8 +5,8 @@ using UnityEngine;
 namespace Vysota
 {
     // Data only. Workers use the connection id, all other ids share the farm sequence.
-    public enum Tool : byte { Rye, Beet, Moon, Sprinkler, Beacon, Bread, Sickle, Fertilizer }
-    public enum Verb : byte { Use, Attack, Craft, Remove }
+    public enum Tool : byte { Rye, Beet, Moon, Sprinkler, Beacon, Bread, Sickle, Fertilizer, Pack }
+    public enum Verb : byte { Use, Attack, Craft, Remove, Sell, Flight, Cast, Reel, Cancel }
     public enum SiteKind : byte { Well, Depot, Stump, Scrap, Plot, Sprinkler, Beacon }
     public enum BeastKind : byte { Mite, Wisp, Bell, Reaper }
     public enum Intent : byte { Hunt, Windup, Recover }
@@ -27,6 +27,9 @@ namespace Vysota
         public float Yaw, Pitch;
         public int Hp=100, Water=6;
         public float AttackCd, HurtCd, Respawn;
+        public bool Flying, Reeling;
+        public int Hook, Landed;
+        public float Bite, Pull, Tension;
     }
     [Serializable] public sealed class Site
     {
@@ -57,6 +60,8 @@ namespace Vysota
         public List<Worker> Workers=new List<Worker>();
         public List<Site> Sites=new List<Site>();
         public List<Beast> Beasts=new List<Beast>();
+        public int PackLevel, SmallFish, BigFish;
+        public ulong Caught;
         public int Wave, BossOrder; // boss sequence advances once on spawning, including after save/load
         public float Dispatch; // seconds left of train departure
         public string Notice=""; // last global event

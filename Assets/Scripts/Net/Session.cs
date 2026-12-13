@@ -18,13 +18,14 @@ namespace Vysota.Net
         [Network(3)] public short Z;
         [Network(4)] public short Yaw;
         [Network(5)] public short Pitch;
+        [Network(6)] public bool Flying;
         public static PosePacket From(Worker p) => new PosePacket{
             X=Pack(p.Pos.x),Y=Pack(p.Pos.y),Z=Pack(p.Pos.z),
-            Yaw=Pack(Mathf.DeltaAngle(0,p.Yaw)),Pitch=Pack(p.Pitch)
+            Yaw=Pack(Mathf.DeltaAngle(0,p.Yaw)),Pitch=Pack(p.Pitch),Flying=p.Flying
         };
         static short Pack(float x)=>(short)Mathf.RoundToInt(x*100);
         public void Apply(Worker p){p.Pos=new Vector3(X,Y,Z)*.01f;p.Yaw=Yaw*.01f;p.Pitch=Pitch*.01f;}
-        public bool Equals(PosePacket other)=>X==other.X&&Y==other.Y&&Z==other.Z&&Yaw==other.Yaw&&Pitch==other.Pitch;
+        public bool Equals(PosePacket other)=>X==other.X&&Y==other.Y&&Z==other.Z&&Yaw==other.Yaw&&Pitch==other.Pitch&&Flying==other.Flying;
     }
 
     public sealed class Session
@@ -74,6 +75,7 @@ namespace Vysota.Net
                 World=world??throw new ArgumentNullException(nameof(world));
                 var saved=World.Workers.Count>0?World.Workers[0]:null;
                 World.Workers.Clear();
+                if(saved!=null&&saved.Flying)Farm.Dock(saved);
                 if(saved!=null){saved.Id=LocalId;saved.Name="Бригадир";World.Workers.Add(saved);}
                 else Farm.Join(World,LocalId,"Бригадир").Pitch=21;
             }
@@ -112,7 +114,7 @@ namespace Vysota.Net
         [Rpc(Move,Side.Host)] void MoveWorker(ulong sender,PosePacket pose)
         {
             var p=Farm.Player(World,sender);
-            if(p!=null&&p.Hp>0)pose.Apply(p);
+            if(p!=null&&p.Hp>0&&p.Flying==pose.Flying)pose.Apply(p);
         }
         [Rpc(Interact,Side.Host)] void Act(ulong sender,FarmCommand command)
         {
@@ -138,7 +140,7 @@ namespace Vysota.Net
             var w=Wire.Decode<WorldState>(bytes);
             var current=Farm.Player(w,LocalId)??throw new InvalidDataException("Нет работника в снимке");
             // Pose is client-owned except for death and respawn. Never mutate the wire baseline.
-            if(previous!=null&&previous.Hp>0&&current.Hp>0){
+            if(previous!=null&&previous.Hp>0&&current.Hp>0&&previous.Flying==current.Flying){
                 current.Pos=previous.Pos;current.Yaw=previous.Yaw;current.Pitch=previous.Pitch;
             }
             last=bytes;World=w;
@@ -199,20 +201,28 @@ namespace Vysota.Net
             var body=Wire.Encode(world);
             using var hash=SHA256.Create();
             using(var b=new BinaryWriter(File.Create(file+".new"))){
-                b.Write(0x56595303);b.Write(hash.ComputeHash(body));b.Write(body);
+                b.Write(0x56595304);b.Write(hash.ComputeHash(body));b.Write(body);
             }
-            if(File.Exists(file))File.Replace(file+".new",file,file+".bak");
+            if(File.Exists(file)){
+                // Keep the pre-upgrade farm apart from the rotating autosave backup.
+                bool original;
+                using(var source=new BinaryReader(File.OpenRead(file)))
+                    original=source.BaseStream.Length>=4&&source.ReadInt32()==0x56595303;
+                if(original&&!File.Exists(file+".v01"))File.Copy(file,file+".v01");
+                File.Replace(file+".new",file,file+".bak");
+            }
             else File.Move(file+".new",file);
         }
         public static WorldState Load(string file=null)
         {
             file??=PathName;
             using var b=new BinaryReader(File.OpenRead(file));
-            if(b.ReadInt32()!=0x56595303)throw new InvalidDataException("Другая версия сохранения");
+            int version=b.ReadInt32();
+            if(version!=0x56595303&&version!=0x56595304)throw new InvalidDataException("Другая версия сохранения");
             var check=b.ReadBytes(32);var data=b.ReadBytes(Wire.MaxBytes+1);
             using var hash=SHA256.Create();
             if(!System.Linq.Enumerable.SequenceEqual(hash.ComputeHash(data),check))throw new InvalidDataException("Ошибка контрольной суммы");
-            return Wire.Decode<WorldState>(data);
+            return version==0x56595303?Wire.DecodeOldFarm(data):Wire.Decode<WorldState>(data);
         }
     }
 }

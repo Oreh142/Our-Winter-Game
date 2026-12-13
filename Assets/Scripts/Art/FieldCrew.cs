@@ -24,7 +24,38 @@ namespace Vysota
             }
         }
 
-        static void FarmerHand(Weave m,Tool tool,bool watering)
+        static void Packet(Weave m,Tool crop)
+        {
+            var c=V(-.035f,.108f,.017f);
+            int hue=CropHue(crop);
+            m.Box(c,V(.119f,.161f,.029f),Sand);
+            m.Box(c+Up(.068f),V(.122f,.014f,.032f),hue,43);
+            m.Box(c+Up(.08f),V(.113f,.012f,.023f),Ink);
+            m.Box(c+V(0,.007f,-.015f),V(.096f,.086f,.003f),Sea);
+            var sprout=c+V(0,.025f,-.019f);
+            m.Box(sprout-Up(.019f),V(.004f,.054f,.004f),Lamp,58);
+            if(crop==Tool.Rye)
+            {
+                for(int j=0;j<3;j++)
+                for(int k=-1;k<=1;k+=2)
+                    m.Box(sprout+V(.009f*k,-.023f+j*.015f,-.002f),V(.009f,.019f,.004f),Ochre,108,0,-k*43);
+            }
+            else if(crop==Tool.Beet)
+            {
+                m.Oval(sprout-Up(.023f),V(.022f,.021f,.005f),Root,8,4,102);
+                m.Box(sprout+V(.006f,0,-.002f),V(.012f,.023f,.005f),Lime,102,0,-42);
+            }
+            else
+            {
+                for(int i=0;i<6;i++) m.Box(sprout+V(.014f*S(i*1.0472f),.014f*Mathf.Cos(i*1.0472f)-.009f,-.002f),
+                    V(.011f,.017f,.004f),Mist,142,0,-60*i);
+                m.Oval(sprout-Up(.009f),V(.01f,.01f,.005f),Pool,7,3,191);
+            }
+            for(int j=0;j<3;j++)
+                m.Box(c+V(.015f*j,-.043f-j*.009f,-.015f),V(.097f-j*.027f,.005f,.003f),Wood);
+        }
+
+        static void FarmerHand(Weave m,Tool tool,bool watering,bool packet,int quality)
         {
             bool build=tool==Tool.Sprinkler || tool==Tool.Beacon;
             int trim=watering?Enamel:build?(tool==Tool.Sprinkler?Enamel:Vermilion):CropHue(tool);
@@ -51,6 +82,7 @@ namespace Vysota
             m.Rod(V(-.008f,-.01f,-.036f),V(-.043f,.031f,-.018f),.023f,.018f,Wood,7);
             m.Rod(V(-.043f,.031f,-.018f),V(-.033f,.037f,.014f),.018f,.013f,Sand,7);
 
+            if(packet){Packet(m,tool);return;}
             if(watering)
             {
                 // Small enamel can with a brass rose and a raised handle.
@@ -84,7 +116,21 @@ namespace Vysota
             else
             {
                 var center=top+V(-.111f,.024f,0);
-                Crescent(m,center,.139f,.11f,-14,174,.039f,Slate,Tin,123);
+                int metal=quality==0?Slate:quality==1?Iron:quality==2?Brass:Enamel;
+                int bevel=quality==3?Pool:quality==2?Lamp:Tin;
+                Crescent(m,center,.139f,.11f,-14,174,.039f,metal,bevel,quality==3?(byte)226:(byte)123);
+                for(int j=0;j<quality;j++)
+                {
+                    float f=.551f+j*.084f;
+                    m.Rod(top*f,top*(f+.048f),.018f,.018f,quality==3?Pool:Lamp,8,113);
+                }
+                for(int j=0;j<3;j++)
+                {
+                    float a=.31f+j*.074f;
+                    m.Face(center+V(.139f*Mathf.Cos(a),.106f*S(a),-.001f),
+                        center+V(.139f*Mathf.Cos(a+.031f),.106f*S(a+.031f),-.001f),
+                        center+V(.108f*Mathf.Cos(a-.051f),.082f*S(a-.051f),-.001f),Tin,83,true);
+                }
                 m.Rod(top+V(.004f,.022f,-.004f),top+V(.004f,.022f,-.011f),.009f,.009f,Brass,7,52);
             }
         }

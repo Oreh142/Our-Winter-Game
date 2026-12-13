@@ -15,6 +15,11 @@ namespace Vysota
         sealed class Puppet
         {
             public Transform root, body, head, left, right, armL, armR, warning, strip, cap;
+            public Transform rotorL, rotorR, sensor, focus, bolt;
+            public float angular, wait, impulse, adjust, born;
+            public BeastKind kind;
+            public SiteKind resource;
+            public Vector3 windStart;
             public MeshFilter skin, sprout;
             public MeshRenderer paint;
             public BoxCollider hit;
@@ -65,7 +70,8 @@ namespace Vysota
                 giant.localRotation=Quaternion.Euler(-4,i==0?208:i==1?228:39,8-i*7);
             }
             SetupPreview();
-            PopulateBursts();
+            SetupSwipe();
+            PrepareEffects();
             UpdateSky();
         }
 
@@ -78,7 +84,7 @@ namespace Vysota
             frame++;
             clock+=Mathf.Min(Time.deltaTime,.12f);
             UpdateSky();
-            AnimateHand(tool,walking01,swing01,Farm.Player(w,local));
+            AnimateHand(tool,walking01,swing01,Farm.Player(w,local),w.SickleLevel);
             foreach(var s in w.Sites)
             {
                 if(s.Kind==SiteKind.Well || s.Kind==SiteKind.Depot) continue;
@@ -86,7 +92,7 @@ namespace Vysota
                 {
                     v=MakeSite(s);
                     things.Add(s.Id,v);
-                    if(frame>1) Burst(s.Pos+Up(.19f),0);
+                    if(frame>1) Assemble(s);
                 }
                 v.seen=frame;
                 Tend(v,s);
@@ -118,7 +124,8 @@ namespace Vysota
             foreach(var id in retired)
             {
                 var v=things[id];
-                Burst(v.root.position+Up(v.warning ? .69f : .36f),v.warning?2:0);
+                if(v.warning) Breakdown(v);
+                else Collect(v);
                 targets.Remove(v.hit);
                 Object.Destroy(v.root.gameObject);
                 things.Remove(id);
@@ -130,7 +137,7 @@ namespace Vysota
                 Object.Destroy(farmers[id].root.gameObject);
                 farmers.Remove(id);
             }
-            UpdateBursts();
+            UpdateEffects();
         }
 
         public void Dispose()
@@ -140,7 +147,7 @@ namespace Vysota
             foreach(var shape in meshes.Values) Object.Destroy(shape);
             meshes.Clear(); things.Clear(); farmers.Clear(); targets.Clear();
             Object.Destroy(accepted); Object.Destroy(refused);
-            Object.Destroy(contact); Object.Destroy(fabric); Object.Destroy(skin); Object.Destroy(mist); Object.Destroy(hitFlash);
+            Object.Destroy(streak); Object.Destroy(contact); Object.Destroy(fabric); Object.Destroy(skin); Object.Destroy(mist); Object.Destroy(hitFlash);
             frame=0; heldId=-1;
         }
 
@@ -209,6 +216,8 @@ namespace Vysota
                 v.root.localRotation=Quaternion.Euler(0,s.Id*131,0);
                 Footprint(v.root,.656f);
             }
+            v.resource=s.Kind;
+            v.born=frame>1 ? clock : clock-1;
             v.body=Part("Основание",v.root,null);
             v.skin=v.body.GetComponent<MeshFilter>();
             if(plot)
@@ -232,7 +241,7 @@ namespace Vysota
                 int status=(int)site.Crop*2+(site.Watered?1:0);
                 int variant=(int)site.Crop*2+(site.Growth>=1?1:0);
                 if(status!=v.status || variant!=v.variant) UpdateBed(v,site,status,variant);
-                float scale=.22f+site.Growth*.78f;
+                float scale=(.22f+site.Growth*.78f)*(1+v.impulse*.145f*S(17*v.impulse));
                 v.head.localScale=V(.612f+scale*.388f,scale,.612f+scale*.388f);
                 v.head.localRotation=Quaternion.Euler(0,site.Id*83,Mathf.Sin(clock*2.9f+v.phase)*2.8f);
                 // Update the picking height in steps so the broadphase stays quiet.
@@ -253,22 +262,47 @@ namespace Vysota
                 bool beacon=site.Kind==SiteKind.Beacon;
                 v.head.localRotation=Quaternion.Euler(0,clock*(beacon?62:142)+v.phase*8,0);
                 if(site.Cooldown>v.recovery+.08f && beacon && frame>1)
-                    Burst(v.root.position+Up(1.81f),2);
+                {
+                    Flurry(v.root.position+Up(1.81f),Mote.Spark,5,.9f,1.1f);
+                    Ripple(v.root.position,2.4f,Mote.AmberRing,.36f);
+                }
                 v.recovery=site.Cooldown;
+            }
+            v.impulse=Mathf.MoveTowards(v.impulse,0,Time.deltaTime*2.2f);
+            if(clock-v.born<.63f)
+            {
+                bool machinery=site.Kind==SiteKind.Beacon || site.Kind==SiteKind.Sprinkler;
+                float arrival=Mathf.Clamp01((clock-v.born)/(machinery?.57f:.29f));
+                float lift=Mathf.Sin(arrival*Mathf.PI)*.075f;
+                float spring=1-Mathf.Pow(1-arrival,3)*Mathf.Cos(8.2f*arrival);
+                v.body.localScale=V(1+lift,.06f+.94f*spring,1+lift);
+                if(machinery) v.head.localScale=v.body.localScale;
             }
         }
 
         void UpdateResource(Puppet v,int state)
         {
-            if(v.status!=-1 && (state&1)!=0) Burst(v.root.position+Up(.35f),0);
+            if(v.status!=-1 && (state&1)!=0)
+            {
+                Flurry(v.root.position+Up(.35f),state>=2?Mote.Chip:Mote.Scrap,8,1.85f,2.9f);
+                Flurry(v.root.position+Up(.41f),state>=2?Mote.Leaf:Mote.Spark,5,2.4f,2.2f);
+            }
             v.status=state;
             v.skin.sharedMesh=Shape(54+state,"Запасы",m=>Salvage(m,state>=2,(state&1)!=0));
         }
 
         void UpdateBed(Puppet v,Site s,int status,int variant)
         {
-            if(v.status!=-1 && v.status!=status && s.Watered) Burst(s.Pos+Up(.315f),1);
-            if(v.variant!=-1 && v.variant!=variant && s.Growth>=1) Burst(s.Pos+Up(.641f),0);
+            if(v.status!=-1 && v.status!=status && s.Watered)
+            {
+                Flurry(s.Pos+Up(.234f),Mote.Drop,10,1.37f,1.68f);
+                v.impulse=1;
+            }
+            if(v.variant!=-1 && v.variant!=variant && s.Growth>=1)
+            {
+                Flurry(s.Pos+Up(.714f),Mote.Pollen,6,1.1f,1.48f);
+                v.impulse=1;
+            }
             v.status=status; v.variant=variant;
             v.skin.sharedMesh=Shape(30+status,"Почва",m=>Soil(m,s.Watered,s.Crop));
             v.sprout.sharedMesh=Shape(40+variant,"Посев",m=>CropModel(m,s.Crop,s.Growth>=1));
