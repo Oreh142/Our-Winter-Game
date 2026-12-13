@@ -18,6 +18,7 @@ namespace Vysota
             public Transform rotorL, rotorR, sensor, focus, bolt;
             public float angular, wait, impulse, adjust, born;
             public BeastKind kind;
+            public SpiderRig walker;
             public SiteKind resource;
             public Vector3 windStart;
             public MeshFilter skin, sprout;
@@ -38,7 +39,7 @@ namespace Vysota
         readonly Transform[] giants=new Transform[3];
         Transform stage, wrist;
         MeshFilter held;
-        Material fabric, skin, mist, hitFlash, contact;
+        Material fabric, skin, mist, hitFlash, contact, patina;
         int frame, heldId=-1;
         float stride, walking, clock;
 
@@ -47,6 +48,8 @@ namespace Vysota
             var shader=Resources.Load<Shader>("FarmWeave");
             if(shader==null) throw new InvalidOperationException("FarmWeave.shader is missing from Resources");
             fabric=new Material(shader) {name="Окрашенный холст"};
+            patina=new Material(fabric) {name="Старый металл"};
+            patina.SetFloat("_Patina",1);
             skin=new Material(fabric) {name="Рукавица",renderQueue=2480};
             skin.SetFloat("_Hands",1);
             hitFlash=new Material(fabric) {name="Отдача"};
@@ -105,6 +108,11 @@ namespace Vysota
                     things.Add(b.Id,v);
                 }
                 v.seen=frame;
+                if(v.walker!=null)
+                {
+                    v.walker.bossCount=w.Bosses;
+                    if(w.Incursion>0) v.walker.sawBreach=true;
+                }
                 AnimateBeast(v,b);
             }
             foreach(var p in w.Workers)
@@ -124,10 +132,15 @@ namespace Vysota
             foreach(var id in retired)
             {
                 var v=things[id];
-                if(v.warning) Breakdown(v);
-                else Collect(v);
                 targets.Remove(v.hit);
-                Object.Destroy(v.root.gameObject);
+                // Killing the last machine also clears Incursion in this snapshot.
+                if(v.walker!=null) RetireLeviathan(v,w.Incursion<=0 && v.walker.sawBreach && w.Bosses==v.walker.bossCount);
+                else
+                {
+                    if(v.warning) Breakdown(v);
+                    else Collect(v);
+                    Object.Destroy(v.root.gameObject);
+                }
                 things.Remove(id);
             }
             disconnected.Clear();
@@ -137,6 +150,7 @@ namespace Vysota
                 Object.Destroy(farmers[id].root.gameObject);
                 farmers.Remove(id);
             }
+            TickWrecks();
             UpdateEffects();
         }
 
@@ -145,9 +159,10 @@ namespace Vysota
             if(stage) Object.Destroy(stage.gameObject);
             if(wrist) Object.Destroy(wrist.gameObject);
             foreach(var shape in meshes.Values) Object.Destroy(shape);
+            wrecks.Clear();
             meshes.Clear(); things.Clear(); farmers.Clear(); targets.Clear();
             Object.Destroy(accepted); Object.Destroy(refused);
-            Object.Destroy(streak); Object.Destroy(contact); Object.Destroy(fabric); Object.Destroy(skin); Object.Destroy(mist); Object.Destroy(hitFlash);
+            Object.Destroy(streak); Object.Destroy(contact); Object.Destroy(patina); Object.Destroy(fabric); Object.Destroy(skin); Object.Destroy(mist); Object.Destroy(hitFlash);
             frame=0; heldId=-1;
         }
 

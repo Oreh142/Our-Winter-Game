@@ -10,6 +10,7 @@ namespace Vysota
         readonly Camera camera;
         readonly Light sun;
         readonly Material sky,print;
+        readonly Texture3D undercast;
         readonly RawImage view;
         RenderTexture target;
         float hurt,phase,trauma,lean,previousYaw,punch;
@@ -58,6 +59,8 @@ namespace Vysota
             RenderSettings.ambientMode=AmbientMode.Flat;
             RenderSettings.fog=true;RenderSettings.fogMode=FogMode.Linear;
             RenderSettings.skybox=sky=new Material(Resources.Load<Shader>("Strata"));
+            undercast=CloudNoise.Bake();
+            Shader.SetGlobalTexture("_Lenticular",undercast);
             print=new Material(Resources.Load<Shader>("Print"));
             view=new GameObject("Плёнка",typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
             view.gameObject.layer=5;
@@ -78,15 +81,16 @@ namespace Vysota
             target.Create();camera.targetTexture=target;view.texture=target;
             camera.aspect=w/(float)h;
         }
-        static float Ramp(float t,float a,float b)=>SmoothStep(0,1,InverseLerp(a,b,t));
-        public void Light(float t,bool title)
+        public void Light(float t,bool title,bool alarm=false)
         {
             Resize();
-            float night=Ramp(t,144,176)*Ramp(t,240,224);
-            float dusk=Ramp(t,104,146)*(1-night);
-            var sunRay=new Vector3(-.235f,Lerp(.31f,.107f,dusk)+night*.082f,1).normalized;
+            var state=new Daylight(t);
+            float night=state.Night,dusk=state.Dusk,dawn=state.Dawn;
+            var sunRay=state.Source;
             Shader.SetGlobalVector("_ShaftSun",new Vector4(sunRay.x,sunRay.y,sunRay.z,night));
-            Shader.SetGlobalFloat("_DuskFactor",dusk);
+            Shader.SetGlobalFloat("_DuskFactor",state.Warm);
+            Shader.SetGlobalFloat("_FirstLight",dawn);
+            Shader.SetGlobalFloat("_StationPulse",alarm?.48f+.52f*Cos(Time.time*7.7f):0);
             Shader.SetGlobalVector("_MotorPos",Vector4.zero);
             sky.SetFloat("_Night",night);sky.SetFloat("_Dusk",dusk);
             sky.SetFloat("_Clock",Time.time);
@@ -94,6 +98,7 @@ namespace Vysota
             print.SetFloat("_Hurt",hurt);hurt=MoveTowards(hurt,0,Time.deltaTime*2.1f);
             RenderSettings.fogStartDistance=Lerp(9,5,night);RenderSettings.fogEndDistance=Lerp(130,90,night);
             RenderSettings.fogColor=Color.Lerp(Color.Lerp(new Color(.84f,.806f,.675f),new Color(1,.627f,.423f),dusk),new Color(.21f,.265f,.36f),night);
+            RenderSettings.fogColor=Color.Lerp(RenderSettings.fogColor,new Color(1,.776f,.512f),dawn);
             var fog=RenderSettings.fogColor.linear;
             Shader.SetGlobalVector("_VysotaHaze",new Vector4(fog.r,fog.g,fog.b,1/(RenderSettings.fogEndDistance-10)));
             RenderSettings.ambientLight=Color.Lerp(new Color(.55f,.575f,.626f),new Color(.26f,.35f,.49f),night);
@@ -107,7 +112,7 @@ namespace Vysota
             hurt=trauma=punch=lean=previousYaw=0;previous.Clear();
             camera.transform.SetPositionAndRotation(new Vector3(-6.7f,3.2f+Sin(Time.time*.16f)*.08f,-9.1f),
                 Quaternion.Euler(6.8f,11.5f+Sin(Time.time*.074f)*2.7f,0));
-            Light(142,true);
+            Light(Daylight.Postcard,true);
         }
         public void Hit(){hurt=1;Impulse(.85f);}
         public void Eye(Worker p,float speed,float swing)
@@ -134,20 +139,25 @@ namespace Vysota
             var shake=Shake();
             var tr=camera.transform;
             var aim=Quaternion.Euler(p.Pitch,p.Yaw,0);
-            var boom=aim*new Vector3(1.46f,2.69f,-9.48f);
+            bool riding=Farm.Riding(p);
+            var boom=aim*(p.Ride switch{
+                MountKind.Whale=>new Vector3(2.22f,4.15f,-17.45f),
+                MountKind.Spark=>new Vector3(.84f,2.55f,-8.74f),
+                _=>new Vector3(1.46f,2.69f,-9.48f)
+            });
             var dir=Quaternion.Euler(0,p.Yaw,0)*Vector3.forward;
-            Shader.SetGlobalVector("_MotorPos",new Vector4(p.Pos.x,p.Pos.y,p.Pos.z,1));
+            Shader.SetGlobalVector("_MotorPos",new Vector4(p.Pos.x,p.Pos.y,p.Pos.z,riding?0:1));
             Shader.SetGlobalVector("_MotorFacing",dir);
-            float idle=Sin(Time.time*2.85f)*.087f;
+            float idle=riding?Sin(Time.time*1.66f)*.21f:Sin(Time.time*2.85f)*.087f;
             tr.position=p.Pos+boom+Vector3.up*(1.02f+Motion*idle)+shake*.064f;
-            tr.rotation=Quaternion.Euler(new Vector3(p.Pitch+4,p.Yaw,bank*.29f*Motion)+shake*1.4f);
+            tr.rotation=Quaternion.Euler(new Vector3(p.Pitch+4,p.Yaw,bank*(riding?.47f:.29f)*Motion)+shake*1.4f);
             camera.fieldOfView=Lerp(camera.fieldOfView,62+(speed*.49f+3*punch)*Motion,1-Exp(-Time.deltaTime*6));
         }
         public void Dispose()
         {
             if(camera)camera.targetTexture=null;
             if(target){target.Release();Object.Destroy(target);}
-            Object.Destroy(sky);Object.Destroy(print);
+            Object.Destroy(undercast);Object.Destroy(sky);Object.Destroy(print);
         }
     }
 }

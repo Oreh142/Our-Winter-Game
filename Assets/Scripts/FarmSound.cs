@@ -20,8 +20,10 @@ namespace Vysota
             "Build","Craft","Swing","Impact","Depart","Warning","Clear","Intruder","Hurt"};
 
         GameObject group;
-        AudioSource song,day,night,pulse,engine;
-        AudioClip motor;
+        AudioSource song,day,night,pulse,engine,rail;
+        AudioClip motor,wheels;
+        bool warningSignal,approach,leviathan,rider;
+        float tripLeft;
         float music=.65f, sound=.8f, nightMix, bossMix, stride, fade, swingWait, burstWait;
         int seed, orders, kills, bosses, hp, step, highWater, previousDay, voice;
         bool playing, warned;
@@ -50,6 +52,18 @@ namespace Vysota
             }
             motor=AudioClip.Create("Роторы",motorPcm.Length,1,rate,false);
             motor.SetData(motorPcm,0);engine.clip=motor;engine.loop=true;engine.Play();
+            rail=Bus("Грузовая ветка");
+            var rumble=new float[rate*2];
+            for(int i=0;i<rumble.Length;i++){
+                float t=i/(float)rate, tau=t*6.2831853f;
+                float joint=Mathf.Repeat(t,.5f);
+                float rattle=Mathf.Exp(-35*joint)+Mathf.Exp(-42*Mathf.Repeat(joint-.142f,.5f));
+                float rustle=(float)(random.NextDouble()-.5);
+                float axle=Mathf.Sin(tau*51)+.33f*Mathf.Sin(tau*103)+.23f*Mathf.Sin(tau*153);
+                rumble[i]=.19f*axle+.061f*rustle+rattle*(.45f*rustle+.36f*Mathf.Sin(tau*193));
+            }
+            wheels=AudioClip.Create("Стыки",rumble.Length,1,rate,false);
+            wheels.SetData(rumble,0);rail.clip=wheels;rail.loop=true;rail.Play();
             song=Loop("Signals");
             day=Loop("FieldAir");
             night=Loop("NightAir");
@@ -132,6 +146,17 @@ namespace Vysota
             engine.volume=Mathf.MoveTowards(engine.volume,active?sound*(.136f+.004f*speed):0,Time.deltaTime*.44f);
             engine.pitch=Mathf.Lerp(engine.pitch,.83f+speed*.036f+(winding?.14f:0),Time.deltaTime*6);
         }
+        public void Train(Vector3 locomotive,float speed,Worker p,WorldState w)
+        {
+            float x=Mathf.Clamp(p.Pos.x,locomotive.x-34,locomotive.x+6);
+            Vector3 nearest=new Vector3(x,1,locomotive.z)-p.Pos;
+            float distance=nearest.magnitude;
+            float closeness=Mathf.Clamp01(1-distance/68);
+            float velocity=Mathf.Clamp01(speed/18);
+            rail.pitch=.58f+velocity*1.05f;
+            rail.panStereo=Mathf.Clamp(Vector3.Dot(Quaternion.Euler(0,p.Yaw,0)*Vector3.right,nearest.normalized),-.74f,.74f);
+            rail.volume=Mathf.MoveTowards(rail.volume,sound*closeness*(.068f+velocity*.39f),Time.deltaTime*.9f);
+        }
         public void Bite(){Play("Click",.41f,1.58f);Play("Gather",.47f,1.32f);}
         public void Catch(){Play("Refill",.43f,1.32f);Play("Craft",.37f,1.17f);}
         public void Cast()=>Play("Swing",.29f,.73f);
@@ -200,7 +225,11 @@ namespace Vysota
                     if(p.Hp<hp) Play("Hurt",.54f,p.Hp==0?.69f:1);
                     if(w.Bosses>bosses || w.Day>previousDay) Play("Clear",.49f);
                     else if(w.Kills>kills) Play("Gather",.26f,.77f);
-                    if(Farm.RaidNight(w)&&w.Phase==Phase.Sunset && phase!=Phase.Sunset) Play("Warning",.36f);
+                    if(Farm.Incoming(w)&&!warningSignal)Play("Warning",.62f,.83f);
+                    if(!approach&&w.Dispatch>0&&w.Dispatch<=Farm.ApproachTime)
+                        Play("Depart",.44f,.75f,-.46f);
+                    if(tripLeft>0&&w.Dispatch<=0)Play("Build",.64f,.52f);
+                    if(Farm.Riding(p)&&!rider)Play("Gather",.5f,p.Ride==MountKind.Whale?.46f:1.25f);
                     if(arrived) Play(boss?"Warning":"Intruder",boss?.57f:.39f,boss?.84f:1);
                     if(windup && !warned) Play("Intruder",.30f,1.23f);
                     if(p.Hp>0 && walk01>.03f)
@@ -226,7 +255,15 @@ namespace Vysota
                 highWater=w.NextId;
                 hp=p.Hp;
                 warned=windup;
+                warningSignal=Farm.Incoming(w);
+                approach=w.Dispatch>0&&w.Dispatch<=Farm.ApproachTime;
+                rider=Farm.Riding(p);tripLeft=w.Dispatch;
+                boss|=warningSignal||w.Incursion>0;
+                bool heavy=w.Beasts.Exists(x=>x.Kind==BeastKind.Leviathan);
+                if(same&&heavy&&!leviathan)Play("Intruder",.67f,.41f);
+                leviathan=heavy;
             }
+            if(!active)rail.volume=0;
             nightMix=Mathf.MoveTowards(nightMix,dusk,dt*.42f);
             bossMix=Mathf.MoveTowards(bossMix,boss?1:0,dt*(boss?.69f:.34f));
             Mix();
@@ -240,6 +277,7 @@ namespace Vysota
                 Object.Destroy(group);
             }
             if(motor)Object.Destroy(motor);
+            if(wheels)Object.Destroy(wheels);
             group=null;
             playing=false;
             fade=bossMix=nightMix=swingWait=burstWait=0;

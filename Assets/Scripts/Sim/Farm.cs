@@ -89,7 +89,7 @@ namespace Vysota
             return true;
         }
 
-        public static float GrowTime(Tool t) => t==Tool.Rye?20f:t==Tool.Beet?30f:46f;
+        public static float GrowTime(Tool t) => t==Tool.Rye?38f:t==Tool.Beet?55f:78f;
 
         static void Grow(WorldState w, float dt)
         {
@@ -105,7 +105,7 @@ namespace Vysota
                 }
                 if(s.Kind==SiteKind.Plot && s.Watered && s.Growth<1)
                 {
-                    float rate=s.Crop==Tool.Moon && w.Phase==Phase.Night ? 2f:1f;
+                    float rate=s.Crop==Tool.Moon && w.Phase==Phase.Night ? 1.5f:1f;
                     s.Growth=Mathf.Min(1,s.Growth+dt*rate/GrowTime(s.Crop));
                 }
                 if(s.Kind==SiteKind.Beacon && s.Cooldown<=0)
@@ -133,19 +133,13 @@ namespace Vysota
         {
             if(!Finite(dt)) return;
             NormalizePack(w);
-            // Saves from the old repeating boss cycle can contain a third active
-            // visitor. Retire it once, without awarding another drop or losing kills.
-            if(w.BossOrder>2)
-            {
-                w.BossOrder=2;
-                w.Beasts.RemoveAll(b=>Boss(b.Kind));
-            }
             while(dt>0)
             {
                 float step=Mathf.Min(dt,.1f);
                 dt-=step;
                 Clock(w,step);
                 AirTick(w,step);
+                TrainTick(w,step);
                 foreach(var p in w.Workers)
                 {
                     p.HurtCd=Mathf.Max(0,p.HurtCd-step);
@@ -163,9 +157,6 @@ namespace Vysota
             }
         }
 
-        public static bool RaidNight(WorldState w) => w.Day>0 && w.Day%3==0;
-        static bool BossPending(WorldState w) => w.Orders<=2 && w.Orders>w.BossOrder && w.Bosses<w.Orders;
-
         static void Clock(WorldState w,float dt)
         {
             w.Time+=dt;
@@ -174,46 +165,19 @@ namespace Vysota
                 w.Time-=DayLength;
                 w.Day++;
                 w.Wave=0;
-                w.Beasts.RemoveAll(b=>!Boss(b.Kind));
                 foreach(var p in w.Workers) if(p.Hp>0) p.Hp=Mathf.Min(100,p.Hp+25);
-                Announce(w,"Рассвет. Здоровье +25");
+                if(!TrainBusy(w)) Announce(w,"Рассвет. Здоровье +25");
             }
             w.Phase=w.Time<NightAt?(w.Time<SunsetAt?Phase.Day:Phase.Sunset):Phase.Night;
             if(w.Wave==0 && w.Time>=SunsetAt)
             {
-                Announce(w,RaidNight(w)?"Сирена! К ночи ждём налёт. Подготовьте маяк":
-                    "Сводка с вышки. Ночь тихая, клёв ожидается хороший");
+                if(!TrainBusy(w)) Announce(w,"Сводка с вышки. Ночью ожидается хороший клёв");
                 w.Wave=1;
             }
-            if(w.Wave==1&&w.Time>=NightAt&&!RaidNight(w)){
+            if(w.Wave==1 && w.Time>=NightAt)
+            {
                 w.Wave=2;
-                Announce(w,"Ночная рыбалка   ·   F у «Жигулей» слева от поля");
-            }
-            if(w.Wave==1 && w.Time>=NightAt && RaidNight(w))
-            {
-                Raid(w);
-                Announce(w,"На поле идут машины. Уходите из зоны удара");
-                w.Wave=2;
-            }
-            w.Dispatch=Mathf.Max(0,w.Dispatch-dt);
-            if(BossPending(w) && w.Dispatch<=TrainDuration-6f)
-            {
-                w.BossOrder=w.Orders;
-                var kind=w.BossOrder==1?BeastKind.Bell:BeastKind.Reaper;
-                SpawnBeast(w,kind,new Vector3(-7,0,11));
-                Announce(w,Name(kind)+" вышел у платформы");
-            }
-        }
-
-        static void Raid(WorldState w)
-        {
-            // One incursion every third night. A defeated squad never respawns that night.
-            int count=Mathf.Min(4,2+w.Workers.Count/3);
-            for(int i=0;i<count;i++)
-            {
-                int side=(i+w.Day)%2==0 ? 1:-1;
-                var start=i==2?new Vector3(0,0,-13):new Vector3(side*14,0,-2*i);
-                SpawnBeast(w,i%2==1?BeastKind.Wisp:BeastKind.Mite,start);
+                if(!TrainBusy(w)) Announce(w,"Ночная рыбалка   ·   F у «Жигулей» слева от поля");
             }
         }
     }

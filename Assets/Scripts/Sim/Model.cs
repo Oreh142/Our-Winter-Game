@@ -6,11 +6,12 @@ namespace Vysota
 {
     // Data only. Workers use the connection id, all other ids share the farm sequence.
     public enum Tool : byte { Rye, Beet, Moon, Sprinkler, Beacon, Bread, Sickle, Fertilizer, Pack }
-    public enum Verb : byte { Use, Attack, Craft, Remove, Sell, Flight, Cast, Reel, Cancel }
+    public enum Verb : byte { Use, Attack, Craft, Remove, Sell, Flight, Cast, Reel, Cancel, Tame, Mount }
     public enum SiteKind : byte { Well, Depot, Stump, Scrap, Plot, Sprinkler, Beacon }
-    public enum BeastKind : byte { Mite, Wisp, Bell, Reaper }
+    public enum BeastKind : byte { Mite, Wisp, Bell, Reaper, Leviathan }
     public enum Intent : byte { Hunt, Windup, Recover }
     public enum Phase : byte { Day, Sunset, Night }
+    public enum MountKind : byte { Car, Spark, Whale }
 
     [Serializable] public struct FarmCommand
     {
@@ -28,6 +29,7 @@ namespace Vysota
         public int Hp=100, Water=6;
         public float AttackCd, HurtCd, Respawn;
         public bool Flying, Reeling;
+        public MountKind Ride;
         public int Hook, Landed;
         public float Bite, Pull, Tension;
     }
@@ -61,17 +63,18 @@ namespace Vysota
         public List<Site> Sites=new List<Site>();
         public List<Beast> Beasts=new List<Beast>();
         public int PackLevel, SmallFish, BigFish;
+        public byte Tamed;
         public ulong Caught;
         public int Wave, BossOrder; // boss sequence advances once on spawning, including after save/load
-        public float Dispatch; // seconds left of train departure
+        public float Dispatch, Incursion; // seconds until return and time left to clear a breach
         public string Notice=""; // last global event
         public int NoticeId;
     }
 
     public static partial class Farm
     {
-        public const float Grid=1.5f, Reach=4f, AttackReach=3.6f, DayLength=240f;
-        public const float SunsetAt=132f, NightAt=168f, TrainDuration=25f;
+        public const float Grid=1.5f, Reach=4f, AttackReach=3.6f, DayLength=420f;
+        public const float SunsetAt=228f, NightAt=294f, TrainDuration=48f;
         public const int WaterCapacity=6, MaxSickle=3;
         public static readonly Vector3 Well=new Vector3(-5,0,2), Depot=new Vector3(0,0,17);
         public static Vector3 Snap(Vector3 p) => new Vector3(Mathf.Round(p.x/Grid)*Grid,0,Mathf.Round(p.z/Grid)*Grid);
@@ -90,6 +93,6 @@ namespace Vysota
             foreach (var b in w.Beasts) if(b.Id==id) return b;
             return null;
         }
-        public static bool Boss(BeastKind kind) => kind==BeastKind.Bell || kind==BeastKind.Reaper;
+        public static bool Boss(BeastKind kind) => kind==BeastKind.Bell || kind==BeastKind.Reaper || kind==BeastKind.Leviathan;
     }
 }

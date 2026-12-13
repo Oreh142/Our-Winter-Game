@@ -36,6 +36,7 @@ namespace Vysota
                 try{FarmSave.Load(path);throw new Exception("corrupt save accepted");}catch(InvalidDataException){}
             }finally{File.Delete(path);File.Delete(path+".bak");}
             CheckSkyRecovery();
+            CheckRailMotion();
             string address="127.0.0.1:"+rng.Next(31001,42111);
             using var server=Session.Build(Mode.Socket);
             var host=server.Resolve<Session>();
@@ -66,6 +67,41 @@ namespace Vysota
             Check(a.DeltaCount>50&&a.FullCount>=2,"keyframes");
             Debug.Log($"Vysota tests OK | save + corruption | 100 delta cases | 3 peers TCP | {a.FullCount} full, {a.DeltaCount} deltas | {host.Sent} B incl. headers");
         }
+        static void CheckRailMotion()
+        {
+            foreach(int fps in new[]{30,60,144})
+            foreach(float join in new[]{0,4.5f,23f,36.25f,44}){
+                var model=new RailMotion();
+                int count=0;
+                float worst=0,err=0,dt=1f/fps;
+                float sample=join,next=join;
+                model.Tick(5,Farm.TrainDuration-join,0,false);
+                Check((model.Position-RailMotion.At(join)).sqrMagnitude<.0001f,"late train join");
+                Vector3 last=model.Position;
+                for(float now=join+dt;now<Farm.TrainDuration+1;now+=dt){
+                    // Bursty reception, a lost half second on both visible approaches.
+                    bool missing=(now>6&&now<6.5f)||(now>39&&now<39.5f);
+                    if(now>=next&&!missing){
+                        sample=Mathf.Min(now,Farm.TrainDuration);
+                        next=now+1f/12+.043f*Mathf.Sin(now*13);
+                    }
+                    model.Tick(5,Farm.TrainDuration-sample,dt,false);
+                    Vector3 at=model.Position;
+                    float v=(at-last).magnitude/dt;
+                    Check(v<113,"no wrap jump");
+                    if((now<15.95f||now>32.05f)&&now<47.97f){
+                        Check(at.x>=last.x-.0001f,"no reversal");
+                        if(now>join+.025f&&Mathf.Abs(now-48)>.1f)Check(at.x>last.x,"stuck client train");
+                        worst=Mathf.Max(worst,v);
+                        err=Mathf.Max(err,(at-RailMotion.At(now)).magnitude);
+                        count++;
+                    }
+                    last=at;
+                }
+                Check(worst<33&&err<.12f&&Vector3.Distance(model.Position,RailMotion.At(48))<.001f,$"rail drift fps={fps} join={join} peak={worst} error={err}");
+                if(join==0)Debug.Log($"Vysota rail {fps} fps | {count} visible samples | peak {worst:F2} m/s | max error {err:F4} m");
+            }
+        }
         static void CheckSkyRecovery()
         {
             var world=Farm.Create(431);
@@ -84,11 +120,11 @@ namespace Vysota
             Check(Farm.Angler(world,1)==null,"disconnected line");
             Farm.Apply(world,1,new FarmCommand{Action=Verb.Cast,Target=1});
             Check(p.Hook==1,"rebind line");
-            world.PackLevel=2;world.SmallFish=4;
+            world.PackLevel=2;world.SmallFish=4;world.Tamed=3;
             var copy=Wire.Decode<WorldState>(Wire.Encode(world));
             using var session=Session.Build(Mode.Solo);
             var game=session.Resolve<Session>();game.Start(true,"",copy);
-            Check(!game.Me.Flying&&game.Me.Pos.y==0&&game.Me.Hook==0&&game.World.PackLevel==2&&game.World.SmallFish==4,"dock and contents");
+            Check(!game.Me.Flying&&game.Me.Pos.y==0&&game.Me.Hook==0&&game.World.PackLevel==2&&game.World.SmallFish==4&&game.World.Tamed==3,"dock and contents");
             Farm.Tick(world,Farm.DayLength-world.Time+.01f);
             Check(!Farm.InSky(world,1)&&p.Hook==0&&world.Caught==0&&p.Flying,"dawn clears lines without ejecting");
             Debug.Log("Vysota sky recovery OK | break | disconnect | dock | dawn");

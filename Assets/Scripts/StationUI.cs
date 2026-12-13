@@ -251,14 +251,14 @@ namespace Vysota
                 "E    или ПКМ","Полейте всходы, соберите урожай, наполните лейку.",
                 "1  2  3","Выберите семена. Посадите их на свободной земле.",
                 "4  5","Поставьте поливалку или защитный маяк. R — разобрать.",
-                "Tab","Общий рюкзак. Продавайте излишки, шейте рюкзаки побольше.",
+                "Tab   /   G","В рюкзаке приручите улов. G — позвать рыбу или слезть.",
                 "ЛКМ","Взмах серпом. Выходите из красных зон до удара.",
-                "Станция","Почта у поезда. За первые две поставки придут великаны.",
-                "Ночь","Каждую третью ночь бывает один налёт. К утру машины уйдут.",
+                "Станция","Сдайте груз у почты. Состав вернётся через 48 с.",
+                "Инфильтрация","За 8 с до прибытия слушайте сигнал. Держитесь вне красных зон.",
                 "F","Взлететь у машины слева от поля. В полёте F вернёт на ферму.",
                 "Полёт","WASD и мышь, Shift — газ, пробел — выше, левый Ctrl — ниже.",
                 "Рыбалка","Ночью наведите на рыбу. ЛКМ — забросить, ПКМ — смотать.",
-                "Поклёвка","Держите ЛКМ. При красном натяжении отпускайте и тяните снова."
+                "Поклёвка","Держите ЛКМ. Ослабляйте леску, когда шкала краснеет."
             };
             for(int i=0;i<rows.Length/2;i++){
                 Label(tr,rows[i*2],34,90+40*i,173,44,17,Amber,true);
@@ -273,15 +273,16 @@ namespace Vysota
             if(!toast){
                 toast=Box(Canvas,0,94,760,44,C(0x111c20,.94f),TC).rectTransform;
                 message=Center(toast,"",17,Paper);
-                message.rectTransform.sizeDelta=new Vector2(736,42);
                 message.horizontalOverflow=HorizontalWrapMode.Wrap;
                 message.resizeTextForBestFit=true;message.resizeTextMinSize=12;message.resizeTextMaxSize=17;
             }
             toast.SetAsLastSibling();toast.gameObject.SetActive(true);
-            toast.sizeDelta=new Vector2(Mathf.Clamp(text.Length*10.4f+62,234,760),44);
+            float height=page==Page.Recipes?32f:44f;
+            toast.sizeDelta=new Vector2(Mathf.Clamp(text.Length*10.4f+62,234,760),height);
+            message.rectTransform.sizeDelta=new Vector2(736,height-2);
             message.text=text;
             int token=++motion;
-            float top=page==Page.Recipes?18f:93f;
+            float top=page==Page.Recipes?3f:93f;
             LMotion.Create(-9f,0f,.18f).WithEase(Ease.OutCubic).Bind(y=>{
                 if(toast&&token==motion)toast.anchoredPosition=new Vector2(0,-top+y);
             });

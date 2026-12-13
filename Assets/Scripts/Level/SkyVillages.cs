@@ -128,24 +128,15 @@ namespace Vysota
             Island(At(-37,26.12f,74),9.46f,1);
             Island(At(21,28.27f,75),11.48f,2);
             Island(At(59,6.3f,47),12.1f,2);
-            Island(At(69,0,20.7f),9.54f,1);
-            Island(At(-77,0,20.7f),11.77f,0);
+            Island(At(69,0,27),9.54f,1);
+            Island(At(-77,0,28),11.77f,0);
             Island(At(43,-3,-26),8.88f,1);
             Island(At(-50,6.56f,-35),10.57f,2);
             Island(At(-31,6,-65),12.17f,0);
             Island(At(13,4.76f,-49),8.88f,2);
             Island(At(50,-2.21f,-60),11.52f,2);
             Group("Разломы • соседние совхозы");
-            for(int i=0;i<64;i++)
-            {
-                V center=Circle(i*2*PI/64)*F(41,98)-V.up*F(14,34);
-                for(int k=0;k<4;k++)
-                {
-                    V u=center+At(F(-9,9),F(-1.6f,1.6f),F(-9,9));
-                    m.Bulb(u,At(F(8,17),F(2,6),F(6,12)),Pick(0xd6cbc1,0xe8dfc8),6,Grain,0);
-                }
-            }
-            Group("Облачное море");
+            // The moving undercast is rendered in world space by CloudSea.hlsl.
             for(int j=0;j<balloons.Length;j++) Aerostat(j);
         }
     }

@@ -201,14 +201,15 @@ namespace Vysota.Net
             var body=Wire.Encode(world);
             using var hash=SHA256.Create();
             using(var b=new BinaryWriter(File.Create(file+".new"))){
-                b.Write(0x56595304);b.Write(hash.ComputeHash(body));b.Write(body);
+                b.Write(0x56595305);b.Write(hash.ComputeHash(body));b.Write(body);
             }
             if(File.Exists(file)){
                 // Keep the pre-upgrade farm apart from the rotating autosave backup.
-                bool original;
+                int original;
                 using(var source=new BinaryReader(File.OpenRead(file)))
-                    original=source.BaseStream.Length>=4&&source.ReadInt32()==0x56595303;
-                if(original&&!File.Exists(file+".v01"))File.Copy(file,file+".v01");
+                    original=source.BaseStream.Length>=4?source.ReadInt32():0;
+                string legacy=original==0x56595303?".v01":original==0x56595304?".v02":null;
+                if(legacy!=null&&!File.Exists(file+legacy))File.Copy(file,file+legacy);
                 File.Replace(file+".new",file,file+".bak");
             }
             else File.Move(file+".new",file);
@@ -218,11 +219,30 @@ namespace Vysota.Net
             file??=PathName;
             using var b=new BinaryReader(File.OpenRead(file));
             int version=b.ReadInt32();
-            if(version!=0x56595303&&version!=0x56595304)throw new InvalidDataException("Другая версия сохранения");
+            if(version<0x56595303||version>0x56595305)throw new InvalidDataException("Другая версия сохранения");
             var check=b.ReadBytes(32);var data=b.ReadBytes(Wire.MaxBytes+1);
             using var hash=SHA256.Create();
             if(!System.Linq.Enumerable.SequenceEqual(hash.ComputeHash(data),check))throw new InvalidDataException("Ошибка контрольной суммы");
-            return version==0x56595303?Wire.DecodeOldFarm(data):Wire.Decode<WorldState>(data);
+            if(version==0x56595305)return Wire.Decode<WorldState>(data);
+            var old=Wire.DecodeOldFarm(data,version&255);
+            Upgrade(old);
+            return old;
+        }
+        internal static void Upgrade(WorldState w)
+        {
+            // Preserve the phase and the fraction of the old rail journey. Previously
+            // bosses were scheduled at departure, so never create them a second time.
+            float t=w.Time;
+            w.Time=t<132?t*Farm.SunsetAt/132:t<168?Mathf.Lerp(Farm.SunsetAt,Farm.NightAt,(t-132)/36):
+                Mathf.Lerp(Farm.NightAt,Farm.DayLength,(t-168)/72);
+            bool alive=w.Beasts.Exists(b=>Farm.Boss(b.Kind));
+            if(alive||(w.Orders<=2&&w.BossOrder>=w.Orders))w.Dispatch=0;
+            else w.Dispatch=Mathf.Clamp01(w.Dispatch/25)*Farm.TrainDuration;
+            w.BossOrder=w.Dispatch>0?Mathf.Max(0,w.Orders-1):w.Orders;
+            w.Incursion=alive?85:0;
+            w.Beasts.RemoveAll(b=>!Farm.Boss(b.Kind));
+            w.Notice="";
+            w.Wave=w.Time>=Farm.NightAt?2:w.Time>=Farm.SunsetAt?1:0;
         }
     }
 }

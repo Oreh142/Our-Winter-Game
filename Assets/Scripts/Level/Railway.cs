@@ -1,4 +1,3 @@
-using UnityEngine;
 using V=UnityEngine.Vector3;
 using static UnityEngine.Mathf;
 using static Vysota.CountryMesh;
@@ -22,6 +21,8 @@ namespace Vysota
 
         void CableMast(V p)
         {
+            m.Beam(p+At(0,-.12f,.19f),p+At(0,-.12f,-1.52f),.27f,0x68473b);
+            m.Beam(p+At(0,-.20f,-.04f),p+At(0,-1.53f,-1.28f),.145f,0x68473b);
             m.Beam(p,p+V.up*6,.21f,0x685543,Timber);
             m.Beam(p+V.up*5.14f,p+V.up*5.14f+V.back*3.4f,.105f,Coal);
             m.Beam(p+V.up*4,p+V.up*5.17f+V.back*1.84f,.08f,Coal);
@@ -109,22 +110,29 @@ namespace Vysota
                 Solid("Фонарь",mast+V.up*1.9f,At(.15f,3.85f,.15f));
             }
 
-            // Cable railway runs all the way to the neighbouring islands.
-            m.Box(At(0,-.23f,20.7f),At(300,.44f,2.44f),Coal);
-            for(int i=-150;i<=150;i++)
+            // Beyond the far plane even when flying over the outer fields. Both train
+            // approaches stay supported until the entire consist has disappeared in haze.
+            const int railEnd=300;
+            m.Box(At(0,-.23f,20.7f),At(2*railEnd,.44f,2.44f),Coal);
+            for(int i=-railEnd;i<=railEnd;i++)
                 m.Box(At(i,.038f,20.7f),At(.24f,.14f,2.72f),Bark,Timber);
             for(int s=-1;s<=1;s+=2)
             {
-                m.Box(At(0,.163f,20.7f+s*.79f),At(300,.13f,.12f),Tin);
-                m.Box(At(0,-.56f,20.7f+s*1.16f),At(300,.52f,.31f),0x49392f);
-                for(int i=-36;i<36;i++)
-                    m.Beam(At(i*3.5f,-.69f,20.7f+s*1.15f),At((i+1)*3.5f,-.11f,20.7f+s*1.15f),.11f,Bark);
+                float edge=20.7f+s*1.16f;
+                m.Box(At(0,.163f,20.7f+s*.79f),At(2*railEnd,.13f,.12f),Tin);
+                m.Box(At(0,-.56f,edge),At(2*railEnd,.42f,.31f),0x49392f);
+                m.Box(At(0,-1.57f,edge),At(2*railEnd,.20f,.19f),0x594239);
+                for(int i=-100;i<100;i++)
+                {
+                    float y0=i%2==0?-.57f:-1.55f;
+                    m.Beam(At(i*3,y0,edge),At((i+1)*3,-2.12f-y0,edge),.146f,0x705244);
+                }
             }
-            for(int i=-6;i<6;i++)
+            for(int i=-13;i<13;i++)
             {
                 V mast=At(i*18+9,0,23.16f);
                 CableMast(mast);
-                if(i<5)
+                if(i<12)
                 {
                     V anchor=mast+At(0,5.05f,-2.66f);
                     Wire(anchor,anchor+V.right*18,.44f);
@@ -146,52 +154,12 @@ namespace Vysota
 
         void RollingStock()
         {
-            for(int k=-1;k<=1;k++)
-            {
-                float cx=k*11.32f;
-                V p=At(cx,0,0);
-                m.Box(p+V.up*.7f,At(10.84f,.39f,2.17f),Coal);
-                m.Box(p+V.up*1.94f,At(10.74f,2.25f,2.32f),0x336465);
-                m.Box(p+V.up*2.26f,At(10.79f,1.13f,2.35f),0xc6bb98);
-                m.Box(p+V.up*1.53f,At(10.78f,.095f,2.35f),Gold);
-                m.Box(p+V.up*3.10f,At(10.88f,.18f,2.38f),Tin,Zinc);
-                m.Box(p+V.up*3.27f,At(10.65f,.19f,1.91f),0x5d6763,Zinc);
-                m.Box(p+V.up*3.37f,At(10.56f,.13f,1.26f),0x55615b,Zinc);
-                m.Box(p+V.up*.83f,At(11.46f,.24f,.37f),Coal);
-                for(int s=-1;s<=1;s+=2)
-                {
-                    m.Box(p+At(s*3.78f,.44f,0),At(1.91f,.36f,2.03f),Coal);
-                    for(int n=-4;n<=4;n++)
-                    {
-                        float x=n*.93f;
-                        m.Box(p+At(x,2.22f,s*1.183f),At(.842f,.92f,.053f),Coal);
-                        m.Box(p+At(x,2.22f,s*1.217f),At(.723f,.81f,.027f),
-                            Pick(Lamp,0xffdf9f),Grain,.87f);
-                        m.Box(p+At(x,2.39f,s*1.242f),At(.778f,.058f,.03f),Bark);
-                        if(random.Next(3)==0)
-                        {
-                            m.Box(p+At(x,1.95f,s*1.24f),At(.37f,.30f,.04f),0x976343);
-                            m.Box(p+At(x,2.18f,s*1.24f),At(.218f,.218f,.04f),0x805441);
-                        }
-                    }
-                    m.Box(p+At(s*4.71f,1.92f,0),At(.96f,2.22f,2.40f),0x274949);
-                    m.Box(p+At(s*4.71f,2.21f,0),At(.62f,.79f,2.41f),Lamp,Grain,.75f);
-                    m.Box(p+At(s*4.71f,1.92f,0),At(.056f,2.25f,2.43f),Coal);
-                    m.Box(p+At(s*4.71f,.734f,0),At(1.05f,.11f,2.48f),Bark);
-                    if(k==s)
-                    {
-                        m.Box(p+At(5.39f*s,2.25f,.56f),At(.06f,.98f,.92f),0x354246);
-                        m.Box(p+At(5.39f*s,2.25f,-.56f),At(.06f,.98f,.92f),0x354246);
-                        m.Box(p+At(5.41f*s,1.07f,0),At(.10f,.40f,2.32f),Red);
-                        for(int j=-1;j<=1;j+=2)
-                            m.Box(p+At(5.46f*s,1.4f,.85f*j),At(.16f,.26f,.26f),Lamp,Grain,1);
-                    }
-                }
-                m.Beam(p+At(1.2f,3.46f,0),p+At(2.34f,4.10f,0),.069f,Coal);
-                m.Beam(p+At(2.34f,4.10f,0),p+At(1.2f,4.68f,0),.069f,Coal);
-                m.Box(p+At(1.2f,4.68f,0),At(.12f,.11f,1.64f),Coal);
-            }
-            train=Group("Электричка • 017");
+            FreightDiesel();
+            FreightPlatform();
+            FreightTanker();
+            FreightBoxcar();
+            train=Group("Грузовой • ТЭМ2-017");
+            FreightAnimations();
         }
     }
 }

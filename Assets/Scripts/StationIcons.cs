@@ -87,11 +87,24 @@ namespace Vysota
                 case 10:
                     for(int i=0;i<9;i++)Bar(3+i,10-i/2,8,8,metal);
                     for(int i=0;i<9;i++)Bar(4+i,9-i/2,7,4,edge);Bar(4,10,7,2,cream);Bar(4,14,7,3,0x44566b);break;
-                case 11:case 12:
-                    int fish=id==11?0x53e0c3:0xff9954;
-                    for(int j=0;j<6;j++)Bar(2+j,6+j,1,12-2*j,fish);
-                    Oval(13,12,8,5,id==11?blue:0xb24857);Oval(13,11,8,4,fish);
-                    Line(9,8,12,4,fish,2);Bar(11,14,6,2,cream);Bar(16,9,3,3,dark);Dot(17,9,cream);break;
+                case 11:
+                    // Short orange perch with a forked tail and three sparks.
+                    for(int j=0;j<6;j++)Bar(2+j,6+j,1,12-2*j,0xde5a36);
+                    Line(9,9,7,5,red,2);Line(8,5,14,8,orange,2);
+                    Oval(13,12,8,5,0xaf3b3a);Oval(13,11,8,4,orange);
+                    Bar(10,14,7,2,gold);Bar(16,9,3,3,dark);Dot(17,9,cream);
+                    for(int j=0;j<3;j++)Bar(8+j*2,10+j%2,1,2,cream);
+                    break;
+                case 12:
+                    // Broad whale with a luminous flank, wing and lantern.
+                    Line(2,6,6,11,blue,2);Line(3,14,7,10,0x428596,2);
+                    Line(6,10,13,12,0x428596,4);
+                    Oval(14,12,8,6,0x305777);Oval(15,14,7,3,ice);
+                    Oval(14,11,8,4,blue);Line(10,10,16,8,0x70eed8);
+                    Line(13,12,9,18,0x337386,2);Line(13,12,8,17,0x65dfcb);
+                    Bar(17,10,3,3,0x152536);Dot(18,10,ice);
+                    Line(17,7,16,4,blue);Bar(15,3,3,2,ice);
+                    break;
                 case 13:
                     Oval(8,9,5,5,red);Oval(15,9,5,5,red);
                     for(int j=0;j<9;j++)Bar(3+j,11+j,18-j*2,1,j<6?red:0x9f382c);

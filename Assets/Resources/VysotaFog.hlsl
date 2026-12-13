@@ -4,6 +4,7 @@ float4 _VysotaHaze;
 float4 _ShaftSun; // xyz direction toward source, w night
 float4 _MotorPos, _MotorFacing;
 float _DuskFactor;
+#include "CloudSea.hlsl"
 
 float LanternFog(float3 p,float3 top)
 {
@@ -57,6 +58,7 @@ float3 ScatterAir(float3 dir,float lengthWS,float2 pixel)
         }
     }
     float3 rayColor=lerp(lerp(float3(1,.82,.5),float3(1,.51,.19),_DuskFactor),float3(.26,.53,1),night);
+    rayColor=lerp(rayColor,float3(1,.66,.25),_FirstLight);
     float3 direct=rayColor*shafts*(.0024+.012*halo)*(.86+.38*_DuskFactor-.48*night);
     return direct+float3(1,.52,.14)*local*(night+.33*_DuskFactor);
 }
@@ -67,6 +69,10 @@ float3 AerialPerspective(float3 rgb,float4 pos)
     float3 surface=ComputeWorldSpacePosition(pos.xy/_ScaledScreenParams.xy,pos.z,UNITY_MATRIX_I_VP);
     float3 ray=surface-_WorldSpaceCameraPos;
     float len=max(.0001,length(ray));
-    return lerp(rgb,_VysotaHaze.rgb,density*density*.86)+ScatterAir(ray/len,len,pos.xy);
+    float3 shaded=lerp(rgb,_VysotaHaze.rgb,density*density*.86);
+    if(surface.y< -1.7)shaded=Sea(shaded,ray/len,len,pos.xy);
+    float3 lamp=surface-float3(0,1.75,16.6);
+    shaded+=float3(.85,.042,.006)*_StationPulse*saturate(1-dot(lamp,lamp)*.086);
+    return shaded+ScatterAir(ray/len,len,pos.xy);
 }
 #endif

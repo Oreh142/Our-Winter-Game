@@ -4,14 +4,17 @@ namespace Vysota
 {
     public static partial class Farm
     {
-        static void SpawnBeast(WorldState w,BeastKind k,Vector3 pos)
+        static Beast SpawnBeast(WorldState w,BeastKind k,Vector3 pos)
         {
             int baseHp=k switch {
-                BeastKind.Mite=>24, BeastKind.Wisp=>31, BeastKind.Bell=>260, _=>350
+                BeastKind.Mite=>24, BeastKind.Wisp=>31, BeastKind.Bell=>260,
+                BeastKind.Leviathan=>470, _=>350
             };
             float party=1+.45f*Mathf.Max(0,w.Workers.Count-1);
             int hp=Boss(k)?Mathf.RoundToInt(baseHp*party):baseHp;
-            w.Beasts.Add(new Beast { Id=++w.NextId, Kind=k, Hp=hp, MaxHp=hp, Pos=pos, Aim=pos });
+            var b=new Beast { Id=++w.NextId, Kind=k, Hp=hp, MaxHp=hp, Pos=pos, Aim=pos };
+            w.Beasts.Add(b);
+            return b;
         }
 
         static int Damage(WorldState w,Beast b,int amount)
@@ -24,11 +27,14 @@ namespace Vysota
             if(Boss(b.Kind))
             {
                 w.Bosses++;
-                w.Money+=5;
-                w.Iron+=3;
-                w.Fertilizer+=4;
+                bool giant=b.Kind==BeastKind.Leviathan;
+                w.Money+=giant?30:5;
+                w.Iron+=giant?6:3;
+                w.Fertilizer+=giant?8:4;
                 int extra=FitPack(w);
-                Announce(w,(w.Bosses==2?"Обе машины остановлены! ":"")+Name(b.Kind)+" отступил. +5 руб., +3 железа, +4 подкормки"+Overflow(extra));
+                if(w.Incursion>0) w.Incursion=w.Beasts.Count==0?0:Mathf.Min(w.Incursion,RetreatTime);
+                string prize=giant?"+30 руб., +6 железа, +8 подкормок":"+5 руб., +3 железа, +4 подкормки";
+                Announce(w,Name(b.Kind)+" повержен. "+prize+Overflow(extra));
                 return extra;
             }
             else
@@ -67,7 +73,16 @@ namespace Vysota
                     target=b;
                 }
             }
-            if(target==null || !Near(target.Pos,p.Pos,AttackReach))
+            bool inReach=target!=null && Near(target.Pos,p.Pos,AttackReach);
+            if(target!=null && target.Id==cmd.Target && target.Kind==BeastKind.Leviathan)
+            {
+                // A blade may be six metres out from the body. Trust the player's
+                // picking ray at the point of contact, even on a moving guest rig.
+                bool blade=cmd.Point!=Vector3.zero && Near(cmd.Point,target.Pos,8.4f) &&
+                    (cmd.Point-p.Pos-Vector3.up*1.5f).sqrMagnitude<=AttackReach*AttackReach;
+                inReach=blade || Near(target.Pos,p.Pos,5.25f);
+            }
+            if(!inReach)
             {
                 if(act) p.AttackCd=.35f;
                 return target==null?"Взмах серпом":"Подойдите ближе";
@@ -85,6 +100,7 @@ namespace Vysota
         static void Behave(WorldState w,Beast b,float dt)
         {
             b.Hurt=Mathf.Max(0,b.Hurt-dt);
+            if(InTransit(w,b,dt)) return;
             b.Timer=Mathf.Max(0,b.Timer-dt);
             if(b.Intent==Intent.Windup)
             {
@@ -118,6 +134,8 @@ namespace Vysota
                     Manoeuvre(w,b,approach,late?3.6f:2.6f,1.4f,dt,d<9?-.7f:.6f);
                 if(b.Kind==BeastKind.Mite && b.Timer<1.05f && d<1.6f)
                     Manoeuvre(w,b,approach,1.8f,.6f,dt,-1);
+                if(b.Kind==BeastKind.Leviathan && b.Timer<(late?1.2f:1.6f))
+                    Manoeuvre(w,b,approach,late?3.9f:2.7f,-1.3f,dt,d<10?-.5f:.48f);
                 return;
             }
             b.Intent=Intent.Hunt;
@@ -127,6 +145,7 @@ namespace Vysota
                 case BeastKind.Mite: range=2.15f; speed=3.3f; break;
                 case BeastKind.Wisp: range=6f; speed=2.4f; break;
                 case BeastKind.Bell: range=3.1f; speed=late?3.2f:2.1f; break;
+                case BeastKind.Leviathan: range=late?13f:11f; speed=late?4.8f:3.6f; break;
                 default: range=8f; speed=late?4.2f:3.3f; break;
             }
             if(d>range*range || Route(b.Pos,approach)!=approach)
@@ -134,6 +153,7 @@ namespace Vysota
                 float rhythm=Mathf.Sin(w.Time*3.8f+b.Id*2.2f);
                 if(b.Kind==BeastKind.Mite) speed*=1+.26f*rhythm;
                 if(b.Kind==BeastKind.Bell) speed*=1+.44f*rhythm;
+                if(b.Kind==BeastKind.Leviathan) speed*=1+.3f*rhythm;
                 float side=b.Kind==BeastKind.Bell?0:b.Kind==BeastKind.Mite?.7f*rhythm:.45f;
                 Manoeuvre(w,b,approach,speed,side,dt,1);
                 return;
@@ -157,6 +177,24 @@ namespace Vysota
                     var dir=delta.sqrMagnitude<.04f?Vector3.forward:delta.normalized;
                     var end=Vector3.ClampMagnitude(ground+dir*2.25f,30);
                     b.Aim=Route(approach,end)==end?OutsideHouse(end):approach;
+                    break;
+                case BeastKind.Leviathan:
+                    // Wide landing shock at close range, then a long sweeping rush.
+                    // Radius is preserved during recovery and identifies the last move.
+                    if(d<=4.5f*4.5f && b.Radius<3)
+                    {
+                        b.Aim=b.Pos;
+                        b.Radius=late?6.3f:5.6f;
+                        b.Timer=late?1.7f:1.95f;
+                    }
+                    else
+                    {
+                        var heading=delta.sqrMagnitude<.04f?Vector3.back:delta.normalized;
+                        var landing=Vector3.ClampMagnitude(ground+heading*4.1f,30);
+                        b.Aim=Route(approach,landing)==landing?OutsideHouse(landing):approach;
+                        b.Radius=late?2.6f:2.2f;
+                        b.Timer=late?1.1f:1.4f;
+                    }
                     break;
             }
         }
@@ -226,9 +264,11 @@ namespace Vysota
 
         static void Impact(WorldState w,Beast b)
         {
-            bool rush=b.Kind==BeastKind.Reaper;
+            bool giant=b.Kind==BeastKind.Leviathan;
+            bool rush=b.Kind==BeastKind.Reaper || (giant && (b.Aim-b.Pos).sqrMagnitude>.1f);
             int damage=b.Kind switch {
-                BeastKind.Mite=>12, BeastKind.Wisp=>16, BeastKind.Bell=>30, _=>36
+                BeastKind.Mite=>12, BeastKind.Wisp=>16, BeastKind.Bell=>30,
+                BeastKind.Leviathan=>rush?35:42, _=>36
             };
             foreach(var p in w.Workers)
             {
@@ -247,7 +287,7 @@ namespace Vysota
             }
             if(rush || b.Kind==BeastKind.Mite) b.Pos=OutsideHouse(b.Aim);
             b.Intent=Intent.Recover;
-            b.Timer=b.Kind==BeastKind.Wisp?2.05f:rush?1.8f:1.25f;
+            b.Timer=giant?(b.Hp*2<=b.MaxHp?1.8f:2.3f):b.Kind==BeastKind.Wisp?2.05f:rush?1.8f:1.25f;
         }
     }
 }

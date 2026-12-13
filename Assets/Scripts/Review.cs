@@ -39,10 +39,12 @@ namespace Vysota
             InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
             InputSystem.AddDevice<Keyboard>().MakeCurrent();
             InputSystem.AddDevice<Mouse>().MakeCurrent();
-            output=Path.Combine(Application.dataPath,"../../Frames02");
+            output=Path.Combine(Application.dataPath,"../../Frames03");
             Directory.CreateDirectory(output);
             var args=Environment.GetCommandLineArgs();
-            if(Array.IndexOf(args,"-tcpTestHost")>=0) StartCoroutine(SocketTest(true));
+            if(Array.IndexOf(args,"-railHost")>=0)StartCoroutine(RailTest(true));
+            else if(Array.IndexOf(args,"-railGuest")>=0)StartCoroutine(RailTest(false));
+            else if(Array.IndexOf(args,"-tcpTestHost")>=0) StartCoroutine(SocketTest(true));
             else if(Array.IndexOf(args,"-tcpTestGuest")>=0) StartCoroutine(SocketTest(false));
             else if(Array.IndexOf(args,"-steamTestHost")>=0) StartCoroutine(SteamTest());
             else StartCoroutine(Review());
@@ -133,7 +135,7 @@ namespace Vysota
         {
             var p=session.Me;
             var w=session.World;
-            w.Time=170;w.Phase=Phase.Night;w.Wave=1;
+            w.Time=Farm.NightAt+2;w.Phase=Phase.Night;w.Wave=1;
             p.Pos=new Vector3(-1.75f,0,-7.2f);p.Pitch=9;p.Yaw=-59;Teleport(p);
             yield return Snap("21-motor",.57f);
             void KeyPress(params Key[] keys)=>InputSystem.QueueStateEvent(Keyboard.current,new KeyboardState(keys));
@@ -146,7 +148,7 @@ namespace Vysota
             yield return Snap("22-night",.75f);
             KeyPress();yield return new WaitForSecondsRealtime(.7f);
             p.Pos=new Vector3(0,17,0);p.Pitch=4;
-            w.Time=172f;
+            w.Time=Farm.NightAt+4;
             p.Yaw=35;
             yield return Snap("23-school",.35f);
             art.HideHands=true;
@@ -188,8 +190,39 @@ namespace Vysota
                 if(label&&label.text.StartsWith("СШИТЬ")&&btn.interactable){btn.onClick.Invoke();break;}
             }
             yield return Snap("28-pack");
+            foreach(var btn in ui.Canvas.GetComponentsInChildren<UnityEngine.UI.Button>()){
+                var label=btn.GetComponentInChildren<UnityEngine.UI.Text>();
+                if(label&&label.text.StartsWith("КИТОЛЁТ")&&btn.interactable){btn.onClick.Invoke();break;}
+            }
+            yield return Snap("32-tamed");
+            if(w.Tamed!=2||w.BigFish!=0)Debug.LogError("QA missing tame");
             Debug.Log("QA backpack "+w.PackLevel);
-            ui.ToggleCraft();
+            ui.ToggleCraft();yield return new WaitForSecondsRealtime(.32f);
+            KeyPress(Key.G);yield return null;yield return null;KeyPress();
+            yield return new WaitForSecondsRealtime(2.3f);
+            Debug.Log("QA G ride "+Farm.Riding(p)+" kind="+p.Ride);
+            if(!Farm.Riding(p))Debug.LogError("QA boarding failed");
+            w.Time=21;
+            p.Yaw=66;p.Pitch=15;p.Pos=new Vector3(21,21,-7);
+            art.HideHands=true;
+            yield return Snap("33-whale",.57f);
+            p.Pos=new Vector3(31,24,-3);p.Pitch=28;p.Yaw=93;
+            yield return Snap("34-volume",.38f);
+            art.HideHands=false;KeyPress(Key.G);yield return null;yield return null;KeyPress();
+            yield return new WaitForSecondsRealtime(.5f);
+            w.SmallFish=1;
+            session.Do(new FarmCommand{Action=Verb.Tame,Target=1});
+            session.Do(new FarmCommand{Action=Verb.Mount,Target=1});
+            yield return new WaitForSecondsRealtime(.53f);
+            p.Pos=new Vector3(24,11.99f,7);p.Yaw=15;p.Pitch=6;
+            yield return Snap("35-rider",.72f);
+            art.HideHands=true;
+            p.Pos=new Vector3(15,17,2);p.Yaw=2;p.Pitch=10;
+            yield return Snap("46-sunride",.38f);
+            art.HideHands=false;
+            session.Do(new FarmCommand{Action=Verb.Flight});
+            yield return new WaitForSecondsRealtime(.48f);
+            w.Time=Farm.NightAt+19;w.Wave=2;
             p.Pos=new Vector3(0,0,11.65f);p.Yaw=-31;p.Pitch=0;Teleport(p);
             yield return Snap("29-beams");
             w.Beasts.Add(new Beast{Id=++w.NextId,Kind=BeastKind.Wisp,Pos=new Vector3(-2,0,15.5f),Hp=31,MaxHp=31});
@@ -203,22 +236,27 @@ namespace Vysota
             yield return new WaitForSecondsRealtime(.7f);
             yield return Snap("01-menu");
             string sample=Environment.GetEnvironmentVariable("VYSOTA_LEGACY_TEST");
-            if(!string.IsNullOrEmpty(sample)){
+            if(!string.IsNullOrEmpty(sample)&&File.Exists(sample)){
                 var original=File.ReadAllBytes(sample);
+                string suffix=original[0]==3?".v01":".v02";
                 var legacy=FarmSave.Load(sample);
                 Farm.Tick(legacy,.02f);
                 string path=Path.Combine(Application.temporaryCachePath,Guid.NewGuid()+".test");
                 try{
                     File.WriteAllBytes(path,original);
                     FarmSave.Save(legacy,path);FarmSave.Save(legacy,path);
-                    bool saved=System.Linq.Enumerable.SequenceEqual(original,File.ReadAllBytes(path+".v01"))
+                    bool saved=System.Linq.Enumerable.SequenceEqual(original,File.ReadAllBytes(path+suffix))
                         &&System.Linq.Enumerable.SequenceEqual(Wire.Encode(legacy),Wire.Encode(FarmSave.Load(path)));
                     Debug.Log("QA old save, migration, backup = "+saved);
                 }finally{
-                    File.Delete(path);File.Delete(path+".v01");File.Delete(path+".bak");
+                    File.Delete(path);File.Delete(path+suffix);File.Delete(path+".bak");
                 }
             }
             Begin(Mode.Solo,true,false);
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-spiderTest")>=0){
+                yield return CargoReview(session.World,session.Me);
+                End(false);Application.Quit();yield break;
+            }
             yield return Snap("02-start");
             var p=session.Me;
             var w=session.World;
@@ -240,7 +278,7 @@ namespace Vysota
             p.Pos=new Vector3(0,0,-4);Teleport(p);
             p.Pitch=3;p.Yaw=5;
             yield return new WaitForSecondsRealtime(1.9f);
-            w.Wave=1;w.Time=142;w.Phase=Phase.Sunset;
+            w.Wave=1;w.Time=258;w.Phase=Phase.Sunset;
             foreach(var s in w.Sites)if(s.Kind==SiteKind.Plot){s.Growth=1;s.Watered=true;}
             yield return Snap("05-sunset");
             p.Pitch=33;p.Yaw=-34;
@@ -253,13 +291,14 @@ namespace Vysota
             if(Physics.Raycast(cam.transform.position,cam.transform.forward,out var rhit,10,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Collide))Debug.Log("QA ray "+rhit.collider.name);
             session.Do(new FarmCommand{Target=2});
             p.Pos=new Vector3(-4,0,5);p.Yaw=-26;p.Pitch=2;Teleport(p);
-            w.Dispatch=18;w.Time=161;Select(Tool.Rye);
+            w.Dispatch=.12f;w.Time=266;Select(Tool.Rye);
+            yield return new WaitForSecondsRealtime(1.17f);
             yield return Snap("08-boss");
-            w.Time=186;
+            w.Time=Farm.NightAt+30;
             yield return Snap("09-night");
             ui.Back();yield return Snap("10-pause");
             ui.Back();
-            w.Time=138;w.Wave=1;w.Beasts.Clear();w.Dispatch=0;
+            w.Time=258;w.Wave=1;w.Beasts.Clear();w.Dispatch=w.Incursion=0;
             p.Pos=new Vector3(0,0,-4);p.Pitch=-4;p.Yaw=5;Teleport(p);
             yield return new WaitForSecondsRealtime(3.2f);
             yield return Snap("17-view");
@@ -269,6 +308,7 @@ namespace Vysota
             w.Orders=2;w.BossOrder=2;w.Bosses=1;
             w.Beasts.Add(new Beast{Id=++w.NextId,Kind=BeastKind.Reaper,Hp=350,MaxHp=350,Pos=new Vector3(0,0,2)});
             yield return Snap("19-reaper");
+            yield return CargoReview(w,p);
             End(false);
             void Press(string label){
                 foreach(var b in ui.Canvas.GetComponentsInChildren<UnityEngine.UI.Button>())

@@ -230,6 +230,8 @@ namespace Vysota
                 {
                     float a=F(0,PI*.5f)+i*PI*.5f;
                     V p=Circle(a)*F(21.75f,29.60f);
+                    // Keep a clear view across the southern lip for takeoffs and returning riders.
+                    if(p.z< -17 && Abs(p.x)<9)continue;
                     if(p.x>16 && p.z>=8 && p.z<18)continue;
                     if(Abs(p.z-20.7f)<4.56f || p.z>14 && Abs(p.x)<15 || (p-At(-17.7f,0,13.8f)).sqrMagnitude<12) continue;
                     Tree(p,F(4.13f,8.63f),j%4!=1);

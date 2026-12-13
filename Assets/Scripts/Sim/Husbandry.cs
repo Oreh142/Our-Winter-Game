@@ -14,7 +14,7 @@ namespace Vysota
         public static string Cost(Tool t) => (int)t<Costs.Length ? Costs[(int)t]:"?";
         public static string Name(BeastKind k) => k switch {
             BeastKind.Mite => "Клещевик", BeastKind.Wisp => "Катушка",
-            BeastKind.Bell => "Звонарь", BeastKind.Reaper => "Жнец", _ => "?"
+            BeastKind.Bell => "Звонарь", BeastKind.Reaper => "Жнец", BeastKind.Leviathan => "Левиафан", _ => "?"
         };
 
         // All state comes from the farm snapshot, including the seed for repeatable contracts.
@@ -46,11 +46,15 @@ namespace Vysota
         }
         public static string Goal(WorldState w)
         {
-            if(BossPending(w)) return "Состав ушёл. Встречайте гостя у платформы";
-            foreach(var b in w.Beasts)
-                if(Boss(b.Kind)) return Name(b.Kind)+"  ·  Уходите из зоны удара";
-            if(w.Beasts.Count>0) return "Отгоните ночные машины от поля";
-            if(RaidNight(w) && w.Phase==Phase.Sunset) return "Налёт через "+Mathf.CeilToInt(NightAt-w.Time)+" с  ·  Подготовьте маяк";
+            if(w.Incursion>0)
+            {
+                var b=Leader(w);
+                if(b==null || w.Incursion<=RetreatTime) return "Дождитесь освобождения платформы";
+                if(b.Intent==Intent.Windup)
+                    return (b.Aim-b.Pos).sqrMagnitude>.1f?"Рывок! Шагните в сторону":"Удар! Выйдите из круга";
+                return "Остановите машины или дождитесь их отхода";
+            }
+            if(Incoming(w)) return "Отойдите от платформы. Подготовьте маяк";
             if(w.Dispatch>0) return "Возврат состава через "+Mathf.CeilToInt(w.Dispatch)+" с";
             if(Ready(w)) return "Отнесите урожай к поезду на севере";
             bool dry=false;
@@ -179,7 +183,7 @@ namespace Vysota
                     return (wood?"Дерево +3":"Железо +2")+Overflow(FitPack(w));
                 case SiteKind.Depot:
                     if(w.Dispatch>0) return "Состав в пути  ·  "+Mathf.CeilToInt(w.Dispatch)+" с";
-                    if(Math.Min(w.Orders,2)>w.Bosses) return "Отгоните гостя от платформы";
+                    if(w.Incursion>0) return "Платформа занята машинами";
                     if(!Ready(w)) return "Нужен урожай  ·  "+Order(w);
                     ok=true;
                     int reward=Math.Max(8+Math.Min(12,w.Orders*2),
@@ -189,8 +193,7 @@ namespace Vysota
                     w.Orders++;
                     w.Money+=reward;
                     w.Dispatch=TrainDuration;
-                    string note=BossPending(w)?" Через 6 с придёт "+Name(w.Orders==1?BeastKind.Bell:BeastKind.Reaper):" Новый заказ принят";
-                    Announce(w,"Заказ №"+w.Orders+" отправлен."+note);
+                    Announce(w,"Заказ №"+w.Orders+" отправлен. Состав вернётся через "+(int)TrainDuration+" с");
                     return "Состав ушёл  ·  +"+reward+" руб.";
                 default: return "Нет действия";
             }

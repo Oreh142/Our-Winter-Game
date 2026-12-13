@@ -31,6 +31,39 @@ namespace Vysota
         }
         public static bool InSky(WorldState w,int id)=>id>=1&&id<=SchoolSize&&w.Phase==Phase.Night&&(w.Caught&(1UL<<id))==0;
         public static bool Rising(Worker p)=>p.Flying&&p.Pos.y<11.98f;
+        public static bool Riding(Worker p)=>p.Flying&&p.Ride!=MountKind.Car;
+        public static bool Tamed(WorldState w,MountKind kind)=>
+            (kind==MountKind.Spark||kind==MountKind.Whale)&&(w.Tamed&(byte)kind)!=0;
+        public static MountKind Favourite(WorldState w,Worker p)=>
+            Tamed(w,p.Ride)?p.Ride:Tamed(w,MountKind.Spark)?MountKind.Spark:
+            Tamed(w,MountKind.Whale)?MountKind.Whale:MountKind.Car;
+        static string Bond(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok)
+        {
+            ok=false;
+            if(p.Flying)return "Сначала вернитесь на землю";
+            if(cmd.Target!=1&&cmd.Target!=2)return "Выберите рыбу";
+            var kind=(MountKind)cmd.Target;
+            bool big=kind==MountKind.Whale;
+            string species=big?"Китолёт":"Искра";
+            if(cmd.Action==Verb.Tame){
+                if(Tamed(w,kind))return "Эта рыба уже приручена";
+                if((big?w.BigFish:w.SmallFish)<1)return "Нет улова   ·   "+species;
+                ok=true;
+                if(act){
+                    if(big)--w.BigFish;else --w.SmallFish;
+                    w.Tamed|=(byte)kind;p.Ride=kind;
+                    Announce(w,"У бригады новый спутник   ·   "+species);
+                }
+                return act?"":"Приручить   ·   "+species;
+            }
+            if(!Tamed(w,kind))return "Приручите рыбу в рюкзаке";
+            ok=true;
+            if(act){
+                ClearLine(p);p.Flying=true;p.Ride=kind;
+                p.Pos.y=Max(.12f,p.Pos.y);p.Pitch=7;
+            }
+            return act?"":"Оседлать   ·   "+species;
+        }
         static void ClearLine(Worker p)
         {
             p.Hook=0;p.Bite=p.Tension=p.Pull=0;p.Reeling=false;
@@ -43,15 +76,17 @@ namespace Vysota
         static string AirAction(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok)
         {
             ok=false;
+            if(cmd.Action==Verb.Tame||cmd.Action==Verb.Mount)return Bond(w,p,cmd,act,out ok);
             if(cmd.Action==Verb.Flight)
             {
                 if(!p.Flying&&!Near(p.Pos,AirPad,4.35f))return "Подойдите к машине";
                 ok=true;
                 if(p.Flying){if(act)Dock(p);return act?"":"Вернуться к полю";}
-                if(act){p.Flying=true;p.Pos=AirPad+Vector3.up*.14f;p.Yaw=0;p.Pitch=7;}
+                if(act){p.Flying=true;p.Ride=MountKind.Car;p.Pos=AirPad+Vector3.up*.14f;p.Yaw=0;p.Pitch=7;}
                 return act?"":"Взлететь на «Жигулях»";
             }
             if(!p.Flying||Rising(p))return "Дождитесь взлёта";
+            if(Riding(p))return "Удочка осталась в машине";
             if(cmd.Action==Verb.Cancel){
                 ok=p.Hook!=0;if(ok&&act)ClearLine(p);
                 return "Смотать леску";

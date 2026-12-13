@@ -87,16 +87,16 @@ namespace Vysota.Net
         static readonly HashSet<string> oldWorker=new(){ "AttackCd","Hp","HurtCd","Id","Name","Pitch","Pos","Respawn","Water","Yaw" };
         static readonly HashSet<string> oldFarm=new(){ "Beasts","BossOrder","Bosses","Day","Dispatch","Fertilizer","Harvest","Iron","Kills","Money",
             "NextId","Notice","NoticeId","Orders","Phase","Seed","Seeds","SickleLevel","Sites","Time","Wave","Wood","Workers" };
-        internal static WorldState DecodeOldFarm(byte[] data)
+        internal static WorldState DecodeOldFarm(byte[] data,int format)
         {
             if(data.Length>MaxBytes)throw new InvalidDataException();
             using var s=new MemoryStream(data,false);
             using var b=new BinaryReader(s);
-            var state=(WorldState)Read(b,typeof(WorldState),0,true);
+            var state=(WorldState)Read(b,typeof(WorldState),0,format);
             if(state==null||s.Position!=s.Length)throw new InvalidDataException("Ошибка старого сохранения");
             return state;
         }
-        static object Read(BinaryReader b,Type t,int d,bool legacy=false)
+        static object Read(BinaryReader b,Type t,int d,int legacy=0)
         {
             if(d>32) throw new InvalidDataException();
             if(t==typeof(int))return b.ReadInt32();
@@ -132,7 +132,9 @@ namespace Vysota.Net
             }
             object result=Activator.CreateInstance(t);
             foreach(var f in Fields(t)){
-                if(legacy&&((t==typeof(WorldState)&&!oldFarm.Contains(f.Name))||(t==typeof(Worker)&&!oldWorker.Contains(f.Name))))continue;
+                if(legacy==4&&((t==typeof(WorldState)&&(f.Name==nameof(WorldState.Incursion)||f.Name==nameof(WorldState.Tamed)))||
+                    (t==typeof(Worker)&&f.Name==nameof(Worker.Ride))))continue;
+                if(legacy==3&&((t==typeof(WorldState)&&!oldFarm.Contains(f.Name))||(t==typeof(Worker)&&!oldWorker.Contains(f.Name))))continue;
                 f.SetValue(result,Read(b,f.FieldType,d+1,legacy));
             }
             return result;
@@ -190,7 +192,7 @@ namespace Vysota.Net
     // IDs scope calls to a network object. Only explicitly registered methods can be invoked.
     public sealed class RpcBus
     {
-        public const ushort Protocol=0x5604;
+        public const ushort Protocol=0x5605;
         readonly Dictionary<(uint,ushort), (object target,MethodInfo method,Type payload)> routes=new();
         public void Register(uint objectId,object receiver,Side side)
         {

@@ -13,6 +13,8 @@ namespace Vysota
         CountryMesh m=>kit.Draw;
         public Transform Root=>kit.Root;
         readonly Transform body, tail, fan, port, starboard, glow;
+        internal Transform MountBody=>body;
+        internal V HarnessPoint(int section,float angle,float pad)=>Point(section,angle,pad);
         readonly bool big;
         readonly int type, dark, flank, pale, light, accent;
         readonly float offset;
@@ -28,7 +30,9 @@ namespace Vysota
         V Point(int i,float angle,float bias=0)
             =>At((W(i)+bias)*Sin(angle),lift[i]+(H(i)+bias)*Cos(angle),z[i]);
 
-        public SkyFish(Transform parent,bool big,int variant)
+        public SkyFish(Transform parent,bool big,int variant) : this(parent,big,variant,false) {}
+
+        internal SkyFish(Transform parent,bool big,int variant,bool ridden)
         {
             this.big=big;
             type=(int)((uint)variant%3);
@@ -54,7 +58,7 @@ namespace Vysota
             kit=new SkyMotorParts(parent,big?"Кит-звездочёт":"Воздушный окунь");
             Hull();
             Face();
-            Ridge();
+            Ridge(ridden);
             body=kit.Part("Чешуя",Root,V.zero);
             body.localScale=V.one*(big?5.5f:1);
             TailStock();
@@ -183,14 +187,16 @@ namespace Vysota
             }
         }
 
-        void Ridge()
+        void Ridge(bool ridden)
         {
-            int last=big?7:8;
-            for(int i=3;i<last;i++)
+            // Under a saddle the sail folds back behind the girth, clear of the rider.
+            int first=ridden?6:3;
+            int last=big&&!ridden?7:8;
+            for(int i=first;i<last;i++)
             {
                 V a=Point(i,0),b=Point(i+1,0);
                 float h=big?.161f:type==2?.238f:.145f;
-                float crest=i==3?.016f:h*(1-(i-4)*.181f);
+                float crest=i==first?.016f:h*(1-(i-4)*.181f);
                 float next=i==last-1?.018f:h*(1-(i-3)*.181f);
                 V tip=a+At(0,crest,-crest*.82f);
                 V end=b+At(0,next,-next*.82f);

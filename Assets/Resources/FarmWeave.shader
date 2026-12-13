@@ -5,6 +5,7 @@ Shader "Vysota/FarmWeave"
         _Opacity("Coverage", Range(0, 1)) = 1
         _Hands("Foreground", Float) = 0
         _Sail("High wind", Float) = 0
+        _Patina("Metal edge", Float) = 0
         _Flash("Hit flash", Range(0, 1)) = 0
         _Guide("Building preview", Color) = (0,0,0,0)
         [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend("Source", Float) = 1
@@ -27,7 +28,7 @@ Shader "Vysota/FarmWeave"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
             #include "VysotaFog.hlsl"
             CBUFFER_START(UnityPerMaterial)
-                half _Opacity, _Hands, _Sail, _Flash;
+                half _Opacity, _Hands, _Sail, _Flash, _Patina;
                 half4 _Guide;
             CBUFFER_END
             float4 _VysotaSun, _VysotaAmbient;
@@ -75,6 +76,18 @@ Shader "Vysota/FarmWeave"
                 half3 lit = ambient * (.80h + .2h*n.y) + sun * floor(lambert * 5.99h) * .185h;
                 o.paint = v.color;
                 o.paint.rgb = v.color.rgb * v.color.rgb * lerp(lit, 1.22h, v.color.a);
+                if (_Patina > 0)
+                {
+                    // A fine copper rim against the sky, with broad dark faces.
+                    half3 view = GetWorldSpaceNormalizeViewDir(world);
+                    half grazing = 1.0h - saturate(dot(n, view));
+                    half rim = grazing * grazing;
+                    half gleam = rim * rim * (.26h + .74h * saturate(-n.x - .37h*n.y));
+                    half edge = saturate(dot(n, normalize(half3(.75h,.27h,-.4h))));
+                    half sheen = edge * edge * edge * edge * saturate(v.color.r * 3.3h);
+                    o.paint.rgb = o.paint.rgb * .78h + gleam * (.119h*sun + .04h*ambient)
+                        + sheen * (.115h*sun + .046h*ambient);
+                }
                 o.paint.rgb = lerp(o.paint.rgb, _Guide.rgb * (.62h + .57h*lambert), _Guide.a);
                 o.print = v.uv * (_Hands > 0 ? 126 : 33);
                 return o;

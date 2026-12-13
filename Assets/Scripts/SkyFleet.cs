@@ -20,12 +20,16 @@ namespace Vysota
         sealed class Car
         {
             public SkyMotor Hull;
+            public SkyMount Mount;
+            public MountKind Kind;
+            public Transform Root=>Mount?.Root??Hull.Root;
             public LineRenderer Rod, Line;
             public float Bank, Speed;
             public void Remove()
             {
-                Object.Destroy(Rod.gameObject);Object.Destroy(Line.gameObject);
-                Hull.Dispose();
+                if(Rod)Object.Destroy(Rod.gameObject);
+                if(Line)Object.Destroy(Line.gameObject);
+                Hull?.Dispose();Mount?.Dispose();
             }
         }
         public SkyFleet(Transform root)
@@ -88,13 +92,15 @@ namespace Vysota
             foreach(var p in w.Workers)
             {
                 if(!p.Flying)continue;
-                if(!fleet.TryGetValue(p.Id,out var c)){
-                    c=new Car{Hull=new SkyMotor(parent),Rod=Thread("Удилище",7,.087f,.031f,new Color(1,.79f,.35f)),
+                if(!fleet.TryGetValue(p.Id,out var c)||c.Kind!=p.Ride){
+                    c?.Remove();
+                    c=Farm.Riding(p)?new Car{Kind=p.Ride,Mount=new SkyMount(parent,p.Ride==MountKind.Whale)}:
+                        new Car{Hull=new SkyMotor(parent),Rod=Thread("Удилище",7,.087f,.031f,new Color(1,.79f,.35f)),
                         Line=Thread("Леска",17,.047f,.081f,Color.white)};
-                    c.Hull.Root.position=p.Pos;c.Hull.Root.rotation=Quaternion.Euler(0,p.Yaw,0);
-                    fleet.Add(p.Id,c);
+                    c.Root.position=p.Pos;c.Root.rotation=Quaternion.Euler(0,p.Yaw,0);
+                    fleet[p.Id]=c;
                 }
-                Transform tr=c.Hull.Root;
+                Transform tr=c.Root;
                 bool own=p.Id==me.Id;
                 float a=1-Exp(-dt*13);
                 c.Bank=Lerp(c.Bank,own?bank:Clamp(DeltaAngle(p.Yaw,tr.eulerAngles.y),-13,13),a);
@@ -103,8 +109,14 @@ namespace Vysota
                 tr.position=own?goal:Vector3.Lerp(tr.position,goal,a);
                 tr.rotation=Quaternion.Euler(c.Speed*.26f+Sin(clock*2)*1.4f,
                     own?p.Yaw:LerpAngle(tr.eulerAngles.y,p.Yaw,a),c.Bank+Sin(clock*1.7f)*1.8f);
-                c.Hull.Tick(clock,c.Speed,true);
-                Rig(c,p,w);
+                if(c.Mount!=null){
+                    float pitch=Farm.Rising(p)?-10:Clamp(p.Pitch*.29f,-12,13)*Clamp01(c.Speed/6f);
+                    tr.rotation=Quaternion.Euler(pitch+Sin(clock*2)*1.8f,tr.eulerAngles.y,c.Bank*1.45f);
+                    c.Mount.Tick(clock,c.Speed);
+                }else{
+                    c.Hull.Tick(clock,c.Speed,true);
+                    Rig(c,p,w);
+                }
             }
             bool show=w.Phase==Phase.Night;
             if(!night&&!show)return;

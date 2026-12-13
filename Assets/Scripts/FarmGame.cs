@@ -19,6 +19,7 @@ namespace Vysota
         IObjectResolver root;
         Session session;
         CharacterController body;
+        Vector3 stride;
         WorldState backdrop,loaded;
         float walk,swing,fall,autoSave,attackLock,uiRefresh,suppressInput;
         int hp,notice,seed;
@@ -119,7 +120,7 @@ namespace Vysota
         void Teleport(Worker p)
         {
             body.enabled=false;body.transform.position=p.Pos+Vector3.up*.025f;body.enabled=true;
-            fall=0;
+            fall=0;stride=Vector3.zero;
         }
         public void Resume()
         {
@@ -165,7 +166,7 @@ namespace Vysota
             if(session?.Failure!=null){var msg=session.Failure;End(false);ui.Toast(msg);return;}
             if(session!=null&&loaded==null&&session.Me!=null)Ready();
             if(loaded==null){
-                visual.Title();level.Tick(142f/Farm.DayLength,0);
+                visual.Title();level.Tick(Daylight.Postcard,0);
                 art.Tick(backdrop,0,Tool.Rye,0,0);
                 sound.Motor(false,0,false);sound.Tick(null,null,0);
                 return;
@@ -186,18 +187,19 @@ namespace Vysota
             ui.SetVisible(!art.HideHands);
             if(p.Flying)Fly(p,k,Mouse.current,dt,play);
             else if(play&&k!=null&&Mouse.current!=null)Move(p,k,Mouse.current,dt);
-            else walk=0;
-            if(swing>0){swing+=dt*(art.Pouring?1.75f:2.53f);if(swing>=1)swing=0;}
+            else {walk=0;stride=Vector3.zero;}
+            if(swing>0){swing+=dt*(art.Pouring?1.31f:w.Incursion>0?2.85f:2.10f);if(swing>=1)swing=0;}
             attackLock-=dt;
-            visual.Light(w.Time,false);
+            visual.Light(w.Time,false,w.Incursion>0||Farm.Incoming(w));
             visual.Impacts(w,p);
             if(p.Flying)visual.Chase(p,velocity.magnitude,bank);
             else visual.Eye(p,walk,swing);
-            level.Tick(w.Time/Farm.DayLength,w.Dispatch);
+            level.Tick(w.Time,w.Dispatch,w.Orders,Mode==Mode.Solo&&ui.Blocked?0:dt,session.Host,Farm.Incoming(w)||w.Incursion>0);
+            sound.Train(level.TrainPosition,level.Rail.Speed,p,w);
             art.Tick(w,session.LocalId,selected,walk,swing);
             fleet.Tick(w,p,Mode==Mode.Solo&&ui.Blocked?0:dt,bank,velocity.magnitude);
             sound.Tick(w,p,walk);
-            sound.Motor(p.Flying,velocity.magnitude,p.Reeling);
+            sound.Motor(p.Flying&&!Farm.Riding(p),velocity.magnitude,p.Reeling);
             string hint=play?(p.Flying?AirAim(w,p):Aim(w,p)):"";
             if(!play||art.HideHands)art.HidePreview();
             uiRefresh-=dt;
@@ -210,20 +212,22 @@ namespace Vysota
             p.Yaw=Repeat(p.Yaw+delta.x,360);
             p.Pitch=Clamp(p.Pitch-delta.y,-83,82);
             Vector3 dir=new Vector3((k.dKey.isPressed?1:0)-(k.aKey.isPressed?1:0),0,(k.wKey.isPressed?1:0)-(k.sKey.isPressed?1:0));
-            float speed=k.leftShiftKey.isPressed?6:3.55f;
+            bool action=session.World.Incursion>0||Farm.Incoming(session.World);
+            float speed=k.leftShiftKey.isPressed?(action?6.45f:5.35f):(action?3.8f:2.94f);
             dir=Quaternion.Euler(0,p.Yaw,0)*dir.normalized*speed;
             if(body.isGrounded)fall=-2;
             if(k.spaceKey.wasPressedThisFrame&&body.isGrounded){fall=5;visual.Impulse(.21f);}
             fall=Max(-22,fall-14.6f*dt);
             var old=body.transform.position;
-            body.Move((dir+Vector3.up*fall)*dt);
+            stride=Vector3.MoveTowards(stride,dir,dt*(action?44:dir.sqrMagnitude<.1f?26:17));
+            body.Move((stride+Vector3.up*fall)*dt);
             if(body.isGrounded&&fall< -4.6f)visual.Impulse(Min(.92f,-fall*.084f));
             var pos=body.transform.position;
             if(new Vector2(pos.x,pos.z).sqrMagnitude>31.54f*31.54f||pos.y< -1){
                 p.Pos=pos.y< -1?new Vector3(0,0,-4):old;
                 Teleport(p);
             }else p.Pos=pos;
-            walk=MoveTowards(walk,dir.magnitude/6,dt*7);
+            walk=MoveTowards(walk,stride.magnitude/6,dt*7);
             int n=(int)selected;
             if(Abs(m.scroll.y.ReadValue())>.01f)n=(n+(m.scroll.y.ReadValue()>0?4:1))%5;
             for(int i=0;i<5;i++)if(k[(Key)((int)Key.Digit1+i)].wasPressedThisFrame)n=i;
@@ -259,6 +263,7 @@ namespace Vysota
             var k=Keyboard.current;var m=Mouse.current;
             var tr=cam.transform;
             if(k==null||m==null)return "";
+            if(k.gKey.wasPressedThisFrame){Companion(Farm.Favourite(w,p),false);return "";}
             var point=tr.position+tr.forward*5.4f;
             var cmd=new FarmCommand{Point=point,Tool=selected};
             bool hit=Physics.Raycast(tr.position,tr.forward,out var r,5.4f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Collide);
@@ -276,7 +281,8 @@ namespace Vysota
             }
             var b=Farm.FindBeast(w,cmd.Target);
             if(m.leftButton.isPressed&&attackLock<=0&&p.AttackCd<=0){
-                var atk=cmd;atk.Action=Verb.Attack;atk.Point=point;
+                var atk=cmd;atk.Action=Verb.Attack;
+                if(b==null||b.Kind!=BeastKind.Leviathan)atk.Point=point;
                 Perform(atk);attackLock=.34f;
             }
             if(!hit||b!=null)art.HidePreview();

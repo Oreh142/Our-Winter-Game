@@ -46,6 +46,8 @@ Shader "Vysota/Strata"
                 float dist=length(sun-ray);
                 float3 horizon=lerp(lerp(float3(.98,.85,.64),float3(1,.56,.33),dusk),float3(.32,.39,.48),night);
                 float3 top=lerp(lerp(float3(.195,.433,.538),float3(.274,.318,.43),dusk),float3(.035,.071,.139),night);
+                horizon=lerp(horizon,float3(1.,.805,.531),_FirstLight);
+                top=lerp(top,float3(.355,.357,.539),_FirstLight);
                 float blend=saturate(h*1.78);
                 float3 col=lerp(horizon,top,sqrt(blend));
                 float2 uv=ray.xz/(abs(h)+.078);
@@ -56,6 +58,8 @@ Shader "Vysota/Strata"
                 float c=floor(10*smoothstep(.422,.74,clouds))*.1;
                 float3 bank=lerp(float3(1,.944,.816),float3(.90,.562,.411),dusk);
                 float3 shade=lerp(float3(.53,.59,.608),float3(.398,.33,.38),dusk);
+                bank=lerp(bank,float3(1.,.82,.598),_FirstLight);
+                shade=lerp(shade,float3(.435,.342,.465),_FirstLight);
                 float3 cc=lerp(bank,shade,saturate(.32+(clouds-silver)*3+c*.46));
                 cc=lerp(cc,cc*float3(.21,.26,.39),night);
                 float fade=smoothstep(0,.085,abs(h));
@@ -63,19 +67,20 @@ Shader "Vysota/Strata"
                 col+=glow*float3(.45,.324,.11)*(1-night);
                 float star=step(.9975,hash(floor(uv*122)))*night*saturate(4*h)*.54;
                 col+=star;
+                float halo=exp(-dist*2.52)*_FirstLight;
+                col=lerp(col,float3(1,.742,.376),halo*.72);
+                col+=halo*float3(.22,.141,.085);
                 if(h>0){
                     col=lerp(col,cc,saturate(c*1.5)*fade);
                     col+=float3(.29,.152,.04)*glow*(1-night);
-                    float radius=lerp(.064,.084,dusk);
+                    float radius=lerp(.064,.084,_DuskFactor);
                     float3 disc=lerp(float3(1,.974,.726),float3(.81,.895,.96),night);
                     col=lerp(col,disc,step(dist,radius)*(1-.54*c));
+                    col+=float3(.19,.118,.062)*halo;
                 }else{
-                    float billow=cotton(uv*1.7+float2(-t,t));
-                    float3 under=lerp(shade,bank,floor(saturate(billow*2-.46)*9)/9);
-                    col=lerp(col,lerp(under,under*float3(.16,.20,.36),night),fade);
-                    col+=glow*float3(.4,.20,.076)*(1-night);
+                    col=lerp(horizon,shade,saturate(-h)*.43);
                 }
-                float3 sky=SRGBToLinear(saturate(col));
+                float3 sky=Sea(SRGBToLinear(saturate(col)),ray,340,i.pos.xy);
                 return half4(sky+ScatterAir(ray,65.,i.pos.xy),1);
             }
             ENDHLSL

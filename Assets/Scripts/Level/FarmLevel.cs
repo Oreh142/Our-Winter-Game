@@ -18,6 +18,9 @@ namespace Vysota
         System.Random random;
         CountryMesh m;
         Transform root, train, wheel;
+        public readonly RailMotion Rail=new();
+        float decorClock=-1;
+        public Vector3 TrainPosition=>train.localPosition;
         Collider well, depot;
         Material material;
         Color32[] turf;
@@ -72,33 +75,39 @@ namespace Vysota
             Outskirts();
             SkyIslands();
             RollingStock();
+            LostRoute();
             material.SetTexture("_Meadow",Keep(Map()));
             turf=null;
             m=null;
-            Tick(0,0);
+            Tick(Daylight.Postcard,0);
         }
 
-        public void Tick(float day01, float dispatch)
+        public void Tick(float secs,float dispatch,int order=0,float dt=0,bool host=true,bool alarm=false)
         {
-            if(!root) return;
-            float secs=Repeat(day01,1)*240;
-            float night=SmoothStep(0,1,InverseLerp(144,176,secs))*SmoothStep(0,1,InverseLerp(240,224,secs));
-            float dusk=SmoothStep(0,1,InverseLerp(112,148,secs))*(1-night);
-            V ambient=V.Lerp(V.Lerp(At(.68f,.71f,.73f), At(.68f,.49f,.47f),dusk),
-                At(.18f,.235f,.37f),night);
-            V sunlight=V.Lerp(V.Lerp(At(.78f,.70f,.51f),At(1.15f,.63f,.24f),dusk),
-                At(.12f,.16f,.23f),night);
-            var sun=new Vector4(sunlight.x,sunlight.y,sunlight.z,night+.23f*dusk);
+            if(!root)return;
+            var light=new Daylight(secs);
+            float dusk=light.Dusk,night=light.Night,morning=light.Dawn;
+            V ambient=V.Lerp(V.Lerp(V.Lerp(At(.68f,.71f,.73f), At(.68f,.49f,.47f),dusk),
+                At(.64f,.47f,.47f),morning),At(.18f,.235f,.37f),night);
+            V sunlight=V.Lerp(V.Lerp(V.Lerp(At(.78f,.70f,.51f),At(1.15f,.63f,.24f),dusk),
+                At(1.29f,.78f,.34f),morning),At(.12f,.16f,.23f),night);
+            var sun=new Vector4(sunlight.x,sunlight.y,sunlight.z,night+.23f*light.Warm);
             material.SetVector("_Sun",sun);
             material.SetVector("_Ambient",ambient);
             Shader.SetGlobalVector("_VysotaSun",sun);
             Shader.SetGlobalVector("_VysotaAmbient",ambient);
-            // Ease away from the platform, cross the far span and brake into the next stop.
-            float phase=Clamp(25-dispatch,0,25);
-            float x=phase<12.5f ? 1.50f*phase*phase : -1.50f*dispatch*dispatch;
-            train.localPosition=At(x,0,20.7f);
-            if(train.gameObject.activeSelf!=(Abs(x)<155)) train.gameObject.SetActive(Abs(x)<155);
-            wheel.localRotation=Quaternion.Euler(0,0,-secs*9);
+            Rail.Tick(order,dispatch,dt,host);
+            train.localPosition=Rail.Position;
+            bool visible=Rail.Elapsed<15.95f||Rail.Elapsed>Farm.TrainDuration-15.95f;
+            if(train.gameObject.activeSelf!=visible)train.gameObject.SetActive(visible);
+            // Keep moving parts and smoke on a render clock between guest snapshots.
+            // Daylight and arrival gameplay still use the replicated time.
+            if(host || decorClock<0 || Abs(secs-decorClock)>1f)decorClock=secs;
+            else decorClock=Lerp(decorClock+dt,secs,dt*4f);
+            secs=decorClock;
+            FreightDetails(secs,Rail.Speed,alarm);
+            DriftRoute(secs);
+            wheel.localRotation=Quaternion.Euler(0,0,-secs*6);
             for(int i=0;i<balloons.Length;i++)
             {
                 float t=secs*PI/30+i*2.62f;

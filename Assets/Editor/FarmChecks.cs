@@ -22,8 +22,12 @@ namespace Vysota
             CheckFlight();
             CheckFishing();
             CheckRoutes();
+            CheckTimetable();
+            CheckIncursion();
+            CheckLeviathan();
+            CheckTaming();
 #if UNITY_EDITOR
-            Debug.Log("Vysota farm simulation passed (11 groups)");
+            Debug.Log("Vysota farm simulation passed (15 groups)");
 #endif
         }
 
@@ -73,7 +77,9 @@ namespace Vysota
             Farm.Apply(w,a.Id,cmd);
             Farm.Apply(w,b.Id,cmd);
             Check(bed.Watered&&a.Water==5&&b.Water==6,"water race");
-            Farm.Tick(w,21);
+            Farm.Tick(w,37.5f);
+            Check(bed.Growth<1,"rye growing");
+            Farm.Tick(w,1);
             Check(bed.Growth==1,"ripening");
             Farm.Apply(w,b.Id,cmd);
             Farm.Apply(w,a.Id,cmd);
@@ -142,16 +148,21 @@ namespace Vysota
                 p.Pos=new Vector3(0,0,-1.5f);
                 foreach(var s in w.Sites)
                     if(s.Kind==SiteKind.Plot&&!s.Watered) Act(w,p,Verb.Use,target:s.Id);
-                Farm.Tick(w,47);
+                Farm.Tick(w,79);
                 foreach(var s in w.Sites.ToArray())
                     if(s.Kind==SiteKind.Plot) Act(w,p,Verb.Use,target:s.Id);
                 Check(Farm.Ready(w),"contract ready");
                 p.Pos=Farm.Depot;
                 Act(w,p,Verb.Use,target:depot.Id);
                 Check(w.Orders==day+1 && w.Dispatch>0 && !Farm.Ready(w),"delivery");
-                Farm.Tick(w,6.2f);
+                Farm.Tick(w,39.9f);
+                Check(w.Beasts.Count==0 && !Farm.Incoming(w) && Farm.Alert(w)=="","no early incursion");
+                Farm.Tick(w,.2f);
+                Check(Farm.Incoming(w) && Farm.Alert(w).Contains("заражён") && w.Beasts.Count==0,"warning window");
+                Farm.Tick(w,8);
                 var boss=w.Beasts.Find(b=>Farm.Boss(b.Kind));
                 Check(boss!=null&&boss.Kind==(day==0?BeastKind.Bell:BeastKind.Reaper),"boss sequence");
+                Check(w.BossOrder==w.Orders && w.Dispatch==0 && w.Beasts.Count==2 && w.Incursion>84,"escort on arrival");
                 // A 6 m/s worker closes to melee, then runs clear of the actual warning shape.
                 for(int n=0;n<1000 && boss.Hp>0 && p.Hp>0;n++)
                 {
@@ -188,29 +199,14 @@ namespace Vysota
                     Act(w,p,Verb.Craft,Tool.Sickle);
                     Check(Farm.Power(w)==27,"shared upgrade");
                 }
-                Farm.Tick(w,w.Dispatch+1f);
+                Farm.Tick(w,3.2f);
+                Check(w.Beasts.Count==0 && w.Incursion==0,"escorts withdraw after leader defeat");
             }
             Check(Farm.Order(w).Length>0 && w.Money>0&&w.Orders==w.Bosses,"continued play");
             p.Hp=15;
             w.Harvest[0]=2;
             Act(w,p,Verb.Craft,Tool.Bread);
             Check(p.Hp==60 && w.Harvest[0]==0,"bread");
-            for(int trip=3;trip<=8;trip++)
-            {
-                p.Pos=Farm.Depot;
-                for(int i=0;i<3;i++) w.Harvest[i]=Farm.Required(w,(Tool)i);
-                Act(w,p,Verb.Use,target:depot.Id);
-                Check(!Farm.Goal(w).Contains("гостя"),"unexpected guest");
-                Farm.Tick(w,Farm.TrainDuration+.3f);
-                Check(w.Orders==trip && w.BossOrder==2 && w.Bosses==2 &&
-                    !w.Beasts.Exists(b=>Farm.Boss(b.Kind)),"non-repeating bosses");
-            }
-            w.BossOrder=8;
-            w.Bosses=7;
-            w.Beasts.Add(new Beast { Id=++w.NextId, Kind=BeastKind.Reaper, Hp=350, MaxHp=350 });
-            int cash=w.Money;
-            Farm.Tick(w,.1f);
-            Check(w.Beasts.Count==0 && w.Bosses==7 && w.Money==cash,"retire legacy repeat without new loot");
         }
 
         static void CheckNight()
@@ -218,33 +214,34 @@ namespace Vysota
             var w=Farm.Create(0);
             var p=Farm.Join(w,1,"А");
             Farm.Tick(w,Farm.SunsetAt+.1f);
-            Check(w.Phase==Phase.Sunset && !Farm.RaidNight(w),"first sunset");
+            Check(w.Phase==Phase.Sunset && Farm.Alert(w)=="","first sunset");
             Farm.Tick(w,Farm.NightAt-Farm.SunsetAt);
             Check(w.Phase==Phase.Night && w.Beasts.Count==0 && Farm.InSky(w,1),"first quiet night");
-            Farm.Tick(w,Farm.DayLength);
-            Check(w.Day==2 && w.Beasts.Count==0 && !Farm.RaidNight(w),"second quiet night");
-            Farm.Tick(w,Farm.DayLength-Farm.NightAt+Farm.SunsetAt);
-            Check(w.Day==3 && Farm.RaidNight(w) && w.Notice.Contains("налёт") && w.Beasts.Count==0,"raid warning");
-            Farm.Tick(w,Farm.NightAt-Farm.SunsetAt);
-            Check(w.Phase==Phase.Night && w.Beasts.Count==2,"one raid on night three");
+            var moon=w.Sites.Find(s=>s.Kind==SiteKind.Plot && s.Crop==Tool.Moon);
+            moon.Watered=true;
+            Farm.Tick(w,51.5f);
+            Check(moon.Growth<1,"night crop not yet ready");
+            Farm.Tick(w,1);
+            Check(moon.Growth==1 && Farm.GrowTime(Tool.Moon)==78 && Farm.GrowTime(Tool.Beet)==55,"moon crop night bonus");
+            int initialId=w.NextId;
+            for(int day=2;day<=7;day++)
+            {
+                Farm.Tick(w,Farm.DayLength);
+                Check(w.Day==day && w.Phase==Phase.Night && w.Beasts.Count==0 && w.NextId==initialId,"no scheduled night raids");
+            }
+            w.Orders=1;
+            w.Dispatch=.1f;
+            p.Pos=Farm.Depot;
             p.Hp=1;
             for(int i=0;i<300&&p.Hp>0;i++) Farm.Tick(w,.05f);
             Check(p.Hp==0 && p.Respawn>0,"down");
             Farm.Tick(w,5.2f);
             Check(p.Hp==100 && p.HurtCd>0,"respawn");
-            int highest=w.NextId;
-            w.Beasts.Clear();
-            Farm.Tick(w,39f);
-            Check(w.Beasts.Count==0 && w.NextId==highest,"no second wave");
-            Farm.Tick(w,Farm.DayLength-w.Time+.2f);
-            Check(w.Day==4 && w.Phase==Phase.Day && w.Beasts.Count==0,"dawn");
-            Farm.Tick(w,2*Farm.DayLength+Farm.NightAt);
-            Check(w.Day==6 && w.Beasts.Count==2,"three-night interval");
         }
 
         static void CheckBossAttacks()
         {
-            foreach(var k in new[]{ BeastKind.Bell,BeastKind.Reaper })
+            foreach(var k in new[]{ BeastKind.Bell,BeastKind.Reaper,BeastKind.Leviathan })
             {
                 var w=Farm.Create(571);
                 var p=Farm.Join(w,1,"А");
@@ -388,9 +385,149 @@ namespace Vysota
             Check(w.Caught==0 && !Farm.InSky(w,1),"school reset at dawn");
         }
 
+        static void CheckTaming()
+        {
+            var w=Farm.Create(80);
+            var keeper=Farm.Join(w,1,"А");
+            var rider=Farm.Join(w,2,"Б");
+            Farm.Tick(w,Farm.NightAt+.5f);
+            foreach(int target in new[]{1,2})
+            {
+                var kind=target==1?MountKind.Spark:MountKind.Whale;
+                var tame=new FarmCommand { Action=Verb.Tame, Target=target };
+                var mount=new FarmCommand { Action=Verb.Mount, Target=target };
+                Check(!Farm.Preview(w,keeper.Id,tame) && !Farm.Preview(w,rider.Id,mount),"need catch before taming");
+                Farm.AddCatch(w,target==2);
+                Farm.AddCatch(w,target==2);
+                int used=Farm.PackUsed(w);
+                Check(Farm.Preview(w,keeper.Id,tame) && !Farm.Tamed(w,kind) && Farm.PackUsed(w)==used,"tame preview only");
+                Act(w,keeper,Verb.Tame,target:target);
+                Check(Farm.Tamed(w,kind) && Farm.Favourite(w,keeper)==kind && !keeper.Flying,"new companion");
+                Check(Farm.PackUsed(w)==used-1 && (target==1?w.SmallFish:w.BigFish)==1,"exactly one catch consumed");
+                Check(!Farm.Preview(w,rider.Id,tame),"already tamed for crew");
+                Farm.Apply(w,rider.Id,tame);
+                Check(Farm.PackUsed(w)==used-1,"repeat tame does not waste fish");
+                Act(w,rider,Verb.Mount,target:target);
+                Check(Farm.Riding(rider) && rider.Ride==kind && Farm.Rising(rider) && !keeper.Flying,"shared mount");
+                // In reach of an available fish after the ascent, so the mount itself
+                // is the only reason the cast must be refused.
+                rider.Pos=Farm.FishAt(w,1);
+                var cast=new FarmCommand { Action=Verb.Cast, Target=1 };
+                Check(Farm.InSky(w,1) && !Farm.Rising(rider) && !Farm.Preview(w,rider.Id,cast),"no rod on mount");
+                Farm.Apply(w,rider.Id,cast);
+                Check(rider.Hook==0 && !Farm.Preview(w,rider.Id,mount),"no fishing or remount in flight");
+                Act(w,rider,Verb.Flight);
+                Check(!rider.Flying && !Farm.Riding(rider) && rider.Pos.y==0 && Farm.Tamed(w,kind),"land via flight");
+            }
+            Check(Farm.Tamed(w,MountKind.Spark) && Farm.Tamed(w,MountKind.Whale),"both species retained");
+            Check(!Farm.Preview(w,rider.Id,new FarmCommand {Action=Verb.Mount,Target=3}),"invalid composite companion");
+            rider.Pos=Farm.AirPad;
+            Act(w,rider,Verb.Flight);
+            rider.Pos=Farm.FishAt(w,1);
+            Act(w,rider,Verb.Cast,target:1);
+            Check(rider.Ride==MountKind.Car && rider.Hook==1,"rod available in car");
+            Act(w,rider,Verb.Flight);
+            Check(!rider.Flying && rider.Hook==0,"landing releases line");
+        }
+
+        static void CheckTimetable()
+        {
+            bool shortWait=false,longWait=false;
+            for(int seed=-50;seed<50;seed++)
+            {
+                var w=Farm.Create(seed);
+                Check(Farm.NextLeviathan(w)==3 && Farm.Infected(w,1) && Farm.Infected(w,2) && Farm.Infected(w,3),"first three trains");
+                w.Orders=3;
+                shortWait|=Farm.NextLeviathan(w)==6;
+                longWait|=Farm.NextLeviathan(w)==7;
+                for(int n=0;n<128;n++)
+                {
+                    int next=Farm.NextLeviathan(w);
+                    Check(next>=w.Orders+3 && next<=w.Orders+5 && Farm.Infected(w,next),"seeded gap");
+                    w.Orders=next;
+                    w.Dispatch=Farm.TrainDuration;
+                    Check(Farm.NextLeviathan(w)==next,"in-flight order counted");
+                    w.Dispatch=0;
+                }
+                w.BossOrder=w.Orders=424242;
+                int legacy=Farm.NextLeviathan(w);
+                Check(legacy>424242 && legacy<=424247,"late save");
+            }
+            Check(shortWait && longWait,"varying schedules");
+        }
+
+        static void CheckIncursion()
+        {
+            var w=Farm.Create(7);
+            var p=Farm.Join(w,1,"А");
+            p.Pos=Farm.Depot;
+            w.Orders=3;w.BossOrder=2;
+            w.Dispatch=8.1f;
+            w.Time=Farm.DayLength-10;
+            Farm.Tick(w,.2f);
+            Check(Farm.Incoming(w) && Farm.Alert(w).Contains("Левиафан"),"infected train");
+            Farm.Tick(w,7.8f);
+            Check(w.Beasts.Count==0 && w.Incursion==0,"arrival not early");
+            Farm.Tick(w,.2f);
+            Check(w.BossOrder==3 && w.Beasts.Count==3 && w.Beasts.TrueForAll(b=>b.Pos.z>15),"landing near platform");
+            int last=w.NextId;
+            for(int i=0;i<3;i++) w.Harvest[i]=Farm.Required(w,(Tool)i);
+            Check(!Farm.CanDispatch(w) && !Farm.Preview(w,p.Id,new FarmCommand { Target=2 }),"depot closed");
+            p.Flying=true;
+            Farm.Tick(w,4.5f);
+            Check(w.Day==2 && w.Beasts.Count==3 && w.Beasts.TrueForAll(b=>b.Pos.y==0),"dawn preserves incursion");
+            Farm.Tick(w,33.5f);
+            Check(Farm.Alert(w).Contains("уходят"),"escort withdrawal signal");
+            Farm.Tick(w,2.5f);
+            Check(w.Beasts.Count==1 && w.Beasts[0].Kind==BeastKind.Leviathan,"short escort timeout");
+            Farm.Tick(w,43f);
+            Check(Farm.Alert(w).Contains("отступает"),"withdrawal signal");
+            Farm.Tick(w,2f);
+            Check(w.Incursion==0 && w.Beasts.Count==0 && w.Bosses==0 && w.Kills==0 && w.Money==0,"timeout without reward");
+            p.Flying=false;
+            Check(Farm.CanDispatch(w),"open after escape");
+            Act(w,p,Verb.Use,target:2);
+            Farm.Tick(w,40.2f);
+            Check(!Farm.Incoming(w) && Farm.Alert(w).Contains("Чистый"),"peaceful approach");
+            Farm.Tick(w,8);
+            Check(w.BossOrder==4 && w.Incursion==0 && w.NextId==last && Farm.Alert(w)=="","clean arrival");
+        }
+
+        static void CheckLeviathan()
+        {
+            var w=Farm.Create(36);
+            var p=Farm.Join(w,1,"А");
+            w.Orders=3;
+            w.BossOrder=2;
+            w.Dispatch=.1f;
+            p.Pos=new Vector3(-8,0,4);
+            Farm.Tick(w,1.7f);
+            var b=w.Beasts.Find(x=>Farm.Boss(x.Kind));
+            Check(b.Kind==BeastKind.Leviathan && b.MaxHp==470 && b.Intent==Intent.Windup && b.Radius==2.2f,"leviathan rush");
+            var endpoint=b.Aim;
+            p.Pos=endpoint+Vector3.left*4;
+            Farm.Tick(w,b.Timer+.15f);
+            Check(p.Hp==100 && b.Pos==endpoint && b.Intent==Intent.Recover,"dodge rush");
+            p.Pos=b.Pos+Vector3.left*5;
+            var hit=new FarmCommand {Action=Verb.Attack,Target=b.Id};
+            Check(Farm.Preview(w,p.Id,hit) && !Farm.Preview(w,p.Id,new FarmCommand { Action=Verb.Attack }),"explicit leg target only");
+            p.Pos=b.Pos+Vector3.left*8;
+            hit.Point=b.Pos+Vector3.left*6+Vector3.up;
+            Check(Farm.Preview(w,p.Id,hit),"reach foot outside hull");
+            hit.Point=b.Pos+Vector3.left*3+Vector3.up;
+            Check(!Farm.Preview(w,p.Id,hit),"distant body still outside reach");
+            p.Pos=b.Pos+Vector3.left*5;
+            b.Hp=17;
+            int money=w.Money,iron=w.Iron;
+            Act(w,p,Verb.Attack,target:b.Id);
+            Check(w.Bosses==1 && w.Money==money+30 && w.Iron==iron+6 && w.Fertilizer==8,"leviathan reward");
+            Farm.Tick(w,3.2f);
+            Check(w.Beasts.Count==0 && w.Incursion==0 && w.Kills==1,"recall escorts");
+        }
+
         static void CheckRoutes()
         {
-            foreach(var kind in new[]{BeastKind.Mite,BeastKind.Wisp,BeastKind.Bell,BeastKind.Reaper})
+            foreach(var kind in new[]{BeastKind.Mite,BeastKind.Wisp,BeastKind.Bell,BeastKind.Reaper,BeastKind.Leviathan})
             foreach(var goal in new[]{new Vector3(12,0,-18),new Vector3(5.2f,0,-.8f),new Vector3(8.5f,0,7.4f)})
             {
                 var w=Farm.Create(3);

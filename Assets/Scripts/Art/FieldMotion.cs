@@ -222,6 +222,12 @@ namespace Vysota
 
         Puppet MakeBeast(Beast b)
         {
+            if(b.Kind==BeastKind.Leviathan)
+            {
+                var walker=MakeLeviathan(b);
+                AddTelegraph(walker);
+                return walker;
+            }
             bool bell=b.Kind==BeastKind.Bell, reaper=b.Kind==BeastKind.Reaper;
             bool wisp=b.Kind==BeastKind.Wisp;
             Vector3 size=bell?V(1.97f,3.39f,1.92f):reaper?V(1.74f,3.94f,1.62f):
@@ -275,10 +281,15 @@ namespace Vysota
             }
             Vector3 lens=bell?V(0,.486f,.784f):reaper?V(0,1.011f,.443f):wisp?V(0,.006f,.418f):V(0,.078f,.415f);
             v.sensor=Part("Зрачок",v.body,Shape(131,"Лампа",m=>m.Oval(Vector3.zero,V(1,1,.655f),Wax,8,4,250)),lens);
-            v.focus=Part("Отсчёт",v.root,Shape(132,"Отсчёт",m=>m.Band(Vector3.zero,1,.044f,Lamp,234,32,true)));
-            v.warning=Part("Зона удара",v.root,Shape(120,"Удар",m=>DangerArea(m,false)));
+            AddTelegraph(v);
             v.lastHp=b.Hp;
             return v;
+        }
+
+        void AddTelegraph(Puppet v)
+        {
+            v.focus=Part("Отсчёт",v.root,Shape(132,"Отсчёт",m=>m.Band(Vector3.zero,1,.044f,Lamp,234,32,true)));
+            v.warning=Part("Зона удара",v.root,Shape(120,"Удар",m=>DangerArea(m,false)));
         }
 
         void Telegraph(Puppet v,Beast b)
@@ -291,10 +302,11 @@ namespace Vysota
             }
             v.focus.gameObject.SetActive(imminent);
             v.warning.gameObject.SetActive(imminent);
+            bool corridor=v.strip && (v.walker==null || (b.Aim-b.Pos).sqrMagnitude>.1f);
             if(v.strip)
             {
-                v.cap.gameObject.SetActive(imminent);
-                v.strip.gameObject.SetActive(imminent);
+                v.cap.gameObject.SetActive(imminent && corridor);
+                v.strip.gameObject.SetActive(imminent && corridor);
             }
             if(imminent)
             {
@@ -307,7 +319,7 @@ namespace Vysota
                 v.warning.position=b.Aim+lift;
                 v.warning.localScale=V(b.Radius,1,b.Radius);
                 v.warning.rotation=Quaternion.Euler(0,clock*67,0);
-                if(v.strip)
+                if(corridor)
                 {
                     var delta=b.Aim-b.Pos;
                     v.cap.position=b.Pos+lift;
@@ -320,15 +332,18 @@ namespace Vysota
             if(v.winding && b.Intent==Intent.Recover)
             {
                 v.recovery=1;
-                Impact(v,b);
+                if(v.walker!=null) LeviathanImpact(v,b);
+                else Impact(v,b);
             }
             v.winding=imminent;
         }
 
         void AnimateBeast(Puppet v,Beast b)
         {
-            Follow(v,b.Pos,b.Yaw,2.3f);
+            if(v.walker!=null) FollowLeviathan(v,b);
+            else Follow(v,b.Pos,b.Yaw,2.3f);
             Telegraph(v,b);
+            if(v.walker!=null) { AnimateLeviathan(v,b); return; }
             float dt=Mathf.Min(.1f,Time.deltaTime);
             float idle=clock*2.21f+b.Id*.367f;
             float charge=v.winding ? 1-Mathf.Clamp01(b.Timer/Mathf.Max(.05f,v.wait)) : 0;
