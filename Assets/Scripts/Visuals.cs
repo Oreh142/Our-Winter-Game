@@ -13,7 +13,7 @@ namespace Vysota
         readonly Texture3D undercast;
         readonly RawImage view;
         RenderTexture target;
-        float hurt,phase,trauma,lean,previousYaw,punch;
+        float wake,hurt,phase,trauma,lean,previousYaw,punch;
         readonly System.Collections.Generic.Dictionary<int,Intent> previous=new();
         public float Motion=1;
         public void Impulse(float force)
@@ -92,9 +92,12 @@ namespace Vysota
             Shader.SetGlobalFloat("_FirstLight",dawn);
             Shader.SetGlobalFloat("_StationPulse",alarm?.48f+.52f*Cos(Time.time*7.7f):0);
             Shader.SetGlobalVector("_MotorPos",Vector4.zero);
+            Shader.SetGlobalFloat("_ChaseCloud",0);
             sky.SetFloat("_Night",night);sky.SetFloat("_Dusk",dusk);
             sky.SetFloat("_Clock",Time.time);
             print.SetFloat("_Menu",title?1:0);
+            wake=title?0:MoveTowards(wake,0,Time.deltaTime*2.4f);
+            print.SetVector("_Lost",new Vector4(0,wake,0,0));
             print.SetFloat("_Hurt",hurt);hurt=MoveTowards(hurt,0,Time.deltaTime*2.1f);
             RenderSettings.fogStartDistance=Lerp(9,5,night);RenderSettings.fogEndDistance=Lerp(130,90,night);
             RenderSettings.fogColor=Color.Lerp(Color.Lerp(new Color(.84f,.806f,.675f),new Color(1,.627f,.423f),dusk),new Color(.21f,.265f,.36f),night);
@@ -134,24 +137,95 @@ namespace Vysota
             tr.rotation=Quaternion.Euler(new Vector3(p.Pitch,p.Yaw,0)+tilt*Motion+shake*1.65f);
             camera.fieldOfView=Lerp(camera.fieldOfView,68+(Max(0,speed-.55f)*14+2.7f*punch)*Motion,1-Exp(-dt*9));
         }
-        public void Chase(Worker p,float speed,float bank)
+        public void Wake(){wake=1;previousYaw=0;lean=hurt=0;}
+        static float Ease(float start,float end,float value)=>SmoothStep(0,1,InverseLerp(start,end,value));
+        public void Rail(Worker p,float yaw,float pitch,float speed)
+        {
+            float t=p.FallTime;
+            var tr=camera.transform;
+            var shake=Shake();
+            if(t<3.7f){
+                float slip=Ease(0,.83f,t),turn=Ease(.86f,1.92f,t),spin=Ease(2.32f,3.48f,t);
+                float rattle=(.18f+Clamp01(speed/12))*Motion;
+                float clock=Time.time;
+                var eyes=new Vector3(-.2f,1.46f,-.08f);
+                eyes.y+=rattle*(.012f*Sin(34*clock)+.006f*Sin(69*clock))-.31f*turn;
+                eyes.z-=.24f*slip;
+                var angle=new Vector3(
+                    Lerp(pitch,53,slip)-51*turn+46*spin,
+                    LerpAngle(yaw,97,slip)-78*turn-45*spin,
+                    Motion*(18*slip-49*turn-122*spin));
+                var jitter=new Vector3(.48f*Sin(clock*32),.37f*Sin(clock*11),.65f*Sin(clock*9));
+                tr.SetPositionAndRotation(p.Pos+eyes,Quaternion.Euler(angle+jitter*rattle*(1+3*turn)+shake));
+                camera.fieldOfView=73+Motion*(6*slip+9*spin);
+            }else{
+                // Focus returns slowly. The first view is sideways from the carpet.
+                float rise=Ease(8,9.63f,t),look=Ease(9.4f,9.9f,t);
+                var eyes=Backrooms.Origin+new Vector3(.12f*rise,Lerp(.17f,1.5f,rise),.32f*rise);
+                eyes.y+=.011f*Sin(t*3)*Motion;
+                float tilt=Lerp(6,4,rise)+9*Sin(PI*rise)*Motion;
+                tr.SetPositionAndRotation(eyes,Quaternion.Euler(Lerp(tilt,pitch,look),DeltaAngle(0,yaw)*look,
+                    (-31+Sin(2*t))*(1-rise)*(.45f+.55f*Motion)));
+                camera.fieldOfView=Lerp(64,69,rise);
+            }
+            float black=Ease(2.82f,3.36f,t)-Ease(4.01f,5.03f,t)+Ease(Farm.ReturnTime-.74f,Farm.ReturnTime-.12f,t);
+            float blur=Ease(2.39f,3.24f,t)*(1-Ease(4.66f,7.94f,t));
+            print.SetVector("_Lost",new Vector4(blur*7,black,1-Ease(4.5f,6.05f,t),Ease(3.72f,4,t)));
+        }
+        public void Chase(Worker p,float speed,float bank,Transform vehicle,float roadLook)
         {
             var shake=Shake();
             var tr=camera.transform;
-            var aim=Quaternion.Euler(p.Pitch,p.Yaw,0);
+            float viewYaw=p.Yaw+roadLook;
+            var aim=Quaternion.Euler(p.Pitch,viewYaw,0);
             bool riding=Farm.Riding(p);
             var boom=aim*(p.Ride switch{
                 MountKind.Whale=>new Vector3(2.22f,4.15f,-17.45f),
                 MountKind.Spark=>new Vector3(.84f,2.55f,-8.74f),
-                _=>new Vector3(1.46f,2.69f,-9.48f)
+                _=>new Vector3(p.Passenger?-1.46f:1.46f,2.69f,-9.48f)
             });
-            var dir=Quaternion.Euler(0,p.Yaw,0)*Vector3.forward;
-            Shader.SetGlobalVector("_MotorPos",new Vector4(p.Pos.x,p.Pos.y,p.Pos.z,riding?0:1));
+            var anchor=riding?SkyFleet.MountPosition(p):vehicle?vehicle.position:p.Pos;
+            var dir=vehicle?vehicle.forward:Quaternion.Euler(0,p.Yaw,0)*Vector3.forward;
+            Shader.SetGlobalVector("_MotorPos",new Vector4(anchor.x,anchor.y,anchor.z,riding?0:1));
             Shader.SetGlobalVector("_MotorFacing",dir);
             float idle=riding?Sin(Time.time*1.66f)*.21f:Sin(Time.time*2.85f)*.087f;
-            tr.position=p.Pos+boom+Vector3.up*(1.02f+Motion*idle)+shake*.064f;
-            tr.rotation=Quaternion.Euler(new Vector3(p.Pitch+4,p.Yaw,bank*(riding?.47f:.29f)*Motion)+shake*1.4f);
+            var goal=anchor+boom+Vector3.up*(1.02f+Motion*idle)+shake*.064f;
+            // Never put the chase camera through the island while approaching from below.
+            if(anchor.y>-.1f && new Vector2(goal.x,goal.z).sqrMagnitude<33*33)goal.y=Max(.88f,goal.y);
+            if(anchor.y<-.1f)goal=FlightSpace.CameraOutside(anchor,goal);
+            Shader.SetGlobalFloat("_ChaseCloud",SmoothStep(0,1,InverseLerp(3,-1,Min(goal.y,anchor.y))));
+            tr.position=goal;
+            tr.rotation=Quaternion.Euler(new Vector3(p.Pitch+4,viewYaw,bank*(riding?.47f:.29f)*Motion)+shake*1.4f);
             camera.fieldOfView=Lerp(camera.fieldOfView,62+(speed*.49f+3*punch)*Motion,1-Exp(-Time.deltaTime*6));
+        }
+        public void Portrait(int bench,float yaw,float pitch,float distance)
+        {
+            var target=Farm.Bench(bench)+Vector3.up*(bench==1?.91f:1.01f);
+            var q=Quaternion.Euler(pitch,yaw,0);
+            camera.transform.SetPositionAndRotation(target-q*Vector3.forward*distance,q);
+            camera.fieldOfView=43;
+        }
+        public void SavePhoto(string path)
+        {
+            // Render the native display pass with just the dithered game image.
+            Camera display=view.canvas.worldCamera;
+            var old=display.targetTexture;
+            var active=RenderTexture.active;
+            var copy=RenderTexture.GetTemporary(Screen.width,Screen.height,24,RenderTextureFormat.ARGB32);
+            var photo=new Texture2D(copy.width,copy.height,TextureFormat.RGB24,false);
+            try{
+                display.targetTexture=copy;
+                Canvas.ForceUpdateCanvases();
+                RenderPipeline.SubmitRenderRequest(camera,new UnityEngine.Rendering.Universal.UniversalRenderPipeline.SingleCameraRequest{destination=camera.targetTexture});
+                RenderPipeline.SubmitRenderRequest(display,new UnityEngine.Rendering.Universal.UniversalRenderPipeline.SingleCameraRequest{destination=copy});
+                RenderTexture.active=copy;
+                photo.ReadPixels(new Rect(0,0,copy.width,copy.height),0,0);
+                photo.Apply();
+                System.IO.File.WriteAllBytes(path,photo.EncodeToPNG());
+            }finally{
+                RenderTexture.active=active;display.targetTexture=old;
+                Object.Destroy(photo);RenderTexture.ReleaseTemporary(copy);
+            }
         }
         public void Dispose()
         {

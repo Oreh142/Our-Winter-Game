@@ -151,8 +151,8 @@ namespace Vysota
             Fence(At(10,0,14.25f),At(14.24f,0,14.25f));
             Fence(At(14,0,-3.4f),At(15,0,-11));
             Fence(At(-14.67f,0,-3.72f),At(-14.42f,0,-10));
-            Fence(At(-10.16f,0,-22),At(-4.18f,0,-22.08f));
-            Fence(At(3.93f,0,-22.21f),At(11.87f,0,-22.44f));
+            Fence(At(-12.54f,0,-24.7f),At(-4.18f,0,-24.78f));
+            Fence(At(3.93f,0,-24.71f),At(12.61f,0,-24.81f));
             for(int i=0;i<12;i++)
             {
                 float angle=i*PI/6;
@@ -204,7 +204,7 @@ namespace Vysota
                 m.Box(point+At(0,-.24f,.146f),At(.109f,.46f,.09f),Coal);
                 m.Box(point+At(0,.01f,-.208f),At(.109f,.97f,.088f),Coal);
             }
-            Solid("Скамья",bench,At(2.63f,.97f,.54f));
+            lookoutBench=Solid("Скамья",bench,At(2.63f,.97f,.54f));
             var lamp=p+At(1.7f,0,1.52f);
             m.Beam(lamp,lamp+V.up*2.65f,.11f,Coal);
             m.Beam(lamp+V.up*2.62f,lamp+At(-.52f,2.62f,0),.087f,Coal);
@@ -231,7 +231,7 @@ namespace Vysota
                     float a=F(0,PI*.5f)+i*PI*.5f;
                     V p=Circle(a)*F(21.75f,29.60f);
                     // Keep a clear view across the southern lip for takeoffs and returning riders.
-                    if(p.z< -17 && Abs(p.x)<9)continue;
+                    if(ReservedForTransport(p,2.32f))continue;
                     if(p.x>16 && p.z>=8 && p.z<18)continue;
                     if(Abs(p.z-20.7f)<4.56f || p.z>14 && Abs(p.x)<15 || (p-At(-17.7f,0,13.8f)).sqrMagnitude<12) continue;
                     Tree(p,F(4.13f,8.63f),j%4!=1);
@@ -239,6 +239,7 @@ namespace Vysota
                 for(int j=0;j<20;j++)
                 {
                     V p=Circle(F(0,PI*.5f)+i*PI*.5f)*F(22,29.6f);
+                    if(ReservedForTransport(p,1.2f))continue;
                     if(p.x>16&&p.z>8&&p.z<18)continue;
                     if(Abs(p.z-20.7f)<3 || p.z>14&&Abs(p.x)<15) continue;
                     float r=F(.33f,.90f);
@@ -254,6 +255,7 @@ namespace Vysota
             for(int i=0;i<4200;i++)
             {
                 V p=Circle(F(0,PI*2))*Sqrt(F(0,31.75f*31.75f));
+                if(ReservedForTransport(p,.30f))continue;
                 if(Abs(p.x-22.6f)<2.15f&&Abs(p.z-11.6f)<1.84f)continue;
                 if(p.z>15&&p.z<22.8f || p.x>5.35f&&p.x<11.64f&&p.z>.82f&&p.z<7.14f) continue;
                 bool managed=Abs(p.x)<12.05f&&p.z>-10&&p.z<13.5f;

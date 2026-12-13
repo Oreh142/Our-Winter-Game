@@ -95,6 +95,9 @@ namespace Vysota
             var p=Player(w,id);
             if(p==null) return "Ожидание работника";
             if(p.Hp<=0) return "Возвращение через "+Mathf.CeilToInt(p.Respawn)+" с";
+            if(p.RailSeat!=0||cmd.Action==Verb.Rail)return RideTrain(w,p,cmd,act,out ok);
+            if(cmd.Action==Verb.Flight || cmd.Action>=Verb.Sit) return CrewAction(w,p,cmd,act,out ok);
+            if(p.Seat>0) return "Сначала встаньте со скамьи";
             if(cmd.Action>=Verb.Flight) return AirAction(w,p,cmd,act,out ok);
             if(p.Flying) return "Сначала приземлитесь";
             if(cmd.Action==Verb.Sell) return SellSurplus(w,act,out ok);
@@ -181,22 +184,27 @@ namespace Vysota
                     else w.Iron+=2;
                     s.Cooldown=wood?40f:55f;
                     return (wood?"Дерево +3":"Железо +2")+Overflow(FitPack(w));
-                case SiteKind.Depot:
-                    if(w.Dispatch>0) return "Состав в пути  ·  "+Mathf.CeilToInt(w.Dispatch)+" с";
-                    if(w.Incursion>0) return "Платформа занята машинами";
-                    if(!Ready(w)) return "Нужен урожай  ·  "+Order(w);
-                    ok=true;
-                    int reward=Math.Max(8+Math.Min(12,w.Orders*2),
-                        2+Required(w,Tool.Rye)+Required(w,Tool.Beet)+2*Required(w,Tool.Moon));
-                    if(!act) return "Сдать заказ  ·  +"+reward+" руб.";
-                    for(int j=0;j<3;j++) w.Harvest[j]-=Required(w,(Tool)j);
-                    w.Orders++;
-                    w.Money+=reward;
-                    w.Dispatch=TrainDuration;
-                    Announce(w,"Заказ №"+w.Orders+" отправлен. Состав вернётся через "+(int)TrainDuration+" с");
-                    return "Состав ушёл  ·  +"+reward+" руб.";
+                case SiteKind.Depot: return SendCargo(w,act,out ok);
                 default: return "Нет действия";
             }
+        }
+
+        static string SendCargo(WorldState w,bool act,out bool ok)
+        {
+            ok=false;
+            if(w.Dispatch>0) return "Состав в пути  ·  "+Mathf.CeilToInt(w.Dispatch)+" с";
+            if(w.Incursion>0) return "Платформа занята машинами";
+            if(!Ready(w)) return "Нужен урожай  ·  "+Order(w);
+            ok=true;
+            int reward=Math.Max(8+Math.Min(12,w.Orders*2),
+                2+Required(w,Tool.Rye)+Required(w,Tool.Beet)+2*Required(w,Tool.Moon));
+            if(!act) return "Сдать заказ  ·  +"+reward+" руб.";
+            for(int j=0;j<3;j++) w.Harvest[j]-=Required(w,(Tool)j);
+            w.Orders++;
+            w.Money+=reward;
+            w.Dispatch=TrainDuration;
+            Announce(w,"Заказ №"+w.Orders+" отправлен. Состав вернётся через "+(int)TrainDuration+" с");
+            return "Состав ушёл  ·  +"+reward+" руб.";
         }
 
         static string Place(WorldState w,Tool tool,Vector3 tile,bool act,out bool ok)

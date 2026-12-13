@@ -117,7 +117,10 @@ namespace Vysota
 
         void AnimateHand(Tool tool,float move,float swing,Worker worker,int quality)
         {
-            bool show=!HideHands&&worker!=null && worker.Hp>0 && !worker.Flying;
+            bool active=!HideHands && worker!=null && worker.Hp>0 && !worker.Flying && worker.Seat==0;
+            bool riding=active && OnRail(worker);
+            AnimateRailView(riding?worker:null);
+            bool show=active && !riding;
             if(wrist.gameObject.activeSelf!=show) wrist.gameObject.SetActive(show);
             if(!show)
             {
@@ -188,12 +191,14 @@ namespace Vysota
 
         Puppet MakeWorker(Worker worker)
         {
+            if(OnRail(worker)) return MakeHanging(worker);
+            if(worker.Seat>0) return MakeSeated(worker);
             var v=new Puppet { root=Node("Бригадир",stage,worker.Pos) };
             v.root.localRotation=Quaternion.Euler(0,worker.Yaw,0);
             Footprint(v.root,.475f);
             v.body=Part("Плащ",v.root,Shape(11,"Плащ",Coat),Up(.765f));
             v.paint=v.body.GetComponent<MeshRenderer>();
-            v.head=Part("Капюшон",v.body,Shape(12,"Капюшон",Hood),Up(.558f));
+            FitHood(v);
             v.left=Part("Левый сапог",v.root,Shape(13,"Сапог",m=>Limb(m,false)),V(-.119f,.766f,0));
             v.right=Part("Правый сапог",v.root,meshes[13],V(.119f,.766f,0));
             v.armL=Part("Левый рукав",v.body,Shape(14,"Рукав",m=>Limb(m,true)),V(-.286f,.477f,0));
@@ -203,9 +208,14 @@ namespace Vysota
 
         void AnimateWorker(Puppet v,Worker p)
         {
-            bool alive=p.Hp>0 && !p.Flying;
+            bool alive=p.Hp>0 && !p.Flying && p.FallTime<2.8f;
             if(v.root.gameObject.activeSelf!=alive) v.root.gameObject.SetActive(alive);
             if(!alive) return;
+            v.headgear.SetFan(p.Fan);
+            v.headgear.Tick(clock+(p.Id%31)*.31f);
+            v.paint.sharedMaterial=p.HurtCd>.78f?hitFlash:fabric;
+            if(v.rail!=null){AnimateRail(v,p);return;}
+            if(v.seat!=0){AnimateSeat(v,p);return;}
             Follow(v,p.Pos,p.Yaw,4.7f);
             float step=v.pace*S(v.phase);
             float breathing=S(clock*3.134f);
@@ -217,7 +227,6 @@ namespace Vysota
             v.right.localRotation=Quaternion.Euler(-step*34,0,0);
             v.armL.localRotation=Quaternion.Euler(-step*32,0,-8);
             v.armR.localRotation=Quaternion.Euler(step*19-18-75*attack,-49*attack,8-13*attack);
-            v.paint.sharedMaterial=p.HurtCd>.78f?hitFlash:fabric;
         }
 
         Puppet MakeBeast(Beast b)

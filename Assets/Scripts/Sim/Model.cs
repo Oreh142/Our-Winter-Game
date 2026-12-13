@@ -6,7 +6,7 @@ namespace Vysota
 {
     // Data only. Workers use the connection id, all other ids share the farm sequence.
     public enum Tool : byte { Rye, Beet, Moon, Sprinkler, Beacon, Bread, Sickle, Fertilizer, Pack }
-    public enum Verb : byte { Use, Attack, Craft, Remove, Sell, Flight, Cast, Reel, Cancel, Tame, Mount }
+    public enum Verb : byte { Use, Attack, Craft, Remove, Sell, Flight, Cast, Reel, Cancel, Tame, Mount, Sit, Skin, BuyCar, Recall, Passenger, Rail }
     public enum SiteKind : byte { Well, Depot, Stump, Scrap, Plot, Sprinkler, Beacon }
     public enum BeastKind : byte { Mite, Wisp, Bell, Reaper, Leviathan }
     public enum Intent : byte { Hunt, Windup, Recover }
@@ -32,6 +32,14 @@ namespace Vysota
         public MountKind Ride;
         public int Hook, Landed;
         public float Bite, Pull, Tension;
+        public int Seat, Car, RailSeat;
+        public float FallTime;
+        public bool Fan, Passenger;
+    }
+    [Serializable] public sealed class ParkedCar
+    {
+        public Vector3 Pos;
+        public float Yaw;
     }
     [Serializable] public sealed class Site
     {
@@ -60,6 +68,7 @@ namespace Vysota
         public int Wood=3, Iron=1, Money, Fertilizer, SickleLevel;
         public int[] Seeds={8,4,2}, Harvest={0,0,0};
         public List<Worker> Workers=new List<Worker>();
+        public List<ParkedCar> Cars=new List<ParkedCar> { new ParkedCar { Pos=Farm.Parking(1) } };
         public List<Site> Sites=new List<Site>();
         public List<Beast> Beasts=new List<Beast>();
         public int PackLevel, SmallFish, BigFish;

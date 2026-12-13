@@ -124,7 +124,7 @@ namespace Vysota
                     peak=Mathf.Max(peak,(x-last)/Mathf.Max(.001f,dt));frames++;
                 }
                 last=x;
-                if(!host&&Farm.Riding(p)){p.Yaw=-49;p.Pitch=15;}
+                if(!host&&Farm.Riding(p)){p.Yaw=-49;p.Pitch=15;p.Pos.y=Mathf.MoveTowards(p.Pos.y,12,Time.deltaTime*8);}
                 if(!recorded&&sawRide&&w.Dispatch<8&&w.Dispatch>2){
                     recorded=true;
                     yield return Snap(host?"44-remote":"45-trainclient",.05f);

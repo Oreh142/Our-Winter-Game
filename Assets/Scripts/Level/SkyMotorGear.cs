@@ -203,7 +203,7 @@ namespace Vysota
                 At(-.068f,.49f,-.153f),Red,Grain,141,.24f);
         }
 
-        public void Tick(float time,float speed,bool flying)
+        public void Tick(float time,float speed,bool flying,float steering=0)
         {
             if(!Root) return;
             SkyMotorParts.SyncLight();
@@ -211,6 +211,7 @@ namespace Vysota
             lastTime=time;
             float motion=Clamp01(Abs(speed)/12);
             float shake=(flying?.59f:.27f)+.48f*motion;
+            AnimateCrew(time,motion,flying);
             float hum=Sin(time*40)*.64f+Sin(time*63)*.36f;
             float bob=flying?.024f*Sin(time*3.9f):0;
             body.localPosition=V.up*(bob+hum*.017f*shake);
@@ -229,7 +230,7 @@ namespace Vysota
                 V w=WheelPos(i);
                 w.y+=flying?.021f*flutter:.006f*flutter*motion;
                 wheels[i].localPosition=w;
-                wheels[i].localRotation=Quaternion.Euler(0,flutter*shake*1.8f,s*(flying?12:1))
+                wheels[i].localRotation=Quaternion.Euler(0,(i>=2?steering:0)+flutter*shake*1.8f,s*(flying?12:1))
                     *Quaternion.AngleAxis(roll,V.right);
                 rotors[i].localRotation=Quaternion.Euler(0,s*rotorAngle+i*23,0);
             }

@@ -20,8 +20,9 @@ namespace Vysota
             "Build","Craft","Swing","Impact","Depart","Warning","Clear","Intruder","Hurt"};
 
         GameObject group;
-        AudioSource song,day,night,pulse,engine,rail;
-        AudioClip motor,wheels;
+        AudioSource song,day,night,pulse,engine,rail,ballast;
+        AudioClip motor,wheels,buzz;
+        float lost,fallTime;
         bool warningSignal,approach,leviathan,rider;
         float tripLeft;
         float music=.65f, sound=.8f, nightMix, bossMix, stride, fade, swingWait, burstWait;
@@ -64,6 +65,17 @@ namespace Vysota
             }
             wheels=AudioClip.Create("Стыки",rumble.Length,1,rate,false);
             wheels.SetData(rumble,0);rail.clip=wheels;rail.loop=true;rail.Play();
+            ballast=Bus("Дроссель");
+            var hum=new float[rate*2];
+            for(int i=0;i<hum.Length;i++){
+                float cycle=2*Mathf.PI*i/rate;
+                float flutter=.86f+.14f*Mathf.Sin(cycle*2.5f);
+                float hiss=(float)(random.NextDouble()-.5)*(.028f+.21f*Mathf.Pow(Mathf.Abs(Mathf.Sin(cycle*50)),14));
+                hum[i]=flutter*(.12f*Mathf.Sin(cycle*50)+.29f*Mathf.Sin(cycle*100)+
+                    .14f*Mathf.Sin(cycle*201)+.046f*Mathf.Cos(cycle*401)+hiss);
+            }
+            buzz=AudioClip.Create("Лампы",hum.Length,1,rate,false);
+            buzz.SetData(hum,0);ballast.clip=buzz;ballast.loop=true;ballast.volume=0;ballast.Play();
             song=Loop("Signals");
             day=Loop("FieldAir");
             night=Loop("NightAir");
@@ -112,9 +124,10 @@ namespace Vysota
 
         void Mix()
         {
-            song.volume=music*fade*Mathf.Lerp(playing?.39f:.46f,.10f,bossMix);
-            pulse.volume=music*fade*.42f*bossMix;
-            float wind=sound*fade*(playing?.112f:.066f);
+            float field=fade*(1-lost);
+            song.volume=music*field*Mathf.Lerp(playing?.39f:.46f,.10f,bossMix);
+            pulse.volume=music*field*.42f*bossMix;
+            float wind=sound*field*(playing?.112f:.066f);
             day.volume=wind*Mathf.Sqrt(1-nightMix);
             night.volume=wind*Mathf.Sqrt(nightMix);
         }
@@ -123,7 +136,7 @@ namespace Vysota
 
         void Play(string name,float gain,float pitch=1,float pan=0)
         {
-            if(!group || sound<=0 || !clips.TryGetValue(name,out var clip) || !clip) return;
+            if(lost>.94f || !group || sound<=0 || !clips.TryGetValue(name,out var clip) || !clip) return;
             int i=voice;
             for(int k=0;k<VoiceCount;k++)
             {
@@ -155,8 +168,9 @@ namespace Vysota
             float velocity=Mathf.Clamp01(speed/18);
             rail.pitch=.58f+velocity*1.05f;
             rail.panStereo=Mathf.Clamp(Vector3.Dot(Quaternion.Euler(0,p.Yaw,0)*Vector3.right,nearest.normalized),-.74f,.74f);
-            rail.volume=Mathf.MoveTowards(rail.volume,sound*closeness*(.068f+velocity*.39f),Time.deltaTime*.9f);
+            rail.volume=Mathf.MoveTowards(rail.volume,(1-lost)*sound*closeness*(.068f+velocity*.39f),Time.deltaTime*.9f);
         }
+        public void Grab()=>Play("Build",.45f,1.14f);
         public void Bite(){Play("Click",.41f,1.58f);Play("Gather",.47f,1.32f);}
         public void Catch(){Play("Refill",.43f,1.32f);Play("Craft",.37f,1.17f);}
         public void Cast()=>Play("Swing",.29f,.73f);
@@ -198,6 +212,12 @@ namespace Vysota
             swingWait-=dt;
             burstWait-=dt;
             bool active=w!=null && p!=null;
+            float t=p?.FallTime??0;
+            if(t>0&&fallTime==0)Play("Swing",.42f,.68f);
+            if(t>=2.81f&&fallTime<2.81f)Play("Impact",.65f,.44f);
+            fallTime=t;
+            lost=t>0?Mathf.InverseLerp(2.27f,3.24f,t):Mathf.MoveTowards(lost,0,dt*1.8f);
+            ballast.volume=sound*.29f*Mathf.InverseLerp(3.8f,5.36f,t)*(1-Mathf.InverseLerp(Farm.ReturnTime-.68f,Farm.ReturnTime,t));
             bool same=active && playing && seed==w.Seed && worker==p.Id;
             playing=active;
             bool boss=false, windup=false;
@@ -278,6 +298,7 @@ namespace Vysota
             }
             if(motor)Object.Destroy(motor);
             if(wheels)Object.Destroy(wheels);
+            if(buzz)Object.Destroy(buzz);
             group=null;
             playing=false;
             fade=bossMix=nightMix=swingWait=burstWait=0;

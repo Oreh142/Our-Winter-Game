@@ -135,7 +135,9 @@ namespace Vysota
             }
         }
 
-        static void Coat(Weave m)
+        static void Coat(Weave m) => Coat(m,true);
+
+        static void Coat(Weave m,bool pack)
         {
             m.Rim(-.131f,.104f,.299f,.232f,Ochre,9);
             m.Rim(-.129f,-.089f,.302f,.298f,Brass,9);
@@ -147,6 +149,7 @@ namespace Vysota
             m.Box(V(-.123f,.382f,.241f),V(.14f,.03f,.018f),Sand);
             m.Rim(.499f,.57f,.28f,.182f,Brass);
             m.Rim(.54f,.616f,.196f,.173f,Sea);
+            if(!pack) return;
             m.Box(V(0,.294f,-.257f),V(.383f,.429f,.157f),Enamel);
             m.Box(V(0,.499f,-.268f),V(.405f,.104f,.166f),Sea);
             for(int side=-1;side<=1;side+=2)

@@ -96,7 +96,7 @@ namespace Vysota
                 m.Box(At(-6.85f+i*1.27f,.31f,17.22f),At(.13f,.45f,.44f),Coal);
                 m.Beam(At(-6.85f+i*1.27f,.46f,17.39f),At(-6.85f+i*1.27f,1.13f,17.61f),.092f,Coal);
             }
-            Solid("Скамейка",At(-6.85f,.57f,17.29f),At(3.2f,.89f,.66f));
+            stationBench=Solid("Скамейка",At(-6.85f,.57f,17.29f),At(3.2f,.89f,.66f));
             for(int j=0;j<3;j++) Crate(At(2.3f+j*.90f,.13f,17.63f),.84f);
             Crate(At(3.2f,1.02f,17.63f),.76f);
             Solid("Тара",At(3.2f,.86f,17.63f),At(2.66f,1.49f,.90f));
@@ -152,12 +152,30 @@ namespace Vysota
             Solid("Путевое ограждение",At(0,.51f,20.7f),At(49.4f,1.1f,4));
         }
 
+        void Handholds()
+        {
+            for(int n=1;n<=4;n++){
+                float x=Farm.RailOffset(n);
+                V bar=At(x,2.38f,-1.47f);
+                for(int sign=-1;sign<=1;sign+=2){
+                    V top=bar+V.right*(sign*.47f);
+                    m.Beam(top,top+V.forward*.37f,.062f,Steelwork);
+                    m.Beam(top,top-V.up*1.67f,.047f,FreightYellow);
+                    m.Beam(top-V.up*1.67f,top-V.up*1.67f+V.forward*.35f,.064f,Steelwork);
+                }
+                m.Beam(bar-V.right*.48f,bar+V.right*.48f,.086f,FreightYellow);
+                m.Box(At(x,.69f,-1.66f),At(1.08f,.086f,.46f),Chassis);
+                for(int j=-2;j<=2;j++)m.Box(At(x+j*.201f,.69f,-1.9f),At(.117f,.091f,.026f),FreightYellow);
+            }
+        }
+
         void RollingStock()
         {
             FreightDiesel();
             FreightPlatform();
             FreightTanker();
             FreightBoxcar();
+            Handholds();
             train=Group("Грузовой • ТЭМ2-017");
             FreightAnimations();
         }

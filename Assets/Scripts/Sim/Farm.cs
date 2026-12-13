@@ -60,7 +60,9 @@ namespace Vysota
         public static void Leave(WorldState w,ulong id)
         {
             var p=Player(w,id);
-            if(p!=null) w.Workers.Remove(p);
+            if(p==null) return;
+            HandOver(w,p);
+            w.Workers.Remove(p);
         }
 
         static void Announce(WorldState w,string message)
@@ -140,11 +142,13 @@ namespace Vysota
                 Clock(w,step);
                 AirTick(w,step);
                 TrainTick(w,step);
+                TrackRiders(w,step);
                 foreach(var p in w.Workers)
                 {
                     p.HurtCd=Mathf.Max(0,p.HurtCd-step);
                     p.AttackCd=Mathf.Max(0,p.AttackCd-step);
                     if(p.Hp>0) continue;
+                    Stand(p);
                     p.Respawn=Mathf.Max(0,p.Respawn-step);
                     if(p.Respawn>0) continue;
                     p.Hp=100;

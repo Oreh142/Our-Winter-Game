@@ -39,10 +39,15 @@ namespace Vysota
             InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
             InputSystem.AddDevice<Keyboard>().MakeCurrent();
             InputSystem.AddDevice<Mouse>().MakeCurrent();
-            output=Path.Combine(Application.dataPath,"../../Frames03");
+            output=Path.Combine(Application.dataPath,"../../Frames04");
             Directory.CreateDirectory(output);
             var args=Environment.GetCommandLineArgs();
-            if(Array.IndexOf(args,"-railHost")>=0)StartCoroutine(RailTest(true));
+            if(Array.IndexOf(args,"-trainFilm")>=0)StartCoroutine(TrainFilm());
+            else if(Array.IndexOf(args,"-dropHost")>=0)StartCoroutine(DropTest(true));
+            else if(Array.IndexOf(args,"-dropGuest")>=0)StartCoroutine(DropTest(false));
+            else if(Array.IndexOf(args,"-crewHost")>=0)StartCoroutine(CrewTest(true));
+            else if(Array.IndexOf(args,"-crewGuest")>=0)StartCoroutine(CrewTest(false));
+            else if(Array.IndexOf(args,"-railHost")>=0)StartCoroutine(RailTest(true));
             else if(Array.IndexOf(args,"-railGuest")>=0)StartCoroutine(RailTest(false));
             else if(Array.IndexOf(args,"-tcpTestHost")>=0) StartCoroutine(SocketTest(true));
             else if(Array.IndexOf(args,"-tcpTestGuest")>=0) StartCoroutine(SocketTest(false));
@@ -106,15 +111,17 @@ namespace Vysota
                 session.Do(new FarmCommand{Point=new Vector3(3,0,1.5f),Tool=Tool.Beet});
                 if(!late){Debug.LogError("late flight");Application.Quit(4);yield break;}
                 yield return new WaitForSecondsRealtime(.26f);
-                session.Me.Pos=Farm.AirPad+Vector3.right*2.55f;
-                Teleport(session.Me);session.Do(new FarmCommand{Action=Verb.Flight});
+                session.Me.Pos=Farm.Parking(2)+Vector3.right*1.64f;
+                Teleport(session.Me);session.Do(new FarmCommand{Action=Verb.Flight,Target=2});
                 float waitUntil=Time.realtimeSinceStartup+6;
-                while((!session.Me.Flying||Farm.Rising(session.Me))&&Time.realtimeSinceStartup<waitUntil)yield return null;
+                while(!session.Me.Flying&&Time.realtimeSinceStartup<waitUntil)yield return null;
                 session.Me.Pos=new Vector3(0,16,-8);session.Me.Pitch=6;session.Me.Yaw=-22;
                 session.Do(new FarmCommand{Action=Verb.Cast,Target=4});
                 InputSystem.QueueStateEvent(Mouse.current,new MouseState().WithButton(MouseButton.Left));
                 yield return Snap("16-client",.55f);
             }else{
+                session.World.Money=Farm.CarPrice;
+                session.Do(new FarmCommand{Action=Verb.BuyCar});
                 session.Me.Yaw=140;
                 yield return Snap("15-host",3.15f);
             }
@@ -122,6 +129,7 @@ namespace Vysota
             while(session?.World!=null&&session.World.SmallFish<1&&Time.realtimeSinceStartup<deadline)yield return null;
             if(!host&&session?.World!=null){
                 InputSystem.QueueStateEvent(Mouse.current,new MouseState());
+                session.Me.Pos=Farm.Parking(2);
                 session.Do(new FarmCommand{Action=Verb.Flight});
             }
             yield return new WaitForSecondsRealtime(host?.77f:.42f);
@@ -141,7 +149,9 @@ namespace Vysota
             void KeyPress(params Key[] keys)=>InputSystem.QueueStateEvent(Keyboard.current,new KeyboardState(keys));
             KeyPress(Key.F);yield return null;yield return null;KeyPress();
             float stop=Time.realtimeSinceStartup+5;
-            while((!p.Flying||Farm.Rising(p))&&Time.realtimeSinceStartup<stop)yield return null;
+            while(!p.Flying&&Time.realtimeSinceStartup<stop)yield return null;
+            KeyPress(Key.Space);
+            while(p.Pos.y<11.9f&&Time.realtimeSinceStartup<stop)yield return null;
             Debug.Log("QA flight input "+p.Flying+" height "+p.Pos.y);
             if(!p.Flying){Debug.LogError("No takeoff");yield break;}
             KeyPress(Key.W,Key.Space);
@@ -180,6 +190,10 @@ namespace Vysota
                 if(p.Landed!=1)Debug.LogError("Fish escaped");
             }
             yield return Snap("26-caught",.31f);
+            session.Do(new FarmCommand{Action=Verb.Flight});
+            if(!p.Flying)Debug.LogError("QA unseated in sky");
+            p.Pos=Farm.AirPad+Vector3.up*2;
+            KeyPress(Key.LeftCtrl);yield return new WaitForSecondsRealtime(.92f);
             KeyPress(Key.F);yield return null;yield return null;KeyPress();
             yield return new WaitForSecondsRealtime(.38f);
             Debug.Log("QA docked "+!p.Flying);
@@ -208,7 +222,10 @@ namespace Vysota
             yield return Snap("33-whale",.57f);
             p.Pos=new Vector3(31,24,-3);p.Pitch=28;p.Yaw=93;
             yield return Snap("34-volume",.38f);
-            art.HideHands=false;KeyPress(Key.G);yield return null;yield return null;KeyPress();
+            art.HideHands=false;
+            p.Pos=new Vector3(0,2,-8);
+            KeyPress(Key.LeftCtrl);yield return new WaitForSecondsRealtime(.88f);
+            KeyPress(Key.G);yield return null;yield return null;KeyPress();
             yield return new WaitForSecondsRealtime(.5f);
             w.SmallFish=1;
             session.Do(new FarmCommand{Action=Verb.Tame,Target=1});
@@ -219,6 +236,7 @@ namespace Vysota
             art.HideHands=true;
             p.Pos=new Vector3(15,17,2);p.Yaw=2;p.Pitch=10;
             yield return Snap("46-sunride",.38f);
+            yield return PenTest(w,p);
             art.HideHands=false;
             session.Do(new FarmCommand{Action=Verb.Flight});
             yield return new WaitForSecondsRealtime(.48f);
@@ -236,9 +254,9 @@ namespace Vysota
             yield return new WaitForSecondsRealtime(.7f);
             yield return Snap("01-menu");
             string sample=Environment.GetEnvironmentVariable("VYSOTA_LEGACY_TEST");
-            if(!string.IsNullOrEmpty(sample)&&File.Exists(sample)){
+            if(!string.IsNullOrEmpty(sample)&&File.Exists(sample)&&File.ReadAllBytes(sample)[0]<6){
                 var original=File.ReadAllBytes(sample);
-                string suffix=original[0]==3?".v01":".v02";
+                string suffix=original[0]==3?".v01":original[0]==4?".v02":".v03";
                 var legacy=FarmSave.Load(sample);
                 Farm.Tick(legacy,.02f);
                 string path=Path.Combine(Application.temporaryCachePath,Guid.NewGuid()+".test");
@@ -253,6 +271,13 @@ namespace Vysota
                 }
             }
             Begin(Mode.Solo,true,false);
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-yardTest")>=0){
+                var p0=session.Me;
+                session.World.Tamed=3;
+                session.Do(new FarmCommand{Action=Verb.Mount,Target=1});
+                yield return PenTest(session.World,p0);
+                End(false);Application.Quit();yield break;
+            }
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"-spiderTest")>=0){
                 yield return CargoReview(session.World,session.Me);
                 End(false);Application.Quit();yield break;

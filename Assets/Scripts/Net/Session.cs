@@ -19,13 +19,15 @@ namespace Vysota.Net
         [Network(4)] public short Yaw;
         [Network(5)] public short Pitch;
         [Network(6)] public bool Flying;
+        [Network(7)] public byte Role;
+        public static byte RoleOf(Worker p)=>(byte)(p.RailSeat>0?48+p.RailSeat:p.Seat>0?32+p.Seat:p.Car>0?p.Car+(p.Passenger?8:0):p.Flying?20+(int)p.Ride:0);
         public static PosePacket From(Worker p) => new PosePacket{
             X=Pack(p.Pos.x),Y=Pack(p.Pos.y),Z=Pack(p.Pos.z),
-            Yaw=Pack(Mathf.DeltaAngle(0,p.Yaw)),Pitch=Pack(p.Pitch),Flying=p.Flying
+            Yaw=Pack(Mathf.DeltaAngle(0,p.Yaw)),Pitch=Pack(p.Pitch),Flying=p.Flying,Role=RoleOf(p)
         };
         static short Pack(float x)=>(short)Mathf.RoundToInt(x*100);
         public void Apply(Worker p){p.Pos=new Vector3(X,Y,Z)*.01f;p.Yaw=Yaw*.01f;p.Pitch=Pitch*.01f;}
-        public bool Equals(PosePacket other)=>X==other.X&&Y==other.Y&&Z==other.Z&&Yaw==other.Yaw&&Pitch==other.Pitch&&Flying==other.Flying;
+        public bool Equals(PosePacket other)=>X==other.X&&Y==other.Y&&Z==other.Z&&Yaw==other.Yaw&&Pitch==other.Pitch&&Flying==other.Flying&&Role==other.Role;
     }
 
     public sealed class Session
@@ -73,9 +75,9 @@ namespace Vysota.Net
             if(host){
                 LocalId=transport?.HostId??1;
                 World=world??throw new ArgumentNullException(nameof(world));
+                Farm.ResetCrew(World);
                 var saved=World.Workers.Count>0?World.Workers[0]:null;
                 World.Workers.Clear();
-                if(saved!=null&&saved.Flying)Farm.Dock(saved);
                 if(saved!=null){saved.Id=LocalId;saved.Name="Бригадир";World.Workers.Add(saved);}
                 else Farm.Join(World,LocalId,"Бригадир").Pitch=21;
             }
@@ -114,7 +116,9 @@ namespace Vysota.Net
         [Rpc(Move,Side.Host)] void MoveWorker(ulong sender,PosePacket pose)
         {
             var p=Farm.Player(World,sender);
-            if(p!=null&&p.Hp>0&&p.Flying==pose.Flying)pose.Apply(p);
+            if(p==null||p.Hp<=0||p.RailSeat!=0||p.Flying!=pose.Flying||p.Seat>0||pose.Role!=PosePacket.RoleOf(p))return;
+            if(p.Passenger){p.Yaw=pose.Yaw*.01f;p.Pitch=pose.Pitch*.01f;}
+            else pose.Apply(p);
         }
         [Rpc(Interact,Side.Host)] void Act(ulong sender,FarmCommand command)
         {
@@ -139,9 +143,10 @@ namespace Vysota.Net
             var previous=Me;
             var w=Wire.Decode<WorldState>(bytes);
             var current=Farm.Player(w,LocalId)??throw new InvalidDataException("Нет работника в снимке");
-            // Pose is client-owned except for death and respawn. Never mutate the wire baseline.
-            if(previous!=null&&previous.Hp>0&&current.Hp>0&&previous.Flying==current.Flying){
-                current.Pos=previous.Pos;current.Yaw=previous.Yaw;current.Pitch=previous.Pitch;
+            // Seat transitions are host-owned. A passenger controls only their view.
+            if(previous!=null&&previous.Hp>0&&current.Hp>0&&current.RailSeat==0&&current.Seat==0&&PosePacket.RoleOf(previous)==PosePacket.RoleOf(current)){
+                if(!current.Passenger)current.Pos=previous.Pos;
+                current.Yaw=previous.Yaw;current.Pitch=previous.Pitch;
             }
             last=bytes;World=w;
         }
@@ -158,8 +163,9 @@ namespace Vysota.Net
         }
         void SendPose()
         {
-            if(Me==null||Me.Hp<=0)return;
+            if(Me==null||Me.Hp<=0||Me.RailSeat!=0||Me.Seat!=0)return;
             var pose=PosePacket.From(Me);
+            if(Me.Passenger)pose.X=pose.Y=pose.Z=0;
             if(pose.Equals(prev))return;
             prev=pose;
             Send(transport.HostId,RpcBus.Frame(WorldId,Move,pose));
@@ -201,14 +207,14 @@ namespace Vysota.Net
             var body=Wire.Encode(world);
             using var hash=SHA256.Create();
             using(var b=new BinaryWriter(File.Create(file+".new"))){
-                b.Write(0x56595305);b.Write(hash.ComputeHash(body));b.Write(body);
+                b.Write(0x56595306);b.Write(hash.ComputeHash(body));b.Write(body);
             }
             if(File.Exists(file)){
                 // Keep the pre-upgrade farm apart from the rotating autosave backup.
                 int original;
                 using(var source=new BinaryReader(File.OpenRead(file)))
                     original=source.BaseStream.Length>=4?source.ReadInt32():0;
-                string legacy=original==0x56595303?".v01":original==0x56595304?".v02":null;
+                string legacy=original==0x56595303?".v01":original==0x56595304?".v02":original==0x56595305?".v03":null;
                 if(legacy!=null&&!File.Exists(file+legacy))File.Copy(file,file+legacy);
                 File.Replace(file+".new",file,file+".bak");
             }
@@ -219,13 +225,13 @@ namespace Vysota.Net
             file??=PathName;
             using var b=new BinaryReader(File.OpenRead(file));
             int version=b.ReadInt32();
-            if(version<0x56595303||version>0x56595305)throw new InvalidDataException("Другая версия сохранения");
+            if(version<0x56595303||version>0x56595306)throw new InvalidDataException("Другая версия сохранения");
             var check=b.ReadBytes(32);var data=b.ReadBytes(Wire.MaxBytes+1);
             using var hash=SHA256.Create();
             if(!System.Linq.Enumerable.SequenceEqual(hash.ComputeHash(data),check))throw new InvalidDataException("Ошибка контрольной суммы");
-            if(version==0x56595305)return Wire.Decode<WorldState>(data);
+            if(version==0x56595306)return Wire.Decode<WorldState>(data);
             var old=Wire.DecodeOldFarm(data,version&255);
-            Upgrade(old);
+            if(version<0x56595305)Upgrade(old);
             return old;
         }
         internal static void Upgrade(WorldState w)

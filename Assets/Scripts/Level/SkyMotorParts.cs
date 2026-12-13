@@ -18,7 +18,7 @@ namespace Vysota
         static readonly int Fill=Shader.PropertyToID("_Ambient");
         static int users, updated=-1;
         static Texture2D grain;
-        static Material enamel;
+        static Material enamel, cloth, glass;
         readonly List<Mesh> meshes=new List<Mesh>();
         public readonly Transform Root;
         public readonly CountryMesh Draw=new CountryMesh();
@@ -65,7 +65,31 @@ namespace Vysota
             enamel.SetVector(Light,Shader.GetGlobalVector(Sun));
         }
 
-        public Transform Part(string name,Transform parent, V pos, Mesh shared=null)
+        public Transform CrewPart(Transform parent,string name,V pos,Action<Weave> build)
+        {
+            if(!cloth) cloth=new Material(Resources.Load<Shader>("FarmWeave")) { name="Пассажиры" };
+            var shape=new Weave();
+            build(shape);
+            var mesh=shape.Finish(name);
+            meshes.Add(mesh);
+            return Part(name,parent,pos,mesh,cloth);
+        }
+
+        public void Windows(Transform parent,Weave shape)
+        {
+            if(!glass)
+            {
+                glass=new Material(Resources.Load<Shader>("FarmWeave")) { name="Лобовое стекло",renderQueue=2980 };
+                glass.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
+                glass.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
+                glass.SetFloat("_Opacity",.23f);
+            }
+            var mesh=shape.Finish("Остекление");
+            meshes.Add(mesh);
+            Part(mesh.name,parent,V.zero,mesh,glass);
+        }
+
+        public Transform Part(string name,Transform parent, V pos, Mesh shared=null,Material material=null)
         {
             if(!shared)
             {
@@ -77,7 +101,7 @@ namespace Vysota
             tr.localPosition=pos;
             tr.gameObject.AddComponent<MeshFilter>().sharedMesh=shared;
             var mr=tr.gameObject.AddComponent<MeshRenderer>();
-            mr.sharedMaterial=enamel;
+            mr.sharedMaterial=material?material:enamel;
             mr.shadowCastingMode=ShadowCastingMode.Off;
             mr.receiveShadows=false;
             mr.lightProbeUsage=LightProbeUsage.Off;
@@ -121,7 +145,9 @@ namespace Vysota
             {
                 Object.Destroy(enamel);
                 Object.Destroy(grain);
-                enamel=null;
+                if(cloth) Object.Destroy(cloth);
+                if(glass) Object.Destroy(glass);
+                cloth=glass=enamel=null;
                 grain=null;
             }
         }

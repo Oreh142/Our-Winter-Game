@@ -64,6 +64,7 @@ namespace Vysota
         }
         void Scene(int worldSeed)
         {
+            backrooms?.Dispose();backrooms=null;
             if(scenery){scenery.gameObject.SetActive(false);fleet.Dispose();art.Dispose();level.Dispose();Destroy(scenery.gameObject);}
             scenery=new GameObject("Архипелаг").transform;
             level=new FarmLevel();level.Build(worldSeed,scenery);
@@ -74,12 +75,13 @@ namespace Vysota
         void Lobby()
         {
             body.enabled=false;
-            airborne=false;velocity=Vector3.zero;flightLock=0;FocusFish=0;
+            railSeat=seat=0;seenFall=railLock=0;airborne=false;velocity=Vector3.zero;flightLock=0;FocusFish=0;
             loaded=null;selected=Tool.Rye;walk=swing=fall=attackLock=0;
             seed=UnityEngine.Random.Range(100000,1000000);
             backdrop=Farm.Create(1978);
             foreach(var s in backdrop.Sites)if(s.Kind==SiteKind.Plot){s.Watered=true;s.Growth=1;}
             Scene(backdrop.Seed);
+            fleet.Tick(backdrop,null,0,0,0);
             visual.Title();ui.Home();
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
         }
@@ -116,6 +118,8 @@ namespace Vysota
             visual.Eye(session.Me,0,0);
             autoSave=25;
             ui.Hud();Resume();
+            bool fan=PlayerPrefs.GetInt("vysota.fan",session.Me.Fan?1:0)!=0;
+            if(fan!=session.Me.Fan)session.Do(new FarmCommand{Action=Verb.Skin,Target=fan?1:0});
         }
         void Teleport(Worker p)
         {
@@ -153,7 +157,7 @@ namespace Vysota
         void OnApplicationQuit(){if(!closing)Save();closing=true;}
         void OnDestroy()
         {
-            root?.Dispose();fleet?.Dispose();art?.Dispose();level?.Dispose();visual?.Dispose();ui?.Dispose();
+            backrooms?.Dispose();root?.Dispose();fleet?.Dispose();art?.Dispose();level?.Dispose();visual?.Dispose();ui?.Dispose();
             sound.Dispose();
         }
         void Update()
@@ -175,36 +179,49 @@ namespace Vysota
             if(p==null)return;
             if(w.NoticeId!=notice){notice=w.NoticeId;ui.Toast(w.Notice,4.2f);}
             FlightState(p);
+            BenchState(p);
+            RailState(p);
             if(hp>p.Hp)visual.Hit();
             hp=p.Hp;
             if(wasDead&&hp>0)Teleport(p);
             wasDead=hp<=0;
             if(session.Host&&(autoSave-=dt)<=0){Save();autoSave=25;}
-            if(k!=null&&k.tabKey.wasPressedThisFrame&&p.Hp>0)ui.ToggleCraft();
+            if(k!=null&&k.tabKey.wasPressedThisFrame&&p.Hp>0&&p.RailSeat==0)ui.ToggleCraft();
+            if(k!=null&&k.hKey.wasPressedThisFrame&&p.Hp>0&&p.RailSeat==0)ui.ToggleGarage();
             bool play=!ui.Blocked&&p.Hp>0&&Time.unscaledTime>suppressInput;
-            if(play&&k!=null&&k.f2Key.wasPressedThisFrame)art.HideHands=!art.HideHands;
+            if(play&&p.FallTime==0&&k!=null&&k.f2Key.wasPressedThisFrame)art.HideHands=!art.HideHands;
             if((ui.Blocked||p.Hp<=0)&&art.HideHands)art.HideHands=false;
-            ui.SetVisible(!art.HideHands);
-            if(p.Flying)Fly(p,k,Mouse.current,dt,play);
+            ui.SetVisible(!art.HideHands&&p.FallTime<=0);
+            if(p.RailSeat!=0)RailInput(p,k,Mouse.current,play);
+            else if(p.Seat!=0)BenchInput(p,k,Mouse.current,play);
+            else if(p.Flying)Fly(p,k,Mouse.current,dt,play);
             else if(play&&k!=null&&Mouse.current!=null)Move(p,k,Mouse.current,dt);
             else {walk=0;stride=Vector3.zero;}
             if(swing>0){swing+=dt*(art.Pouring?1.31f:w.Incursion>0?2.85f:2.10f);if(swing>=1)swing=0;}
             attackLock-=dt;
             visual.Light(w.Time,false,w.Incursion>0||Farm.Incoming(w));
             visual.Impacts(w,p);
-            if(p.Flying)visual.Chase(p,velocity.magnitude,bank);
-            else visual.Eye(p,walk,swing);
-            level.Tick(w.Time,w.Dispatch,w.Orders,Mode==Mode.Solo&&ui.Blocked?0:dt,session.Host,Farm.Incoming(w)||w.Incursion>0);
+            float elapsed=Mode==Mode.Solo&&ui.Blocked?0:dt;
+            Farm.SyncCars(w);
+            level.Pens(w,elapsed);
+            level.Tick(w.Time,w.Dispatch,w.Orders,elapsed,session.Host,Farm.Incoming(w)||w.Incursion>0);
+            fleet.Tick(w,p,elapsed,bank,velocity.magnitude,steer);
+            RailView(w,p);
+            if(p.RailSeat==0){
+                if(p.Seat!=0)visual.Portrait((p.Seat+1)/2,photoYaw,photoPitch,photoDistance);
+                else if(p.Flying)visual.Chase(p,AirSpeed,bank,fleet.Vehicle(p.Car),roadLook);
+                else visual.Eye(p,walk,swing);
+            }
             sound.Train(level.TrainPosition,level.Rail.Speed,p,w);
             art.Tick(w,session.LocalId,selected,walk,swing);
-            fleet.Tick(w,p,Mode==Mode.Solo&&ui.Blocked?0:dt,bank,velocity.magnitude);
             sound.Tick(w,p,walk);
-            sound.Motor(p.Flying&&!Farm.Riding(p),velocity.magnitude,p.Reeling);
-            string hint=play?(p.Flying?AirAim(w,p):Aim(w,p)):"";
+            sound.Motor(p.Flying&&!Farm.Riding(p),AirSpeed,p.Reeling);
+            string hint=play&&p.Seat==0?(p.RailSeat!=0?RailHint(w,p):p.Flying?AirAim(w,p):Aim(w,p)):"";
             if(!play||art.HideHands)art.HidePreview();
             uiRefresh-=dt;
             if(uiRefresh<=0){uiRefresh=.073f;ui.Refresh(w,p,hint);}
             ui.Animate(w,p);
+            if(play&&p.Seat!=0&&k!=null&&k.f3Key.wasPressedThisFrame)Photograph();
         }
         void Move(Worker p,Keyboard k,Mouse m,float dt)
         {
@@ -264,6 +281,13 @@ namespace Vysota
             var tr=cam.transform;
             if(k==null||m==null)return "";
             if(k.gKey.wasPressedThisFrame){Companion(Farm.Favourite(w,p),false);return "";}
+            bool rail=Farm.ClosestBar(w,p)>0;
+            if(rail&&k.fKey.wasPressedThisFrame&&Time.unscaledTime>=railLock){
+                railLock=Time.unscaledTime+.28f;
+                session.Do(new FarmCommand{Action=Verb.Rail});
+                return "";
+            }
+            const string grab="F   Зацепиться за поезд";
             var point=tr.position+tr.forward*5.4f;
             var cmd=new FarmCommand{Point=point,Tool=selected};
             bool hit=Physics.Raycast(tr.position,tr.forward,out var r,5.4f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Collide);
@@ -273,12 +297,19 @@ namespace Vysota
                 if(landmark!=0)cmd.Target=landmark;
                 if(cmd.Target==0&&r.collider.name!="Ground")hit=false;
             }
-            if(fleet.Bay(r.collider)||((p.Pos-Farm.AirPad).sqrMagnitude<18.5f&&k.fKey.wasPressedThisFrame)){
-                if(!Farm.Preview(w,p.Id,new FarmCommand{Action=Verb.Flight})){art.HidePreview();return "Подойдите к машине";}
+            int bench=level.Bench(r.collider);
+            if(bench!=0)return BenchAim(w,p,bench,r.point.x,k,m);
+            var pen=level.Pen(r.collider);
+            if(pen!=MountKind.Car){
                 art.HidePreview();
-                if(k.fKey.wasPressedThisFrame||k.eKey.wasPressedThisFrame||m.rightButton.wasPressedThisFrame)SwitchDrive();
-                return "F   Взлететь на «Жигулях»";
+                string species=pen==MountKind.Spark?"Искра":"Китолёт";
+                if(!Farm.Tamed(w,pen))return species+"   ·   Приручите улов в рюкзаке";
+                if(k.eKey.wasPressedThisFrame||m.rightButton.wasPressedThisFrame)Companion(pen,false);
+                return "E   Оседлать   ·   "+species;
             }
+            int slot=fleet.Bay(r.collider);
+            if(slot==0&&(k.fKey.wasPressedThisFrame||k.qKey.wasPressedThisFrame))slot=NearbyCar(w,p);
+            if(slot!=0)return CarAim(w,p,slot,k,m);
             var b=Farm.FindBeast(w,cmd.Target);
             if(m.leftButton.isPressed&&attackLock<=0&&p.AttackCd<=0){
                 var atk=cmd;atk.Action=Verb.Attack;
@@ -286,7 +317,7 @@ namespace Vysota
                 Perform(atk);attackLock=.34f;
             }
             if(!hit||b!=null)art.HidePreview();
-            if(!hit)return "";
+            if(!hit)return rail?grab:"";
             if(b!=null)return $"ЛКМ   {Farm.Name(b.Kind)}   {b.Hp}/{b.MaxHp}";
             var s=Farm.FindSite(w,cmd.Target);
             if(s==null){
@@ -301,7 +332,7 @@ namespace Vysota
             if(k.eKey.wasPressedThisFrame||m.rightButton.wasPressedThisFrame)
                 Perform(cmd);
             else if(k.rKey.wasPressedThisFrame&&s!=null){cmd.Action=Verb.Remove;Perform(cmd);}
-            return hint;
+            return rail?(hint.Length==0?grab:hint+"     "+grab):hint;
         }
     }
 }

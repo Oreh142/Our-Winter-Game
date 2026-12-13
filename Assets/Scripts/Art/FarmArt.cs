@@ -19,6 +19,9 @@ namespace Vysota
             public float angular, wait, impulse, adjust, born;
             public BeastKind kind;
             public SpiderRig walker;
+            public CrewHead headgear;
+            public RailRig rail;
+            public int seat;
             public SiteKind resource;
             public Vector3 windStart;
             public MeshFilter skin, sprout;
@@ -63,6 +66,7 @@ namespace Vysota
             contact.SetFloat("_Sail",0);
             contact.SetFloat("_Opacity",.37f);
             stage=Node("Полевые работы",parent);
+            railCamera=camera;
             wrist=Part("Рукавица",camera.transform,null,default,skin);
             held=wrist.GetComponent<MeshFilter>();
             var air=Shape(250,"Семенная оболочка",AirShepherd);
@@ -117,11 +121,16 @@ namespace Vysota
             }
             foreach(var p in w.Workers)
             {
-                if(p.Id==local) continue;
-                if(!farmers.TryGetValue(p.Id,out var v))
+                if(p.Id==local && p.Seat==0) continue;
+                if(!farmers.TryGetValue(p.Id,out var v) || v.seat!=p.Seat || (v.rail!=null)!=OnRail(p))
                 {
+                    if(v!=null)
+                    {
+                        v.root.gameObject.SetActive(false);
+                        Object.Destroy(v.root.gameObject);
+                    }
                     v=MakeWorker(p);
-                    farmers.Add(p.Id,v);
+                    farmers[p.Id]=v;
                 }
                 v.seen=frame;
                 AnimateWorker(v,p);
@@ -147,6 +156,7 @@ namespace Vysota
             foreach(var kv in farmers) if(kv.Value.seen!=frame) disconnected.Add(kv.Key);
             foreach(var id in disconnected)
             {
+                farmers[id].root.gameObject.SetActive(false);
                 Object.Destroy(farmers[id].root.gameObject);
                 farmers.Remove(id);
             }
@@ -158,6 +168,9 @@ namespace Vysota
         {
             if(stage) Object.Destroy(stage.gameObject);
             if(wrist) Object.Destroy(wrist.gameObject);
+            if(railView!=null && railView.root) Object.Destroy(railView.root.gameObject);
+            railView=null;
+            railCamera=null;
             foreach(var shape in meshes.Values) Object.Destroy(shape);
             wrecks.Clear();
             meshes.Clear(); things.Clear(); farmers.Clear(); targets.Clear();

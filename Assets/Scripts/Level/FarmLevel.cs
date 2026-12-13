@@ -73,6 +73,7 @@ namespace Vysota
             Station();
             Group("Усадьба, колодец, полустанок");
             Outskirts();
+            BuildPens();
             SkyIslands();
             RollingStock();
             LostRoute();
@@ -118,6 +119,7 @@ namespace Vysota
 
         public void Dispose()
         {
+            DisposePens();
             if(root) { root.gameObject.SetActive(false); Object.Destroy(root.gameObject); }
             foreach(Object asset in assets) if(asset) Object.Destroy(asset);
             assets.Clear();

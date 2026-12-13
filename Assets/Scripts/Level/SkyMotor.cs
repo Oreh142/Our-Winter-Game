@@ -24,11 +24,13 @@ namespace Vysota
         {
             kit=new SkyMotorParts(parent,"Воздушная «Копейка»");
             Coachwork();
-            Cabin();
+            var panes=Cabin();
+            Interior();
             Nose();
             Rear();
             Turbines();
             body=kit.Part("Кузов",Root,V.zero);
+            kit.Windows(body,panes);
             BuildRoofRack();
             rack=kit.Part("Рыбацкий груз",body,At(0,1.488f,-.18f));
             HangingBumper();
@@ -108,16 +110,21 @@ namespace Vysota
             }
         }
 
-        void Cabin()
+        Weave Cabin()
         {
+            var panes=new Weave();
             V left=At(-.756f,.894f,1.033f), right=At(.756f,.894f,1.033f);
             V highLeft=At(-.64f,1.411f,.521f), highRight=At(.64f,1.411f,.521f);
-            m.Face(right,highRight,highLeft,left,Glass,Grain,.13f);
-            m.Face(V.Lerp(right,highRight,.66f),highRight,highLeft,V.Lerp(left,highLeft,.66f),Tint,Grain,.10f);
+            V bandL=V.Lerp(left,highLeft,.84f),bandR=V.Lerp(right,highRight,.84f);
+            panes.Quad(right,bandR,bandL,left,0x668b98,80);
+            panes.Quad(bandR,highRight,highLeft,bandL,Glass,70);
+            m.Beam(left,right,.042f,Black);
+            m.Beam(highLeft,highRight,.044f,Black);
+            m.Beam(highLeft+V.up*.018f,highRight+V.up*.018f,.029f,Chrome);
             V a=At(-.756f,.901f,-1.308f),b=At(.756f,.901f,-1.308f);
             V c=At(-.64f,1.411f,-.835f),d=At(.64f,1.411f,-.835f);
-            m.Face(a,c,d,b,Glass,Grain,.17f);
-            m.Face(V.Lerp(a,c,.65f),c,d,V.Lerp(b,d,.65f),Tint,Grain,.14f);
+            panes.Quad(a,c,d,b,Tint,68);
+            m.Beam(c,d,.039f,Black);
             for(int i=1;i<6;i++)
             {
                 V offset=V.back*.006f;
@@ -136,13 +143,14 @@ namespace Vysota
                 V rear=s>0?b:a, end=s>0?d:c;
                 V front=s>0?right:left, top=s>0?highRight:highLeft;
                 V side=V.right*s;
-                if(s>0)m.Face(rear,end,top,front,Tint);
-                else m.Face(front,top,end,rear,Tint);
+                if(s>0) panes.Quad(rear,end,top,front,0x698c97,65);
+                else panes.Quad(front,top,end,rear,0x698c97,65);
                 V A=rear+side*.01f, B=end+side*.01f, C=top+side*.01f, D=front+side*.01f;
                 m.Beam(A,B,.098f,BodyLight);
                 m.Beam(V.Lerp(A,D,.071f),V.Lerp(B,C,.068f),.046f,Bone);
                 m.Beam(B,C,.058f,Chrome);
                 m.Beam(C,D,.081f,Bone);
+                m.Beam(C+At(0,-.016f,-.034f),D+At(0,-.016f,-.034f),.038f,Black);
                 m.Beam(D,A,.052f,Chrome);
                 m.Beam(V.Lerp(A,D,.48f),V.Lerp(B,C,.51f),.068f,Black);
                 m.Beam(V.Lerp(A,D,.85f),V.Lerp(B,C,.977f),.034f,Chrome);
@@ -159,6 +167,7 @@ namespace Vysota
                 m.Box(At(.98f*s,1.035f,.698f),At(.148f,.102f,.025f),0x648c97);
                 m.Beam(At(s*.13f,.943f,1.015f),At(.57f*s,.991f,.977f),.024f,Black);
             }
+            return panes;
         }
 
         void Nose()

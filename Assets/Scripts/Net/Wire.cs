@@ -132,6 +132,8 @@ namespace Vysota.Net
             }
             object result=Activator.CreateInstance(t);
             foreach(var f in Fields(t)){
+                if(legacy!=0 && legacy<=5 && ((t==typeof(WorldState)&&f.Name==nameof(WorldState.Cars)) ||
+                    (t==typeof(Worker)&&f.Name is nameof(Worker.Seat) or nameof(Worker.Car) or nameof(Worker.RailSeat) or nameof(Worker.FallTime) or nameof(Worker.Passenger) or nameof(Worker.Fan))))continue;
                 if(legacy==4&&((t==typeof(WorldState)&&(f.Name==nameof(WorldState.Incursion)||f.Name==nameof(WorldState.Tamed)))||
                     (t==typeof(Worker)&&f.Name==nameof(Worker.Ride))))continue;
                 if(legacy==3&&((t==typeof(WorldState)&&!oldFarm.Contains(f.Name))||(t==typeof(Worker)&&!oldWorker.Contains(f.Name))))continue;
@@ -192,7 +194,7 @@ namespace Vysota.Net
     // IDs scope calls to a network object. Only explicitly registered methods can be invoked.
     public sealed class RpcBus
     {
-        public const ushort Protocol=0x5605;
+        public const ushort Protocol=0x5606;
         readonly Dictionary<(uint,ushort), (object target,MethodInfo method,Type payload)> routes=new();
         public void Register(uint objectId,object receiver,Side side)
         {

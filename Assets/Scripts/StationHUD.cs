@@ -13,7 +13,8 @@ namespace Vysota
         readonly Button[] recipes=new Button[5];
         Button improve,trade;
         readonly Button[] mounts=new Button[2];
-        Text alert,rideKey;
+        Text alert,rideKey,photoKeys;
+        RectTransform crosshair;
         RectTransform strip,prompt,bossPanel,wipe,vitals,manifest,flying,meters;
         float showName;
         readonly Color[] crops={C(0xf3bd51),C(0xff7854),C(0x95dbd9),C(0x86c3e8),C(0xf9e8b1)};
@@ -43,7 +44,9 @@ namespace Vysota
             bossHealth=Box(bossPanel,2,32,286,6,Rust);
             bossPanel.gameObject.SetActive(false);
             alert=Shadow(Label(hud,"",0,62,760,25,15,Amber,true,TextAnchor.MiddleCenter,TC));
-            Box(hud,0,0,7,7,Ink,Mid);Box(hud,0,0,4,4,Paper,Mid);
+            crosshair=Rect(hud,"Прицел",0,0,7,7,Mid);
+            Box(crosshair,0,0,7,7,Ink,Mid);Box(crosshair,0,0,4,4,Paper,Mid);
+            photoKeys=Shadow(Label(hud,"Мышь   Ракурс     Колесо   Зум     F3   Снимок     F2   Скрыть     E   Встать",0,-24,970,32,16,Paper,true,TextAnchor.MiddleCenter,BC));
             strip=Rect(hud,"Пояс",0,-19,286,52,BC);
             for(int i=0;i<5;i++){
                 var t=slots[i]=Box(strip,58*i,0,52,52,Soot);
@@ -67,7 +70,7 @@ namespace Vysota
             pull=Box(meters,12,9,1,11,Sky);tension=Box(meters,12,26,1,9,Amber);
             Box(meters,199,23,2,15,Paper);
             focus=Shadow(Label(hud,"",0,0,1,1,23,Sky,true,TextAnchor.MiddleCenter,Mid));
-            prompt=Rect(hud,"Действие",0,59,370,29,Mid);
+            prompt=Rect(hud,"Действие",0,59,752,29,Mid);
             command=Shadow(Center(prompt,"",16,Paper,true));
             location=Shadow(Label(hud,"",0,0,1,1,15,Amber,true,TextAnchor.MiddleCenter,Mid));
             for(int i=0;i<tags.Length;i++)
@@ -95,11 +98,12 @@ namespace Vysota
         {
             string time=w.Time<65?"РАССВЕТ":w.Phase==Phase.Day?"ДЕНЬ":w.Phase==Phase.Sunset?"ЗАКАТ":"НОЧЬ";
             day.text=$"{time}  {w.Day:00}   {Mathf.FloorToInt(w.Time/60):00}:{Mathf.FloorToInt(w.Time%60):00}";
-            bool foot=!p.Flying;
+            bool sitting=p.Seat!=0,rail=p.RailSeat!=0,foot=!p.Flying&&!sitting&&!rail;
+            Active(photoKeys,sitting);Active(day,!sitting&&!rail);Active(crosshair,!sitting&&!rail);
             string signal=Farm.Alert(w);
-            alert.text=signal;
+            alert.text=rail?"":signal;
             alert.color=Farm.Incoming(w)||w.Incursion>0?C(0xffae63):Paper;
-            Active(vitals,foot);Active(manifest,foot&&signal.Length==0);Active(strip,foot);Active(flying,!foot);Active(flightMeter,!foot);
+            Active(vitals,foot);Active(manifest,foot&&signal.Length==0);Active(strip,foot);Active(flying,p.Flying);Active(flightMeter,p.Flying);
             if(foot){
                 rideKey.text=w.Tamed!=0?"G   "+(Farm.Favourite(w,p)==MountKind.Whale?"Китолёт":"Искра"):"";
                 health.text=p.Hp.ToString();water.text=p.Water.ToString();
@@ -118,11 +122,17 @@ namespace Vysota
                 }
                 selection.text=Time.unscaledTime<showName?Farm.Name(game.Selected)+(n>=3?"   "+Farm.Cost(game.Selected):""):"";
                 overage.text=Farm.PackUsed(w)>=Farm.PackCapacity(w)?"Полон":"";
-            }else{
-                flightMeter.text=$"{p.Pos.y:0} м   {game.AirSpeed*3.6f:0} км/ч"+(Farm.Riding(p)?(p.Ride==MountKind.Whale?"   Китолёт":"   Искра"):"");
-                string home=Farm.Riding(p)?"G":"F";
-                flightKeys.text=p.Hook!=0?"ПКМ   Смотать леску":game.ShowFlightKeys?
-                    "WASD   Полёт     Shift   Газ     Пробел / Ctrl   Высота     "+home+"   Домой":home+"   Вернуться на ферму";
+            }else if(p.Flying){
+                bool landed=Farm.Grounded(p);
+                bool riding=Farm.Riding(p);
+                string role=riding?(p.Ride==MountKind.Whale?"Китолёт":"Искра"):
+                    (p.Passenger?"Пассажир":"Пилот")+"  №"+p.Car;
+                flightMeter.text=$"{p.Pos.y:0} м   {game.AirSpeed*3.6f:0} км/ч   {role}";
+                string exit=landed?(riding?"G   Слезть":"F   Выйти"):"";
+                flightKeys.text=p.Hook!=0?"ПКМ   Смотать леску":
+                    p.Passenger?("Мышь   Обзор     ЛКМ   Рыбалка     "+exit):
+                    landed&&!riding?"W / S   Ход     A / D   Руль     Ctrl   Тормоз     Пробел   Взлёт     "+exit:
+                    (game.ShowFlightKeys||landed?"WASD   Полёт     Shift   Газ     Пробел / Ctrl   Высота     "+exit:"Ctrl   Снизиться");
                 Active(meters,p.Hook!=0&&p.Bite<=0);
                 pull.rectTransform.sizeDelta=new Vector2(256*p.Pull,11);
                 tension.rectTransform.sizeDelta=new Vector2(256*p.Tension,9);
@@ -130,6 +140,7 @@ namespace Vysota
             }
             command.text=hint;command.color=p.Tension>.73f?C(0xff7343):Paper;
             Active(prompt,!string.IsNullOrEmpty(hint));
+            if(page==Page.Garage&&count)GarageStatus(w,p);
             if(page==Page.Recipes&&capacity)UpdateBag(w,p);
             var boss=w.Beasts.Find(b=>Farm.Boss(b.Kind));
             Active(bossPanel,boss!=null&&foot);
@@ -152,17 +163,23 @@ namespace Vysota
         public void Animate(WorldState w,Worker p)
         {
             if(!hud)return;
+            if(p.Seat!=0||p.RailSeat!=0){
+                Active(location,false);Active(focus,false);
+                foreach(var tag in tags)Active(tag,false);
+                return;
+            }
             bool depot=Farm.CanDispatch(w);
+            int slot=!p.Flying&&w.Phase!=Phase.Day?FarmGame.NearbyCar(w,p,1000):0;
             if(!p.Flying&&(depot||p.Water==0))
                 Pin(location,(depot?Farm.Depot:Farm.Well)+Vector3.up*(depot?2.35f:2.93f),depot?"ПОЧТА":"КОЛОДЕЦ");
-            else if(!p.Flying&&w.Phase!=Phase.Day&&Vector3.Distance(p.Pos,Farm.AirPad)>4.35f)
-                Pin(location,Farm.AirPad+Vector3.up*2.5f,"ЖИГУЛИ");
+            else if(slot!=0&&Vector3.Distance(p.Pos,w.Cars[slot-1].Pos)>4.35f)
+                Pin(location,w.Cars[slot-1].Pos+Vector3.up*2.5f,"ЖИГУЛИ №"+slot);
             else Active(location,false);
             if(p.Flying&&p.Hook==0&&game.FocusFish>0)Pin(focus,Farm.FishAt(w,game.FocusFish),"[     ]");
             else Active(focus,false);
             int n=0;
             foreach(var other in w.Workers)
-                if(other.Id!=p.Id&&other.Hp>0&&n<tags.Length)
+                if(other.Id!=p.Id&&other.FallTime==0&&other.Hp>0&&n<tags.Length&&!(p.Car!=0&&other.Car==p.Car)&&(!other.Passenger||Farm.Driver(w,other.Car)==null))
                     Pin(tags[n++],other.Pos+Vector3.up*(Farm.Riding(other)?4.22f:other.Flying?2.52f:1.96f),other.Name);
             for(;n<tags.Length;n++)Active(tags[n],false);
         }
@@ -173,7 +190,7 @@ namespace Vysota
         }
         public void ToggleCraft()
         {
-            if(page==Page.Recipes)game.Resume();
+            if(page==Page.Recipes||page==Page.Garage)game.Resume();
             else if(page==Page.None)Recipes();
         }
         void Recipes()
@@ -181,6 +198,7 @@ namespace Vysota
             var tr=Sheet(Page.Recipes,"РЮКЗАК",642,952);
             capacity=Label(tr,"",208,24,150,40,20,Sky,true);
             Box(tr,318,40,184,10,Ink);used=Box(tr,318,40,1,10,Sky);
+            ButtonAt(tr,"H   ГАРАЖ",530,26,117,38,Garage,false,14);
             Icon(tr,15,657,27,32);balance=Label(tr,"",702,24,161,40,19,Amber,true);
             int[] ids={0,1,2,9,10,11,12,7};
             string[] names={"Рожь","Свёкла","Лунник","Дерево","Железо","Искра","Китолёт","Подкормка"};
@@ -251,7 +269,7 @@ namespace Vysota
                 EnableRecipe(mounts[i],Farm.Preview(w,p.Id,new FarmCommand{Action=verb,Target=i+1}));
             }
             order.text=$"Рейс {w.Orders+1:00}    {Farm.Order(w)}";
-            goal.text=p.Flying?"Вернитесь на ферму по F для крафта и продажи":Farm.Goal(w);
+            goal.text=p.Flying?"Приземлитесь и нажмите F для выхода":Farm.Goal(w);
         }
     }
 }

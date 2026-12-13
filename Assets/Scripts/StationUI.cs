@@ -24,7 +24,7 @@ namespace Vysota
         Text message;
 
         int motion;
-        enum Page{None,Title,Link,Options,Help,Pause,Recipes,Connect,Reset}
+        enum Page{Garage,None,Title,Link,Options,Help,Pause,Recipes,Connect,Reset}
         Page page;
         public bool Blocked=>page!=Page.None;
 
@@ -206,7 +206,7 @@ namespace Vysota
         }
         void Pause()
         {
-            var tr=Sheet(Page.Pause,game.Mode==Mode.Solo?"ПЕРЕРЫВ":"СЕТЕВАЯ СМЕНА",426,580);
+            var tr=Sheet(Page.Pause,game.Mode==Mode.Solo?"ПЕРЕРЫВ":"СЕТЕВАЯ СМЕНА",481,580);
             var play=game.Play;
             Label(tr,play.Label,34,94,520,30,17,Sky);
             if(game.Mode==Mode.Steam)ButtonAt(tr,"КОПИРОВАТЬ",392,92,154,35,()=>{
@@ -215,9 +215,11 @@ namespace Vysota
             ButtonAt(tr,"ВЕРНУТЬСЯ",34,145,512,54,game.Resume,true);
             ButtonAt(tr,"РЮКЗАК",34,208,250,47,Recipes);
             ButtonAt(tr,"ПАМЯТКА",296,208,250,47,Help);
-            ButtonAt(tr,"НАСТРОЙКИ",34,264,512,47,Options);
-            ButtonAt(tr,play.Host?"СОХРАНИТЬ И ВЫЙТИ В МЕНЮ":"ПОКИНУТЬ СМЕНУ",34,320,512,47,()=>game.End());
-            Label(tr,game.Mode==Mode.Solo?"Время остановлено":"Время идёт   /   Работников  "+play.World.Workers.Count,34,375,520,26,15,Muted);
+            ButtonAt(tr,"ГАРАЖ И ОБЛИК",34,264,250,47,Garage);
+            ButtonAt(tr,"ФОТОГРАФИИ",296,264,250,47,game.OpenPhotos);
+            ButtonAt(tr,"НАСТРОЙКИ",34,320,512,47,Options);
+            ButtonAt(tr,play.Host?"СОХРАНИТЬ И ВЫЙТИ В МЕНЮ":"ПОКИНУТЬ СМЕНУ",34,376,512,47,()=>game.End());
+            Label(tr,game.Mode==Mode.Solo?"Время остановлено":"Время идёт   /   Работников  "+play.World.Workers.Count,34,431,520,26,15,Muted);
         }
         void Options()
         {
@@ -251,12 +253,12 @@ namespace Vysota
                 "E    или ПКМ","Полейте всходы, соберите урожай, наполните лейку.",
                 "1  2  3","Выберите семена. Посадите их на свободной земле.",
                 "4  5","Поставьте поливалку или защитный маяк. R — разобрать.",
-                "Tab   /   G","В рюкзаке приручите улов. G — позвать рыбу или слезть.",
+                "Tab   /   G","Приручите улов в рюкзаке. G — оседлать рыбу или слезть.",
                 "ЛКМ","Взмах серпом. Выходите из красных зон до удара.",
-                "Станция","Сдайте груз у почты. Состав вернётся через 48 с.",
-                "Инфильтрация","За 8 с до прибытия слушайте сигнал. Держитесь вне красных зон.",
-                "F","Взлететь у машины слева от поля. В полёте F вернёт на ферму.",
-                "Полёт","WASD и мышь, Shift — газ, пробел — выше, левый Ctrl — ниже.",
+                "Станция","E — сдать груз у почты. F — зацепиться за поезд.",
+                "Скамья","E — сесть или встать, мышь — ракурс, F3 — фото.",
+                "F   /   Q   /   H","За руль, пассажир, гараж и облик. Выход по F на земле.",
+                "Полёт","WASD и мышь, Shift — газ, пробел — взлёт, Ctrl — посадка.",
                 "Рыбалка","Ночью наведите на рыбу. ЛКМ — забросить, ПКМ — смотать.",
                 "Поклёвка","Держите ЛКМ. Ослабляйте леску, когда шкала краснеет."
             };
@@ -277,12 +279,13 @@ namespace Vysota
                 message.resizeTextForBestFit=true;message.resizeTextMinSize=12;message.resizeTextMaxSize=17;
             }
             toast.SetAsLastSibling();toast.gameObject.SetActive(true);
-            float height=page==Page.Recipes?32f:44f;
+            bool inMenu=page==Page.Recipes||page==Page.Garage;
+            float height=inMenu?32f:44f;
             toast.sizeDelta=new Vector2(Mathf.Clamp(text.Length*10.4f+62,234,760),height);
             message.rectTransform.sizeDelta=new Vector2(736,height-2);
             message.text=text;
             int token=++motion;
-            float top=page==Page.Recipes?3f:93f;
+            float top=inMenu?3f:93f;
             LMotion.Create(-9f,0f,.18f).WithEase(Ease.OutCubic).Bind(y=>{
                 if(toast&&token==motion)toast.anchoredPosition=new Vector2(0,-top+y);
             });

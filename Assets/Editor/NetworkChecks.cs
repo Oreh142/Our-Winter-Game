@@ -37,6 +37,7 @@ namespace Vysota
             }finally{File.Delete(path);File.Delete(path+".bak");}
             CheckSkyRecovery();
             CheckRailMotion();
+            CheckFootboards();
             string address="127.0.0.1:"+rng.Next(31001,42111);
             using var server=Session.Build(Mode.Socket);
             var host=server.Resolve<Session>();
@@ -67,6 +68,49 @@ namespace Vysota
             Check(a.DeltaCount>50&&a.FullCount>=2,"keyframes");
             Debug.Log($"Vysota tests OK | save + corruption | 100 delta cases | 3 peers TCP | {a.FullCount} full, {a.DeltaCount} deltas | {host.Sent} B incl. headers");
         }
+        static void CheckFootboards()
+        {
+            var w=Farm.Create(184);
+            var a=Farm.Join(w,1,"A");
+            var b=Farm.Join(w,2,"B");
+            var c=Farm.Join(w,3,"C");
+            var d=Farm.Join(w,4,"D");
+            var grab=new FarmCommand{Action=Verb.Rail};
+            Check(!Farm.Preview(w,a.Id,grab),"can't hitch from base");
+            foreach(var p in w.Workers){
+                p.Pos=Farm.Footboard(RailMotion.Platform,(int)p.Id)+new Vector3(0,-.74f,-2.61f);
+                Farm.Apply(w,p.Id,grab);
+                Check(p.RailSeat==(int)p.Id,"occupy footboard");
+            }
+            var observer=Farm.Join(w,5,"E");
+            observer.Pos=new Vector3(-1.9f,0,16.3f);
+            Check(!Farm.Preview(w,observer.Id,grab),"duplicate handhold");
+            Farm.Apply(w,d.Id,grab);
+            Check(d.RailSeat==0&&d.Pos.z<15,"platform exit");
+            var send=new FarmCommand{Action=Verb.Use};
+            Check(!Farm.Preview(w,b.Id,send),"missing crops");
+            w.Harvest[0]=4;w.Harvest[1]=2;
+            Farm.Apply(w,a.Id,send);
+            Check(w.Orders==1&&w.Dispatch>0,"dispatch from train");
+            Farm.Tick(w,2.2f);
+            Check((a.Pos-Farm.Footboard(RailMotion.At(2.2f).x,1)).sqrMagnitude<.0001f,"attached to moving car");
+            Farm.Apply(w,b.Id,grab);
+            Check(b.RailSeat==0,"jump off departing train");
+            Farm.Tick(w,3);
+            Check(!Farm.Preview(w,a.Id,grab)&&!Farm.Preview(w,b.Id,grab),"past platform");
+            Farm.Tick(w,1);
+            Check(a.FallTime>0&&c.FallTime==0&&a.Pos.x>32,"staggered release");
+            Farm.Tick(w,5);
+            var save=Wire.Decode<WorldState>(Wire.Encode(w));
+            Check(save.Workers[0].FallTime>5,"fall replicated");
+            Farm.ResetCrew(save);
+            Check(save.Workers[0].Pos==new Vector3(0,0,-4)&&save.Workers[0].RailSeat==0,"resume at base");
+            Farm.Tick(w,9);
+            Check(a.RailSeat==0&&c.RailSeat==0&&a.Pos==new Vector3(0,0,-4)&&a.Hp==100&&a.HurtCd>0&&
+                  c.Pos==a.Pos&&observer.Pos.z==16.3f&&w.Dispatch>0,"recover riders only");
+            Debug.Log("Vysota train OK | 4 handles | jump off | staggered release | reload | recovery");
+        }
+
         static void CheckRailMotion()
         {
             foreach(int fps in new[]{30,60,144})
@@ -109,7 +153,8 @@ namespace Vysota
             var q=Farm.Join(world,2,"Гость");q.Pos=Farm.AirPad;
             Farm.Tick(world,Farm.NightAt+.01f);
             Farm.Apply(world,1,new FarmCommand{Action=Verb.Flight});
-            Farm.Apply(world,2,new FarmCommand{Action=Verb.Flight});
+            Farm.Apply(world,2,new FarmCommand{Action=Verb.Passenger});
+            Check(q.Passenger && p.Flying,"two seats");
             p.Pos=q.Pos=Vector3.up*17;
             Farm.Apply(world,2,new FarmCommand{Action=Verb.Cast,Target=1});
             Farm.Apply(world,2,new FarmCommand{Action=Verb.Reel,Target=1});

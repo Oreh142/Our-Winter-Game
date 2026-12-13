@@ -30,7 +30,6 @@ namespace Vysota
             return null;
         }
         public static bool InSky(WorldState w,int id)=>id>=1&&id<=SchoolSize&&w.Phase==Phase.Night&&(w.Caught&(1UL<<id))==0;
-        public static bool Rising(Worker p)=>p.Flying&&p.Pos.y<11.98f;
         public static bool Riding(Worker p)=>p.Flying&&p.Ride!=MountKind.Car;
         public static bool Tamed(WorldState w,MountKind kind)=>
             (kind==MountKind.Spark||kind==MountKind.Whale)&&(w.Tamed&(byte)kind)!=0;
@@ -60,7 +59,7 @@ namespace Vysota
             ok=true;
             if(act){
                 ClearLine(p);p.Flying=true;p.Ride=kind;
-                p.Pos.y=Max(.12f,p.Pos.y);p.Pitch=7;
+                p.Pos.y=0;p.Car=0;p.Passenger=false;p.Pitch=7;
             }
             return act?"":"Оседлать   ·   "+species;
         }
@@ -70,22 +69,14 @@ namespace Vysota
         }
         public static void Dock(Worker p)
         {
-            ClearLine(p);p.Flying=false;p.Pos=AirPad+Vector3.right*2.55f;
+            Release(p,AirPad+Vector3.right*2.55f);
             p.Yaw=0;p.Pitch=12;p.HurtCd=Max(p.HurtCd,2);
         }
         static string AirAction(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok)
         {
             ok=false;
             if(cmd.Action==Verb.Tame||cmd.Action==Verb.Mount)return Bond(w,p,cmd,act,out ok);
-            if(cmd.Action==Verb.Flight)
-            {
-                if(!p.Flying&&!Near(p.Pos,AirPad,4.35f))return "Подойдите к машине";
-                ok=true;
-                if(p.Flying){if(act)Dock(p);return act?"":"Вернуться к полю";}
-                if(act){p.Flying=true;p.Ride=MountKind.Car;p.Pos=AirPad+Vector3.up*.14f;p.Yaw=0;p.Pitch=7;}
-                return act?"":"Взлететь на «Жигулях»";
-            }
-            if(!p.Flying||Rising(p))return "Дождитесь взлёта";
+            if(!p.Flying)return "Сначала сядьте в машину";
             if(Riding(p))return "Удочка осталась в машине";
             if(cmd.Action==Verb.Cancel){
                 ok=p.Hook!=0;if(ok&&act)ClearLine(p);
@@ -107,6 +98,7 @@ namespace Vysota
         }
         static void AirTick(WorldState w,float dt)
         {
+            SyncCars(w);
             if(w.Phase!=Phase.Night)w.Caught=0;
             foreach(var p in w.Workers)
             {

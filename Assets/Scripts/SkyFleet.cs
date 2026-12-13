@@ -11,37 +11,56 @@ namespace Vysota
         readonly Transform parent;
         readonly Material filament;
         readonly SkyFish[] fish=new SkyFish[Farm.SchoolSize+1];
-        readonly Dictionary<ulong,Car> fleet=new();
+        readonly Dictionary<ulong,Car> mounts=new();
         readonly List<ulong> removed=new();
-        readonly SkyMotor parked;
-        readonly BoxCollider bay;
+        readonly List<Car> garage=new();
         bool night;
         float clock;
+        sealed class Tackle
+        {
+            public LineRenderer Rod, Line;
+            public void Remove()
+            {
+                if(Rod)Object.Destroy(Rod.gameObject);
+                if(Line)Object.Destroy(Line.gameObject);
+            }
+        }
         sealed class Car
         {
             public SkyMotor Hull;
             public SkyMount Mount;
             public MountKind Kind;
             public Transform Root=>Mount?.Root??Hull.Root;
-            public LineRenderer Rod, Line;
-            public float Bank, Speed;
+            public BoxCollider Bay;
+            public Tackle Left,Right;
+            public float Bank, Speed, Steer, Roll;
             public void Remove()
             {
-                if(Rod)Object.Destroy(Rod.gameObject);
-                if(Line)Object.Destroy(Line.gameObject);
+                Left?.Remove();Right?.Remove();
                 Hull?.Dispose();Mount?.Dispose();
             }
         }
         public SkyFleet(Transform root)
         {
             parent=root;
-            parked=new SkyMotor(root);
-            parked.Root.position=Farm.AirPad;
-            bay=parked.Root.gameObject.AddComponent<BoxCollider>();
-            bay.center=Vector3.up*.81f;bay.size=new Vector3(1.95f,1.58f,4.15f);
             filament=new Material(Resources.Load<Shader>("Filament"));
         }
-        public bool Bay(Collider collider)=>collider&&collider==bay;
+        public int Bay(Collider collider)
+        {
+            if(collider)for(int i=0;i<garage.Count;i++)if(collider==garage[i].Bay)return i+1;
+            return 0;
+        }
+        public Transform Vehicle(int slot)=>slot>0&&slot<=garage.Count?garage[slot-1].Root:null;
+        public float Speed(int slot)=>slot>0&&slot<=garage.Count?garage[slot-1].Speed:0;
+        Car AddCar(ParkedCar saved)
+        {
+            var c=new Car{Hull=new SkyMotor(parent)};
+            c.Root.SetPositionAndRotation(saved.Pos,Quaternion.Euler(0,saved.Yaw,0));
+            c.Bay=c.Root.gameObject.AddComponent<BoxCollider>();
+            c.Bay.center=Vector3.up*.81f;c.Bay.size=new Vector3(1.95f,1.58f,4.15f);
+            garage.Add(c);
+            return c;
+        }
         LineRenderer Thread(string name,int points,float width,float tip,Color color)
         {
             var go=new GameObject(name);
@@ -56,14 +75,20 @@ namespace Vysota
         }
         static Vector3 HookPoint(Worker p,Vector3 source)
         {
-            var side=Quaternion.Euler(0,p.Yaw,0)*new Vector3(2,1.25f,4);
+            var side=Quaternion.Euler(0,p.Yaw,0)*new Vector3(p.Passenger?2:-2,1.25f,4);
             return Vector3.Lerp(source,p.Pos+side,p.Pull*.86f);
         }
-        void Rig(Car car,Worker p,WorldState w)
+        void Rig(ref Tackle car,Transform t,Worker p,WorldState w,int side)
         {
-            Transform t=car.Hull.Root;
-            Vector3 grip=t.TransformPoint(1.03f,1.09f,.23f);
-            Vector3 tip=t.TransformPoint(2.29f,3.1f-.73f*p.Tension,2.12f);
+            bool visible=p!=null&&(Abs(p.Pos.y)>1||p.Hook!=0);
+            if(!visible){
+                if(car?.Rod!=null){car.Rod.enabled=false;car.Line.enabled=false;}
+                return;
+            }
+            car??=new Tackle{Rod=Thread("Удилище",7,.087f,.031f,new Color(1,.79f,.35f)),Line=Thread("Леска",17,.047f,.081f,Color.white)};
+            car.Rod.enabled=true;
+            Vector3 grip=t.TransformPoint(side*1.03f,1.09f,.23f);
+            Vector3 tip=t.TransformPoint(side*2.29f,3.1f-.73f*p.Tension,2.12f);
             car.Rod.startColor=new Color(.65f,.22f,.04f);
             for(int j=0;j<=6;j++){
                 float k=j/6f;
@@ -80,43 +105,70 @@ namespace Vysota
                 car.Line.SetPosition(j,Vector3.Lerp(tip,target,k)-Vector3.up*(4*k*(1-k)*(sag+.055f*Sin(k*20+clock*22))));
             }
         }
-        public void Tick(WorldState w,Worker me,float dt,float bank,float speed)
+        public static Vector3 MountPosition(Worker p)
         {
-            if(parked.Root.gameObject.activeSelf==me.Flying)parked.Root.gameObject.SetActive(!me.Flying);
-            if(!me.Flying)parked.Tick(Time.time,0,false);
+            // Pos.y measures clearance at touchdown, not the centre of the belly.
+            return p.Pos+Vector3.up*(p.Ride==MountKind.Whale?1.52f:.67f);
+        }
+        public void Tick(WorldState w,Worker me,float dt,float bank,float speed,float steer=0)
+        {
             float now=w.Time+(w.Day-1)*Farm.DayLength;
             clock=Abs(clock-now)>1?now:Lerp(clock+dt,now,dt*6);
+            float a=1-Exp(-dt*14);
+            for(int i=0;i<w.Cars.Count;i++){
+                var saved=w.Cars[i];
+                var driver=Farm.Driver(w,i+1);
+                var passenger=Farm.Passenger(w,i+1);
+                var c=i<garage.Count?garage[i]:AddCar(saved);
+                Transform tr=c.Root;
+                bool own=driver!=null&&driver==me;
+                var goal=driver?.Pos??saved.Pos;
+                float yaw=driver?.Yaw??saved.Yaw;
+                float lift=Clamp01(Abs(goal.y)*1.6f);
+                c.Bank=Lerp(c.Bank,own?bank:Clamp(DeltaAngle(yaw,tr.eulerAngles.y),-13,13),a);
+                c.Speed=Lerp(c.Speed,own?speed:Min(24,(goal-tr.position).magnitude*10),a);
+                var pos=goal+Vector3.up*(lift*Sin(clock*2.9f)*.087f);
+                float signed=driver!=null&&Vector3.Dot(goal-tr.position,tr.forward)<-.00001f?-1:1;
+                float rolling=own?speed*signed:Clamp(Vector3.Dot(goal-tr.position,tr.forward)*12,-8,16);
+                c.Roll=Lerp(c.Roll,driver==null?0:rolling,a);
+                float turn=own?steer:Clamp(DeltaAngle(tr.eulerAngles.y,yaw)*16,-33,33)*Sign(c.Roll);
+                c.Steer=Lerp(c.Steer,driver==null||lift>.1f?0:turn,a);
+                bool snap=own||driver==null||(goal-tr.position).sqrMagnitude>225;
+                tr.position=snap?pos:Vector3.Lerp(tr.position,pos,a);
+                tr.rotation=Quaternion.Euler((c.Speed*.26f+Sin(clock*2)*1.4f)*lift,
+                    snap?yaw:LerpAngle(tr.eulerAngles.y,yaw,a),(c.Bank+Sin(clock*1.7f)*1.8f)*lift);
+                c.Bay.enabled=lift<.9f;
+                c.Hull.SetCrew(driver,passenger);
+                c.Hull.Tick(clock,lift>.1f?c.Speed:c.Roll,lift>.1f,c.Steer);
+                Rig(ref c.Left,tr,driver,w,-1);
+                Rig(ref c.Right,tr,passenger,w,1);
+            }
             removed.Clear();
-            foreach(var k in fleet.Keys)if(Farm.Player(w,k)?.Flying!=true)removed.Add(k);
-            foreach(var k in removed){fleet[k].Remove();fleet.Remove(k);}
+            foreach(var k in mounts.Keys){
+                var owner=Farm.Player(w,k);
+                if(owner==null||!Farm.Riding(owner))removed.Add(k);
+            }
+            foreach(var k in removed){mounts[k].Remove();mounts.Remove(k);}
             foreach(var p in w.Workers)
             {
-                if(!p.Flying)continue;
-                if(!fleet.TryGetValue(p.Id,out var c)||c.Kind!=p.Ride){
+                if(!Farm.Riding(p))continue;
+                if(!mounts.TryGetValue(p.Id,out var c)||c.Kind!=p.Ride){
                     c?.Remove();
-                    c=Farm.Riding(p)?new Car{Kind=p.Ride,Mount=new SkyMount(parent,p.Ride==MountKind.Whale)}:
-                        new Car{Hull=new SkyMotor(parent),Rod=Thread("Удилище",7,.087f,.031f,new Color(1,.79f,.35f)),
-                        Line=Thread("Леска",17,.047f,.081f,Color.white)};
-                    c.Root.position=p.Pos;c.Root.rotation=Quaternion.Euler(0,p.Yaw,0);
-                    fleet[p.Id]=c;
+                    c=new Car{Kind=p.Ride,Mount=new SkyMount(parent,p.Ride==MountKind.Whale)};
+                    c.Root.position=MountPosition(p);c.Root.rotation=Quaternion.Euler(0,p.Yaw,0);
+                    mounts[p.Id]=c;
                 }
                 Transform tr=c.Root;
                 bool own=p.Id==me.Id;
-                float a=1-Exp(-dt*13);
                 c.Bank=Lerp(c.Bank,own?bank:Clamp(DeltaAngle(p.Yaw,tr.eulerAngles.y),-13,13),a);
-                c.Speed=Lerp(c.Speed,own?speed:Min(16,(p.Pos-tr.position).magnitude*8),a);
-                var goal=p.Pos+Vector3.up*(Sin(clock*2.9f)*.087f);
+                var goal=MountPosition(p)+Vector3.up*(Sin(clock*2.9f)*.087f);
+                c.Speed=Lerp(c.Speed,own?speed:Min(23,(goal-tr.position).magnitude*8),a);
                 tr.position=own?goal:Vector3.Lerp(tr.position,goal,a);
-                tr.rotation=Quaternion.Euler(c.Speed*.26f+Sin(clock*2)*1.4f,
-                    own?p.Yaw:LerpAngle(tr.eulerAngles.y,p.Yaw,a),c.Bank+Sin(clock*1.7f)*1.8f);
-                if(c.Mount!=null){
-                    float pitch=Farm.Rising(p)?-10:Clamp(p.Pitch*.29f,-12,13)*Clamp01(c.Speed/6f);
-                    tr.rotation=Quaternion.Euler(pitch+Sin(clock*2)*1.8f,tr.eulerAngles.y,c.Bank*1.45f);
-                    c.Mount.Tick(clock,c.Speed);
-                }else{
-                    c.Hull.Tick(clock,c.Speed,true);
-                    Rig(c,p,w);
-                }
+                float clearance=Clamp01(Abs(p.Pos.y)/2f);
+                float pitch=Clamp(p.Pitch*.29f,-12,13)*Clamp01(c.Speed/6f)*clearance;
+                tr.rotation=Quaternion.Euler(pitch+Sin(clock*2)*1.8f,own?p.Yaw:LerpAngle(tr.eulerAngles.y,p.Yaw,a),c.Bank*(.28f+1.17f*clearance));
+                c.Mount.SetFan(p.Fan);
+                c.Mount.Tick(clock,c.Speed);
             }
             bool show=w.Phase==Phase.Night;
             if(!night&&!show)return;
@@ -139,8 +191,9 @@ namespace Vysota
         public void Dispose()
         {
             foreach(var f in fish)f?.Dispose();
-            foreach(var c in fleet.Values)c.Remove();
-            parked.Dispose();Object.Destroy(filament);
+            foreach(var c in mounts.Values)c.Remove();
+            foreach(var c in garage)c.Remove();
+            Object.Destroy(filament);
         }
     }
 }

@@ -27,6 +27,7 @@ namespace Vysota
         readonly Vector3 pelvis;
         readonly Transform harness, torso, hood, ribbonL, ribbonR;
         readonly Material fabric;
+        readonly CrewHead headgear;
         readonly List<Mesh> meshes=new List<Mesh>();
         float previous=-1, swim, drive;
         bool disposed;
@@ -50,6 +51,7 @@ namespace Vysota
             Joint(harness,"Сапоги",pelvis,RidingLegs);
             torso=Joint(harness,"Наездник",pelvis,Rider);
             hood=Joint(torso,"Капюшон",Up(.548f),FarmArt.FlightHood);
+            headgear=new CrewHead(hood,Joint);
             ribbonL=Joint(torso,"Левый конец шарфа",V(-.145f,.52f,-.244f),Strip);
             ribbonR=Joint(torso,"Правый конец шарфа",V(.147f,.52f,-.244f),Strip);
             Tick(0,0);
@@ -227,6 +229,11 @@ namespace Vysota
             m.Face(at+Vector3.right*.043f,at+Vector3.back*.144f,at-Vector3.right*.044f,Vermilion,51,true);
         }
 
+        public void SetFan(bool fan)
+        {
+            if(!disposed) headgear.SetFan(fan);
+        }
+
         public void Tick(float time,float speed)
         {
             if(disposed || !Root) return;
@@ -238,6 +245,7 @@ namespace Vysota
             float wave=swim*(big?1.86f:3.91f);
             torso.localRotation=Quaternion.Euler(3+5*drive+Sin(wave)*1.82f,Sin(wave*.68f)*2.6f,Sin(wave)*2.1f);
             hood.localRotation=Quaternion.Euler(-drive*6+Sin(wave*.76f)*3,Sin(time*1.34f)*14,Sin(wave*.72f)*3.2f);
+            headgear.Tick(time);
             float drop=-32+36*drive;
             ribbonL.localRotation=Quaternion.Euler(drop+9*Sin(time*7.45f),21+6*Sin(time*5.21f),13*Cos(wave));
             ribbonR.localRotation=Quaternion.Euler(drop+11*Sin(time*7.45f+.8f),-18+7*Sin(time*5.68f),-17*Cos(wave));

@@ -1,7 +1,7 @@
 #ifndef VYSOTA_SEA
 #define VYSOTA_SEA
 TEXTURE3D(_Lenticular); SAMPLER(sampler_Lenticular);
-float _FirstLight, _StationPulse;
+float _FirstLight, _StationPulse, _ChaseCloud;
 float2 Cell(float3 p)
 {
     return SAMPLE_TEXTURE3D_LOD(_Lenticular,sampler_Lenticular,p,0).rg;
@@ -21,10 +21,18 @@ float Cloud(float3 p)
 // the island uses the same volume and clips the integral at its own surface.
 float3 Sea(float3 backing,float3 ray,float farDist,float2 pixel)
 {
-    if(ray.y>=-.009)return backing;
-    const float top=-1.7;
-    float start=(_WorldSpaceCameraPos.y-top)/-ray.y;
-    float end=min(min(farDist,324.),(_WorldSpaceCameraPos.y+27.)/-ray.y);
+    const float top=-1.7, bottom=-27.;
+    float eye=_WorldSpaceCameraPos.y;
+    // Clip the slab against the forward ray, including views from inside
+    // or below the clouds. No optical depth may accumulate behind the eye.
+    float start=0, end=min(farDist,324.);
+    if(abs(ray.y)<.0001){
+        if(eye>top||eye<bottom)return backing;
+    }else{
+        float2 crossings=(float2(top,bottom)-eye)/ray.y;
+        start=max(0.,min(crossings.x,crossings.y));
+        end=min(end,max(crossings.x,crossings.y));
+    }
     if(end<=start)return backing;
     float3 sun=_ShaftSun.xyz;
     float dawn=_FirstLight;
@@ -51,7 +59,10 @@ float3 Sea(float3 backing,float3 ray,float farDist,float2 pixel)
             float light=saturate(.12+.39*height+rim*(.6+glow*.4)-rho*.25);
             float3 color=lerp(shade,lit,light);
             color+=lit*(glow*.52+.08)*rim*(1.-rho);
-            float alpha=1.-exp2(-rho*dt*.57);
+            // Leave a clear pocket around a nearby vehicle. The advancing
+            // curtain of cloud fades in behind the rider, even on the long boom.
+            float pocket=lerp(1.,smoothstep(18.,29.,d),_ChaseCloud);
+            float alpha=1.-exp2(-rho*dt*.57*pocket);
             sum+=transmission*alpha*color;
             transmission*=1.-alpha;
             if(transmission<.014)break;

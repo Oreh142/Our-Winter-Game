@@ -70,7 +70,7 @@ float3 AerialPerspective(float3 rgb,float4 pos)
     float3 ray=surface-_WorldSpaceCameraPos;
     float len=max(.0001,length(ray));
     float3 shaded=lerp(rgb,_VysotaHaze.rgb,density*density*.86);
-    if(surface.y< -1.7)shaded=Sea(shaded,ray/len,len,pos.xy);
+    if(min(surface.y,_WorldSpaceCameraPos.y)< -1.7)shaded=Sea(shaded,ray/len,len,pos.xy);
     float3 lamp=surface-float3(0,1.75,16.6);
     shaded+=float3(.85,.042,.006)*_StationPulse*saturate(1-dot(lamp,lamp)*.086);
     return shaded+ScatterAir(ray/len,len,pos.xy);

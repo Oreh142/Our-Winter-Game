@@ -26,8 +26,12 @@ namespace Vysota
             CheckIncursion();
             CheckLeviathan();
             CheckTaming();
+            CheckBenches();
+            CheckCars();
+            CheckHandover();
+            CheckParking();
 #if UNITY_EDITOR
-            Debug.Log("Vysota farm simulation passed (15 groups)");
+            Debug.Log("Vysota farm simulation passed (19 groups)");
 #endif
         }
 
@@ -350,6 +354,168 @@ namespace Vysota
             Check(!p.Flying && p.Pos.y==0,"landing");
         }
 
+        static void Refuse(WorldState w,Worker p,Verb action,int target=0,Vector3 point=default)
+        {
+            var cmd=new FarmCommand{ Action=action, Target=target, Point=point };
+            Check(!Farm.Preview(w,p.Id,cmd),"unexpected permission "+action);
+            Check(!string.IsNullOrEmpty(Farm.Apply(w,p.Id,cmd)),"missing refusal "+action);
+        }
+
+        static void CheckBenches()
+        {
+            var w=Farm.Create(12);
+            var p=Farm.Join(w,1,"А");
+            var q=Farm.Join(w,2,"Б");
+            Refuse(w,p,Verb.Sit,0);
+            Refuse(w,p,Verb.Sit,5);
+            Refuse(w,p,Verb.Sit,1);
+            Act(w,p,Verb.Skin,target:1);
+            Refuse(w,p,Verb.Skin,2);
+            Check(p.Fan&&!q.Fan,"distinct skin");
+            for(int i=1;i<=2;i++)
+            {
+                p.Pos=q.Pos=Farm.Bench(i);
+                Act(w,p,Verb.Sit,target:i*2-1);
+                Refuse(w,q,Verb.Sit,i*2-1);
+                Act(w,q,Verb.Sit,target:i*2);
+                Check(p.Pos.x<q.Pos.x && p.Pos.y==0 && p.Yaw==(i==1?0:180),"two bench seats");
+                Refuse(w,p,Verb.Attack);
+                Refuse(w,p,Verb.Flight);
+                Act(w,p,Verb.Sit);
+                Check(p.Seat==0 && (p.Pos-Farm.Bench(i)).magnitude>1,"stand clear");
+                Act(w,q,Verb.Sit);
+            }
+            Act(w,p,Verb.Skin);
+            Check(!p.Fan,"restore skin");
+            Act(w,p,Verb.Sit,target:3);
+            p.Hp=1;
+            var at=p.Pos;
+            w.Beasts.Add(new Beast { Id=++w.NextId, Kind=BeastKind.Mite, Hp=24, MaxHp=24,
+                Pos=at,Aim=at,Timer=.02f,Radius=.5f,Intent=Intent.Windup });
+            Farm.Tick(w,.1f);
+            Check(p.Hp==0 && p.Seat==0 && p.Pos!=at,"death releases bench");
+            Act(w,q,Verb.Sit,target:3);
+            Farm.Tick(w,5.25f);
+            Check(p.Hp>0 && p.Seat==0 && p.Pos==new Vector3(0,0,-4),"unseated respawn");
+        }
+
+        static void CheckCars()
+        {
+            var w=Farm.Create(5);
+            var p=Farm.Join(w,1,"А");
+            Check(w.Cars.Count==1 && w.Cars[0].Pos==Farm.AirPad,"initial car");
+            w.Money=60;
+            Refuse(w,p,Verb.BuyCar);
+            var q=Farm.Join(w,2,"Б");
+            w.Money=11;
+            Refuse(w,p,Verb.BuyCar);
+            w.Money=60;
+            Act(w,p,Verb.BuyCar);
+            Refuse(w,p,Verb.BuyCar);
+            Check(w.Cars.Count==2 && w.Money==48 && w.Cars[1].Pos==Farm.Parking(2),"shared purchase");
+            var r=Farm.Join(w,3,"В");
+            Refuse(w,q,Verb.Passenger,2);
+            p.Pos=q.Pos=r.Pos=Farm.Parking(2);
+            Refuse(w,p,Verb.Flight,3);
+            Refuse(w,r,Verb.Recall,0);
+            q.Yaw=-63; q.Pitch=53;
+            Act(w,q,Verb.Passenger,target:2);
+            Refuse(w,r,Verb.Recall,2);
+            Refuse(w,r,Verb.Passenger,2);
+            Check(Farm.Passenger(w,2)==q && Farm.Driver(w,2)==null && q.Pos.y==0,"passenger boards first");
+            Act(w,p,Verb.Flight,target:2);
+            Refuse(w,r,Verb.Flight,2);
+            Check(Farm.Driver(w,2)==p && p.Pos.y==0,"no auto launch");
+            p.Pos=Vector3.up*20; p.Yaw=43;
+            Farm.Tick(w,.1f);
+            Check(q.Pos==p.Pos && q.Yaw==-63 && q.Pitch==53,"independent passenger view");
+            Refuse(w,p,Verb.Flight);
+            Refuse(w,q,Verb.Flight);
+            foreach(var invalid in new[]{new Vector3(0,.09f,0),new Vector3(0,-.09f,0),
+                new Vector3(31,0,0),new Vector3(0,0,21),new Vector3(8,0,4)})
+            {
+                p.Pos=invalid;
+                Check(!Farm.Grounded(p),"unsafe landing");
+                Refuse(w,p,Verb.Flight);
+            }
+            p.Pos=new Vector3(-9,.05f,6);
+            var ground=new Vector3(-9,0,6);
+            Refuse(w,p,Verb.Flight,point:ground+Vector3.right*5);
+            Act(w,p,Verb.Flight,pos:ground+Vector3.left*2);
+            Farm.Tick(w,.1f);
+            Check(!p.Flying && p.Pos==ground+Vector3.left*2 && w.Cars[1].Pos==ground && w.Cars[1].Yaw==43,"park on landing");
+            Check(q.Passenger && q.Pos==ground && Farm.Driver(w,2)==null,"normal exit leaves passenger seated");
+            Act(w,q,Verb.Flight,pos:ground+Vector3.right*2);
+            Act(w,p,Verb.Recall,target:2);
+            Check(w.Cars[1].Pos==Farm.Parking(2) && w.Cars[1].Yaw==0,"recall empty car");
+            Farm.Leave(w,r.Id);Farm.Leave(w,q.Id);
+            Check(w.Cars.Count==2 && w.Money==48,"retain after disconnect");
+        }
+
+        static void CheckHandover()
+        {
+            var w=Farm.Create(17);
+            var p=Farm.Join(w,1,"А");
+            var q=Farm.Join(w,2,"Б");
+            p.Pos=q.Pos=Farm.AirPad;
+            Act(w,p,Verb.Flight);
+            Act(w,q,Verb.Passenger);
+            p.Pos=new Vector3(-14,0,9);
+            Farm.Tick(w,.1f);
+            p.Pos=Vector3.up*17;
+            p.Yaw=70; p.Pitch=-21;
+            Farm.Leave(w,p.Id);
+            Check(Farm.Driver(w,1)==q && !q.Passenger && q.Pos==p.Pos && q.Yaw==70 && q.Pitch==-21,"pilot transfer");
+            Farm.Leave(w,q.Id);
+            Check(w.Cars[0].Pos==new Vector3(-14,0,9) && Farm.Driver(w,1)==null,"return unattended craft");
+            p=Farm.Join(w,3,"В");
+            q=Farm.Join(w,4,"Г");
+            p.Pos=w.Cars[0].Pos;
+            Act(w,p,Verb.Flight);
+            p.Pos=Vector3.up*16; p.Hook=5; p.Fan=true;
+            q.Pos=Farm.Bench(1);
+            Act(w,q,Verb.Sit,target:2);
+            Farm.ResetCrew(w);
+            Check(p.Fan && !p.Flying && p.Car==0 && !p.Passenger && p.Hook==0 && Farm.Grounded(p),"reload airborne");
+            Check(w.Workers.Count==2 && q.Seat==0 && Farm.Grounded(q),"reload seated");
+            w.Cars=null;
+            Farm.ResetCrew(w);
+            Check(w.Cars.Count==1 && w.Cars[0].Pos==Farm.AirPad,"legacy car");
+        }
+
+        static void CheckParking()
+        {
+            var w=Farm.Create(11);
+            var p=Farm.Join(w,1,"А");
+            Farm.Join(w,2,"Б");
+            w.Money=12;
+            w.Cars[0].Pos=Farm.Parking(2);
+            Act(w,p,Verb.BuyCar);
+            Check(w.Cars[1].Pos==Farm.Parking(3),"free adjacent bay");
+            Act(w,p,Verb.Recall,target:2);
+            Check(w.Cars[1].Pos!=w.Cars[0].Pos,"no recall overlap");
+            p.Pos=w.Cars[1].Pos;
+            Act(w,p,Verb.Flight,target:2);
+            p.Pos=w.Cars[0].Pos;
+            Refuse(w,p,Verb.Flight);
+            Check(p.Flying && w.Cars[1].Pos!=w.Cars[0].Pos,"no parking over another car");
+            w=Farm.Create(55);
+            for(ulong i=1;i<=8;i++) Farm.Join(w,i,"Б");
+            p=w.Workers[0];
+            w.Money=96;
+            for(int slot=2;slot<=8;slot++)
+            {
+                Act(w,p,Verb.BuyCar);
+                Check(w.Cars[slot-1].Pos==Farm.Parking(slot),"ordered parking");
+            }
+            Refuse(w,p,Verb.BuyCar);
+            Check(w.Cars.Count==8 && w.Money==12,"eight car limit");
+            w.Cars.RemoveRange(5,3);
+            for(int i=1;i<=4;i++) w.Cars[i].Pos=new Vector3(-18+i*8,0,-20);
+            Refuse(w,p,Verb.BuyCar);
+            Check(w.Money==12 && w.Cars.Count==5,"full parking does not charge");
+        }
+
         static void CheckFishing()
         {
             var w=Farm.Create(86);
@@ -357,7 +523,7 @@ namespace Vysota
             var q=Farm.Join(w,2,"Б");
             p.Pos=q.Pos=Farm.AirPad;
             Act(w,p,Verb.Flight);
-            Act(w,q,Verb.Flight);
+            Act(w,q,Verb.Passenger);
             p.Pos=q.Pos=Vector3.up*15f;
             var cast=new FarmCommand {Action=Verb.Cast,Target=4};
             Check(!Farm.Preview(w,p.Id,cast),"no daytime fishing");
@@ -365,10 +531,12 @@ namespace Vysota
             p.Pos=q.Pos=Farm.FishAt(w,4);
             Act(w,p,Verb.Cast,target:4);
             Check(!Farm.Preview(w,q.Id,cast),"one line per fish");
+            Act(w,q,Verb.Cast,target:5);
             Farm.Tick(w,2.1f);
             Act(w,p,Verb.Reel,target:1);
+            Act(w,q,Verb.Reel,target:1);
             Farm.Tick(w,1.76f);
-            Check(!Farm.InSky(w,4)&&w.SmallFish==1&&p.Landed==1&&p.Hook==0,"small catch");
+            Check(!Farm.InSky(w,4)&&!Farm.InSky(w,5)&&w.SmallFish==2&&p.Landed==1&&q.Landed==1&&p.Hook==0&&q.Hook==0,"two rods, separate catches");
             p.Pos=Farm.FishAt(w,1);
             Act(w,p,Verb.Cast,target:1);
             Farm.Tick(w,1.5f);
@@ -408,16 +576,19 @@ namespace Vysota
                 Farm.Apply(w,rider.Id,tame);
                 Check(Farm.PackUsed(w)==used-1,"repeat tame does not waste fish");
                 Act(w,rider,Verb.Mount,target:target);
-                Check(Farm.Riding(rider) && rider.Ride==kind && Farm.Rising(rider) && !keeper.Flying,"shared mount");
+                Check(Farm.Riding(rider) && rider.Ride==kind && rider.Pos.y==0 && !keeper.Flying,"shared mount");
                 // In reach of an available fish after the ascent, so the mount itself
                 // is the only reason the cast must be refused.
                 rider.Pos=Farm.FishAt(w,1);
                 var cast=new FarmCommand { Action=Verb.Cast, Target=1 };
-                Check(Farm.InSky(w,1) && !Farm.Rising(rider) && !Farm.Preview(w,rider.Id,cast),"no rod on mount");
+                Check(Farm.InSky(w,1) && !Farm.Preview(w,rider.Id,cast),"no rod on mount");
                 Farm.Apply(w,rider.Id,cast);
                 Check(rider.Hook==0 && !Farm.Preview(w,rider.Id,mount),"no fishing or remount in flight");
+                Check(!Farm.Preview(w,rider.Id,new FarmCommand { Action=Verb.Flight }),"cannot leave flying fish");
+                var landing=target==1?new Vector3(-20,0,0):new Vector3(22,0,-2);
+                rider.Pos=landing;
                 Act(w,rider,Verb.Flight);
-                Check(!rider.Flying && !Farm.Riding(rider) && rider.Pos.y==0 && Farm.Tamed(w,kind),"land via flight");
+                Check(!rider.Flying && !Farm.Riding(rider) && rider.Pos==landing && Farm.Tamed(w,kind),"land in pen");
             }
             Check(Farm.Tamed(w,MountKind.Spark) && Farm.Tamed(w,MountKind.Whale),"both species retained");
             Check(!Farm.Preview(w,rider.Id,new FarmCommand {Action=Verb.Mount,Target=3}),"invalid composite companion");
@@ -426,6 +597,7 @@ namespace Vysota
             rider.Pos=Farm.FishAt(w,1);
             Act(w,rider,Verb.Cast,target:1);
             Check(rider.Ride==MountKind.Car && rider.Hook==1,"rod available in car");
+            rider.Pos=Farm.AirPad;
             Act(w,rider,Verb.Flight);
             Check(!rider.Flying && rider.Hook==0,"landing releases line");
         }

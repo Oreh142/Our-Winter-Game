@@ -111,7 +111,7 @@ namespace Vysota
             float d=float.MaxValue;
             foreach(var p in w.Workers)
             {
-                if(p.Hp<=0 || p.Flying) continue;
+                if(p.Hp<=0 || p.Flying || p.RailSeat!=0) continue;
                 float sq=DistanceSq(b.Pos,p.Pos);
                 if(sq>=d) continue;
                 d=sq;
@@ -272,7 +272,7 @@ namespace Vysota
             };
             foreach(var p in w.Workers)
             {
-                if(p.Hp<=0 || p.HurtCd>0 || p.Flying) continue;
+                if(p.Hp<=0 || p.HurtCd>0 || p.Flying || p.RailSeat!=0) continue;
                 var at=b.Aim;
                 if(rush)
                 {
@@ -283,7 +283,11 @@ namespace Vysota
                 if(!Near(p.Pos,at,b.Radius)) continue;
                 p.Hp=Mathf.Max(0,p.Hp-damage);
                 p.HurtCd=.9f;
-                if(p.Hp==0) p.Respawn=5f;
+                if(p.Hp==0)
+                {
+                    Stand(p);
+                    p.Respawn=5f;
+                }
             }
             if(rush || b.Kind==BeastKind.Mite) b.Pos=OutsideHouse(b.Aim);
             b.Intent=Intent.Recover;
