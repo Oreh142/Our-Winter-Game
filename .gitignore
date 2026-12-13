@@ -23,3 +23,14 @@
 *.bak
 .DS_Store
 Thumbs.db
+
+# Local game sessions and developer credentials
+*.vys
+*.vys.*
+.env
+.env.*
+!.env.example
+*.pfx
+*.key
+*.keystore
+*.jks
