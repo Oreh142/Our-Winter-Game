@@ -50,11 +50,12 @@ namespace Vysota
                 var pilot=Farm.Driver(w,i+1);
                 var guest=Farm.Passenger(w,i+1);
                 bool owned=i<w.Cars.Count;
-                bool empty=owned&&pilot==null&&guest==null;
+                bool auto=owned&&w.Cars[i].Auto;
+                bool empty=owned&&pilot==null&&guest==null&&!auto;
                 bool home=empty&&Vector3.Distance(w.Cars[i].Pos,Farm.Parking(i+1))<.25f;
                 var label=parking[i];
                 label.color=owned?Paper:C(0x889792);
-                label.text=!owned?"—":empty? (home?(i==0?"У поля":"На южной стоянке"):
+                label.text=!owned?"—":auto?"Автопилот   •   На базу":empty? (home?(i==0?"У поля":"На южной стоянке"):
                     "На острове   "+Mathf.RoundToInt(Vector3.Distance(w.Cars[i].Pos,p.Pos))+" м") :
                     pilot==null?"Ждёт водителя":(Farm.Grounded(pilot)?"На земле":"В полёте")+(guest==null?"   1/2":"   2/2");
                 Active(sendHome[i],empty&&!home);

@@ -1,0 +1,131 @@
+using System;
+using UnityEngine;
+
+namespace Vysota
+{
+    // Pure movement and host-side arbitration, independent of loaded scenes.
+    public static class TractorChecks
+    {
+        static void Check(bool test,string failure)
+        {
+            if(!test) throw new InvalidOperationException("Tractor: "+failure);
+        }
+
+        public static void Run()
+        {
+            OccupancyAndScore();
+            Handling();
+            Freight();
+#if UNITY_EDITOR
+            Debug.Log("Tractor movement, combo, ownership and suspension checks passed");
+#endif
+        }
+
+        static void OccupancyAndScore()
+        {
+            var w=Farm.Create(721);
+            var a=Farm.Join(w,91,"Водитель");
+            var b=Farm.Join(w,92,"Сменщик");
+            var drive=new FarmCommand{Action=Verb.Tractor};
+            var trick=new FarmCommand{Action=Verb.Trick,Target=(int)TractorTrick.Spin};
+            Check(!Farm.Preview(w,a.Id,drive),"out of range");
+            a.Pos=b.Pos=Farm.TractorHome+Vector3.left*2;
+            Check(Farm.Preview(w,a.Id,drive)&&!a.Tractor,"preview changes occupation");
+            Farm.Apply(w,a.Id,drive);
+            Check(a.Tractor&&Farm.TractorDriver(w)==a&&!Farm.Preview(w,b.Id,drive),"exclusive seat");
+            Farm.Apply(w,b.Id,trick);
+            Check(w.Tractor.Combo==0,"bystander scored");
+            Farm.Apply(w,a.Id,trick);
+            int first=w.Tractor.Combo;
+            for(int i=0;i<8;i++) Farm.Apply(w,a.Id,trick);
+            Check(first>0 && w.Tractor.Combo>first*9 && w.Tractor.Multiplier==5,"combo curve");
+            int sum=w.Tractor.Combo;
+            Farm.TractorTick(w,Farm.ComboWindow+.2f);
+            Check(w.Tractor.Combo==0&&w.Tractor.Best==sum&&w.Tractor.Score==sum,"bank");
+            Check(w.Career.Ledgers[(int)Discipline.Stunts]>0,"progression");
+            Farm.TractorTick(w,12);
+            Check(w.Tractor.Score==sum,"double bank");
+            w.Career.Skills[(int)Discipline.Stunts]=Farm.MaxSkill;
+            Farm.Apply(w,a.Id,trick);
+            Check(w.Tractor.Combo>first,"mastery bonus");
+            a.Pos.y=1.7f;
+            Check(!Farm.Preview(w,a.Id,drive),"mid-air exit");
+            Farm.Leave(w,a.Id);
+            Check(w.Tractor.Pos.y==0&&Farm.Preview(w,b.Id,drive),"leave during jump");
+            Farm.Apply(w,b.Id,drive);
+            Farm.Apply(w,b.Id,drive);
+            Check(!b.Tractor&&Vector3.Distance(w.Tractor.Pos,b.Pos)>1,"safe exit");
+        }
+
+        static void Handling()
+        {
+            var p=new Worker();
+            var sim=new TractorDrive(0);
+            for(int i=0;i<60;i++)sim.Step(p,1f/60,1,0,true,false,false,null);
+            Check(sim.Speed>12&&p.Pos.z>6,"boost");
+            bool drift=false;
+            for(int i=0;i<42;i++)
+                drift|=sim.Step(p,1f/60,1,1,true,true,false,null)==TractorTrick.Drift;
+            Check(sim.Sliding&&drift,"handbrake");
+            var stunt=TractorTrick.None;
+            float apex=0;
+            for(int i=0;i<90;i++)
+            {
+                var k=sim.Step(p,1f/60,1,1,true,false,i==0,null);
+                if(k!=TractorTrick.None) stunt=k;
+                apex=Mathf.Max(apex,p.Pos.y);
+            }
+            Check(apex>1.8f&&p.Pos.y==0&&stunt==TractorTrick.DoubleSpin,"drift jump");
+            var stop=p.Pos;
+            var wall=sim.Step(p,.035f,1,0,false,false,false,(v,y)=>false);
+            Check(wall==TractorTrick.Bump && sim.Impact>0 && p.Pos==stop,"collision");
+            p.Pos=Vector3.zero;
+            var flip=new TractorDrive(0);
+            for(int i=0;i<40;i++)flip.Step(p,.02f,1,0,false,false,false,null);
+            for(int i=0;i<65;i++)
+            {
+                var k=flip.Step(p,.02f,0,-1,true,false,i==0,null);
+                if(k!=TractorTrick.None)stunt=k;
+            }
+            Check(stunt==TractorTrick.Corkscrew&&p.Pitch==0&&p.Pos.y==0,"flip and spin");
+        }
+
+        static void Freight()
+        {
+            var w=Farm.Create(127);
+            var a=Farm.Join(w,41,"Лётчик");
+            var b=Farm.Join(w,42,"Пассажир");
+            var tow=new FarmCommand{Action=Verb.Tow};
+            Check(!Farm.Preview(w,a.Id,tow),"tow on foot");
+            a.Pos=b.Pos=Farm.AirPad;
+            Farm.Apply(w,a.Id,new FarmCommand{Action=Verb.Flight,Target=1});
+            Farm.Apply(w,b.Id,new FarmCommand{Action=Verb.Passenger,Target=1});
+            a.Pos=Farm.TractorHome+Vector3.up*6;
+            Check(!Farm.Preview(w,b.Id,tow),"passenger attached");
+            Farm.Apply(w,a.Id,tow);
+            Check(w.Tractor.TowCar==1&&w.Tractor.Pos.y<a.Pos.y,"attach");
+            a.Pos=new Vector3(42,6,0);
+            Check(!Farm.Preview(w,a.Id,tow),"released over empty sky");
+            for(int id=1;id<=Farm.IslandCount;id++)
+            {
+                a.Pos=Farm.IslandBay(id)+Vector3.up*6;
+                Farm.TractorTick(w,.12f);
+                Check(!Farm.Preview(w,a.Id,tow),"unowned delivery");
+                w.Islands|=1<<(id-1);
+                Farm.Apply(w,a.Id,tow);
+                Check(w.Tractor.TowCar==0 && w.Tractor.Pos.y==0 && Farm.IslandAt(w.Tractor.Pos)==id,"delivery "+id);
+                Farm.Apply(w,a.Id,tow);
+                Check(w.Tractor.TowCar==1,"reattach "+id);
+            }
+            a.Flying=false;
+            w.Cars[0].Auto=true;
+            w.Cars[0].Pos=Vector3.up*15;
+            Farm.TractorTick(w,.1f);
+            Check(w.Tractor.Pos.y>7&&w.Tractor.TowCar==1,"autopilot lost cargo");
+            w.Cars[0].Auto=false;
+            w.Cars[0].Pos=Farm.AirPad;
+            Farm.UnloadTractor(w,1);
+            Check(w.Tractor.TowCar==0&&Farm.IslandAt(w.Tractor.Pos)==0&&w.Tractor.Pos.y==0,"safe return");
+        }
+    }
+}

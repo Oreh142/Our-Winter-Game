@@ -170,6 +170,8 @@ namespace Vysota
             rail.panStereo=Mathf.Clamp(Vector3.Dot(Quaternion.Euler(0,p.Yaw,0)*Vector3.right,nearest.normalized),-.74f,.74f);
             rail.volume=Mathf.MoveTowards(rail.volume,(1-lost)*sound*closeness*(.068f+velocity*.39f),Time.deltaTime*.9f);
         }
+        public void Creak()=>Play("Step1",.31f,RandomRange(.48f,.65f));
+        public void Water()=>Play("Refill",.61f,.85f);
         public void Grab()=>Play("Build",.45f,1.14f);
         public void Bite(){Play("Click",.41f,1.58f);Play("Gather",.47f,1.32f);}
         public void Catch(){Play("Refill",.43f,1.32f);Play("Craft",.37f,1.17f);}
@@ -195,7 +197,7 @@ namespace Vysota
             float pitch=RandomRange(.93f,1.07f);
             if(command.Action==Verb.Remove) Play("Build",.31f,.76f);
             else if(command.Action==Verb.Craft) Play("Craft",.41f,pitch);
-            else if(site==SiteKind.Well) Play("Refill",.44f,pitch);
+            else if(site==SiteKind.Well) Creak();
             else if(site==SiteKind.Depot) Click(); // The whistle belongs to the shared dispatch.
             else if(site==SiteKind.Plot) Play(ripe.Contains(command.Target)?"Gather":"Pour",.42f,pitch);
             else if(site==SiteKind.Stump) Play("Build",.36f,.88f*pitch);

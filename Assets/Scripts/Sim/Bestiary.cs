@@ -23,6 +23,7 @@ namespace Vysota
             b.Hurt=.18f;
             if(b.Hp>0) return 0;
             w.Beasts.Remove(b);
+            Earn(w,Discipline.Freight,Boss(b.Kind)?21:4);
             w.Kills++;
             if(Boss(b.Kind))
             {
@@ -111,7 +112,7 @@ namespace Vysota
             float d=float.MaxValue;
             foreach(var p in w.Workers)
             {
-                if(p.Hp<=0 || p.Flying || p.RailSeat!=0) continue;
+                if(p.Hp<=0 || p.Flying || p.Tractor || p.RailSeat!=0 || Guided(p)) continue;
                 float sq=DistanceSq(b.Pos,p.Pos);
                 if(sq>=d) continue;
                 d=sq;
@@ -272,7 +273,7 @@ namespace Vysota
             };
             foreach(var p in w.Workers)
             {
-                if(p.Hp<=0 || p.HurtCd>0 || p.Flying || p.RailSeat!=0) continue;
+                if(p.Hp<=0 || p.HurtCd>0 || p.Flying || p.Tractor || p.RailSeat!=0 || Guided(p)) continue;
                 var at=b.Aim;
                 if(rush)
                 {

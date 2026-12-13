@@ -16,6 +16,10 @@ namespace Vysota
         public static void Run()
         {
             FarmChecks.Run();
+            TractorChecks.Run();
+            PackChecks.Run();
+            IslandChecks.Run();
+            ShiftChecks.Run();
             var rng=new System.Random(5);
             byte[] last=Array.Empty<byte>();
             for(int i=0;i<100;i++){

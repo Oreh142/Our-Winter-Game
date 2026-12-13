@@ -87,7 +87,11 @@ namespace Vysota
             return allowed;
         }
         public static string Hint(WorldState w,ulong id,FarmCommand cmd) => Resolve(w,id,cmd,false,out _);
-        public static string Apply(WorldState w,ulong id,FarmCommand cmd) => Resolve(w,id,cmd,true,out _);
+        public static string Apply(WorldState w,ulong id,FarmCommand cmd){
+            var result=Resolve(w,id,cmd,true,out bool ok);
+            if(ok)SyncPack(w);
+            return result;
+        }
 
         static string Resolve(WorldState w,ulong id,FarmCommand cmd,bool act,out bool ok)
         {
@@ -95,7 +99,14 @@ namespace Vysota
             var p=Player(w,id);
             if(p==null) return "Ожидание работника";
             if(p.Hp<=0) return "Возвращение через "+Mathf.CeilToInt(p.Respawn)+" с";
+            if(p.HookedBy!=0||p.DropSpeed>0||p.Snag!=0||cmd.Action is Verb.Snag or Verb.Struggle or Verb.Jump)
+                return LineAction(w,p,cmd,act,out ok);
+            if(p.WellId!=0||cmd.Action==Verb.Winch)return Winch(w,p,cmd,act,out ok);
             if(p.RailSeat!=0||cmd.Action==Verb.Rail)return RideTrain(w,p,cmd,act,out ok);
+            if(cmd.Action==Verb.PackMove)return MoveStack(w,p,cmd,act,out ok);
+            if(cmd.Action==Verb.BuyIsland)return BuyIsland(w,p,cmd,act,out ok);
+            if(cmd.Action==Verb.Study)return Study(w,cmd.Target,cmd.Count,act,out ok);
+            if(p.Tractor||cmd.Action is Verb.Tractor or Verb.Tow or Verb.Trick)return TractorAction(w,p,cmd,act,out ok);
             if(cmd.Action==Verb.Flight || cmd.Action>=Verb.Sit) return CrewAction(w,p,cmd,act,out ok);
             if(p.Seat>0) return "Сначала встаньте со скамьи";
             if(cmd.Action>=Verb.Flight) return AirAction(w,p,cmd,act,out ok);
@@ -152,6 +163,7 @@ namespace Vysota
                     {
                         ok=true;
                         if(!act) return "Собрать  ·  "+crop;
+                        Earn(w,Discipline.Field,4+i);
                         w.Harvest[i]+=2;
                         w.Seeds[i]+=2;
                         w.Sites.Remove(s);
@@ -164,26 +176,23 @@ namespace Vysota
                     p.Water--;
                     s.Watered=true;
                     return "Грядка полита";
-                case SiteKind.Well:
-                    if(p.Water>=WaterCapacity) return "Лейка полна";
-                    ok=true;
-                    if(!act) return "Набрать воду";
-                    p.Water=WaterCapacity;
-                    return "Лейка полна";
+                case SiteKind.Well:return StartWell(w,p,s,act,out ok);
                 case SiteKind.Beacon:
-                    return "Маяк  ·  Поражает машины в радиусе 6 м";
+                    return $"Маяк  ·  Радиус {BeaconRange(w):0.#} м";
                 case SiteKind.Sprinkler:
-                    return "Поливалка  ·  Радиус 4,6 м";
+                    return $"Поливалка  ·  Радиус {Irrigation(w):0.#} м";
                 case SiteKind.Scrap:
                 case SiteKind.Stump:
                     if(s.Cooldown>0) return "Восстановится через "+Mathf.CeilToInt(s.Cooldown)+" с";
                     bool wood=s.Kind==SiteKind.Stump;
                     ok=true;
                     if(!act) return wood?"Собрать древесину":"Собрать лом";
-                    if(wood) w.Wood+=3;
-                    else w.Iron+=2;
-                    s.Cooldown=wood?40f:55f;
-                    return (wood?"Дерево +3":"Железо +2")+Overflow(FitPack(w));
+                    int yieldCount=Yield(w,wood);
+                    if(wood) w.Wood+=yieldCount;
+                    else w.Iron+=yieldCount;
+                    s.Cooldown=(wood?40f:55f)/(1+.6f*Mastery(w,Discipline.Works));
+                    Earn(w,Discipline.Works,3);
+                    return (wood?"Дерево +":"Железо +")+yieldCount+Overflow(FitPack(w));
                 case SiteKind.Depot: return SendCargo(w,act,out ok);
                 default: return "Нет действия";
             }
@@ -198,8 +207,10 @@ namespace Vysota
             ok=true;
             int reward=Math.Max(8+Math.Min(12,w.Orders*2),
                 2+Required(w,Tool.Rye)+Required(w,Tool.Beet)+2*Required(w,Tool.Moon));
+            reward=FreightPay(w,reward,act);
             if(!act) return "Сдать заказ  ·  +"+reward+" руб.";
             for(int j=0;j<3;j++) w.Harvest[j]-=Required(w,(Tool)j);
+            Earn(w,Discipline.Freight,16);
             w.Orders++;
             w.Money+=reward;
             w.Dispatch=TrainDuration;

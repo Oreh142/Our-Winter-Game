@@ -118,6 +118,20 @@ namespace Vysota
                 case 16:
                     Bar(4,3,16,14,red);Bar(6,5,12,6,ice);Bar(11,4,2,8,metal);Bar(6,18,4,2,edge);Bar(14,18,4,2,edge);
                     Bar(6,13,3,2,cream);Bar(15,13,3,2,cream);break;
+                case 20:
+                    Bar(3,4,11,10,red);Bar(4,5,8,6,ice);Bar(9,5,1,6,dark);
+                    Bar(17,6,2,6,metal);Bar(2,3,13,2,gold);Bar(11,11,11,6,red);Bar(13,12,8,1,orange);
+                    Oval(7,16,5,5,dark);Oval(7,16,3,3,gold);Oval(7,16,1,1,metal);
+                    Oval(18,18,3,3,dark);Oval(18,18,1,1,gold);Bar(19,12,2,2,cream);break;
+                case 17:case 18:case 19:
+                    int seed=id==17?gold:id==18?0xf45165:0x84e2fe;
+                    Bar(5,3,14,18,bark);Bar(5,3,13,17,0xcc9360);
+                    Bar(5,2,14,4,cream);Bar(6,6,12,2,0x886337);Bar(6,17,12,2,cream);
+                    Bar(6,8,12,9,0x354340);Bar(7,3,10,2,seed);
+                    if(id==17){Line(9,14,13,10,gold,2);Bar(11,10,2,2,cream);}
+                    else if(id==18){Oval(11,13,3,2,seed);Bar(11,9,2,2,green);Bar(10,13,2,1,cream);}
+                    else{Bar(9,11,6,3,seed);Bar(11,9,2,7,seed);Bar(11,12,2,1,ice);}
+                    break;
             }
             var fill=(Color32[])px.Clone();
             for(int y=1;y<N-1;y++)for(int x=1;x<N-1;x++){

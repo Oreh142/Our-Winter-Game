@@ -6,7 +6,7 @@ namespace Vysota
 {
     // Data only. Workers use the connection id, all other ids share the farm sequence.
     public enum Tool : byte { Rye, Beet, Moon, Sprinkler, Beacon, Bread, Sickle, Fertilizer, Pack }
-    public enum Verb : byte { Use, Attack, Craft, Remove, Sell, Flight, Cast, Reel, Cancel, Tame, Mount, Sit, Skin, BuyCar, Recall, Passenger, Rail }
+    public enum Verb : byte { Use, Attack, Craft, Remove, Sell, Flight, Cast, Reel, Cancel, Tame, Mount, Sit, Skin, BuyCar, Recall, Passenger, Rail, PackMove, BuyIsland, Tractor, Tow, Trick, Winch, Jump, Snag, Struggle, Study }
     public enum SiteKind : byte { Well, Depot, Stump, Scrap, Plot, Sprinkler, Beacon }
     public enum BeastKind : byte { Mite, Wisp, Bell, Reaper, Leviathan }
     public enum Intent : byte { Hunt, Windup, Recover }
@@ -16,6 +16,8 @@ namespace Vysota
     [Serializable] public struct FarmCommand
     {
         public Verb Action;
+        public ulong Peer;
+        public byte Count;
         public Tool Tool;
         public Vector3 Point; // world space, ground at y=0
         public int Target; // Site or Beast id. 0 for ground.
@@ -34,10 +36,19 @@ namespace Vysota
         public float Bite, Pull, Tension;
         public int Seat, Car, RailSeat;
         public float FallTime;
-        public bool Fan, Passenger;
+        public bool Fan, Passenger, Tractor;
+        public int WellId;
+        public float Depth;
+        public bool FullBucket;
+        public ulong Snag, HookedBy;
+        public int Struggles;
+        public float Grace,LineTime,DropSpeed;
     }
     [Serializable] public sealed class ParkedCar
     {
+        public bool Auto;
+        public int Phase;
+        public Vector3 Goal;
         public Vector3 Pos;
         public float Yaw;
     }
@@ -72,6 +83,10 @@ namespace Vysota
         public List<Site> Sites=new List<Site>();
         public List<Beast> Beasts=new List<Beast>();
         public int PackLevel, SmallFish, BigFish;
+        public int[] Slots=Array.Empty<int>();
+        public int Islands;
+        public TractorState Tractor=new();
+        public Career Career=new();
         public byte Tamed;
         public ulong Caught;
         public int Wave, BossOrder; // boss sequence advances once on spawning, including after save/load

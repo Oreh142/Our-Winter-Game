@@ -20,7 +20,7 @@ namespace Vysota.Net
         [Network(5)] public short Pitch;
         [Network(6)] public bool Flying;
         [Network(7)] public byte Role;
-        public static byte RoleOf(Worker p)=>(byte)(p.RailSeat>0?48+p.RailSeat:p.Seat>0?32+p.Seat:p.Car>0?p.Car+(p.Passenger?8:0):p.Flying?20+(int)p.Ride:0);
+        public static byte RoleOf(Worker p)=>(byte)(p.HookedBy!=0?64:p.DropSpeed>0?65:p.Tractor?66:p.WellId!=0?67:p.RailSeat>0?48+p.RailSeat:p.Seat>0?32+p.Seat:p.Car>0?p.Car+(p.Passenger?8:0):p.Flying?20+(int)p.Ride:0);
         public static PosePacket From(Worker p) => new PosePacket{
             X=Pack(p.Pos.x),Y=Pack(p.Pos.y),Z=Pack(p.Pos.z),
             Yaw=Pack(Mathf.DeltaAngle(0,p.Yaw)),Pitch=Pack(p.Pitch),Flying=p.Flying,Role=RoleOf(p)
@@ -116,7 +116,7 @@ namespace Vysota.Net
         [Rpc(Move,Side.Host)] void MoveWorker(ulong sender,PosePacket pose)
         {
             var p=Farm.Player(World,sender);
-            if(p==null||p.Hp<=0||p.RailSeat!=0||p.Flying!=pose.Flying||p.Seat>0||pose.Role!=PosePacket.RoleOf(p))return;
+            if(p==null||p.Hp<=0||Farm.Guided(p)||p.RailSeat!=0||p.Flying!=pose.Flying||p.Seat>0||pose.Role!=PosePacket.RoleOf(p))return;
             if(p.Passenger){p.Yaw=pose.Yaw*.01f;p.Pitch=pose.Pitch*.01f;}
             else pose.Apply(p);
         }
@@ -124,8 +124,8 @@ namespace Vysota.Net
         {
             if(!baselines.ContainsKey(sender))return;
             string message=Farm.Apply(World,sender,command);
-            Send(sender,RpcBus.Frame(WorldId,Result,message));
-            sendAt=0;
+            if(!string.IsNullOrEmpty(message))Send(sender,RpcBus.Frame(WorldId,Result,message));
+            if(command.Action!=Verb.Winch||!string.IsNullOrEmpty(message))sendAt=0;
         }
         [Rpc(Result,Side.Client)] void Response(ulong sender,string text)=>Feedback?.Invoke(text);
         [Rpc(Snapshot,Side.Client)] void Accept(ulong sender,byte[] bytes)
@@ -144,7 +144,7 @@ namespace Vysota.Net
             var w=Wire.Decode<WorldState>(bytes);
             var current=Farm.Player(w,LocalId)??throw new InvalidDataException("Нет работника в снимке");
             // Seat transitions are host-owned. A passenger controls only their view.
-            if(previous!=null&&previous.Hp>0&&current.Hp>0&&current.RailSeat==0&&current.Seat==0&&PosePacket.RoleOf(previous)==PosePacket.RoleOf(current)){
+            if(previous!=null&&previous.Hp>0&&current.Hp>0&&!Farm.Guided(current)&&current.RailSeat==0&&current.Seat==0&&PosePacket.RoleOf(previous)==PosePacket.RoleOf(current)){
                 if(!current.Passenger)current.Pos=previous.Pos;
                 current.Yaw=previous.Yaw;current.Pitch=previous.Pitch;
             }
@@ -163,7 +163,7 @@ namespace Vysota.Net
         }
         void SendPose()
         {
-            if(Me==null||Me.Hp<=0||Me.RailSeat!=0||Me.Seat!=0)return;
+            if(Me==null||Me.Hp<=0||Farm.Guided(Me)||Me.RailSeat!=0||Me.Seat!=0)return;
             var pose=PosePacket.From(Me);
             if(Me.Passenger)pose.X=pose.Y=pose.Z=0;
             if(pose.Equals(prev))return;
@@ -207,14 +207,14 @@ namespace Vysota.Net
             var body=Wire.Encode(world);
             using var hash=SHA256.Create();
             using(var b=new BinaryWriter(File.Create(file+".new"))){
-                b.Write(0x56595306);b.Write(hash.ComputeHash(body));b.Write(body);
+                b.Write(0x56595307);b.Write(hash.ComputeHash(body));b.Write(body);
             }
             if(File.Exists(file)){
                 // Keep the pre-upgrade farm apart from the rotating autosave backup.
                 int original;
                 using(var source=new BinaryReader(File.OpenRead(file)))
                     original=source.BaseStream.Length>=4?source.ReadInt32():0;
-                string legacy=original==0x56595303?".v01":original==0x56595304?".v02":original==0x56595305?".v03":null;
+                string legacy=original==0x56595303?".v01":original==0x56595304?".v02":original==0x56595305?".v03":original==0x56595306?".v04":null;
                 if(legacy!=null&&!File.Exists(file+legacy))File.Copy(file,file+legacy);
                 File.Replace(file+".new",file,file+".bak");
             }
@@ -225,11 +225,11 @@ namespace Vysota.Net
             file??=PathName;
             using var b=new BinaryReader(File.OpenRead(file));
             int version=b.ReadInt32();
-            if(version<0x56595303||version>0x56595306)throw new InvalidDataException("Другая версия сохранения");
+            if(version<0x56595303||version>0x56595307)throw new InvalidDataException("Другая версия сохранения");
             var check=b.ReadBytes(32);var data=b.ReadBytes(Wire.MaxBytes+1);
             using var hash=SHA256.Create();
             if(!System.Linq.Enumerable.SequenceEqual(hash.ComputeHash(data),check))throw new InvalidDataException("Ошибка контрольной суммы");
-            if(version==0x56595306)return Wire.Decode<WorldState>(data);
+            if(version==0x56595307)return Wire.Decode<WorldState>(data);
             var old=Wire.DecodeOldFarm(data,version&255);
             if(version<0x56595305)Upgrade(old);
             return old;

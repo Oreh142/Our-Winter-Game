@@ -30,7 +30,9 @@ namespace Vysota
 
         public static bool FlatGround(Vector3 at)
         {
-            if(!Finite(at.x)||!Finite(at.z)||at.x*at.x+at.z*at.z>900f) return false;
+            if(!Finite(at.x)||!Finite(at.z))return false;
+            if(IslandAt(at)>0)return true;
+            if(at.x*at.x+at.z*at.z>900f)return false;
             if(at.z>=18.7f && at.z<=22.7f) return false;
             if(at.x>=5.5f && at.x<=11.5f && at.z>=1 && at.z<=7) return false;
             if(at.x>=7.3f && at.x<=9.7f && at.z>=-.41f && at.z<1) return false;
@@ -144,6 +146,7 @@ namespace Vysota
             for(int i=0;i<w.Cars.Count;i++)
             {
                 var c=w.Cars[i];
+                if(c!=null&&c.Auto){FinishAuto(w,i+1);continue;}
                 if(c==null || !FlatGround(c.Pos) || !Finite(c.Yaw))
                     w.Cars[i]=new ParkedCar { Pos=Parking(i+1) };
                 else c.Pos.y=0;
@@ -151,7 +154,9 @@ namespace Vysota
             SyncCars(w);
             foreach(var p in w.Workers)
             {
-                var pos=p.RailSeat>0?Spawn:p.Pos;
+                if(p.Tractor)ParkTractor(w,p);
+                var pos=p.RailSeat>0||p.DropSpeed>0||p.HookedBy!=0?Spawn:p.Pos;
+                Stow(p);p.DropSpeed=p.Grace=p.LineTime=0;p.Snag=p.HookedBy=0;p.Struggles=0;
                 p.RailSeat=0;p.FallTime=0;
                 if(p.Seat>0) pos=SeatPoint(p.Seat)+(p.Seat<=2?Vector3.forward:Vector3.back)*1.25f;
                 else if(p.Flying && p.Car>0 && p.Car<=w.Cars.Count)
@@ -226,6 +231,8 @@ namespace Vysota
             {
                 int slot=cmd.Target;
                 if(slot<1 || slot>w.Cars.Count) return "Выберите машину";
+                if(w.Cars[slot-1].Auto)return "Уже летит на стоянку";
+                if(w.Tractor.TowCar==slot)return "Сначала отцепите трактор";
                 if(Driver(w,slot)!=null || Passenger(w,slot)!=null) return "В машине люди";
                 if(!FreeBay(w,slot,out var bay)) return "На стоянке нет свободных мест";
                 ok=true;
@@ -240,7 +247,7 @@ namespace Vysota
             {
                 var driver=p.Passenger?Driver(w,p.Car):null;
                 var source=driver??p;
-                if(!Grounded(source)) return "Опуститесь на ровную землю";
+                if(!Grounded(source)||!Owned(w,IslandAt(source.Pos))) return "Опуститесь на ровную землю";
                 var at=GroundPoint(source.Pos);
                 if(p.Car>0 && CarConflict(w,p.Car,at)) return "Место занято другой машиной";
                 var point=cmd.Point;
@@ -258,6 +265,7 @@ namespace Vysota
             if(p.Flying) return "Вы уже на борту";
             int number=cmd.Target==0?1:cmd.Target;
             if(number<1 || number>w.Cars.Count) return "Машина не найдена";
+            if(w.Cars[number-1].Auto)return "Дождитесь посадки автопилота";
             var pilot=Driver(w,number);
             bool second=cmd.Action==Verb.Passenger;
             if(second?Passenger(w,number)!=null:pilot!=null) return "Место занято";

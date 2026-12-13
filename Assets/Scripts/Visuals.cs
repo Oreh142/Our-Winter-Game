@@ -172,26 +172,34 @@ namespace Vysota
             float blur=Ease(2.39f,3.24f,t)*(1-Ease(4.66f,7.94f,t));
             print.SetVector("_Lost",new Vector4(blur*7,black,1-Ease(4.5f,6.05f,t),Ease(3.72f,4,t)));
         }
-        public void Chase(Worker p,float speed,float bank,Transform vehicle,float roadLook)
+        int cargoCar;
+        float cargoHold,cargoZoom;
+        public void Chase(Worker p,float speed,float bank,Transform vehicle,float roadLook,bool towed=false)
         {
             var shake=Shake();
             var tr=camera.transform;
             float viewYaw=p.Yaw+roadLook;
             var aim=Quaternion.Euler(p.Pitch,viewYaw,0);
             bool riding=Farm.Riding(p);
+            // Keep the delivery in view long enough to check that the tractor is clear.
+            if(cargoCar!=p.Car||riding){cargoHold=cargoZoom=0;cargoCar=p.Car;}
+            if(towed)cargoHold=Time.time+2.15f;
+            cargoZoom=MoveTowards(cargoZoom,towed||Time.time<cargoHold?1:0,Time.deltaTime*(towed?2.85f:1.4f));
+            float wide=SmoothStep(0,1,cargoZoom);
             var boom=aim*(p.Ride switch{
                 MountKind.Whale=>new Vector3(2.22f,4.15f,-17.45f),
                 MountKind.Spark=>new Vector3(.84f,2.55f,-8.74f),
-                _=>new Vector3(p.Passenger?-1.46f:1.46f,2.69f,-9.48f)
+                _=>Vector3.Lerp(new Vector3(p.Passenger?-1.46f:1.46f,2.69f,-9.48f),
+                    new Vector3(p.Passenger?-3.45f:3.45f,2.45f,-12.8f),wide)
             });
             var anchor=riding?SkyFleet.MountPosition(p):vehicle?vehicle.position:p.Pos;
             var dir=vehicle?vehicle.forward:Quaternion.Euler(0,p.Yaw,0)*Vector3.forward;
             Shader.SetGlobalVector("_MotorPos",new Vector4(anchor.x,anchor.y,anchor.z,riding?0:1));
             Shader.SetGlobalVector("_MotorFacing",dir);
             float idle=riding?Sin(Time.time*1.66f)*.21f:Sin(Time.time*2.85f)*.087f;
-            var goal=anchor+boom+Vector3.up*(1.02f+Motion*idle)+shake*.064f;
+            var goal=anchor+boom+Vector3.up*(Lerp(1.02f,-1.65f,wide)+Motion*idle)+shake*.064f;
             // Never put the chase camera through the island while approaching from below.
-            if(anchor.y>-.1f && new Vector2(goal.x,goal.z).sqrMagnitude<33*33)goal.y=Max(.88f,goal.y);
+            if(anchor.y>-.1f&&Farm.IslandAt(goal)>=0)goal.y=Max(.88f,goal.y);
             if(anchor.y<-.1f)goal=FlightSpace.CameraOutside(anchor,goal);
             Shader.SetGlobalFloat("_ChaseCloud",SmoothStep(0,1,InverseLerp(3,-1,Min(goal.y,anchor.y))));
             tr.position=goal;

@@ -14,6 +14,8 @@ namespace Vysota
         readonly Dictionary<ulong,Car> mounts=new();
         readonly List<ulong> removed=new();
         readonly List<Car> garage=new();
+        readonly Dictionary<ulong,Tackle> handLines=new();
+        public Camera Eyes;
         bool night;
         float clock;
         sealed class Tackle
@@ -80,23 +82,36 @@ namespace Vysota
         }
         void Rig(ref Tackle car,Transform t,Worker p,WorldState w,int side)
         {
-            bool visible=p!=null&&(Abs(p.Pos.y)>1||p.Hook!=0);
+            bool visible=p!=null&&(p.Hook!=0||p.Snag!=0||p.Flying&&Abs(p.Pos.y)>1&&w.Phase==Phase.Night);
             if(!visible){
                 if(car?.Rod!=null){car.Rod.enabled=false;car.Line.enabled=false;}
                 return;
             }
             car??=new Tackle{Rod=Thread("Удилище",7,.087f,.031f,new Color(1,.79f,.35f)),Line=Thread("Леска",17,.047f,.081f,Color.white)};
             car.Rod.enabled=true;
-            Vector3 grip=t.TransformPoint(side*1.03f,1.09f,.23f);
-            Vector3 tip=t.TransformPoint(side*2.29f,3.1f-.73f*p.Tension,2.12f);
+            bool foot=!p.Flying;
+            float saddle=Farm.Riding(p)?(p.Ride==MountKind.Whale?1.1f:.43f):0;
+            Vector3 grip=t.TransformPoint(side*(foot?.25f:saddle>0?.39f:1.03f),1.09f+saddle,.23f);
+            Vector3 tip=t.TransformPoint(side*(foot?.84f:2.29f),3.1f+saddle-.73f*p.Tension,2.12f);
+            if(foot){
+                grip=p.Pos+Quaternion.Euler(0,p.Yaw,0)*new Vector3(.28f,1.15f,.4f);
+                tip=grip+Quaternion.Euler(p.Pitch,p.Yaw,0)*new Vector3(.06f,.96f,1.65f);
+                if(Eyes&&Eyes.transform.position.y>p.Pos.y&&(Eyes.transform.position-p.Pos).sqrMagnitude<3.8f){
+                    grip=Eyes.transform.TransformPoint(.25f,-.35f,.38f);
+                    tip=Eyes.transform.TransformPoint(.52f,.46f,1.56f);
+                }
+            }
             car.Rod.startColor=new Color(.65f,.22f,.04f);
             for(int j=0;j<=6;j++){
                 float k=j/6f;
                 car.Rod.SetPosition(j,Vector3.Lerp(grip,tip,k)+Vector3.up*(k*(1-k)*(.4f+1.44f*p.Tension)));
             }
-            car.Line.enabled=p.Hook!=0;
+            var targetWorker=p.Snag==0?null:Farm.Player(w,p.Snag);
+            car.Line.enabled=p.Hook!=0||targetWorker!=null;
             if(!car.Line.enabled)return;
-            var target=HookPoint(p,Farm.FishAt(w,p.Hook));
+            car.Line.startWidth=targetWorker!=null?.022f:.047f;
+            car.Line.endWidth=targetWorker!=null?.024f:.081f;
+            var target=targetWorker!=null?targetWorker.Pos+Vector3.up*1.23f:HookPoint(p,Farm.FishAt(w,p.Hook));
             float sag=p.Reeling?.12f:.8f;
             Color tint=p.Tension>.71f?new Color(1,.19f,.04f):p.Bite<=0?new Color(.39f,1,.83f):new Color(1,.84f,.45f);
             car.Line.startColor=car.Line.endColor=tint;
@@ -133,15 +148,25 @@ namespace Vysota
                 c.Roll=Lerp(c.Roll,driver==null?0:rolling,a);
                 float turn=own?steer:Clamp(DeltaAngle(tr.eulerAngles.y,yaw)*16,-33,33)*Sign(c.Roll);
                 c.Steer=Lerp(c.Steer,driver==null||lift>.1f?0:turn,a);
-                bool snap=own||driver==null||(goal-tr.position).sqrMagnitude>225;
+                bool snap=own||driver==null&&!saved.Auto||(goal-tr.position).sqrMagnitude>225;
                 tr.position=snap?pos:Vector3.Lerp(tr.position,pos,a);
                 tr.rotation=Quaternion.Euler((c.Speed*.26f+Sin(clock*2)*1.4f)*lift,
                     snap?yaw:LerpAngle(tr.eulerAngles.y,yaw,a),(c.Bank+Sin(clock*1.7f)*1.8f)*lift);
-                c.Bay.enabled=lift<.9f;
+                c.Bay.enabled=lift<.9f&&!saved.Auto;
                 c.Hull.SetCrew(driver,passenger);
                 c.Hull.Tick(clock,lift>.1f?c.Speed:c.Roll,lift>.1f,c.Steer);
                 Rig(ref c.Left,tr,driver,w,-1);
                 Rig(ref c.Right,tr,passenger,w,1);
+            }
+            removed.Clear();
+            foreach(var pair in handLines){
+                var owner=Farm.Player(w,pair.Key);
+                if(owner==null||owner.Flying||owner.Snag==0){pair.Value.Remove();removed.Add(pair.Key);}
+            }
+            foreach(var key in removed)handLines.Remove(key);
+            foreach(var p in w.Workers)if(!p.Flying&&p.Snag!=0){
+                handLines.TryGetValue(p.Id,out var tackle);
+                Rig(ref tackle,parent,p,w,1);handLines[p.Id]=tackle;
             }
             removed.Clear();
             foreach(var k in mounts.Keys){
@@ -169,6 +194,7 @@ namespace Vysota
                 tr.rotation=Quaternion.Euler(pitch+Sin(clock*2)*1.8f,own?p.Yaw:LerpAngle(tr.eulerAngles.y,p.Yaw,a),c.Bank*(.28f+1.17f*clearance));
                 c.Mount.SetFan(p.Fan);
                 c.Mount.Tick(clock,c.Speed);
+                Rig(ref c.Right,tr,p,w,1);
             }
             bool show=w.Phase==Phase.Night;
             if(!night&&!show)return;
@@ -190,6 +216,7 @@ namespace Vysota
         }
         public void Dispose()
         {
+            foreach(var line in handLines.Values)line.Remove();handLines.Clear();
             foreach(var f in fish)f?.Dispose();
             foreach(var c in mounts.Values)c.Remove();
             foreach(var c in garage)c.Remove();

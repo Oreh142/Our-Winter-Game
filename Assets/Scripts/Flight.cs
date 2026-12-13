@@ -76,7 +76,7 @@ namespace Vysota
                 var dir=Quaternion.Euler(0,p.Yaw+yaw*.5f,0)*Vector3.forward;
                 var next=p.Pos+dir*travel;
                 next.y=0;
-                if(!FlightSpace.Road(next,p.Yaw+yaw,car)){
+                if(!Farm.Owned(session.World,Farm.IslandAt(next))||!FlightSpace.Road(next,p.Yaw+yaw,car)){
                     if(Abs(roadSpeed)>2.3f)visual.Impulse(Min(.86f,Abs(roadSpeed)*.064f));
                     roadSpeed=0;break;
                 }
@@ -119,7 +119,8 @@ namespace Vysota
                     velocity=Vector3.MoveTowards(velocity,wanted,dt*(p.Ride==MountKind.Whale?14:p.Ride==MountKind.Spark?31:21));
                     if(!p.Passenger){
                         bool wasHigh=p.Pos.y>.08f;
-                        FlightSpace.Move(p,fleet.Vehicle(p.Car),ref velocity,dt);
+                        FlightSpace.Move(session.World,p,fleet.Vehicle(p.Car),ref velocity,dt);
+                        if(p.Car>0&&session.World.Tractor.TowCar==p.Car&&p.Pos.y<0){p.Pos.y=0;velocity.y=0;}
                         if(wasHigh&&Farm.Grounded(p)){visual.Impulse(.31f);uiRefresh=0;}
                     }
                 }
@@ -139,7 +140,6 @@ namespace Vysota
             if(ready&&(k.fKey.wasPressedThisFrame||(Farm.Riding(p)&&k.gKey.wasPressedThisFrame))){SwitchDrive();return "";}
             if(p.Hook==0&&Farm.Grounded(p))return p.Passenger&&Farm.Driver(w,p.Car)==null?"Ожидание водителя":Farm.Riding(p)?"Пробел   Взлететь":"";
             if(p.Hook==0&&p.Pos.y<0)return "Под островом   ·   Набирайте высоту за краем";
-            if(Farm.Riding(p))return "";
             if(w.Phase!=Phase.Night)return ShowFlightKeys?"Рыба выходит ночью":"";
             if(p.Hook!=0){
                 if(m.rightButton.wasPressedThisFrame){
@@ -171,7 +171,7 @@ namespace Vysota
             if(Time.unscaledTime<flightLock)return;
             flightLock=Time.unscaledTime+.45f;
             var p=session.Me;
-            if(!Farm.Grounded(p)){
+            if(!Farm.Grounded(p)||!Farm.Owned(session.World,Farm.IslandAt(p.Pos))){
                 ui.Toast(p.Passenger?"Выход после посадки":p.Pos.y<0||!Farm.FlatGround(p.Pos)?
                     "Вернитесь над полем и опуститесь на землю":"Для выхода приземлитесь   ·   Левый Ctrl",1.8f);
                 return;

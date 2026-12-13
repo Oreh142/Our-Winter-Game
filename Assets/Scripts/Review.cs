@@ -39,10 +39,19 @@ namespace Vysota
             InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
             InputSystem.AddDevice<Keyboard>().MakeCurrent();
             InputSystem.AddDevice<Mouse>().MakeCurrent();
-            output=Path.Combine(Application.dataPath,"../../Frames04");
+            output=Path.Combine(Application.dataPath,"../../Frames05");
             Directory.CreateDirectory(output);
             var args=Environment.GetCommandLineArgs();
-            if(Array.IndexOf(args,"-trainFilm")>=0)StartCoroutine(TrainFilm());
+            if(Array.IndexOf(args,"-packTest")>=0)StartCoroutine(PackTest());
+            else if(Array.IndexOf(args,"-tractorTest")>=0)StartCoroutine(TractorTest());
+            else if(Array.IndexOf(args,"-islandTest")>=0)StartCoroutine(IslandTest());
+            else if(Array.IndexOf(args,"-wellTest")>=0)StartCoroutine(WellTest());
+            else if(Array.IndexOf(args,"-toolsHost")>=0)StartCoroutine(ToolsTest(true));
+            else if(Array.IndexOf(args,"-toolsGuest")>=0)StartCoroutine(ToolsTest(false));
+            else if(Array.IndexOf(args,"-lineHost")>=0)StartCoroutine(LineTest(true));
+            else if(Array.IndexOf(args,"-lineGuest")>=0)StartCoroutine(LineTest(false));
+            else if(Array.IndexOf(args,"-farmFilm")>=0)StartCoroutine(FarmFilm());
+            else if(Array.IndexOf(args,"-trainFilm")>=0)StartCoroutine(TrainFilm());
             else if(Array.IndexOf(args,"-dropHost")>=0)StartCoroutine(DropTest(true));
             else if(Array.IndexOf(args,"-dropGuest")>=0)StartCoroutine(DropTest(false));
             else if(Array.IndexOf(args,"-crewHost")>=0)StartCoroutine(CrewTest(true));
@@ -254,9 +263,9 @@ namespace Vysota
             yield return new WaitForSecondsRealtime(.7f);
             yield return Snap("01-menu");
             string sample=Environment.GetEnvironmentVariable("VYSOTA_LEGACY_TEST");
-            if(!string.IsNullOrEmpty(sample)&&File.Exists(sample)&&File.ReadAllBytes(sample)[0]<6){
+            if(!string.IsNullOrEmpty(sample)&&File.Exists(sample)&&File.ReadAllBytes(sample)[0]<7){
                 var original=File.ReadAllBytes(sample);
-                string suffix=original[0]==3?".v01":original[0]==4?".v02":".v03";
+                string suffix=original[0]==3?".v01":original[0]==4?".v02":original[0]==5?".v03":".v04";
                 var legacy=FarmSave.Load(sample);
                 Farm.Tick(legacy,.02f);
                 string path=Path.Combine(Application.temporaryCachePath,Guid.NewGuid()+".test");

@@ -57,7 +57,8 @@ namespace Vysota
                 Check(!Farm.CanPlace(a,Farm.Well)&&!Farm.CanPlace(a,new Vector3(8,0,3)),"overlap");
                 Check(!Farm.CanPlace(a,new Vector3(-13,0,2)),"field edge");
                 Check(!Farm.CanPlace(a,Farm.AirPad),"parking spot occupied");
-                Check(Farm.CanPlace(a,new Vector3(4.49f,0,-4)),"free site");
+                Check(!Farm.CanPlace(a,Farm.TractorHome),"tractor reserve");
+                Check(Farm.CanPlace(a,new Vector3(4.49f,0,-8)),"free site");
             }
         }
 
@@ -66,6 +67,15 @@ namespace Vysota
             var cmd=new FarmCommand {Action=action,Tool=t,Target=target,Point=pos};
             Check(Farm.Preview(w,p.Id,cmd),action+" "+t+" "+Farm.Hint(w,p.Id,cmd));
             return Farm.Apply(w,p.Id,cmd);
+        }
+
+        static void FillCan(WorldState w,Worker p){
+            Act(w,p,Verb.Use,target:w.Sites.Find(s=>s.Kind==SiteKind.Well).Id);
+            Check(p.WellId>0,"engaged winch");
+            for(int i=0;i<8;i++)Act(w,p,Verb.Winch,target:90);
+            Check(p.FullBucket,"submerged");
+            for(int i=0;i<8;i++)Act(w,p,Verb.Winch,target:-90);
+            Check(p.WellId==0&&p.Water==6,"can refilled");
         }
 
         static void CheckHarvest()
@@ -89,7 +99,7 @@ namespace Vysota
             Farm.Apply(w,a.Id,cmd);
             Check(w.Harvest[0]==2&&w.Seeds[0]==10&&Farm.FindSite(w,bed.Id)==null,"double harvest");
             a.Pos=Farm.Well;
-            Act(w,a,Verb.Use,target:w.Sites.Find(s=>s.Kind==SiteKind.Well).Id);
+            FillCan(w,a);
             Check(a.Water==6,"fill");
             Farm.Leave(w,b.Id);
             Check(w.Workers.Count==1&&Farm.Player(w,b.Id)==null,"disconnect");
@@ -142,7 +152,7 @@ namespace Vysota
                 if(day==1)
                 {
                     p.Pos=Farm.Well;
-                    Act(w,p,Verb.Use,target:w.Sites.Find(s=>s.Kind==SiteKind.Well).Id);
+                    FillCan(w,p);
                     p.Pos=Vector3.zero;
                     Act(w,p,Verb.Use,Tool.Rye,pos:new Vector3(-1.5f,0,0));
                     Act(w,p,Verb.Use,Tool.Beet,pos:new Vector3(1.5f,0,0));
@@ -577,13 +587,11 @@ namespace Vysota
                 Check(Farm.PackUsed(w)==used-1,"repeat tame does not waste fish");
                 Act(w,rider,Verb.Mount,target:target);
                 Check(Farm.Riding(rider) && rider.Ride==kind && rider.Pos.y==0 && !keeper.Flying,"shared mount");
-                // In reach of an available fish after the ascent, so the mount itself
-                // is the only reason the cast must be refused.
                 rider.Pos=Farm.FishAt(w,1);
                 var cast=new FarmCommand { Action=Verb.Cast, Target=1 };
-                Check(Farm.InSky(w,1) && !Farm.Preview(w,rider.Id,cast),"no rod on mount");
+                Check(Farm.InSky(w,1)&&Farm.Preview(w,rider.Id,cast),"rod on mount");
                 Farm.Apply(w,rider.Id,cast);
-                Check(rider.Hook==0 && !Farm.Preview(w,rider.Id,mount),"no fishing or remount in flight");
+                Check(rider.Hook==1&&!Farm.Preview(w,rider.Id,mount),"fish while mounted, no remount in flight");
                 Check(!Farm.Preview(w,rider.Id,new FarmCommand { Action=Verb.Flight }),"cannot leave flying fish");
                 var landing=target==1?new Vector3(-20,0,0):new Vector3(22,0,-2);
                 rider.Pos=landing;

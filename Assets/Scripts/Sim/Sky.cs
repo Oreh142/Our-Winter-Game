@@ -76,8 +76,7 @@ namespace Vysota
         {
             ok=false;
             if(cmd.Action==Verb.Tame||cmd.Action==Verb.Mount)return Bond(w,p,cmd,act,out ok);
-            if(!p.Flying)return "Сначала сядьте в машину";
-            if(Riding(p))return "Удочка осталась в машине";
+            if(!p.Flying)return "Сначала сядьте в машину или оседлайте рыбу";
             if(cmd.Action==Verb.Cancel){
                 ok=p.Hook!=0;if(ok&&act)ClearLine(p);
                 return "Смотать леску";
@@ -88,7 +87,7 @@ namespace Vysota
                 if(p.Hook!=0||!InSky(w,id)||Angler(w,id)!=null)return "Рыба ушла";
                 if((FishAt(w,id)-p.Pos).sqrMagnitude>42*42)return "Подлетите ближе";
                 ok=true;
-                if(act){p.Hook=id;p.Bite=1.12f+id%4*.23f;p.Reeling=false;p.Tension=p.Pull=0;}
+                if(act){p.Hook=id;p.Bite=BiteDelay(w,id);p.Reeling=false;p.Tension=p.Pull=0;}
                 return act?"":Species(id);
             }
             if(cmd.Action!=Verb.Reel||p.Hook==0)return "Нет поклёвки";
@@ -112,7 +111,7 @@ namespace Vysota
                     ClearLine(p);continue;
                 }
                 if(p.Reeling){
-                    p.Pull+=dt*(giant?.268f:.62f);
+                    p.Pull+=dt*(giant?.268f:.62f)*(1+.36f*Mastery(w,Discipline.Fishing));
                     p.Tension+=dt*(giant?.59f:.41f);
                 }else{
                     p.Tension=Max(0,p.Tension-dt*1.04f);
@@ -122,6 +121,7 @@ namespace Vysota
                 if(p.Pull>=1){
                     w.Caught|=1UL<<id;
                     ++p.Landed;
+                    Earn(w,Discipline.Fishing,giant?22:10);
                     ClearLine(p);
                     Announce(w,p.Name+"  ·  "+AddCatch(w,giant));
                 }

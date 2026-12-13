@@ -61,6 +61,8 @@ namespace Vysota
         {
             var p=Player(w,id);
             if(p==null) return;
+            CutLines(w,p);
+            if(p.Tractor)ParkTractor(w,p);
             HandOver(w,p);
             w.Workers.Remove(p);
         }
@@ -83,7 +85,10 @@ namespace Vysota
         public static bool CanPlace(WorldState w,Vector3 point)
         {
             var a=Snap(point);
-            if(!Finite(a.x)||!Finite(a.z)||Mathf.Abs(a.x)>12f||a.z< -10||a.z>13) return false;
+            if(!Finite(a.x)||!Finite(a.z))return false;
+            if(IslandAt(a)>0)return IslandPlot(w,a);
+            if(Near(a,TractorHome,2.6f))return false;
+            if(Mathf.Abs(a.x)>12f||a.z< -10||a.z>13) return false;
             if(a.x>=4.5f && a.z>=0f && a.z<=7.5f) return false; // house and porch
             if(Near(a,AirPad,3.1f)) return false;
             if(Near(a,Well,2f)||Near(a,Spawn,.9f)) return false;
@@ -95,25 +100,26 @@ namespace Vysota
 
         static void Grow(WorldState w, float dt)
         {
+            float radius=Irrigation(w),beacon=BeaconRange(w);
             foreach(var s in w.Sites)
             {
                 if(s.Cooldown>0) s.Cooldown=Mathf.Max(0,s.Cooldown-dt);
                 if(s.Kind==SiteKind.Sprinkler && s.Cooldown<=0)
                 {
                     foreach(var plant in w.Sites)
-                        if(plant.Kind==SiteKind.Plot && Near(s.Pos,plant.Pos,SprayRadius))
+                        if(plant.Kind==SiteKind.Plot && Near(s.Pos,plant.Pos,radius))
                             plant.Watered=true;
                     s.Cooldown=2f;
                 }
                 if(s.Kind==SiteKind.Plot && s.Watered && s.Growth<1)
                 {
                     float rate=s.Crop==Tool.Moon && w.Phase==Phase.Night ? 1.5f:1f;
-                    s.Growth=Mathf.Min(1,s.Growth+dt*rate/GrowTime(s.Crop));
+                    s.Growth=Mathf.Min(1,s.Growth+dt*rate*IslandRate(w,s)*(1+.35f*Mastery(w,Discipline.Field))/GrowTime(s.Crop));
                 }
                 if(s.Kind==SiteKind.Beacon && s.Cooldown<=0)
                 {
                     Beast closest=null;
-                    float distance=BeaconRadius*BeaconRadius;
+                    float distance=beacon*beacon;
                     foreach(var b in w.Beasts)
                     {
                         float d=DistanceSq(b.Pos,s.Pos);
@@ -140,7 +146,10 @@ namespace Vysota
                 float step=Mathf.Min(dt,.1f);
                 dt-=step;
                 Clock(w,step);
+                AutoTick(w,step);
                 AirTick(w,step);
+                LineTick(w,step);
+                TractorTick(w,step);
                 TrainTick(w,step);
                 TrackRiders(w,step);
                 foreach(var p in w.Workers)
@@ -148,7 +157,7 @@ namespace Vysota
                     p.HurtCd=Mathf.Max(0,p.HurtCd-step);
                     p.AttackCd=Mathf.Max(0,p.AttackCd-step);
                     if(p.Hp>0) continue;
-                    Stand(p);
+                    Stow(p);CutLines(w,p);Stand(p);
                     p.Respawn=Mathf.Max(0,p.Respawn-step);
                     if(p.Respawn>0) continue;
                     p.Hp=100;
@@ -159,6 +168,7 @@ namespace Vysota
                 Grow(w,step);
                 foreach(var enemy in w.Beasts) Behave(w,enemy,step);
             }
+            SyncPack(w);
         }
 
         static void Clock(WorldState w,float dt)
@@ -181,7 +191,7 @@ namespace Vysota
             if(w.Wave==1 && w.Time>=NightAt)
             {
                 w.Wave=2;
-                if(!TrainBusy(w)) Announce(w,"Ночная рыбалка   ·   F у «Жигулей» слева от поля");
+                if(!TrainBusy(w)) Announce(w,"Ночная рыбалка   ·   С машины или верхом на рыбе");
             }
         }
     }

@@ -84,6 +84,7 @@ namespace Vysota
         {
             w.PackLevel=Math.Min(MaxPack,Math.Max(w.PackLevel,0));
             int paid=FitPack(w);
+            SyncPack(w);
             if(paid>0) Announce(w,"Излишки из рюкзака проданы за "+paid+" руб.");
         }
 
@@ -98,6 +99,7 @@ namespace Vysota
             }
             if(big) w.BigFish++;
             else w.SmallFish++;
+            SyncPack(w);
             return name+"  ·  Улов в рюкзаке";
         }
     }

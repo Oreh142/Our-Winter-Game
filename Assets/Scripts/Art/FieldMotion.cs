@@ -117,7 +117,7 @@ namespace Vysota
 
         void AnimateHand(Tool tool,float move,float swing,Worker worker,int quality)
         {
-            bool active=!HideHands && worker!=null && worker.Hp>0 && !worker.Flying && worker.Seat==0;
+            bool active=!HideHands && worker!=null && !worker.Tractor && worker.Snag==0 && !Farm.Guided(worker) && worker.Hp>0 && !worker.Flying && worker.Seat==0;
             bool riding=active && OnRail(worker);
             AnimateRailView(riding?worker:null);
             bool show=active && !riding;
@@ -208,7 +208,7 @@ namespace Vysota
 
         void AnimateWorker(Puppet v,Worker p)
         {
-            bool alive=p.Hp>0 && !p.Flying && p.FallTime<2.8f;
+            bool alive=p.Hp>0 && !p.Tractor && !p.Flying && p.FallTime<2.8f;
             if(v.root.gameObject.activeSelf!=alive) v.root.gameObject.SetActive(alive);
             if(!alive) return;
             v.headgear.SetFan(p.Fan);
@@ -223,6 +223,14 @@ namespace Vysota
             v.body.localPosition=Up(.768f+.039f*Mathf.Abs(step)+.012f*breathing);
             v.body.localRotation=Quaternion.Euler(v.pace*6,step*6+attack*22,step*2.7f);
             v.head.localRotation=Quaternion.Euler(Mathf.Clamp(p.Pitch,-54,54)*.69f-5*v.pace,breathing*3,0);
+            if(p.HookedBy!=0||p.DropSpeed>0){
+                float kick=S(clock*12);
+                v.left.localRotation=Quaternion.Euler(32*kick,0,0);
+                v.right.localRotation=Quaternion.Euler(-32*kick,0,0);
+                v.armL.localRotation=Quaternion.Euler(-108-18*kick,0,-26);
+                v.armR.localRotation=Quaternion.Euler(-146+18*kick,0,26);
+                return;
+            }
             v.left.localRotation=Quaternion.Euler(step*34,0,0);
             v.right.localRotation=Quaternion.Euler(-step*34,0,0);
             v.armL.localRotation=Quaternion.Euler(-step*32,0,-8);

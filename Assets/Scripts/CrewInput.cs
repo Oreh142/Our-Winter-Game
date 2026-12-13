@@ -92,6 +92,7 @@ namespace Vysota
             int closest=0;
             float distance=range*range;
             for(int i=1;i<=w.Cars.Count;i++){
+                if(w.Cars[i-1].Auto)continue;
                 var pilot=Farm.Driver(w,i);
                 if(pilot!=null&&!Farm.Grounded(pilot))continue;
                 var pos=pilot?.Pos??w.Cars[i-1].Pos;
@@ -104,6 +105,7 @@ namespace Vysota
         string CarAim(WorldState w,Worker p,int slot,Keyboard k,Mouse m)
         {
             art.HidePreview();
+            if(w.Cars[slot-1].Auto)return "Автопилот   ·   Дождитесь посадки";
             bool drive=Farm.Driver(w,slot)==null,ride=Farm.Passenger(w,slot)==null;
             if(!drive&&!ride)return "Жигули №"+slot+"   ·   Оба места заняты";
             if(Time.unscaledTime>=flightLock){

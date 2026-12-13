@@ -191,11 +191,11 @@ namespace Vysota
             m.Ring(p-V.up*.17f,p-V.up*.11f,.12f,.12f,7,Coal);
         }
 
-        void Well()
+        void Well(V p,int id)
         {
-            V p=At(-5,0,2);
-            well=Solid("Well",p+V.up*1.25f,At(1.75f,2.5f,1.75f));
-            Shade(-4.75f,1.3f,1.96f,1.9f,.6f);
+            var hit=Solid("Well",p+V.up*1.25f,At(1.75f,2.5f,1.75f));
+            wellHits[hit]=id;
+            if(id==1)Shade(-4.75f,1.3f,1.96f,1.9f,.6f);
             for(int j=0;j<4;j++)
             {
                 V center=p+V.up*(j*.23f+.115f);
@@ -214,15 +214,7 @@ namespace Vysota
                 m.Beam(p+At(i*.82f,1.78f,0),p+At(i*.82f,2.13f,.64f),.1f,Bark);
                 m.Beam(p+At(i*.82f,1.78f,0),p+At(i*.82f,2.13f,-.64f),.1f,Bark);
             }
-            m.Box(p+At(0,1.57f,0),At(2.27f,.12f,.12f),Coal);
-            m.Box(p+At(0,1.57f,0),At(1.24f,.24f,.24f),0x996435,Timber);
-            m.Box(p+At(-.15f,1.57f,0),At(.32f,.28f,.28f),0xcfaa65,Zinc);
-            m.Box(p+At(1.12f,1.40f,0),At(.07f,.4f,.08f),Coal);
-            m.Box(p+At(1.26f,1.21f,0),At(.32f,.092f,.09f),0xab6536);
-            m.Beam(p+At(-.15f,1.54f,-.12f),p+At(-.15f,1.08f,-.12f),.036f,White);
-            m.Ring(p+At(-.15f,.86f,-.12f),p+At(-.15f,1.19f,-.12f),.145f,.192f,8,Tin,Zinc,false);
-            m.Ring(p+At(-.15f,1.16f,-.12f),p+At(-.15f,1.19f,-.12f),.203f,.203f,8,White,Grain,false);
-            m.Ring(p+At(-.15f,1.09f,-.12f),p+At(-.15f,1.10f,-.12f),.175f,.177f,8,0x5f9da7,Grain,true,0,.5f);
+            AddWinder(p,id);
             V ridge=p+V.up*2.72f, eave=p+V.up*2.18f;
             for(int i=-1;i<=1;i+=2)
             {

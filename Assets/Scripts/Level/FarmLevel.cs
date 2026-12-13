@@ -21,7 +21,7 @@ namespace Vysota
         public readonly RailMotion Rail=new();
         float decorClock=-1;
         public Vector3 TrainPosition=>train.localPosition;
-        Collider well, depot;
+        Collider depot;
         Material material;
         Color32[] turf;
         const int Resolution=512;
@@ -55,7 +55,7 @@ namespace Vysota
             return box;
         }
 
-        public int Landmark(Collider c) => !c ? 0 : c==well ? 1 : c==depot ? 2 : 0;
+        public int Landmark(Collider c) => !c ? 0 : c==depot ? 2 : wellHits.TryGetValue(c,out int id)?id:0;
 
         public void Build(int seed, Transform parent)
         {
@@ -69,7 +69,7 @@ namespace Vysota
             Ground();
             Group("Дерновый пласт");
             House();
-            Well();
+            Well(Farm.Well,1);
             Station();
             Group("Усадьба, колодец, полустанок");
             Outskirts();
@@ -123,7 +123,7 @@ namespace Vysota
             if(root) { root.gameObject.SetActive(false); Object.Destroy(root.gameObject); }
             foreach(Object asset in assets) if(asset) Object.Destroy(asset);
             assets.Clear();
-            well=depot=null;
+            depot=null;wells.Clear();wellHits.Clear();
             root=null;
         }
 

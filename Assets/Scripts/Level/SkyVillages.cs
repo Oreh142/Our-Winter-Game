@@ -8,8 +8,8 @@ namespace Vysota
     public sealed partial class FarmLevel
     {
         readonly V[] moorings={
-            At(-28,13,45), At(-25,17,73), At(5,11,56), At(-34,1,-29),
-            At(47,4,-27), At(31,12,-53), At(-19,-4,-47), At(-49,15,2)
+            At(-19,13,43), At(-12,17,79), At(5,11,56), At(-34,1,-29),
+            At(47,4,-27), At(12,12,-58), At(-19,-4,-43), At(-49,15,2)
         };
         readonly Transform[] balloons=new Transform[8];
 
@@ -123,18 +123,19 @@ namespace Vysota
 
         void SkyIslands()
         {
-            // Preserve the central strip of open sky and the +X flying creature's route.
-            Island(At(-47,5.6f,47),10.6f,2);
-            Island(At(-37,26.12f,74),9.46f,1);
-            Island(At(21,28.27f,75),11.48f,2);
-            Island(At(59,6.3f,47),12.1f,2);
-            Island(At(69,0,27),9.54f,1);
-            Island(At(-77,0,28),11.77f,0);
-            Island(At(43,-3,-26),8.88f,1);
-            Island(At(-50,6.56f,-35),10.57f,2);
-            Island(At(-31,6,-65),12.17f,0);
-            Island(At(13,4.76f,-49),8.88f,2);
-            Island(At(50,-2.21f,-60),11.52f,2);
+            // The far villages are scenery. Keep their lowest roots above the
+            // highest rider or place them beyond the aircraft's turning circle.
+            Island(At(-77,63,51),10.6f,2);
+            Island(At(-39,62,92),9.46f,1);
+            Island(At(22,64,89),11.48f,2);
+            Island(At(91,63,49),11.1f,2);
+            Island(At(145,4,63),9.54f,1);
+            Island(At(-144,4,71),11.77f,0);
+            Island(At(98,61,-30),8.88f,1);
+            Island(At(-73,62,-56),10.57f,2);
+            Island(At(-35,3,-158),12.17f,0);
+            Island(At(12,62,-83),8.88f,2);
+            Island(At(119,-2,-104),11.52f,2);
             Group("Разломы • соседние совхозы");
             // The moving undercast is rendered in world space by CloudSea.hlsl.
             for(int j=0;j<balloons.Length;j++) Aerostat(j);
