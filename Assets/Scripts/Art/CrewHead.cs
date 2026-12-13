@@ -15,7 +15,8 @@ namespace Vysota
         readonly Transform hood;
         readonly MeshRenderer cloth;
         Transform cage, rotor;
-        bool fan;
+        bool fan,speaking;
+        float blades;
         static readonly Vector3 Axis=V(0,.248f,.072f);
 
         internal CrewHead(Transform hood,Joint attach)
@@ -25,8 +26,9 @@ namespace Vysota
             this.attach=attach;
         }
 
-        internal void SetFan(bool enabled)
+        internal void SetFan(bool enabled,bool voice=false)
         {
+            speaking=enabled&&voice;
             if(enabled==fan) return;
             if(!cage)
             {
@@ -41,9 +43,9 @@ namespace Vysota
         internal void Tick(float time)
         {
             if(!fan) return;
-            // Slow travel on the neck, then a short pause at each limit.
-            cage.localRotation=Quaternion.Euler(-3+2*Sin(2.7f*time),16*Sin(1.48f*Sin(time*1.28f)),0);
-            rotor.localRotation=Quaternion.Euler(0,0,Repeat(time*491+38*Sin(2.03f*time),360));
+            if(!speaking)return;
+            blades=Repeat(blades+Min(.07f,Time.unscaledDeltaTime)*640f,360);
+            rotor.localRotation=Quaternion.Euler(0,0,blades);
         }
 
         static Vector3 Polar(float a,float r,float z) => V(r*Cos(a),r*Sin(a),z);

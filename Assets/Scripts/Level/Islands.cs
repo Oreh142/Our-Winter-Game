@@ -207,7 +207,26 @@ namespace Vysota
                 V b=p+At(opened?s*1.05f:-s*1.41f,.026f,1.51f);
                 m.Beam(a,b,.36f,opened?White:color,Rough,.012f);
             }
-            if(opened)m.Box(p+V.up*.025f,At(2.36f,.012f,.36f),White,Rough,.52f);
+            if(!opened)return;
+            m.Box(p+V.up*.025f,At(2.36f,.012f,.36f),White,Rough,.52f);
+            for(int i=0;i<2;i++){
+                V bay=Farm.IslandParking(id,i);
+                m.Box(bay+V.up*.037f,At(2.48f,.046f,4.86f),0x4d5855,Rock);
+                for(int side=-1;side<=1;side+=2){
+                    m.Box(bay+At(side*1.16f,.073f,0),At(.105f,.018f,4.82f),White,Rough);
+                    for(int j=0;j<4;j++)
+                        m.Box(bay+At(side*(.14f+j*.28f),.092f,2.28f),At(.278f,.081f,.23f),j%2==0?0xf9bb4f:0x263036,Rough);
+                }
+                V sign=bay+At(0,1.42f,2.46f);
+                m.Box(sign-V.up*.65f,At(.089f,1.51f,.09f),Coal);
+                m.Box(sign,At(.85f,.93f,.11f),White);
+                m.Box(sign,At(.776f,.856f,.13f),0x276185);
+                for(int s=-1;s<=1;s+=2){
+                    m.Box(sign+At(.145f*s,0,.07f*s),At(.10f,.60f,.025f),White);
+                    m.Box(sign+At(-.126f*s,.12f,.07f*s),At(.085f,.295f,.025f),White);
+                    for(int j=0;j<2;j++)m.Box(sign+At(.02f*s,.245f-.256f*j,.07f*s),At(.31f,.092f,.025f),White);
+                }
+            }
         }
 
         void ParcelVerge(int id,V center,float radius)

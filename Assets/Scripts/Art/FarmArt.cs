@@ -20,6 +20,7 @@ namespace Vysota
             public BeastKind kind;
             public SpiderRig walker;
             public CrewHead headgear;
+            public float previousSlide,slidePose;
             public RailRig rail;
             public int seat;
             public SiteKind resource;
@@ -122,7 +123,7 @@ namespace Vysota
             foreach(var p in w.Workers)
             {
                 if(p.Id==local && p.Seat==0) continue;
-                if(!farmers.TryGetValue(p.Id,out var v) || v.seat!=p.Seat || (v.rail!=null)!=OnRail(p))
+                if(!farmers.TryGetValue(p.Id,out var v) || (v.seat+1)/2!=(p.Seat+1)/2 || (v.rail!=null)!=OnRail(p))
                 {
                     if(v!=null)
                     {

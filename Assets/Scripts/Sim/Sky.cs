@@ -33,35 +33,28 @@ namespace Vysota
         public static bool Riding(Worker p)=>p.Flying&&p.Ride!=MountKind.Car;
         public static bool Tamed(WorldState w,MountKind kind)=>
             (kind==MountKind.Spark||kind==MountKind.Whale)&&(w.Tamed&(byte)kind)!=0;
-        public static MountKind Favourite(WorldState w,Worker p)=>
-            Tamed(w,p.Ride)?p.Ride:Tamed(w,MountKind.Spark)?MountKind.Spark:
-            Tamed(w,MountKind.Whale)?MountKind.Whale:MountKind.Car;
+        public static MountKind Favourite(WorldState w,Worker p)
+        {
+            if(Riding(p)||AtHome(w,p.Ride)>0)return p.Ride;
+            if(AtHome(w,MountKind.Spark)>0)return MountKind.Spark;
+            if(AtHome(w,MountKind.Whale)>0)return MountKind.Whale;
+            return Tamed(w,MountKind.Spark)?MountKind.Spark:Tamed(w,MountKind.Whale)?MountKind.Whale:MountKind.Car;
+        }
         static string Bond(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok)
         {
             ok=false;
             if(p.Flying)return "Сначала вернитесь на землю";
             if(cmd.Target!=1&&cmd.Target!=2)return "Выберите рыбу";
             var kind=(MountKind)cmd.Target;
-            bool big=kind==MountKind.Whale;
-            string species=big?"Китолёт":"Искра";
-            if(cmd.Action==Verb.Tame){
-                if(Tamed(w,kind))return "Эта рыба уже приручена";
-                if((big?w.BigFish:w.SmallFish)<1)return "Нет улова   ·   "+species;
-                ok=true;
-                if(act){
-                    if(big)--w.BigFish;else --w.SmallFish;
-                    w.Tamed|=(byte)kind;p.Ride=kind;
-                    Announce(w,"У бригады новый спутник   ·   "+species);
-                }
-                return act?"":"Приручить   ·   "+species;
-            }
+            if(cmd.Action==Verb.Tame)return StockFish(w,p,kind,act,out ok);
             if(!Tamed(w,kind))return "Приручите рыбу в рюкзаке";
+            if(AtHome(w,kind)<1)return "Все рыбы этого вида в полёте   ·   B   Загоны";
             ok=true;
             if(act){
                 ClearLine(p);p.Flying=true;p.Ride=kind;
                 p.Pos.y=0;p.Car=0;p.Passenger=false;p.Pitch=7;
             }
-            return act?"":"Оседлать   ·   "+species;
+            return act?"":"Оседлать   ·   "+PetName(kind);
         }
         static void ClearLine(Worker p)
         {

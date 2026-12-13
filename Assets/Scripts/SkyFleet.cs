@@ -56,11 +56,16 @@ namespace Vysota
         public float Speed(int slot)=>slot>0&&slot<=garage.Count?garage[slot-1].Speed:0;
         Car AddCar(ParkedCar saved)
         {
-            var c=new Car{Hull=new SkyMotor(parent)};
+            var c=MakeCar(saved);
             c.Root.SetPositionAndRotation(saved.Pos,Quaternion.Euler(0,saved.Yaw,0));
+            garage.Add(c);
+            return c;
+        }
+        Car MakeCar(ParkedCar saved)
+        {
+            var c=new Car{Hull=new SkyMotor(parent,saved.Style?.Installed??0)};
             c.Bay=c.Root.gameObject.AddComponent<BoxCollider>();
             c.Bay.center=Vector3.up*.81f;c.Bay.size=new Vector3(1.95f,1.58f,4.15f);
-            garage.Add(c);
             return c;
         }
         LineRenderer Thread(string name,int points,float width,float tip,Color color)
@@ -135,6 +140,18 @@ namespace Vysota
                 var driver=Farm.Driver(w,i+1);
                 var passenger=Farm.Passenger(w,i+1);
                 var c=i<garage.Count?garage[i]:AddCar(saved);
+                // Compare value keys. Snapshot installation replaces the style
+                // object even when the installed fittings have not changed.
+                if(c.Hull.Fittings!=(saved.Style?.Installed??0))
+                {
+                    var replacement=MakeCar(saved);
+                    replacement.Root.SetPositionAndRotation(c.Root.position,c.Root.rotation);
+                    replacement.Speed=c.Speed;replacement.Bank=c.Bank;
+                    replacement.Roll=c.Roll;replacement.Steer=c.Steer;
+                    replacement.Left=c.Left;replacement.Right=c.Right;
+                    c.Hull.Dispose();
+                    garage[i]=c=replacement;
+                }
                 Transform tr=c.Root;
                 bool own=driver!=null&&driver==me;
                 var goal=driver?.Pos??saved.Pos;
@@ -192,7 +209,7 @@ namespace Vysota
                 float clearance=Clamp01(Abs(p.Pos.y)/2f);
                 float pitch=Clamp(p.Pitch*.29f,-12,13)*Clamp01(c.Speed/6f)*clearance;
                 tr.rotation=Quaternion.Euler(pitch+Sin(clock*2)*1.8f,own?p.Yaw:LerpAngle(tr.eulerAngles.y,p.Yaw,a),c.Bank*(.28f+1.17f*clearance));
-                c.Mount.SetFan(p.Fan);
+                c.Mount.SetFan(p.Fan,p.Speaking);
                 c.Mount.Tick(clock,c.Speed);
                 Rig(ref c.Right,tr,p,w,1);
             }

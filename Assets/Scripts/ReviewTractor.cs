@@ -14,7 +14,7 @@ namespace Vysota
             Begin(Mode.Solo,true,false);
             var p=session.Me;
             var w=session.World;
-            w.Time=27;w.Money=50;
+            w.Time=27;w.Money=Farm.IslandPrice(2)+28;
             session.Do(new FarmCommand{Action=Verb.BuyIsland,Target=2});
             Skin(true);
             StandAt(w.Tractor.Pos+new Vector3(2.39f,0,-2.024f),-49.6f,9);

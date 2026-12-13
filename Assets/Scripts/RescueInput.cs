@@ -67,6 +67,8 @@ namespace Vysota
         }
         string ContextAction(WorldState w,Worker p)
         {
+            var placement=PenHint(w,p);
+            if(placement!=null)return placement;
             if(p.RailSeat!=0)return RailHint(w,p);
             if(p.WellId!=0)return "";
             if(p.HookedBy!=0)return "Пробел   Вырывайтесь!    "+p.Struggles+" / "+Farm.EscapeTaps;
@@ -88,7 +90,7 @@ namespace Vysota
                 return "ЛКМ   Подтягивать    ПКМ   Отпустить     "+CeilToInt(8-p.LineTime)+" с";
             }
             pullingCrew=false;
-            if(!p.Tractor&&p.Hook==0&&w.Workers.Count>1){
+            if(p.Flying&&p.Hook==0&&w.Workers.Count>1){
                 var q=CrewTarget(w,p);
                 if(q!=null){
                     if(k.cKey.wasPressedThisFrame){

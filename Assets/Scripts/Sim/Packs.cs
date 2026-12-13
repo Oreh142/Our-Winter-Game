@@ -5,13 +5,13 @@ namespace Vysota
     public static partial class Farm
     {
         // One shared cargo space per unit. The seed box, tool belt and watering cans are separate.
-        public const int MaxPack=2;
+        public const int MaxPack=2,FirstPackCost=65,SecondPackCost=240;
         public static int PackCapacity(WorldState w) => w.PackLevel<=0 ? 32 : w.PackLevel==1 ? 48 : 72;
         public static int PackUsed(WorldState w) =>
             w.Wood+w.Iron+w.Harvest[0]+w.Harvest[1]+w.Harvest[2]+w.SmallFish+w.BigFish;
 
         static (int wood,int iron,int price,int capacity) Expansion(WorldState w) =>
-            w.PackLevel==0 ? (3,2,8,48) : (6,4,18,72);
+            w.PackLevel==0 ? (3,2,FirstPackCost,48) : (6,4,SecondPackCost,72);
 
         public static string PackCost(WorldState w)
         {

@@ -11,6 +11,7 @@ namespace Vysota
         readonly Dictionary<int,Sprite> sprites=new();
         public void Dispose()
         {
+            DisposeTuning();
             foreach(var s in sprites.Values){Object.Destroy(s.texture);Object.Destroy(s);}
             sprites.Clear();
         }

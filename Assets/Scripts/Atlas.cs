@@ -15,7 +15,8 @@ namespace Vysota
         readonly Text[] islandStatus=new Text[7];
         readonly Image[] seals=new Image[7],rungs=new Image[5],taskFill=new Image[5];
         readonly Button[] buyPlots=new Button[7],upgrades=new Button[5];
-        Text registry,rank,schoolPoints,xp,route,points,trick,atlasHome;
+        Text registry,rank,schoolPoints,xp,route,points,trick,atlasHome,seasonNote;
+        static readonly string[] premiums={"за заказ +2 руб.","за 2 ржи +1 руб.","за 2 свёклы +1 руб.","за 2 лунника +1 руб."};
         RectTransform chartCursor;
         Image xpFill,stuntFill;
         int atlasMask=-1,ledgerLevel=-1;
@@ -105,7 +106,7 @@ namespace Vysota
                     ledgerAt=0;
                 },false,14).GetComponent<Button>();
             }
-            Label(tr,"Метка на карте задаёт курс. Летите к площадке H.",570,575,532,28,15,Muted);
+            seasonNote=Label(tr,"",570,575,532,28,15,Muted);
             atlasMask=-1;ledgerAt=0;LedgerTick(game.Play.World,game.Play.Me);
         }
         void Ledger(){
@@ -147,6 +148,7 @@ namespace Vysota
             ledgerAt=Time.unscaledTime+.18f;
             ledgerLevel=w.Career.Level;atlasMask=w.Islands;
             if(page==Page.Atlas){
+                seasonNote.text=$"{Farm.SeasonName(w)}   {Farm.SeasonDay(w)}/{Farm.DaysPerSeason}    •    Поезд   {premiums[Farm.SeasonIndex(w)]}";
                 registry.text="Касса    "+w.Money+" руб.     •     Карта № "+w.Seed;
                 chartCursor.anchoredPosition=new Vector2(254+p.Pos.x*2.07f,-220+p.Pos.z*2.01f);
                 atlasHome.text=game.Destination<0?"Выберите название на карте для навигации.":"Курс   •   "+Farm.IslandName(game.Destination)+"    Нажмите ещё раз для отмены";

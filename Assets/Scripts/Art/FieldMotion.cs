@@ -211,7 +211,7 @@ namespace Vysota
             bool alive=p.Hp>0 && !p.Tractor && !p.Flying && p.FallTime<2.8f;
             if(v.root.gameObject.activeSelf!=alive) v.root.gameObject.SetActive(alive);
             if(!alive) return;
-            v.headgear.SetFan(p.Fan);
+            v.headgear.SetFan(p.Fan,p.Speaking);
             v.headgear.Tick(clock+(p.Id%31)*.31f);
             v.paint.sharedMaterial=p.HurtCd>.78f?hitFlash:fabric;
             if(v.rail!=null){AnimateRail(v,p);return;}

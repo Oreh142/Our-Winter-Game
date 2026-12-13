@@ -99,10 +99,20 @@ namespace Vysota
             var p=Player(w,id);
             if(p==null) return "Ожидание работника";
             if(p.Hp<=0) return "Возвращение через "+Mathf.CeilToInt(p.Respawn)+" с";
+            if(cmd.Action==Verb.Voice){
+                if(!p.Fan||cmd.Target is <0 or >1)return "";
+                ok=true;
+                if(act)p.Speaking=cmd.Target==1;
+                return "";
+            }
             if(p.HookedBy!=0||p.DropSpeed>0||p.Snag!=0||cmd.Action is Verb.Snag or Verb.Struggle or Verb.Jump)
                 return LineAction(w,p,cmd,act,out ok);
             if(p.WellId!=0||cmd.Action==Verb.Winch)return Winch(w,p,cmd,act,out ok);
             if(p.RailSeat!=0||cmd.Action==Verb.Rail)return RideTrain(w,p,cmd,act,out ok);
+            if(cmd.Action==Verb.Slide)return Slide(w,p,cmd.Target,act,out ok);
+            if(cmd.Action==Verb.Tune)return Tune(w,p,cmd,act,out ok);
+            if(cmd.Action is Verb.BuildPen or Verb.Stock or Verb.SellRoe or Verb.FeedRoe or Verb.DismantlePen)
+                return HatcheryAction(w,p,cmd,act,out ok);
             if(cmd.Action==Verb.PackMove)return MoveStack(w,p,cmd,act,out ok);
             if(cmd.Action==Verb.BuyIsland)return BuyIsland(w,p,cmd,act,out ok);
             if(cmd.Action==Verb.Study)return Study(w,cmd.Target,cmd.Count,act,out ok);
@@ -190,7 +200,7 @@ namespace Vysota
                     int yieldCount=Yield(w,wood);
                     if(wood) w.Wood+=yieldCount;
                     else w.Iron+=yieldCount;
-                    s.Cooldown=(wood?40f:55f)/(1+.6f*Mastery(w,Discipline.Works));
+                    s.Cooldown=(wood?135f:175f)/(1+.6f*Mastery(w,Discipline.Works));
                     Earn(w,Discipline.Works,3);
                     return (wood?"Дерево +":"Железо +")+yieldCount+Overflow(FitPack(w));
                 case SiteKind.Depot: return SendCargo(w,act,out ok);
@@ -207,7 +217,10 @@ namespace Vysota
             ok=true;
             int reward=Math.Max(8+Math.Min(12,w.Orders*2),
                 2+Required(w,Tool.Rye)+Required(w,Tool.Beet)+2*Required(w,Tool.Moon));
-            reward=FreightPay(w,reward,act);
+            // Winter orders include a fixed heating allowance, other seasons favour one crop.
+            int season=SeasonIndex(w);
+            int premium=season==0?2:Required(w,(Tool)(season-1))/2;
+            reward=FreightPay(w,reward+premium,act);
             if(!act) return "Сдать заказ  ·  +"+reward+" руб.";
             for(int j=0;j<3;j++) w.Harvest[j]-=Required(w,(Tool)j);
             Earn(w,Discipline.Freight,16);

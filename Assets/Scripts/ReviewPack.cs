@@ -24,7 +24,7 @@ namespace Vysota
             yield return Until(()=>session.Me!=null,"open farm");
             var w=session.World;
             w.Slots=Array.Empty<int>();w.Harvest=new[]{7,5,3};
-            w.Wood=10;w.Iron=6;w.PackLevel=1;w.Money=28;
+            w.Wood=10;w.Iron=6;w.PackLevel=1;w.Money=Farm.SecondPackCost+28;
             w.SmallFish=3;w.BigFish=2;w.Fertilizer=4;
             Farm.SyncPack(w);
             int before=Farm.PackUsed(w);

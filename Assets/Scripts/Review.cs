@@ -14,6 +14,8 @@ namespace Vysota
     public sealed partial class FarmGame
     {
         string output;
+        Mouse reviewMouse;
+        bool reviewFailed;
         RenderTexture copy;
         Camera display;
         void RenderForTest(){
@@ -38,11 +40,19 @@ namespace Vysota
         {
             InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
             InputSystem.AddDevice<Keyboard>().MakeCurrent();
-            InputSystem.AddDevice<Mouse>().MakeCurrent();
-            output=Path.Combine(Application.dataPath,"../../Frames05");
+            reviewMouse=InputSystem.AddDevice<Mouse>();
+            reviewMouse.MakeCurrent();
+            output=Path.Combine(Application.dataPath,"../../Frames06");
             Directory.CreateDirectory(output);
             var args=Environment.GetCommandLineArgs();
-            if(Array.IndexOf(args,"-packTest")>=0)StartCoroutine(PackTest());
+            if(Array.IndexOf(args,"-benchFilm")>=0)StartCoroutine(BenchFilm());
+            else if(Array.IndexOf(args,"-tuningTest")>=0)StartCoroutine(TuningTest());
+            else if(Array.IndexOf(args,"-hatcheryTest")>=0)StartCoroutine(HatcheryTest());
+            else if(Array.IndexOf(args,"-seasonsTest")>=0)StartCoroutine(SeasonsTest());
+            else if(Array.IndexOf(args,"-seatHost")>=0)StartCoroutine(SeatTest(true));
+            else if(Array.IndexOf(args,"-seatGuest")>=0)StartCoroutine(SeatTest(false));
+            else if(Array.IndexOf(args,"-parkingTest")>=0)StartCoroutine(ParkingTest());
+            else if(Array.IndexOf(args,"-packTest")>=0)StartCoroutine(PackTest());
             else if(Array.IndexOf(args,"-tractorTest")>=0)StartCoroutine(TractorTest());
             else if(Array.IndexOf(args,"-islandTest")>=0)StartCoroutine(IslandTest());
             else if(Array.IndexOf(args,"-wellTest")>=0)StartCoroutine(WellTest());
@@ -178,7 +188,10 @@ namespace Vysota
             p.Pitch=1;
             yield return null;yield return null;
             Debug.Log("QA aim fish "+FocusFish);
-            void Wind(bool hold)=>InputSystem.QueueStateEvent(Mouse.current,hold?new MouseState().WithButton(MouseButton.Left):new MouseState());
+            void Wind(bool hold){
+                reviewMouse.MakeCurrent();
+                InputSystem.QueueStateEvent(reviewMouse,hold?new MouseState().WithButton(MouseButton.Left):new MouseState());
+            }
             Wind(true);yield return null;yield return null;Wind(false);
             Debug.Log("QA hooked "+p.Hook);
             yield return Snap("24-line",.43f);
@@ -206,7 +219,7 @@ namespace Vysota
             KeyPress(Key.F);yield return null;yield return null;KeyPress();
             yield return new WaitForSecondsRealtime(.38f);
             Debug.Log("QA docked "+!p.Flying);
-            w.Wood=6;w.Iron=4;w.Money=14;
+            w.Wood=6;w.Iron=4;w.Money=Farm.FirstPackCost+6;
             ui.ToggleCraft();yield return Snap("27-gear");
             foreach(var btn in ui.Canvas.GetComponentsInChildren<UnityEngine.UI.Button>()){
                 var label=btn.GetComponentInChildren<UnityEngine.UI.Text>();
@@ -258,14 +271,11 @@ namespace Vysota
             yield return Snap("30-raid",.65f);
             w.Beasts.Clear();
         }
-        IEnumerator Review()
+        static void CheckLegacy(string sample)
         {
-            yield return new WaitForSecondsRealtime(.7f);
-            yield return Snap("01-menu");
-            string sample=Environment.GetEnvironmentVariable("VYSOTA_LEGACY_TEST");
-            if(!string.IsNullOrEmpty(sample)&&File.Exists(sample)&&File.ReadAllBytes(sample)[0]<7){
+            if(File.Exists(sample)&&File.ReadAllBytes(sample)[0]<8){
                 var original=File.ReadAllBytes(sample);
-                string suffix=original[0]==3?".v01":original[0]==4?".v02":original[0]==5?".v03":".v04";
+                string suffix=original[0]==3?".v01":original[0]==4?".v02":original[0]==5?".v03":original[0]==6?".v04":".v05";
                 var legacy=FarmSave.Load(sample);
                 Farm.Tick(legacy,.02f);
                 string path=Path.Combine(Application.temporaryCachePath,Guid.NewGuid()+".test");
@@ -274,10 +284,25 @@ namespace Vysota
                     FarmSave.Save(legacy,path);FarmSave.Save(legacy,path);
                     bool saved=System.Linq.Enumerable.SequenceEqual(original,File.ReadAllBytes(path+suffix))
                         &&System.Linq.Enumerable.SequenceEqual(Wire.Encode(legacy),Wire.Encode(FarmSave.Load(path)));
-                    Debug.Log("QA old save, migration, backup = "+saved);
+                    Debug.Log("QA old save "+suffix+", migration, backup = "+saved);
+                    if(!saved)Debug.LogError("QA save migration mismatch");
                 }finally{
                     File.Delete(path);File.Delete(path+suffix);File.Delete(path+".bak");
                 }
+            }
+        }
+        IEnumerator Review()
+        {
+            Application.logMessageReceived+=(message,stack,type)=>{
+                if(type==LogType.Exception||type==LogType.Error||type==LogType.Assert)reviewFailed=true;
+            };
+            yield return new WaitForSecondsRealtime(.7f);
+            yield return Snap("01-menu");
+            string sample=Environment.GetEnvironmentVariable("VYSOTA_LEGACY_TEST");
+            if(!string.IsNullOrEmpty(sample)){
+                if(Directory.Exists(sample)){
+                    foreach(var slot in Directory.GetFiles(sample,"sovhoz.vys.v0?"))CheckLegacy(slot);
+                }else CheckLegacy(sample);
             }
             Begin(Mode.Solo,true,false);
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"-yardTest")>=0){
@@ -355,8 +380,8 @@ namespace Vysota
             Press("ПАМЯТКА РАБОТНИКА");yield return Snap("13-help");Press("X");
             Press("НАСТРОЙКИ");yield return Snap("14-options");Press("X");
             yield return Snap("11-return");
-            Debug.Log("QA complete");
-            Application.Quit();
+            Debug.Log("QA complete, success="+!reviewFailed);
+            Application.Quit(reviewFailed?45:0);
         }
     }
 }

@@ -15,7 +15,7 @@ namespace Vysota
             {
                 V p=Hub(i);
                 int side=i%2==0?-1:1;
-                int shell=i==2?0xb66133:BodyShade;
+                int shell=i==2&&paint==0?0xb66133:BodyShade;
                 for(int sign=-1;sign<=1;sign+=2)
                 {
                     V basePoint=At(.76f*side,.478f,p.z+sign*.413f);
@@ -59,6 +59,7 @@ namespace Vysota
             {
                 V a=axis*s;
                 kit.Round(a*.087f,a*.113f,.335f,.289f,Black,14);
+                if(rims!=0){DressWheel(a);continue;}
                 kit.Round(a*.113f,a*.119f,.221f,.221f,Chrome,12);
                 kit.Round(a*.119f,a*.127f,.186f,.17f,Steel,12);
                 kit.Round(a*.127f,a*.153f,.119f,.087f,Chrome,9);
@@ -207,6 +208,8 @@ namespace Vysota
         {
             if(!Root) return;
             SkyMotorParts.SyncLight();
+            if(groundGlow&&groundGlow.gameObject.activeSelf!=(Abs(Root.position.y)<.4f))
+                groundGlow.gameObject.SetActive(Abs(Root.position.y)<.4f);
             float dt=lastTime<0?0:Clamp(time-lastTime,0,.12f);
             lastTime=time;
             float motion=Clamp01(Abs(speed)/12);
@@ -217,10 +220,10 @@ namespace Vysota
             body.localPosition=V.up*(bob+hum*.017f*shake);
             body.localRotation=Quaternion.Euler(.51f*shake*Sin(time*8.1f),
                 .12f*shake*hum,.68f*shake*Sin(time*12));
-            rack.localRotation=Quaternion.Euler(.8f*shake*Sin(time*29),0,.96f*shake*Sin(time*19));
+            if(rack)rack.localRotation=Quaternion.Euler(.8f*shake*Sin(time*29),0,.96f*shake*Sin(time*19));
             bumper.localRotation=Quaternion.Euler(hum*7*shake,1.8f+Sin(time*8)*.71f,
                 2.13f+.66f*shake*Sin(time*34));
-            pennant.localRotation=Quaternion.Euler(-motion*9+Sin(time*18)*4,Sin(time*11)*8,3*Sin(time*6));
+            if(pennant)pennant.localRotation=Quaternion.Euler(-motion*9+Sin(time*18)*4,Sin(time*11)*8,3*Sin(time*6));
             roll=Repeat(roll+dt*speed*Rad2Deg/.337f*(flying?.17f:1),360);
             rotorAngle=Repeat(rotorAngle+dt*(flying?845+motion*508:55+motion*241),360);
             for(int i=0;i<4;i++)

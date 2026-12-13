@@ -5,7 +5,7 @@ using static UnityEngine.Mathf;
 
 namespace Vysota
 {
-    sealed class Visuals
+    sealed partial class Visuals
     {
         readonly Camera camera;
         readonly Light sun;
@@ -237,6 +237,7 @@ namespace Vysota
         }
         public void Dispose()
         {
+            ReleaseSeasons();
             if(camera)camera.targetTexture=null;
             if(target){target.Release();Object.Destroy(target);}
             Object.Destroy(undercast);Object.Destroy(sky);Object.Destroy(print);

@@ -24,7 +24,7 @@ namespace Vysota
         {
             Remove(ref home);Remove(ref hud);Remove(ref toast);
             hud=Fill(Canvas,"Смена");
-            day=Shadow(Label(hud,"",23,14,260,23,15,Paper,true));
+            day=Shadow(Label(hud,"",23,14,349,23,15,Paper,true));
             NavigationHud();
             vitals=Rect(hud,"Здоровье и вода",17,39,163,54);
             Icon(vitals,13,0,0,24);Icon(vitals,14,0,22,24);
@@ -47,7 +47,7 @@ namespace Vysota
             alert=Shadow(Label(hud,"",0,62,760,25,15,Amber,true,TextAnchor.MiddleCenter,TC));
             crosshair=Rect(hud,"Прицел",0,0,7,7,Mid);
             Box(crosshair,0,0,7,7,Ink,Mid);Box(crosshair,0,0,4,4,Paper,Mid);
-            photoKeys=Shadow(Label(hud,"Мышь   Ракурс     Колесо   Зум     F3   Снимок     F2   Скрыть     E   Встать",0,-24,970,32,16,Paper,true,TextAnchor.MiddleCenter,BC));
+            photoKeys=Shadow(Label(hud,"A / D   Подвинуться     Мышь   Ракурс     Колесо   Зум     F3   Снимок     F2   Скрыть     E   Встать",0,-24,970,32,16,Paper,true,TextAnchor.MiddleCenter,BC));
             strip=Rect(hud,"Пояс",0,-19,286,52,BC);
             for(int i=0;i<5;i++){
                 var t=slots[i]=Box(strip,58*i,0,52,52,Soot);
@@ -98,7 +98,7 @@ namespace Vysota
         public void Refresh(WorldState w,Worker p,string hint)
         {
             string time=w.Time<65?"РАССВЕТ":w.Phase==Phase.Day?"ДЕНЬ":w.Phase==Phase.Sunset?"ЗАКАТ":"НОЧЬ";
-            day.text=$"{time}  {w.Day:00}   {Mathf.FloorToInt(w.Time/60):00}:{Mathf.FloorToInt(w.Time%60):00}";
+            day.text=$"{Farm.SeasonName(w)} {Farm.SeasonDay(w)}   {time}  {w.Day:00}   {Mathf.FloorToInt(w.Time/60):00}:{Mathf.FloorToInt(w.Time%60):00}";
             bool sitting=p.Seat!=0,rail=p.RailSeat!=0,foot=!p.Flying&&!sitting&&!rail&&!p.Tractor&&!Farm.Guided(p);
             Active(photoKeys,sitting);Active(day,!sitting&&!rail);Active(crosshair,!sitting&&!rail&&!p.Tractor&&!Farm.Guided(p));
             string signal=Farm.Alert(w);
@@ -208,7 +208,8 @@ namespace Vysota
             var tr=Sheet(Page.Recipes,"РЮКЗАК",622,1048);
             capacity=Label(tr,"",206,24,106,40,20,Sky,true);
             Box(tr,315,39,184,11,Ink);used=Box(tr,315,39,1,11,Sky);
-            ButtonAt(tr,"H   ГАРАЖ",560,26,128,38,Garage,false,14);
+            ButtonAt(tr,"H   ГАРАЖ",517,26,103,38,Garage,false,14);
+            ButtonAt(tr,"B   ЗАГОНЫ",626,26,116,38,ToggleHatchery,false,14);
             Icon(tr,15,752,27,32);balance=Label(tr,"",795,24,169,40,19,Amber,true);
 
             BuildPack(tr);

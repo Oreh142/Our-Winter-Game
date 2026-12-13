@@ -130,7 +130,7 @@ namespace Vysota
             if(driver.gameObject.activeSelf!=(worker!=null)) driver.gameObject.SetActive(worker!=null);
             if(worker!=null)
             {
-                head.SetFan(worker.Fan);
+                head.SetFan(worker.Fan,worker.Speaking);
                 head.Tick(clock);
                 hood.localRotation=Quaternion.Euler(-3+Sin(clock*3.46f)*4,-slip*.48f+steer*12,-tilt);
                 driver.localRotation=Quaternion.Euler(4+3*Sin(clock*6.2f)*drive,steer*4,-tilt*.87f);

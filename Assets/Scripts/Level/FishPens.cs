@@ -41,6 +41,7 @@ namespace Vysota
 
         void DisposePens()
         {
+            DisposeBuiltPens();
             spark?.Dispose();
             whale?.Dispose();
             spark=whale=null;
@@ -52,23 +53,18 @@ namespace Vysota
             swimClock=-1;
         }
 
-        // Pens are visual replicas. Equipped mounts belong to their riders, so the shared
-        // yard animal disappears for every peer until the last rider lands.
+        // Fill the two original homes first, then the satellite pens in build order.
+        // Each mount in flight removes exactly one visual on every peer.
         public void Pens(WorldState w,float dt)
         {
             if(!root || w==null) return;
-            bool hasSpark=Farm.Tamed(w,MountKind.Spark);
-            bool hasWhale=Farm.Tamed(w,MountKind.Whale);
-            foreach(var worker in w.Workers)
-            {
-                if(!worker.Flying || worker.Car>0) continue;
-                if(worker.Ride==MountKind.Spark) hasSpark=false;
-                if(worker.Ride==MountKind.Whale) hasWhale=false;
-            }
+            int sparks=Farm.AtHome(w,MountKind.Spark);
+            int whales=Farm.AtHome(w,MountKind.Whale);
             if(swimClock<0) swimClock=w.Time;
             swimClock+=Clamp(dt,0,.12f);
-            SwimInPen(ref spark,false,hasSpark,sparkLamp);
-            SwimInPen(ref whale,true,hasWhale,whaleLamp);
+            SwimInPen(ref spark,false,sparks>0,sparkLamp);
+            SwimInPen(ref whale,true,whales>0,whaleLamp);
+            TickBuiltPens(w,sparks-1,whales-1);
             int count=Clamp(w.Cars?.Count??0,0,parkingPaint.Length);
             if(paintedSlots==count) return;
             paintedSlots=count;

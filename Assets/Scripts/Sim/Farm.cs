@@ -86,6 +86,7 @@ namespace Vysota
         {
             var a=Snap(point);
             if(!Finite(a.x)||!Finite(a.z))return false;
+            if(PenBlocked(w,a)||InParking(a))return false;
             if(IslandAt(a)>0)return IslandPlot(w,a);
             if(Near(a,TractorHome,2.6f))return false;
             if(Mathf.Abs(a.x)>12f||a.z< -10||a.z>13) return false;
@@ -146,10 +147,12 @@ namespace Vysota
                 float step=Mathf.Min(dt,.1f);
                 dt-=step;
                 Clock(w,step);
+                BenchTick(w,step);
                 AutoTick(w,step);
                 AirTick(w,step);
                 LineTick(w,step);
                 TractorTick(w,step);
+                HatcheryTick(w,step);
                 TrainTick(w,step);
                 TrackRiders(w,step);
                 foreach(var p in w.Workers)
@@ -157,6 +160,7 @@ namespace Vysota
                     p.HurtCd=Mathf.Max(0,p.HurtCd-step);
                     p.AttackCd=Mathf.Max(0,p.AttackCd-step);
                     if(p.Hp>0) continue;
+                    p.Speaking=false;
                     Stow(p);CutLines(w,p);Stand(p);
                     p.Respawn=Mathf.Max(0,p.Respawn-step);
                     if(p.Respawn>0) continue;

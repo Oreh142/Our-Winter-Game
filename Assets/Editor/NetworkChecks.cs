@@ -20,6 +20,9 @@ namespace Vysota
             PackChecks.Run();
             IslandChecks.Run();
             ShiftChecks.Run();
+            WinterChecks.Run();
+            TuningChecks.Run();
+            HatcheryChecks.Run();
             var rng=new System.Random(5);
             byte[] last=Array.Empty<byte>();
             for(int i=0;i<100;i++){
@@ -30,12 +33,33 @@ namespace Vysota
             }
             var state=Farm.Create(941);
             const ulong uid=76561198765432101;
-            Farm.Join(state,uid,"Квант");
+            var keeper=Farm.Join(state,uid,"Квант");
+            state.Day=22;state.Money=1600;state.Wood=8;state.Iron=4;
+            state.Tamed=1;state.SmallFish=1;
+            keeper.Pos=new Vector3(0,0,5);
+            Farm.Apply(state,uid,new FarmCommand{Action=Verb.BuildPen,Target=1,Point=new Vector3(0,0,9)});
+            Farm.Apply(state,uid,new FarmCommand{Action=Verb.Stock,Target=1});
+            Farm.Apply(state,uid,new FarmCommand{Action=Verb.BuyIsland,Target=1});
+            Farm.Apply(state,uid,new FarmCommand{Action=Verb.Recall,Count=1,Target=1});
+            Farm.Apply(state,uid,CarParts.Command(1,CarParts.Neon,2));
+            Farm.HatcheryTick(state,Farm.DayLength*2);
+            Farm.Apply(state,uid,new FarmCommand{Action=Verb.FeedRoe});
+            keeper.Pos=Farm.Bench(1);
+            Farm.Apply(state,uid,new FarmCommand{Action=Verb.Sit,Target=1});
+            Farm.Apply(state,uid,new FarmCommand{Action=Verb.Slide,Target=1});
+            Farm.Apply(state,uid,new FarmCommand{Action=Verb.Skin,Target=1});
+            Farm.Apply(state,uid,new FarmCommand{Action=Verb.Voice,Target=1});
+            Check(keeper.Speaking&&keeper.SlideLeft>0,"temporary pose");
             string path=Path.Combine(Application.temporaryCachePath,Guid.NewGuid()+".test");
             try{
                 FarmSave.Save(state,path);FarmSave.Save(state,path);
                 var read=FarmSave.Load(path);
                 Check(read.Workers[0].Id==uid&&Wire.Encode(read).SequenceEqual(Wire.Encode(state)),"save");
+                Farm.ResetCrew(read);
+                Check(!read.Workers[0].Speaking&&read.Workers[0].Seat==0&&read.Workers[0].SlideLeft==0,"clear pose on load");
+                Check(read.Cars[0].BaseIsland==1&&read.Cars[0].Style.Current(CarParts.Neon)==2&&
+                    Farm.SeasonIndex(read)==3&&read.Nursery.Pens.Count==1&&read.Nursery.Rank==1&&
+                    Farm.CountPets(read,MountKind.Spark)==2&&read.Nursery.Roe==3,"winter farm persistence");
                 File.WriteAllBytes(path,new byte[37]);
                 try{FarmSave.Load(path);throw new Exception("corrupt save accepted");}catch(InvalidDataException){}
             }finally{File.Delete(path);File.Delete(path+".bak");}
@@ -46,6 +70,8 @@ namespace Vysota
             using var server=Session.Build(Mode.Socket);
             var host=server.Resolve<Session>();
             host.Start(true,address,state);
+            // Return from the photo bench to the plot before testing the host's watering command.
+            host.Me.Pos=host.World.Sites[2].Pos;
             host.Do(new FarmCommand{Target=3});
             host.Tick(.02f);
             void Spin(Session client,Session second=null,int n=80){
@@ -57,6 +83,8 @@ namespace Vysota
             using var c1=Session.Build(Mode.Socket);
             var a=c1.Resolve<Session>();a.Start(false,address);Spin(a);
             Check(a.Me!=null&&a.World.Workers.Count==2&&a.World.Sites[2].Watered,"late join");
+            Check(a.World.Cars[0].Style.Current(CarParts.Neon)==2&&a.World.Nursery.Roe==3&&
+                a.World.Cars[0].BaseIsland==1&&a.World.Nursery.Rank==1,"late join winter state");
             a.Me.Pos=new Vector3(2.2f,0,-1.35f);
             a.Do(new FarmCommand{Target=5});
             Spin(a);

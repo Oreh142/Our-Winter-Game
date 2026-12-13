@@ -229,9 +229,9 @@ namespace Vysota
             m.Face(at+Vector3.right*.043f,at+Vector3.back*.144f,at-Vector3.right*.044f,Vermilion,51,true);
         }
 
-        public void SetFan(bool fan)
+        public void SetFan(bool fan,bool speaking)
         {
-            if(!disposed) headgear.SetFan(fan);
+            if(!disposed) headgear.SetFan(fan,speaking);
         }
 
         public void Tick(float time,float speed)

@@ -18,7 +18,7 @@ namespace Vysota
             seed=1978;
             Begin(Mode.Solo,true,false);
             var w=session.World;var p=session.Me;
-            w.Time=24;w.Money=50;p.Water=1;
+            w.Time=24;w.Money=Farm.IslandPrice(2)+28;p.Water=1;
             w.Wood=3;w.Harvest=new[]{7,5,3};w.SmallFish=2;w.BigFish=3;
             Farm.SyncPack(w);
             Skin(true);
@@ -188,7 +188,7 @@ namespace Vysota
         {
             yield return new WaitForSecondsRealtime(.6f);
             Begin(Mode.Socket,host,false,"127.0.0.1:37485");
-            if(host){session.World.Time=18;session.World.Money=18;}
+            if(host){session.World.Time=18;session.World.Money=Farm.IslandPrice(1);}
             yield return Until(()=>session.Me!=null&&session.World.Workers.Count==2,"tools connection");
             if(host){
                 var w=session.World;var guest=w.Workers[1];
@@ -238,12 +238,19 @@ namespace Vysota
         {
             yield return new WaitForSecondsRealtime(.6f);
             Begin(Mode.Socket,host,false,"127.0.0.1:37484");
-            if(host){session.World.Time=22;session.World.Money=80;}
+            if(host){session.World.Time=22;session.World.Money=Farm.IslandPrice(2);session.World.Tamed=1;}
             yield return Until(()=>session.Me!=null&&session.World.Workers.Count==2,"line connection");
             yield return new WaitForSecondsRealtime(.5f);
             StandAt(new Vector3(0,0,host?-15:-5),host?0:180,3);
             if(host){
                 yield return new WaitForSecondsRealtime(.88f);
+                yield return Tap(Key.C);
+                if(session.Me.Snag!=0){Application.Quit(35);yield break;}
+                yield return Tap(Key.G);
+                yield return Until(()=>Farm.Riding(session.Me),"host on fish");
+                yield return new WaitForSecondsRealtime(.58f);
+                session.Me.Pitch=17;
+                yield return null;yield return null;
                 yield return Tap(Key.C);
                 yield return Until(()=>session.Me.Snag!=0,"crew cast");
                 InputSystem.QueueStateEvent(Mouse.current,new MouseState().WithButton(MouseButton.Left));

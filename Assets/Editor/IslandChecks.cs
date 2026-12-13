@@ -24,7 +24,8 @@ namespace Vysota
             Require(Farm.IslandAt(new V(float.NaN,0,0))==-1,"finite");
             Require(!Farm.Preview(w,p.Id,Buy(0))&&!Farm.Preview(w,p.Id,Buy(7)),"invalid deed");
             Require(!Farm.Preview(w,p.Id,Buy(1))&&w.Islands==0,"credit");
-            w.Money=999;
+            w.Money=0;
+            for(int i=1;i<=Farm.IslandCount;i++)w.Money+=Farm.IslandPrice(i);
             var other=Farm.Create(w.Seed);
             Farm.Join(other,3,"В");
             other.Money=w.Money;

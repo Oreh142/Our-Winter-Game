@@ -200,21 +200,24 @@ namespace Vysota.Net
     public static class FarmSave
     {
         public static string PathName=>Path.Combine(Application.persistentDataPath,"sovhoz.vys");
-        public static bool Exists=>File.Exists(PathName);
+        // Reading the old slot is non-destructive. The first write goes to the new product's folder.
+        public static string Previous=>Path.Combine(Path.GetDirectoryName(Application.persistentDataPath),"Vysota","sovhoz.vys");
+        public static string ActivePath=>File.Exists(PathName)?PathName:Previous;
+        public static bool Exists=>File.Exists(ActivePath);
         public static void Save(WorldState world,string file=null)
         {
             file??=PathName;
             var body=Wire.Encode(world);
             using var hash=SHA256.Create();
             using(var b=new BinaryWriter(File.Create(file+".new"))){
-                b.Write(0x56595307);b.Write(hash.ComputeHash(body));b.Write(body);
+                b.Write(0x56595308);b.Write(hash.ComputeHash(body));b.Write(body);
             }
             if(File.Exists(file)){
                 // Keep the pre-upgrade farm apart from the rotating autosave backup.
                 int original;
                 using(var source=new BinaryReader(File.OpenRead(file)))
                     original=source.BaseStream.Length>=4?source.ReadInt32():0;
-                string legacy=original==0x56595303?".v01":original==0x56595304?".v02":original==0x56595305?".v03":original==0x56595306?".v04":null;
+                string legacy=original==0x56595303?".v01":original==0x56595304?".v02":original==0x56595305?".v03":original==0x56595306?".v04":original==0x56595307?".v05":null;
                 if(legacy!=null&&!File.Exists(file+legacy))File.Copy(file,file+legacy);
                 File.Replace(file+".new",file,file+".bak");
             }
@@ -222,14 +225,14 @@ namespace Vysota.Net
         }
         public static WorldState Load(string file=null)
         {
-            file??=PathName;
+            file??=ActivePath;
             using var b=new BinaryReader(File.OpenRead(file));
             int version=b.ReadInt32();
-            if(version<0x56595303||version>0x56595307)throw new InvalidDataException("Другая версия сохранения");
+            if(version<0x56595303||version>0x56595308)throw new InvalidDataException("Другая версия сохранения");
             var check=b.ReadBytes(32);var data=b.ReadBytes(Wire.MaxBytes+1);
             using var hash=SHA256.Create();
             if(!System.Linq.Enumerable.SequenceEqual(hash.ComputeHash(data),check))throw new InvalidDataException("Ошибка контрольной суммы");
-            if(version==0x56595307)return Wire.Decode<WorldState>(data);
+            if(version==0x56595308)return Wire.Decode<WorldState>(data);
             var old=Wire.DecodeOldFarm(data,version&255);
             if(version<0x56595305)Upgrade(old);
             return old;

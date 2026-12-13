@@ -45,6 +45,9 @@ namespace Vysota
             Check(w.Cars[0].Pos==Farm.AirPad&&!w.Cars[0].Auto&&p.DropSpeed==0&&q.Pos==Farm.AirPad,"park");
             Act(q,Verb.Flight);
             p.Pos=new Vector3(0,0,-8);q.Pos=new Vector3(0,0,6);
+            Check(!Farm.Preview(w,p.Id,new FarmCommand{Action=Verb.Snag,Peer=q.Id}),"on-foot cast rejected");
+            w.Tamed=1;
+            Act(p,Verb.Mount,1);
             Act(p,Verb.Snag,peer:q.Id);
             Act(p,Verb.Reel,1);
             Farm.Tick(w,.56f);

@@ -5,7 +5,7 @@ namespace Vysota
 {
     public static partial class Farm
     {
-        public const int CarPrice=12;
+        public const int CarPrice=360;
         const int FleetLimit=8;
         const float BoardReach=4.35f;
 
@@ -49,7 +49,7 @@ namespace Vysota
             for(int i=0;i<w.Cars.Count;i++)
             {
                 if(i+1==slot) continue;
-                if(Near(at,w.Cars[i].Pos,radius)) return true;
+                if(Near(at,w.Cars[i].Pos,radius)||w.Cars[i].Auto&&Near(at,w.Cars[i].Goal,radius)) return true;
                 var pilot=Driver(w,i+1);
                 if(Grounded(pilot) && Near(at,pilot.Pos,radius)) return true;
             }
@@ -82,6 +82,8 @@ namespace Vysota
             var car=w.Cars[driver.Car-1];
             car.Pos=GroundPoint(driver.Pos);
             car.Yaw=driver.Yaw;
+            if(InParking(driver.Pos))car.BaseIsland=IslandAt(driver.Pos);
+            else if(Near(driver.Pos,Parking(driver.Car),1.2f))car.BaseIsland=0;
         }
 
         // An unattended car has one persistent ground position. In flight, owner pose
@@ -90,7 +92,7 @@ namespace Vysota
         {
             foreach(var p in w.Workers)
             {
-                if(p.Seat>0) p.Pos=SeatPoint(p.Seat);
+                if(p.Seat>0) p.Pos=SeatPosition(p,p.SlideLeft);
                 if(!p.Flying || p.Car<1 || p.Car>w.Cars.Count) continue;
                 if(!p.Passenger) RememberCar(w,p);
                 else p.Pos=Driver(w,p.Car)?.Pos ?? w.Cars[p.Car-1].Pos;
@@ -119,7 +121,7 @@ namespace Vysota
             p.Flying=false;
             p.Passenger=false;
             p.Car=0;
-            p.Seat=0;
+            p.Seat=p.SlideFrom=0;p.SlideLeft=0;
             p.Pos=GroundPoint(pos);
             p.HurtCd=Mathf.Max(p.HurtCd,2);
         }
@@ -156,7 +158,7 @@ namespace Vysota
             {
                 if(p.Tractor)ParkTractor(w,p);
                 var pos=p.RailSeat>0||p.DropSpeed>0||p.HookedBy!=0?Spawn:p.Pos;
-                Stow(p);p.DropSpeed=p.Grace=p.LineTime=0;p.Snag=p.HookedBy=0;p.Struggles=0;
+                p.Speaking=false;Stow(p);p.DropSpeed=p.Grace=p.LineTime=0;p.Snag=p.HookedBy=0;p.Struggles=0;
                 p.RailSeat=0;p.FallTime=0;
                 if(p.Seat>0) pos=SeatPoint(p.Seat)+(p.Seat<=2?Vector3.forward:Vector3.back)*1.25f;
                 else if(p.Flying && p.Car>0 && p.Car<=w.Cars.Count)
@@ -176,7 +178,7 @@ namespace Vysota
         {
             if(p.Seat<=0) return;
             p.Pos=SeatPoint(p.Seat)+(p.Seat<=2?Vector3.forward:Vector3.back)*1.25f;
-            p.Seat=0;
+            p.Seat=p.SlideFrom=0;p.SlideLeft=0;
         }
 
         static string Sit(WorldState w,Worker p,int seat,bool act,out bool ok)
@@ -191,7 +193,7 @@ namespace Vysota
             }
             if(seat<1 || seat>4) return "Выберите место";
             if(!Near(p.Pos,SeatPoint(seat),Reach)) return "Подойдите к скамье";
-            foreach(var other in w.Workers) if(other.Seat==seat) return "Место занято";
+            foreach(var other in w.Workers) if(other.Seat==seat||other.SlideLeft>0&&other.SlideFrom==seat) return "Место занято";
             ok=true;
             if(act)
             {
@@ -211,7 +213,7 @@ namespace Vysota
             {
                 if(cmd.Target!=0 && cmd.Target!=1) return "Выберите облик";
                 ok=true;
-                if(act) p.Fan=cmd.Target==1;
+                if(act){p.Fan=cmd.Target==1;if(!p.Fan)p.Speaking=false;}
                 return act?"":cmd.Target==1?"Надеть вентилятор":"Снять вентилятор";
             }
             if(cmd.Action==Verb.BuyCar)
@@ -234,12 +236,14 @@ namespace Vysota
                 if(w.Cars[slot-1].Auto)return "Уже летит на стоянку";
                 if(w.Tractor.TowCar==slot)return "Сначала отцепите трактор";
                 if(Driver(w,slot)!=null || Passenger(w,slot)!=null) return "В машине люди";
-                if(!FreeBay(w,slot,out var bay)) return "На стоянке нет свободных мест";
+                if(!Owned(w,cmd.Count))return "Сначала купите участок";
+                if(!ChooseBay(w,slot,cmd.Count,out var bay))return "На стоянке нет свободных мест";
                 ok=true;
-                if(!act) return "Вернуть машину на стоянку";
+                if(!act) return "Перегнать на участок   ·   "+IslandName(cmd.Count);
+                w.Cars[slot-1].BaseIsland=cmd.Count;
                 w.Cars[slot-1].Pos=bay;
                 w.Cars[slot-1].Yaw=0;
-                return "Машина №"+slot+" на стоянке";
+                return "Машина №"+slot+"   ·   "+IslandName(cmd.Count);
             }
             if(cmd.Action!=Verb.Flight && cmd.Action!=Verb.Passenger) return "Нет действия";
             if(p.Seat>0) return "Сначала встаньте со скамьи";

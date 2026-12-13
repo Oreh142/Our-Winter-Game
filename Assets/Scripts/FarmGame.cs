@@ -40,6 +40,7 @@ namespace Vysota
             Application.targetFrameRate=90;
             Application.runInBackground=true;
             cam=Camera.main;
+            VoiceOn=PlayerPrefs.GetInt("owg.mic",1)==1;
             Sensitivity=PlayerPrefs.GetFloat("look",.13f);
             Music=PlayerPrefs.GetFloat("music",.65f);
             Effects=PlayerPrefs.GetFloat("sfx",.8f);
@@ -64,7 +65,7 @@ namespace Vysota
         }
         void Scene(int worldSeed)
         {
-            DisposeTractor();ui.HideWell();usingWell=0;guided=false;
+            DisposeTractor();ResetPenTool();voice.Stop();sentSpeech=false;ui.HideWell();usingWell=0;guided=false;
             backrooms?.Dispose();backrooms=null;
             if(scenery){scenery.gameObject.SetActive(false);fleet.Dispose();art.Dispose();level.Dispose();Destroy(scenery.gameObject);}
             scenery=new GameObject("Архипелаг").transform;
@@ -84,7 +85,7 @@ namespace Vysota
             foreach(var s in backdrop.Sites)if(s.Kind==SiteKind.Plot){s.Watered=true;s.Growth=1;}
             Scene(backdrop.Seed);
             fleet.Tick(backdrop,null,0,0,0);
-            visual.Title();ui.Home();
+            visual.Title();visual.Seasons(backdrop,null,0);ui.Home();
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
         }
         public void Click()=>sound.Click();
@@ -159,7 +160,7 @@ namespace Vysota
         void OnApplicationQuit(){if(!closing)Save();closing=true;}
         void OnDestroy()
         {
-            DisposeTractor();backrooms?.Dispose();root?.Dispose();fleet?.Dispose();art?.Dispose();level?.Dispose();visual?.Dispose();ui?.Dispose();
+            voice.Stop();DisposeTractor();backrooms?.Dispose();root?.Dispose();fleet?.Dispose();art?.Dispose();level?.Dispose();visual?.Dispose();ui?.Dispose();
             sound.Dispose();
         }
         void Update()
@@ -172,7 +173,7 @@ namespace Vysota
             if(session?.Failure!=null){var msg=session.Failure;End(false);ui.Toast(msg);return;}
             if(session!=null&&loaded==null&&session.Me!=null)Ready();
             if(loaded==null){
-                visual.Title();level.Tick(Daylight.Postcard,0);
+                visual.Title();visual.Seasons(backdrop,null,dt);level.Tick(Daylight.Postcard,0);
                 art.Tick(backdrop,0,Tool.Rye,0,0);
                 sound.Motor(false,0,false);sound.Tick(null,null,0);
                 return;
@@ -182,6 +183,7 @@ namespace Vysota
             if(w.NoticeId!=notice){notice=w.NoticeId;ui.Toast(w.Notice,4.2f);}
             if(lastRank>=0&&lastRank!=w.Career.Level)ui.Toast("Бригада   •   Уровень "+w.Career.Level+"    P   Навыки",4);
             lastRank=w.Career.Level;
+            UpdateVoice(p);
             FlightState(p);
             BenchState(p);
             RailState(p);
@@ -194,6 +196,7 @@ namespace Vysota
             wasDead=hp<=0;
             if(session.Host&&(autoSave-=dt)<=0){Save();autoSave=25;}
             if(k!=null&&p.Hp>0&&p.RailSeat==0&&!Farm.Guided(p)){
+                if(k.bKey.wasPressedThisFrame)ui.ToggleHatchery();
                 if(k.tabKey.wasPressedThisFrame)ui.ToggleCraft();
                 if(k.hKey.wasPressedThisFrame)ui.ToggleGarage();
                 if(k.mKey.wasPressedThisFrame)ui.ToggleAtlas(false);
@@ -214,6 +217,7 @@ namespace Vysota
             if(swing>0){swing+=dt*(art.Pouring?1.31f:w.Incursion>0?2.85f:2.10f);if(swing>=1)swing=0;}
             attackLock-=dt;
             visual.Light(w.Time,false,w.Incursion>0||Farm.Incoming(w));
+            visual.Seasons(w,p,Mode==Mode.Solo&&ui.Blocked?0:dt);
             visual.Impacts(w,p);
             float elapsed=Mode==Mode.Solo&&ui.Blocked?0:dt;
             Farm.SyncCars(w);
@@ -238,7 +242,7 @@ namespace Vysota
             if(!play||art.HideHands)art.HidePreview();
             uiRefresh-=dt;
             if(uiRefresh<=0){uiRefresh=.073f;ui.Refresh(w,p,hint);}
-            ui.PackTick();ui.LedgerTick(w,p);
+            ui.PackTick();ui.LedgerTick(w,p);ui.HatcheryTick(w);ui.TuningTick(w);
             ui.Animate(w,p);
             if(play&&p.Seat!=0&&k!=null&&k.f3Key.wasPressedThisFrame)Photograph();
         }
@@ -322,7 +326,8 @@ namespace Vysota
             if(pen!=MountKind.Car){
                 art.HidePreview();
                 string species=pen==MountKind.Spark?"Искра":"Китолёт";
-                if(!Farm.Tamed(w,pen))return species+"   ·   Приручите улов в рюкзаке";
+                if(!Farm.Tamed(w,pen))return species+"   ·   B   Приручить улов";
+                if(Farm.AtHome(w,pen)==0)return "Все в полёте   ·   B   Загоны";
                 if(k.eKey.wasPressedThisFrame||m.rightButton.wasPressedThisFrame)Companion(pen,false);
                 return "E   Оседлать   ·   "+species;
             }

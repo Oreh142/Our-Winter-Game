@@ -12,12 +12,12 @@ namespace Vysota
         public static void Review()=>Build(true);
         static void Build(bool review)
         {
-            var dir=Path.GetFullPath(review?"Builds/Review05":"Builds/Windows-0.5.0");
+            var dir=Path.GetFullPath(review?"Builds/Review06":"Builds/Windows-0.6.0");
             Directory.CreateDirectory(dir);
             var options=new BuildPlayerOptions {
                 target=BuildTarget.StandaloneWindows64,
                 scenes=new[]{"Assets/Scenes/Vysota.unity"},
-                locationPathName=Path.Combine(dir,"Vysota.exe"),
+                locationPathName=Path.Combine(dir,"Our Winter Game.exe"),
                 extraScriptingDefines=review?new[]{"VYSOTA_QA"}:Array.Empty<string>(),
                 options=BuildOptions.StrictMode
             };

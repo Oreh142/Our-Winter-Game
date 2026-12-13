@@ -10,9 +10,13 @@ namespace Vysota
     public sealed partial class SkyMotor : IDisposable
     {
         const int Black=0x191b21, Rubber=0x25272b, Steel=0x55595a, Chrome=0xbec7ba,
-            Bone=0xe7d8ab, Body=0x4eaaa1, BodyLight=0x7abeb0, BodyShade=0x337971,
+            Bone=0xe7d8ab,
             Old=0x92472a, Rust=0xc67239, Primer=0x69332a, Glass=0x26404d, Tint=0x49606a,
-            Signal=0xfc6328, Orange=0xffae38, Red=0xec3521, Cool=0x7affeb, Glow=0xffeb95;
+            Signal=0xfc6328, Orange=0xffae38, Red=0xec3521, Glow=0xffeb95;
+        readonly int Body,BodyLight,BodyShade,Cool;
+        readonly int paint,roof,trim,neon,spoiler,lights,rims,decal;
+        public uint Fittings {get;}
+        bool OpenTop=>roof==2;
         readonly SkyMotorParts kit;
         CountryMesh m=>kit.Draw;
         public Transform Root=>kit.Root;
@@ -20,8 +24,21 @@ namespace Vysota
         readonly Transform[] wheels=new Transform[4], rotors=new Transform[4], jets=new Transform[2];
         float roll,rotorAngle,lastTime=-1;
 
-        public SkyMotor(Transform parent)
+        public SkyMotor(Transform parent,uint fittings=0)
         {
+            Fittings=fittings;
+            paint=CarParts.Choice(fittings,CarParts.Paint);
+            roof=CarParts.Choice(fittings,CarParts.Roof);
+            trim=CarParts.Choice(fittings,CarParts.Trim);
+            neon=CarParts.Choice(fittings,CarParts.Neon);
+            spoiler=CarParts.Choice(fittings,CarParts.Spoiler);
+            lights=CarParts.Choice(fittings,CarParts.Lights);
+            rims=CarParts.Choice(fittings,CarParts.Rims);
+            decal=CarParts.Choice(fittings,CarParts.Decal);
+            Body=CarParts.Menu[CarParts.Paint][paint].Color;
+            BodyLight=paint==0?0x7abeb0:Blend(Body,0xfff2d9,.21f);
+            BodyShade=paint==0?0x337971:Blend(Body,Black,.36f);
+            Cool=neon==0?0x7affeb:CarParts.Menu[CarParts.Neon][neon].Color;
             kit=new SkyMotorParts(parent,"Воздушная «Копейка»");
             Coachwork();
             var panes=Cabin();
@@ -29,15 +46,20 @@ namespace Vysota
             Nose();
             Rear();
             Turbines();
+            CustomBody();
             body=kit.Part("Кузов",Root,V.zero);
             kit.Windows(body,panes);
-            BuildRoofRack();
-            rack=kit.Part("Рыбацкий груз",body,At(0,1.488f,-.18f));
+            if(roof==0)
+            {
+                BuildRoofRack();
+                rack=kit.Part("Рыбацкий груз",body,At(0,1.488f,-.18f));
+                Flag();
+                pennant=kit.Part("Вымпел",rack,At(-.53f,.29f,-.41f));
+            }
             HangingBumper();
             bumper=kit.Part("Бампер на проволоке",body,At(.63f,.43f,-2.093f));
-            Flag();
-            pennant=kit.Part("Вымпел",rack,At(-.53f,.29f,-.41f));
             RunningGear();
+            if(neon!=0) NeonPool();
             Tick(0,0,false);
             lastTime=-1;
         }
@@ -65,7 +87,7 @@ namespace Vysota
                     V b=At(s*.817f,profile[i+1],ends[i+1]);
                     V c=At(s*.805f,.843f,b.z);
                     V d=At(s*.805f,.843f,a.z);
-                    int paint=s==1&&a.z<-1.61f?0x986850:Body;
+                    int paint=this.paint==0&&s==1&&a.z<-1.61f?0x986850:Body;
                     if(s>0) m.Face(a,d,c,b,paint);
                     else m.Face(b,c,d,a,paint);
                     m.Face(a,b,b-side*.228f,a-side*.228f,Black,Rough);
@@ -86,7 +108,7 @@ namespace Vysota
                     m.Box(At(.71f*s,.895f,1.46f*d),At(.027f,.024f,d>0?1:.74f),BodyShade);
                 }
                 // Jacket pockets of exposed oxide, a replacement patch and two loose rivets.
-                for(int j=0;j<9;j++)
+                if(paint==0)for(int j=0;j<9;j++)
                 {
                     float z=.68f*Sin(6.7f*j+s),y=.36f+.187f*(.5f+.5f*Cos(j*2+s));
                     V p=At(s*.821f,y,z);
@@ -103,7 +125,7 @@ namespace Vysota
             }
             for(int j=0;j<15;j++)
                 m.Box(At((j-7)*.048f,.912f,1.162f),At(.024f,.012f,.142f),Steel);
-            for(int j=0;j<21;j++)
+            if(paint==0)for(int j=0;j<21;j++)
             {
                 float x=Sin(j*1.68f)*.59f,z=j%2==0?-1.96f+.146f*Abs(Cos(j*3.7f)):1.90f-.145f*Abs(Cos(j*3.7f));
                 m.Box(At(x,.911f,z),At(.042f+.031f*(j%4),.012f,.034f+.023f*(j%3)),j%2==0?Old:Rust,Rough);
@@ -123,44 +145,57 @@ namespace Vysota
             m.Beam(highLeft+V.up*.018f,highRight+V.up*.018f,.029f,Chrome);
             V a=At(-.756f,.901f,-1.308f),b=At(.756f,.901f,-1.308f);
             V c=At(-.64f,1.411f,-.835f),d=At(.64f,1.411f,-.835f);
-            panes.Quad(a,c,d,b,Tint,68);
-            m.Beam(c,d,.039f,Black);
-            for(int i=1;i<6;i++)
+            if(!OpenTop)
             {
-                V offset=V.back*.006f;
-                m.Beam(V.Lerp(a,c,i/6f)+offset,V.Lerp(b,d,i/6f)+offset,.011f,0x7e7560);
+                panes.Quad(a,c,d,b,Tint,68);
+                m.Beam(c,d,.039f,Black);
+                for(int i=1;i<6;i++)
+                {
+                    V offset=V.back*.006f;
+                    m.Beam(V.Lerp(a,c,i/6f)+offset,V.Lerp(b,d,i/6f)+offset,.011f,0x7e7560);
+                }
+                // Diagonal sky reflection and the red triangle on the rear glass.
+                V pane=At(-.16f,1.214f,-1.033f);
+                m.Face(pane,pane+At(.13f,.135f,.126f),pane+At(.26f,.135f,.126f),pane+V.right*.14f,0x7ca3a0,Grain,.20f);
+                V decal=At(.44f,.999f,-1.251f);
+                m.Triangle(decal-V.right*.093f,decal+At(0,.126f,.115f),decal+V.right*.093f,Red,Grain,0,.34f);
+                m.Box(At(0,1.437f,-.157f),At(1.357f,.079f,1.44f),Bone);
+                m.Box(At(0,1.478f,-.157f),At(1.258f,.041f,1.335f),0xe0d6b2);
             }
-            // Diagonal sky reflection and the red triangle on the rear glass.
-            V pane=At(-.16f,1.214f,-1.033f);
-            m.Face(pane,pane+At(.13f,.135f,.126f),pane+At(.26f,.135f,.126f),pane+V.right*.14f,0x7ca3a0,Grain,.20f);
-            V decal=At(.44f,.999f,-1.251f);
-            m.Triangle(decal-V.right*.093f,decal+At(0,.126f,.115f),decal+V.right*.093f,Red,Grain,0,.34f);
-            m.Box(At(0,1.437f,-.157f),At(1.357f,.079f,1.44f),Bone);
-            m.Box(At(0,1.478f,-.157f),At(1.258f,.041f,1.335f),0xe0d6b2);
+            else SoftTop();
             m.Box(At(0,.897f,-1.321f),At(1.53f,.055f,.062f),Chrome);
             for(int s=-1;s<=1;s+=2)
             {
                 V rear=s>0?b:a, end=s>0?d:c;
                 V front=s>0?right:left, top=s>0?highRight:highLeft;
                 V side=V.right*s;
-                if(s>0) panes.Quad(rear,end,top,front,0x698c97,65);
-                else panes.Quad(front,top,end,rear,0x698c97,65);
-                V A=rear+side*.01f, B=end+side*.01f, C=top+side*.01f, D=front+side*.01f;
-                m.Beam(A,B,.098f,BodyLight);
-                m.Beam(V.Lerp(A,D,.071f),V.Lerp(B,C,.068f),.046f,Bone);
-                m.Beam(B,C,.058f,Chrome);
-                m.Beam(C,D,.081f,Bone);
-                m.Beam(C+At(0,-.016f,-.034f),D+At(0,-.016f,-.034f),.038f,Black);
-                m.Beam(D,A,.052f,Chrome);
-                m.Beam(V.Lerp(A,D,.48f),V.Lerp(B,C,.51f),.068f,Black);
-                m.Beam(V.Lerp(A,D,.85f),V.Lerp(B,C,.977f),.034f,Chrome);
-                m.Face(V.Lerp(A,D,.25f),V.Lerp(B,C,.34f),V.Lerp(B,C,.419f),V.Lerp(A,D,.36f),
-                    0x709393,Grain,.12f);
-                // The vent louvres on the C-pillar.
-                for(int j=1;j<=4;j++)
+                if(!OpenTop)
                 {
-                    V u=V.Lerp(A,B,j*.14f)+side*.052f;
-                    m.Beam(u,u+V.forward*.107f,.023f,Steel);
+                    if(s>0) panes.Quad(rear,end,top,front,0x698c97,65);
+                    else panes.Quad(front,top,end,rear,0x698c97,65);
+                    V A=rear+side*.01f, B=end+side*.01f, C=top+side*.01f, D=front+side*.01f;
+                    m.Beam(A,B,.098f,BodyLight);
+                    m.Beam(V.Lerp(A,D,.071f),V.Lerp(B,C,.068f),.046f,Bone);
+                    m.Beam(B,C,.058f,Chrome);
+                    m.Beam(C,D,.081f,Bone);
+                    m.Beam(C+At(0,-.016f,-.034f),D+At(0,-.016f,-.034f),.038f,Black);
+                    m.Beam(D,A,.052f,Chrome);
+                    m.Beam(V.Lerp(A,D,.48f),V.Lerp(B,C,.51f),.068f,Black);
+                    m.Beam(V.Lerp(A,D,.85f),V.Lerp(B,C,.977f),.034f,Chrome);
+                    m.Face(V.Lerp(A,D,.25f),V.Lerp(B,C,.34f),V.Lerp(B,C,.419f),V.Lerp(A,D,.36f),
+                        0x709393,Grain,.12f);
+                    // The vent louvres on the C-pillar.
+                    for(int j=1;j<=4;j++)
+                    {
+                        V u=V.Lerp(A,B,j*.14f)+side*.052f;
+                        m.Beam(u,u+V.forward*.107f,.023f,Steel);
+                    }
+                }
+                else
+                {
+                    m.Beam(top,front,.075f,Chrome);
+                    m.Beam(rear,front,.047f,Chrome);
+                    m.Beam(top-V.up*.031f,front-V.forward*.036f,.029f,Black);
                 }
                 m.Beam(At(.74f*s,.941f,.736f),At(.93f*s,1.011f,.736f),.043f,Steel);
                 m.Box(At(.98f*s,1.031f,.746f),At(.185f,.136f,.074f),Chrome);
@@ -181,13 +216,14 @@ namespace Vysota
             m.Box(At(0,.38f,2.12f),At(1.601f,.051f,.034f),Black);
             for(int s=-1;s<=1;s+=2)
             {
-                for(int j=0;j<2;j++)
+                if(lights==0)for(int j=0;j<2;j++)
                 {
                     V p=At(s*(.477f+.182f*j),.656f,2.078f);
                     kit.Round(p,p+V.forward*.035f,.099f,.093f,Chrome,12);
                     kit.Round(p+V.forward*.036f,p+V.forward*.063f,.077f,.066f,j==1?Glow:Orange,12,1);
                     m.Box(p+V.forward*.066f,At(.018f,.114f,.012f),Bone,Grain,.59f);
                 }
+                else Headlamps(s);
                 m.Box(At(.677f*s,.484f,2.032f),At(.19f,.064f,.084f),Orange,Grain,1);
                 m.Box(At(.487f*s,.401f,2.109f),At(.109f,.166f,.097f),Rubber);
             }
@@ -243,6 +279,11 @@ namespace Vysota
             for(int i=0;i<3;i++)
                 m.Box(At(-1.217f-.04f*i,.012f,-.011f),At(.016f,.144f,.168f),Bone);
         }
-        public void Dispose()=>kit.Dispose();
+        public void Dispose()
+        {
+            if(glowMesh)UnityEngine.Object.Destroy(glowMesh);
+            if(glowMaterial)UnityEngine.Object.Destroy(glowMaterial);
+            kit.Dispose();
+        }
     }
 }

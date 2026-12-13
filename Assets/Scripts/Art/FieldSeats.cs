@@ -86,13 +86,38 @@ namespace Vysota
             float breath=S(t*2.26f);
             float glance=S(.49f*t)*S(.83f*t);
             float look=Mathf.Clamp(Mathf.DeltaAngle(tower?0:180,p.Yaw),-55,55);
-            v.root.localPosition=p.Pos;
+            v.seat=p.Seat;
+            if(p.SlideLeft<=0||p.SlideLeft>v.previousSlide+.08f)v.slidePose=p.SlideLeft;
+            else v.slidePose=Mathf.MoveTowards(v.slidePose,p.SlideLeft,Time.deltaTime*1.3f);
+            v.previousSlide=p.SlideLeft;
+            float progress=1-v.slidePose/Farm.SlideDuration;
+            bool stuck=p.Seat==p.SlideFrom;
+            int side=(tower?1:-1)*(stuck?p.Seat%2==1?1:-1:p.Seat-p.SlideFrom);
+            float push=stuck?Farm.PushAmount(progress):0;
+            float lift=stuck?push:Mathf.Abs(S(progress*2*Mathf.PI));
+            if(p.SlideLeft<=0){lift=push=0;side=0;}
+            float swivel=lift*side;
+            v.root.localPosition=Farm.SeatPosition(p,v.slidePose)+Up(.047f*lift);
+            v.left.localRotation=Quaternion.Euler(lift*6,0,-swivel*13);
+            v.right.localRotation=Quaternion.Euler(lift*7,0,swivel*13);
             v.body.localPosition=V(0,(tower?.511f:.600f)+.136f+breath*.004f+.094f*settle,.043f+.059f*settle);
             v.body.localRotation=Quaternion.Euler(3+.71f*breath+12*settle,2.1f*glance,.71f*S(.79f*t));
             v.head.localRotation=Quaternion.Euler(-7+4*S(.84f*t)+Mathf.Clamp(p.Pitch,-32,32)*.43f,
                 look*.68f+24*glance,2*S(t));
             v.armL.localRotation=Quaternion.Euler(-2-1.5f*breath-9*settle,0,0);
             v.armR.localRotation=Quaternion.Euler(-1-1.6f*breath-7*settle,0,0);
+            v.body.localRotation*=Quaternion.Euler(lift*5,swivel*(stuck?19:9),-swivel*(stuck?14:8));
+            v.head.localRotation*=Quaternion.Euler(-5*lift,swivel*28,swivel*8);
+            v.armL.localPosition=v.armR.localPosition=Vector3.zero;
+            if(push>0){
+                // Rotate around the shoulder, so the mitten reaches the neighbour while the coat stays seated.
+                Transform arm=side<0?v.armL:v.armR;
+                var joint=V(.25f*side,.442f,.016f);
+                var resting=V(-.088f*side,-.304f,.353f+side*.019f);
+                arm.localRotation=Quaternion.Slerp(arm.localRotation,
+                    Quaternion.FromToRotation(resting,V(.408f*side,-.083f,.18f)),push);
+                arm.localPosition=joint-arm.localRotation*joint;
+            }
         }
     }
 }

@@ -88,7 +88,7 @@ namespace Vysota
             Unchanged(restored,w.Slots);
             Verify(restored);
 
-            w.Money=30;w.Harvest[1]=3;
+            w.Money=Farm.FirstPackCost+22;w.Harvest[1]=3;
             Farm.SyncPack(w);
             Farm.Apply(w,a.Id,new FarmCommand{Action=Verb.Craft,Tool=Tool.Pack});
             Check(w.PackLevel==1&&w.Wood==10&&w.Iron==2,"upgrade");

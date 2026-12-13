@@ -30,6 +30,7 @@ namespace Vysota
         void BenchState(Worker p)
         {
             if(seat==p.Seat)return;
+            if(seat>0&&p.Seat>0){seat=p.Seat;return;}
             seat=p.Seat;
             walk=swing=0;
             art.HidePreview();art.HideHands=false;
@@ -47,6 +48,14 @@ namespace Vysota
             photoYaw=Repeat(photoYaw+look.x,360);
             photoPitch=Clamp(photoPitch-look.y,-9,62);
             photoDistance=Clamp(photoDistance-Sign(m.scroll.y.ReadValue())*(Abs(m.scroll.y.ReadValue())>.01f?.28f:0),1.56f,6.4f);
+            int side=(k.dKey.wasPressedThisFrame||k.rightArrowKey.wasPressedThisFrame?1:0)-
+                     (k.aKey.wasPressedThisFrame||k.leftArrowKey.wasPressedThisFrame?1:0);
+            if(side!=0&&Time.unscaledTime>=seatLock&&p.SlideLeft<=0){
+                // Follow screen left/right, even if the photo camera orbits behind the bench.
+                if(Cos(photoYaw*Deg2Rad)<0)side=-side;
+                session.Do(new FarmCommand{Action=Verb.Slide,Target=side});
+                seatLock=Time.unscaledTime+.18f;
+            }
             if(Time.unscaledTime>=seatLock&&(k.eKey.wasPressedThisFrame||k.spaceKey.wasPressedThisFrame)){
                 seatLock=Time.unscaledTime+.32f;
                 session.Do(new FarmCommand{Action=Verb.Sit});
@@ -57,7 +66,7 @@ namespace Vysota
             ui.SetVisible(false);
             try{
                 var dir=PhotoFolder;
-                var file=DateTime.Now.ToString("'Высота-'yyyy-MM-dd-HHmmss-fff")+".png";
+                var file=DateTime.Now.ToString("'Our Winter Game-'yyyy-MM-dd-HHmmss-fff")+".png";
 #if VYSOTA_QA
                 if(!string.IsNullOrEmpty(output)){
                     dir=output;

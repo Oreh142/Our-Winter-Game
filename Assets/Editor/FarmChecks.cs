@@ -130,6 +130,8 @@ namespace Vysota
             Farm.Tick(w,.2f);
             Check(w.Kills==1 && w.Iron==1,"beacon and loot");
             Farm.Tick(w,60f);
+            Check(wood.Cooldown>0&&iron.Cooldown>0,"longer resource rotation");
+            Farm.Tick(w,116f);
             Check(wood.Cooldown==0 && iron.Cooldown==0,"resource renewal");
             w.Money=2;
             w.Harvest[1]=1;
@@ -287,12 +289,14 @@ namespace Vysota
             Check(Farm.PackSale(w)==16 && w.Money==0 && Farm.PackUsed(w)==19,"sale quote");
             Act(w,q,Verb.Sell);
             Check(Farm.Ready(w) && Farm.PackUsed(w)==13 && w.Money==16 && Farm.PackSale(w)==0,"protected reserves");
+            Check(!Farm.Preview(w,p.Id,expand),"first sale cannot pay for upgrade");
+            w.Money=Farm.FirstPackCost+8;
             Check(Farm.Preview(w,p.Id,expand) && w.PackLevel==0,"upgrade quote");
             Act(w,p,Verb.Craft,Tool.Pack);
             Check(w.Wood==1 && w.Iron==1 && w.Money==8 && Farm.PackCapacity(w)==48,"first upgrade");
             w.Wood=6;
             w.Iron=4;
-            w.Money=18;
+            w.Money=Farm.SecondPackCost;
             Check(Farm.PackSale(w)==0,"keep second upgrade materials");
             Act(w,q,Verb.Craft,Tool.Pack);
             Check(w.Wood==0 && w.Iron==0 && w.Money==0 && Farm.PackCapacity(w)==72,"second upgrade");
@@ -414,12 +418,12 @@ namespace Vysota
             var w=Farm.Create(5);
             var p=Farm.Join(w,1,"А");
             Check(w.Cars.Count==1 && w.Cars[0].Pos==Farm.AirPad,"initial car");
-            w.Money=60;
+            w.Money=Farm.CarPrice+48;
             Refuse(w,p,Verb.BuyCar);
             var q=Farm.Join(w,2,"Б");
-            w.Money=11;
+            w.Money=Farm.CarPrice-1;
             Refuse(w,p,Verb.BuyCar);
-            w.Money=60;
+            w.Money=Farm.CarPrice+48;
             Act(w,p,Verb.BuyCar);
             Refuse(w,p,Verb.BuyCar);
             Check(w.Cars.Count==2 && w.Money==48 && w.Cars[1].Pos==Farm.Parking(2),"shared purchase");
@@ -498,7 +502,7 @@ namespace Vysota
             var w=Farm.Create(11);
             var p=Farm.Join(w,1,"А");
             Farm.Join(w,2,"Б");
-            w.Money=12;
+            w.Money=Farm.CarPrice;
             w.Cars[0].Pos=Farm.Parking(2);
             Act(w,p,Verb.BuyCar);
             Check(w.Cars[1].Pos==Farm.Parking(3),"free adjacent bay");
@@ -512,18 +516,18 @@ namespace Vysota
             w=Farm.Create(55);
             for(ulong i=1;i<=8;i++) Farm.Join(w,i,"Б");
             p=w.Workers[0];
-            w.Money=96;
+            w.Money=8*Farm.CarPrice;
             for(int slot=2;slot<=8;slot++)
             {
                 Act(w,p,Verb.BuyCar);
                 Check(w.Cars[slot-1].Pos==Farm.Parking(slot),"ordered parking");
             }
             Refuse(w,p,Verb.BuyCar);
-            Check(w.Cars.Count==8 && w.Money==12,"eight car limit");
+            Check(w.Cars.Count==8 && w.Money==Farm.CarPrice,"eight car limit");
             w.Cars.RemoveRange(5,3);
             for(int i=1;i<=4;i++) w.Cars[i].Pos=new Vector3(-18+i*8,0,-20);
             Refuse(w,p,Verb.BuyCar);
-            Check(w.Money==12 && w.Cars.Count==5,"full parking does not charge");
+            Check(w.Money==Farm.CarPrice && w.Cars.Count==5,"full parking does not charge");
         }
 
         static void CheckFishing()

@@ -58,6 +58,7 @@ namespace Vysota
                 }
                 return "";
             }
+            if(!p.Flying)return "Закинуть леску можно только из машины или с рыбы";
             if(cmd.Action!=Verb.Snag||!Unoccupied(p))return "Сначала освободите руки";
             var victim=Player(w,cmd.Peer);
             if(!Catchable(victim)||victim==p||(victim.Pos-p.Pos).sqrMagnitude>34*34)return "Напарник вне досягаемости";
@@ -112,7 +113,7 @@ namespace Vysota
             Vector3 here=p.Pos;
             if(pilot){
                 c.Auto=true;c.Yaw=heading;
-                if(!FreeBay(w,slot,out c.Goal))c.Goal=Parking(slot);
+                c.Goal=ReturnBay(w,slot);
                 c.Pos=here;
                 c.Phase=here.y<0?0:1;
             }
@@ -122,7 +123,7 @@ namespace Vysota
         }
         static void FinishAuto(WorldState w,int slot){
             var c=w.Cars[slot-1];
-            if(!FreeBay(w,slot,out var pad))pad=Parking(slot);
+            var pad=ReturnBay(w,slot);
             c.Pos=pad;c.Yaw=0;c.Auto=false;c.Phase=0;c.Goal=Vector3.zero;
             if(w.Tractor.TowCar==slot)UnloadTractor(w,slot);
         }
@@ -152,7 +153,7 @@ namespace Vysota
                     case 1:dest.y=Max(17,c.Pos.y);speed=10;break;
                     case 2:dest=c.Goal+Vector3.up*17;speed=20;break;
                     default:
-                        if(FreeBay(w,i+1,out var pad))c.Goal=pad;
+                        c.Goal=ReturnBay(w,i+1);
                         dest=c.Goal;speed=Max(2,Min(9,c.Pos.y*1.5f));break;
                 }
                 var to=dest-c.Pos;

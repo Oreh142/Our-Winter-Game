@@ -34,7 +34,7 @@ namespace Vysota
             yield return new WaitForSecondsRealtime(.65f);
             Begin(Mode.Socket,host,false,"127.0.0.1:37482");
             if(host){
-                session.World.Time=19;session.World.Money=36;
+                session.World.Time=19;session.World.Money=Farm.CarPrice+24;
                 Skin(false);
             }
             yield return Until(()=>session.Me!=null&&session.World.Workers.Count==2,"connect");

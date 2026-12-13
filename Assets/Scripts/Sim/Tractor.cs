@@ -37,7 +37,7 @@ namespace Vysota
 
         static bool ClearLanding(WorldState w,Vector3 at,int island,int car)
         {
-            if(IslandAt(at)!=island || !FlatGround(at)) return false;
+            if(IslandAt(at)!=island || !FlatGround(at) || PenBlocked(w,at) || InParking(at)) return false;
             foreach(var site in w.Sites)
             {
                 if(site.Kind==SiteKind.Plot) continue;

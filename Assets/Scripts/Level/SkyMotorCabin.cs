@@ -22,7 +22,7 @@ namespace Vysota
         {
             const int leather=0x653a2d, inset=0x955342, piping=0xbb8558;
             m.Box(At(0,.876f,-.098f),At(1.51f,.047f,2.33f),Black);
-            m.Box(At(0,1.39f,-.143f),At(1.267f,.036f,1.299f),Steel);
+            if(!OpenTop)m.Box(At(0,1.39f,-.143f),At(1.267f,.036f,1.299f),Steel);
             m.Box(At(0,.933f,-.959f),At(1.394f,.16f,.168f),leather);
             m.Box(At(0,1.022f,-.971f),At(1.365f,.027f,.146f),piping);
             for(int j=-7;j<=7;j++)
@@ -46,7 +46,7 @@ namespace Vysota
                 m.Box(At(s*.719f,.926f,-.071f),At(.046f,.014f,2.037f),Black);
                 m.Box(At(s*.697f,.952f,-.15f),At(.017f,.056f,.017f),Chrome);
                 m.Box(At(s*.697f,.979f,-.15f),At(.028f,.019f,.026f),Rubber);
-                m.Box(At(x,1.35f,.465f),At(.464f,.032f,.155f),Bone);
+                if(!OpenTop)m.Box(At(x,1.35f,.465f),At(.464f,.032f,.155f),Bone);
             }
 
             // Walnut insert, radio, heater controls and instrument binnacle.
@@ -139,7 +139,7 @@ namespace Vysota
             }
             if(!seat.aboard) seat.torso.gameObject.SetActive(true);
             seat.aboard=true;
-            seat.face.SetFan(worker.Fan);
+            seat.face.SetFan(worker.Fan,worker.Speaking);
             seat.head.localScale=V.one*(worker.Fan?.746f:.895f);
             seat.look=driver?0:Clamp(DeltaAngle(Root.eulerAngles.y,worker.Yaw),-47,47);
             seat.pitch=Clamp(worker.Pitch,-31,32);

@@ -22,6 +22,7 @@ Shader "Vysota/Country"
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "VysotaFog.hlsl"
+            #include "SeasonPalette.hlsl"
             TEXTURE2D(_Loom); SAMPLER(sampler_Loom);
             TEXTURE2D(_Meadow); SAMPLER(sampler_Meadow);
             CBUFFER_START(UnityPerMaterial)
@@ -39,11 +40,20 @@ Shader "Vysota/Country"
                 float4 uv : TEXCOORD0;
                 half3 lit : COLOR;
                 float2 coord : TEXCOORD1;
+                float3 surface : TEXCOORD2;
+                half3 paint : TEXCOORD3;
             };
             Output Vert(Input a)
             {
                 Output o;
                 float3 world = TransformObjectToWorld(a.pos);
+                // The farm has 64 px swatches. Enamel, wildlife and vehicles
+                // use a separate 32 px atlas and must retain their own colours.
+                uint width,height;
+                _Loom.GetDimensions(width,height);
+                float exposed=width==256?1:0;
+                if(exposed>.5&&a.uv.z==5&&world.y>0&&world.y<.61)
+                    world.y*=1-.59*_VysotaSeasons.x;
                 // Only grass tips, leaves and pennants move. Quantize the breeze at 14 fps.
                 float breeze = floor(_Time.y * 14.0) * (1.0 / 14.0);
                 float gust = sin(dot(world.xz, float2(.78,.34)) + breeze * 1.8)
@@ -59,8 +69,11 @@ Shader "Vysota/Country"
                 float pools = saturate(1 - dot(v,v) * .104) + saturate(1 - dot(w,w) * .15)
                             + saturate(1 - dot(d,d) * .063);
                 light += float3(1.30,.58,.19) * pools * pools * _Sun.w;
-                float3 tint = a.color.rgb * a.color.rgb;
-                o.lit = tint * lerp(light, float3(1.35,1.24,1.09), a.uv.w);
+                float3 tint=a.color.rgb;
+                if(exposed>.5&&a.uv.z==5)tint=SeasonalPlants(tint,world,n.y);
+                o.lit=lerp(light,float3(1.35,1.24,1.09),a.uv.w);
+                o.paint=tint*tint;
+                o.surface=float3(world.y,n.y,exposed);
                 o.clipPos = TransformWorldToHClip(world);
                 o.coord = world.xz / 64 + .5;
                 o.uv = a.uv;
@@ -72,9 +85,16 @@ Shader "Vysota/Country"
                 float2 cell = float2(fmod(mat,4), floor(mat / 4));
                 float2 uv = (cell + frac(i.uv.xy)) * float2(.25,.5);
                 float grain = SAMPLE_TEXTURE2D(_Loom, sampler_Loom, uv).r;
-                half3 c = i.lit * (grain * 1.38);
+                float3 pigment=i.paint*(grain*1.38);
+                float3 world=float3((i.coord.x-.5)*64,i.surface.x,(i.coord.y-.5)*64);
                 if (i.uv.z < -.5)
-                    c *= SAMPLE_TEXTURE2D(_Meadow, sampler_Meadow, i.coord).rgb;
+                {
+                    float3 soil=SAMPLE_TEXTURE2D(_Meadow,sampler_Meadow,i.coord).rgb;
+                    pigment=SeasonalSoil(soil,world.xz,grain*1.38);
+                }
+                else if(i.surface.z>.5)
+                    pigment=SeasonDeposit(pigment,world,i.surface.y,mat,grain*1.38,i.uv.w);
+                half3 c=pigment*i.lit;
                 #if defined(UNITY_COLORSPACE_GAMMA)
                     c = sqrt(max(c,0));
                 #endif
