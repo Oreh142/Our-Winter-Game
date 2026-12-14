@@ -4,19 +4,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 using UnityEngine;
 
 namespace Vysota.Net
 {
-    // An annotated type is opt-in. Plain data types use all public fields in ordinal order.
-    [AttributeUsage(AttributeTargets.Field)]
-    public sealed class NetworkAttribute : Attribute
-    {
-        public readonly int Order;
-        public NetworkAttribute(int order) => Order=order;
-    }
-
     // Bounded value trees. No type names from the wire, no polymorphic object materialization.
     public static class Wire
     {
@@ -46,14 +37,12 @@ namespace Vysota.Net
             return s.ToArray();
         }
         public static T Decode<T>(byte[] data) => (T)Decode(typeof(T),data,0);
-        public static object Decode(Type t,byte[] data,int start) => Decode(t,data,start,0);
-        public static T DecodeV0B<T>(byte[] data) => (T)Decode(typeof(T),data,0,11);
-        static object Decode(Type t,byte[] data,int start,int format)
+        public static object Decode(Type t,byte[] data,int start)
         {
             if(data.Length>MaxBytes) throw new InvalidDataException();
             using var s=new MemoryStream(data,start,data.Length-start,false);
             using var b=new BinaryReader(s);
-            object o=Read(b,t,0,format);
+            object o=Read(b,t,0);
             if(s.Position!=s.Length) throw new InvalidDataException("Лишние данные");
             return o;
         }
@@ -108,20 +97,7 @@ namespace Vysota.Net
             return id==ItemId.None ? default : new ItemStack(id,b.ReadInt32(),b.ReadInt32());
         }
 
-        // Old saves stored the public fields in ordinal order.
-        static readonly HashSet<string> oldWorker=new(){ "AttackCd","Hp","HurtCd","Id","Name","Pitch","Pos","Respawn","Water","Yaw" };
-        static readonly HashSet<string> oldFarm=new(){ "Beasts","BossOrder","Bosses","Day","Dispatch","Fertilizer","Harvest","Iron","Kills","Money",
-            "NextId","Notice","NoticeId","Orders","Phase","Seed","Seeds","SickleLevel","Sites","Time","Wave","Wood","Workers" };
-        public static WorldState DecodeOldFarm(byte[] data,int format)
-        {
-            if(data.Length>MaxBytes)throw new InvalidDataException();
-            using var s=new MemoryStream(data,false);
-            using var b=new BinaryReader(s);
-            var state=(LegacyFarm)Read(b,typeof(LegacyFarm),0,format);
-            if(state==null||s.Position!=s.Length)throw new InvalidDataException("Ошибка старого сохранения");
-            return state.Convert();
-        }
-        static object Read(BinaryReader b,Type t,int d,int legacy=0)
+        static object Read(BinaryReader b,Type t,int d)
         {
             if(d>32) throw new InvalidDataException();
             if(t==typeof(int))return b.ReadInt32();
@@ -136,21 +112,15 @@ namespace Vysota.Net
             if(t==typeof(long))return b.ReadInt64();
             if(t==typeof(ItemStack))return ReadStack(b);
             if(t==typeof(Vector3))return new Vector3(b.ReadSingle(),b.ReadSingle(),b.ReadSingle());
-            if(t.IsEnum)return Enum.ToObject(t,Read(b,Enum.GetUnderlyingType(t),d+1,legacy));
+            if(t.IsEnum)return Enum.ToObject(t,Read(b,Enum.GetUnderlyingType(t),d+1));
             if(!t.IsValueType&&!b.ReadBoolean())return null;
             if(t==typeof(Inventory))
             {
-                int tier=b.ReadInt32(), count=b.ReadByte();
-                if(count>Inventory.Size)throw new InvalidDataException("Слишком много ячеек");
+                int tier=b.ReadInt32();
+                if(b.ReadByte()!=Inventory.Size)throw new InvalidDataException("Неверный размер рюкзака");
                 Span<ItemStack> slots=stackalloc ItemStack[Inventory.Size];
-                slots.Clear();
-                for(int i=0;i<count;i++)slots[i]=ReadStack(b);
-                if(legacy!=11)return Inventory.Restore(tier,slots,b.ReadByte());
-                if(count!=24)throw new InvalidDataException("Старая сетка рюкзака повреждена");
-                var bag=Inventory.Restore(tier,slots);
-                if(!bag.TryAdd(ItemId.WateringCan))throw new InvalidDataException("Не удалось добавить лейку");
-                bag.TrySelect(bag.Find(ItemId.Sickle));
-                return bag;
+                for(int i=0;i<slots.Length;i++)slots[i]=ReadStack(b);
+                return Inventory.Restore(tier,slots,b.ReadByte());
             }
             if(t==typeof(string))return b.ReadString();
             if(t==typeof(byte[])){
@@ -165,37 +135,13 @@ namespace Vysota.Net
                 var e=t.IsArray?t.GetElementType():t.GetGenericArguments()[0];
                 var list=t.IsArray?(IList)Array.CreateInstance(e,n):(IList)Activator.CreateInstance(t);
                 for(int i=0;i<n;i++){
-                    var item=Read(b,e,d+1,legacy);
+                    var item=Read(b,e,d+1);
                     if(t.IsArray)list[i]=item;else list.Add(item);
                 }
                 return list;
             }
             object result=Activator.CreateInstance(t);
-            foreach(var f in Fields(t)){
-                if(legacy is >0 and <=10&&t==typeof(Worker)&&f.Name==nameof(Worker.Pack))continue;
-                if(legacy is >0 and <=8){
-                    if(t==typeof(LegacyFarm)&&f.Name is nameof(LegacyFarm.Saplings) or nameof(LegacyFarm.Workshop))continue;
-                    if(t==typeof(Site)&&f.Name is nameof(Site.Tank) or nameof(Site.Table) or nameof(Site.Cuts))continue;
-                    if(t==typeof(Beast)&&f.Name==nameof(Beast.Storm))continue;
-                    if(t==typeof(Worker)&&f.Name==nameof(Worker.Bumped))continue;
-                }
-                if(legacy is >0 and <=7){
-                    if(t==typeof(LegacyFarm)&&f.Name==nameof(LegacyFarm.Nursery))continue;
-                    if(t==typeof(ParkedCar)&&f.Name is "Style" or "BaseIsland")continue;
-                    if(t==typeof(Worker)&&f.Name is "Speaking" or "SlideFrom" or "SlideLeft")continue;
-                }
-                if(legacy is >0 and <=6){
-                    if(t==typeof(ParkedCar)&&f.Name is not ("Pos" or "Yaw"))continue;
-                    if(t==typeof(Worker)&&f.Name is "Tractor" or "WellId" or "Depth" or "FullBucket" or "Snag" or "HookedBy" or "Struggles" or "Grace" or "LineTime" or "DropSpeed")continue;
-                    if(t==typeof(LegacyFarm)&&f.Name is "Slots" or "Islands" or "Tractor" or "Career")continue;
-                }
-                if(legacy!=0 && legacy<=5 && ((t==typeof(LegacyFarm)&&f.Name==nameof(LegacyFarm.Cars)) ||
-                    (t==typeof(Worker)&&f.Name is nameof(Worker.Seat) or nameof(Worker.Car) or nameof(Worker.RailSeat) or nameof(Worker.FallTime) or nameof(Worker.Passenger) or nameof(Worker.Fan))))continue;
-                if(legacy==4&&((t==typeof(LegacyFarm)&&(f.Name==nameof(LegacyFarm.Incursion)||f.Name==nameof(LegacyFarm.Tamed)))||
-                    (t==typeof(Worker)&&f.Name==nameof(Worker.Ride))))continue;
-                if(legacy==3&&((t==typeof(LegacyFarm)&&!oldFarm.Contains(f.Name))||(t==typeof(Worker)&&!oldWorker.Contains(f.Name))))continue;
-                f.SetValue(result,Read(b,f.FieldType,d+1,legacy));
-            }
+            foreach(var f in Fields(t))f.SetValue(result,Read(b,f.FieldType,d+1));
             return result;
         }
     }

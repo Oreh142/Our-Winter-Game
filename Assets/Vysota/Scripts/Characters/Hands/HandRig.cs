@@ -4,6 +4,8 @@ namespace Vysota
 {
     public sealed partial class FarmArt
     {
+        internal HandCamera GripView=>wrist.gameObject.activeSelf ? hand.View : default;
+
         sealed class HandRig
         {
             // Normalized position of the Release marker in the Plant action.
@@ -14,12 +16,14 @@ namespace Vysota
             readonly Renderer sicklePaint;
             readonly AnimationClip reap, fasten, water, scatter, chop, plant, sweep;
             readonly MaterialPropertyBlock finish=new MaterialPropertyBlock();
-            readonly Transform wrist;
+            readonly Transform wrist, view, impact, lens;
             public readonly Transform Spout, SeedLip, Edge;
             GameObject current, requested;
             AnimationClip motion, lastMotion;
+            HandCamera sampledView;
+            public float ImpactStrength=1;
             int quality, applied=-1;
-            float progress, lowered, lastTime;
+            float progress, lowered, lastTime, lastStrength;
 
             public HandRig(Transform wrist)
             {
@@ -36,7 +40,10 @@ namespace Vysota
                 plant=Clip("Plant");
                 sweep=Clip("Sweep");
                 motion=reap;
-                var tools=model.transform.Find("HandRig/Root/Sleeve/Wrist/Palm/ToolSocket/Tools");
+                view=model.transform.Find("HandRig/CameraBase/CTRL.Camera");
+                impact=view.Find("CTRL.Impact");
+                lens=impact.Find("CameraLens");
+                var tools=impact.Find("Root/Sleeve/Wrist/Palm/ToolSocket/Tools");
                 GameObject Item(string name)=>tools.Find(name).gameObject;
                 wrench=Item("Wrench");
                 can=Item("Can");
@@ -131,11 +138,31 @@ namespace Vysota
                     bool held=progress<ReleaseProgress;
                     if(sapling.activeSelf!=held)sapling.SetActive(held);
                 }
+                Sample();
+            }
+
+            public HandCamera View
+            {
+                get
+                {
+                    if(progress<=0 || requested!=current)return default;
+                    Sample();
+                    return sampledView;
+                }
+            }
+
+            void Sample()
+            {
                 float time=Mathf.Clamp01(progress)*motion.length;
-                if(motion==lastMotion && time==lastTime)return;
+                if(motion==lastMotion && time==lastTime && lastStrength==ImpactStrength)return;
                 motion.SampleAnimation(model,time);
+                sampledView=new HandCamera(view,impact,lens,ImpactStrength);
+                // Blender moves the camera and glove together. Here the wrist is already a child of the eye.
+                view.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);
+                impact.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);
                 lastMotion=motion;
                 lastTime=time;
+                lastStrength=ImpactStrength;
             }
 
             public bool Watering=>current==can;

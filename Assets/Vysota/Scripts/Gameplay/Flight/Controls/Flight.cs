@@ -79,7 +79,7 @@ namespace Vysota
                 var dir=Quaternion.Euler(0,p.Yaw+yaw*.5f,0)*Vector3.forward;
                 var next=p.Pos+dir*travel;
                 next.y=0;
-                if(!IslandPlots.Owned(client.session.World,IslandPlots.IslandAt(next))||!FlightSpace.Road(next,p.Yaw+yaw,car)){
+                if(IslandPlots.IslandAt(next)<0||!FlightSpace.Road(next,p.Yaw+yaw,car)){
                     if(Abs(roadSpeed)>2.3f)client.visual.Impulse(Min(.86f,Abs(roadSpeed)*.064f));
                     roadSpeed=0;break;
                 }
@@ -174,7 +174,7 @@ namespace Vysota
             if(Time.unscaledTime<flightLock)return;
             flightLock=Time.unscaledTime+.45f;
             var p=client.session.Me;
-            if(!CrewActions.Grounded(p)||!IslandPlots.Owned(client.session.World,IslandPlots.IslandAt(p.Pos))){
+            if(!CrewActions.Grounded(p)||IslandPlots.IslandAt(p.Pos)<0){
                 client.ui.Toast(p.Passenger?"Выход после посадки":p.Pos.y<0||!CrewActions.FlatGround(p.Pos)?
                     "Вернитесь над полем и опуститесь на землю":"Для выхода приземлитесь   ·   "+client.Binding(Control.Descend),1.8f);
                 return;

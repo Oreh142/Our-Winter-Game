@@ -199,9 +199,8 @@ namespace Vysota
             }
             bool depot=TrainIncursions.CanDispatch(w,p.Pack);
             int slot=!p.Flying&&w.Phase!=Phase.Day?CrewActions.NearbyCar(w,p,1000):0;
-            int region=IslandPlots.IslandAt(p.Pos);
             if(!p.Flying&&(depot||p.Water==0)&&owner.game.Destination<0)
-                Pin(location,(depot?WorldQuery.Depot:IslandPlots.IslandWell(Mathf.Max(region,0)))+Vector3.up*(depot?2.35f:2.93f),depot?"ПОЧТА":"КОЛОДЕЦ");
+                Pin(location,(depot?WorldQuery.Depot:WorldQuery.Well)+Vector3.up*(depot?2.35f:2.93f),depot?"ПОЧТА":"КОЛОДЕЦ");
             else if(slot!=0&&owner.game.Destination<0&&Vector3.Distance(p.Pos,w.Cars[slot-1].Pos)>4.35f)
                 Pin(location,w.Cars[slot-1].Pos+Vector3.up*2.5f,"ЖИГУЛИ №"+slot);
             else Active(location,false);

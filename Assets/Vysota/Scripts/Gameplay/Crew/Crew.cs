@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Vysota
@@ -22,7 +21,7 @@ namespace Vysota
         }
         public static int NearbyCar(WorldState w,Worker p) => NearbyCar(w,p,BoardReach);
         public static int CarPrice => GameRules.Current.Transport.CarPrice;
-        const int FleetLimit = 8;
+        public const int FleetLimit = 8;
         static float BoardReach => GameRules.Current.Transport.BoardReach;
 
         public static Vector3 Parking(int slot) => slot==1?SkyFishing.AirPad:new Vector3(-12+4*(slot-2),0,-20);
@@ -47,7 +46,6 @@ namespace Vysota
         public static bool FlatGround(Vector3 at)
         {
             if(!Farm.Finite(at.x)||!Farm.Finite(at.z))return false;
-            if(IslandPlots.IslandAt(at)>0)return true;
             if(at.x*at.x+at.z*at.z>900f)return false;
             if(at.z>=18.7f && at.z<=22.7f) return false;
             if(at.x>=5.5f && at.x<=11.5f && at.z>=1 && at.z<=7) return false;
@@ -98,8 +96,6 @@ namespace Vysota
             var car=w.Cars[driver.Car-1];
             car.Pos=GroundPoint(driver.Pos);
             car.Yaw=driver.Yaw;
-            if(IslandGarages.InParking(driver.Pos))car.BaseIsland=IslandPlots.IslandAt(driver.Pos);
-            else if(Farm.Near(driver.Pos,Parking(driver.Car),1.2f))car.BaseIsland=0;
         }
 
         // An unattended car has one persistent ground position. In flight, owner pose
@@ -159,8 +155,6 @@ namespace Vysota
         // retain bought vehicles and the last valid landing of each driver.
         public static void ResetCrew(WorldState w)
         {
-            w.Cars??=new List<ParkedCar>();
-            if(w.Cars.Count==0) w.Cars.Add(new ParkedCar { Pos=SkyFishing.AirPad });
             for(int i=0;i<w.Cars.Count;i++)
             {
                 var c=w.Cars[i];
@@ -252,14 +246,13 @@ namespace Vysota
                 if(w.Cars[slot-1].Auto)return "Уже летит на стоянку";
                 if(w.Tractor.TowCar==slot)return "Сначала отцепите трактор";
                 if(Driver(w,slot)!=null || Passenger(w,slot)!=null) return "В машине люди";
-                if(!IslandPlots.Owned(w,cmd.Count))return "Сначала купите участок";
-                if(!IslandGarages.ChooseBay(w,slot,cmd.Count,out var bay))return "На стоянке нет свободных мест";
+                if(cmd.Count!=0)return "Доступна только усадьба";
+                if(!FreeBay(w,slot,out var bay))return "На стоянке нет свободных мест";
                 ok=true;
-                if(!act) return "Перегнать на участок   ·   "+IslandPlots.IslandName(cmd.Count);
-                w.Cars[slot-1].BaseIsland=cmd.Count;
+                if(!act) return "Перегнать в усадьбу";
                 w.Cars[slot-1].Pos=bay;
                 w.Cars[slot-1].Yaw=0;
-                return "Машина №"+slot+"   ·   "+IslandPlots.IslandName(cmd.Count);
+                return "Машина №"+slot+"   ·   "+IslandPlots.Home;
             }
             if(cmd.Action!=Verb.Flight && cmd.Action!=Verb.Passenger) return "Нет действия";
             if(p.Seat>0) return "Сначала встаньте со скамьи";
@@ -267,7 +260,7 @@ namespace Vysota
             {
                 var driver=p.Passenger?Driver(w,p.Car):null;
                 var source=driver??p;
-                if(!Grounded(source)||!IslandPlots.Owned(w,IslandPlots.IslandAt(source.Pos))) return "Опуститесь на ровную землю";
+                if(!Grounded(source)||IslandPlots.IslandAt(source.Pos)<0) return "Опуститесь на ровную землю";
                 var at=GroundPoint(source.Pos);
                 if(p.Car>0 && CarConflict(w,p.Car,at)) return "Место занято другой машиной";
                 var point=cmd.Point;

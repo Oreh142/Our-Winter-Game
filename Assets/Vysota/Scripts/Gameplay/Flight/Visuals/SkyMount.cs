@@ -9,13 +9,6 @@ namespace Vysota
 {
     using static Dye;
 
-    public sealed partial class FarmArt
-    {
-        // Riders keep the actual farm crew's oilskin, respirator, headlamp and pack.
-        internal static void FlightCoat(Weave mesh)=>Coat(mesh);
-        internal static void FlightHood(Weave mesh)=>Hood(mesh);
-    }
-
     /// <summary>Ridden sky fish. The root is at the animal's centre and faces local +Z.
     /// Only the fish is scaled. The passenger and harness fittings are in world metres.</summary>
     public sealed class SkyMount : IDisposable

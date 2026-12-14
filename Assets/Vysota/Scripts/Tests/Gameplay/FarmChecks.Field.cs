@@ -1,0 +1,181 @@
+using UnityEngine;
+
+namespace Vysota
+{
+    public static partial class FarmChecks
+    {
+        static void CheckHarvest()
+        {
+            var w=Farm.Create(7);
+            var a=Farm.Join(w,1,"А");
+            var b=Farm.Join(w,2,"Б");
+            Check(a==Farm.Join(w,1,"А"),"duplicate connection");
+            var bed=w.Sites.Find(s=>s.Kind==SiteKind.Plot);
+            a.HoldItem(ItemId.WateringCan);b.HoldItem(ItemId.WateringCan);
+            var cmd=new FarmCommand {Target=bed.Id};
+            Check(FarmCommands.Hint(w,a.Id,cmd).Contains("Полить"),"first hint");
+            Check(FarmCommands.Preview(w,a.Id,cmd)&&a.Water==6&&!bed.Watered,"preview mutation");
+            FarmCommands.Apply(w,a.Id,cmd);
+            FarmCommands.Apply(w,b.Id,cmd);
+            Check(bed.Watered&&a.Water==5&&b.Water==6,"water race");
+            Farm.Tick(w,37.5f);
+            Check(bed.Growth<1,"rye growing");
+            Farm.Tick(w,1);
+            Check(bed.Growth==1,"ripening");
+            a.HoldItem(ItemId.Sickle);b.HoldItem(ItemId.Sickle);
+            FarmCommands.Apply(w,b.Id,cmd);
+            FarmCommands.Apply(w,a.Id,cmd);
+            Check(b.Pack[ItemId.Rye]==2&&b.Pack[ItemId.RyeSeed]==10&&a.Pack[ItemId.Rye]==0&&WorldQuery.FindSite(w,bed.Id)==null,"double harvest");
+            a.Pos=WorldQuery.Well;
+            FillCan(w,a);
+            Check(a.Water==6,"fill");
+            Farm.Leave(w,b.Id);
+            Check(w.Workers.Count==1&&WorldQuery.Player(w,b.Id)==null,"disconnect");
+        }
+
+        static void CheckMachines()
+        {
+            var w=Farm.Create(39);
+            var p=Farm.Join(w,7,"А");
+            void Fabricate(params byte[] steps){
+                Vector3 old=p.Pos;
+                foreach(byte step in steps){
+                    int id=w.Workshop.Home[Production.RecipeTable(step)-1];
+                    p.Pos=WorldQuery.FindSite(w,id).Pos+Vector3.back;
+                    var cmd=new FarmCommand{Action=Verb.Produce,Target=id,Count=step};
+                    Check(FarmCommands.Preview(w,p.Id,cmd),"manufacture "+step);
+                    FarmCommands.Apply(w,p.Id,cmd);
+                }
+                p.Pos=old;
+            }
+            Fabricate(1,1,1,2,3,4,5);
+            Act(w,p,Verb.Use,Tool.Sprinkler,pos:new Vector3(0,0,-1.5f));
+            var spr=w.Sites.Find(s=>s.Kind==SiteKind.Sprinkler);
+            Check(spr!=null && p.Pack[ItemId.Wood]==0&&p.Pack[ItemId.Iron]==0,"sprinkler cost");
+            Farm.Tick(w,2.1f);
+            Check(!w.Sites[2].Watered&&spr.Tank==0,"tank starts empty");
+            Act(w,p,Verb.Use,target:spr.Id);
+            Farm.Tick(w,2.1f);
+            Check(w.Sites.TrueForAll(s=>s.Kind!=SiteKind.Plot || s.Watered),"irrigation");
+            Act(w,p,Verb.Remove,target:spr.Id);
+            Check(p.Pack[ItemId.Wood]==0&&p.Pack[ItemId.Iron]==0&&p.Pack[ItemId.Sprinkler]==1,"return built item");
+            var wood=w.Sites.Find(s=>s.Kind==SiteKind.Stump);
+            var iron=w.Sites.Find(s=>s.Kind==SiteKind.Scrap);
+            p.Pos=wood.Pos;
+            Act(w,p,Verb.Use,target:wood.Id);
+            FarmCommands.Apply(w,p.Id,new FarmCommand {Target=wood.Id});
+            Check(p.Pack[ItemId.Wood]==3 && wood.Cooldown>0,"renewal cooldown");
+            p.Pos=iron.Pos;
+            Act(w,p,Verb.Use,target:iron.Id);
+            var moreWood=w.Sites.Find(s=>s.Kind==SiteKind.Stump&&s!=wood);
+            var moreIron=w.Sites.Find(s=>s.Kind==SiteKind.Scrap&&s!=iron);
+            p.Pos=moreWood.Pos;Act(w,p,Verb.Use,target:moreWood.Id);
+            p.Pos=moreIron.Pos;Act(w,p,Verb.Use,target:moreIron.Id);
+            Fabricate(1,1,1,1,2,3,3,3,4,4,6);
+            int ironBefore=p.Pack[ItemId.Iron];
+            p.Pos=Vector3.zero;
+            Act(w,p,Verb.Use,Tool.Beacon,pos:new Vector3(0,0,-1.5f));
+            w.Beasts.Add(new Beast { Id=++w.NextId, Hp=10, MaxHp=10, Pos=p.Pos });
+            Farm.Tick(w,.2f);
+            Check(w.Kills==1 && p.Pack[ItemId.Iron]==ironBefore+1,"beacon and loot");
+            Farm.Tick(w,60f);
+            Check(wood.Cooldown>0&&iron.Cooldown>0,"longer resource rotation");
+            Farm.Tick(w,116f);
+            Check(wood.Cooldown==0 && iron.Cooldown==0,"resource renewal");
+            w.Money=2;
+            p.Pack.SetStock(ItemId.Beet,1);
+            Act(w,p,Verb.Craft,Tool.Fertilizer);
+            var tile=new Vector3(0,0,1.5f);
+            Act(w,p,Verb.Use,Tool.Moon,pos:tile);
+            var bed=w.Sites.Find(s=>s.Pos==tile);
+            Check(bed.Growth==0&&p.Pack[ItemId.Fertilizer]==4,"fertilizer remains in storage");
+            p.HoldItem(ItemId.Fertilizer);
+            FarmCommands.Apply(w,p.Id,new FarmCommand{Target=bed.Id});
+            FarmCommands.Apply(w,p.Id,new FarmCommand{Target=bed.Id});
+            Check(bed.Growth==.5f&&p.Pack[ItemId.Fertilizer]==3&&p.Pack[ItemId.MoonSeed]==1,"fertilized sowing");
+            Act(w,p,Verb.Remove,target:bed.Id);
+            Check(p.Pack[ItemId.MoonSeed]==2,"seed return");
+        }
+
+        static void CheckContracts()
+        {
+            var w=Farm.Create(983);
+            var p=Farm.Join(w,22,"А");
+            var depot=w.Sites.Find(s=>s.Kind==SiteKind.Depot);
+            for(int day=0;day<2;day++)
+            {
+                if(day==1)
+                {
+                    p.Pos=WorldQuery.Well;
+                    FillCan(w,p);
+                    p.Pos=Vector3.zero;
+                    Act(w,p,Verb.Use,Tool.Rye,pos:new Vector3(-1.5f,0,0));
+                    Act(w,p,Verb.Use,Tool.Beet,pos:new Vector3(1.5f,0,0));
+                    Act(w,p,Verb.Use,Tool.Beet,pos:new Vector3(3,0,0));
+                    Act(w,p,Verb.Use,Tool.Moon,pos:new Vector3(0,0,0));
+                }
+                p.Pos=new Vector3(0,0,-1.5f);
+                foreach(var s in w.Sites)
+                    if(s.Kind==SiteKind.Plot&&!s.Watered) Act(w,p,Verb.Use,target:s.Id);
+                Farm.Tick(w,79);
+                foreach(var s in w.Sites.ToArray())
+                    if(s.Kind==SiteKind.Plot) Act(w,p,Verb.Use,target:s.Id);
+                Check(FarmCommands.Ready(w,p.Pack),"contract ready");
+                p.Pos=WorldQuery.Depot;
+                Act(w,p,Verb.Use,target:depot.Id);
+                Check(w.Orders==day+1 && w.Dispatch>0 && !FarmCommands.Ready(w,p.Pack),"delivery");
+                Farm.Tick(w,39.9f);
+                Check(w.Beasts.Count==0 && !TrainIncursions.Incoming(w) && TrainIncursions.Alert(w)=="","no early incursion");
+                Farm.Tick(w,.2f);
+                Check(TrainIncursions.Incoming(w) && TrainIncursions.Alert(w).Contains("заражён") && w.Beasts.Count==0,"warning window");
+                Farm.Tick(w,8);
+                var boss=w.Beasts.Find(b=>WorldQuery.Boss(b.Kind));
+                Check(boss!=null&&boss.Kind==(day==0?BeastKind.Bell:BeastKind.Reaper),"boss sequence");
+                Check(w.BossOrder==w.Orders && w.Dispatch==0 && w.Beasts.Count==2 && w.Incursion>84,"escort on arrival");
+                // A 6 m/s worker closes to melee, then runs clear of the actual warning shape.
+                for(int n=0;n<1000 && boss.Hp>0 && p.Hp>0;n++)
+                {
+                    const float dt=.05f, step=6*dt;
+                    var delta=boss.Pos-p.Pos;
+                    if(boss.Intent==Intent.Windup)
+                    {
+                        if(boss.Kind==BeastKind.Bell)
+                        {
+                            if(delta.magnitude<boss.Radius+.2f) p.Pos-=delta.normalized*step;
+                        }
+                        else
+                        {
+                            var axis=(boss.Aim-boss.Pos).normalized;
+                            var side=new Vector3(axis.z,0,-axis.x);
+                            float offset=Vector3.Dot(side,p.Pos-boss.Pos);
+                            if(Mathf.Abs(offset)<boss.Radius+.2f) p.Pos+=side*(offset<0?-step:step);
+                        }
+                    }
+                    else if(delta.magnitude>2.4f) p.Pos=Vector3.MoveTowards(p.Pos,boss.Pos,step);
+                    p.Pos=Vector3.ClampMagnitude(p.Pos,28f);
+                    if(p.AttackCd<=0 && (p.Pos-boss.Pos).magnitude<WorldQuery.AttackReach-.1f)
+                    {
+                        Act(w,p,Verb.Attack,target:boss.Id);
+                        int hp=boss.Hp;
+                        FarmCommands.Apply(w,p.Id,new FarmCommand {Action=Verb.Attack, Target=boss.Id});
+                        Check(boss.Hp==hp,"attack cooldown");
+                    }
+                    Farm.Tick(w,dt);
+                }
+                Check(w.Bosses==day+1 && boss.Hp==0 && p.Hp>0,"survive boss fight");
+                if(day==0)
+                {
+                    Act(w,p,Verb.Craft,Tool.Sickle);
+                    Check(Combat.Power(p.Pack)==27,"personal upgrade");
+                }
+                Farm.Tick(w,3.2f);
+                Check(w.Beasts.Count==0 && w.Incursion==0,"escorts withdraw after leader defeat");
+            }
+            Check(FarmCommands.Order(w,p.Pack).Length>0 && w.Money>0&&w.Orders==w.Bosses,"continued play");
+            p.Hp=15;
+            p.Pack.SetStock(ItemId.Rye,2);
+            Act(w,p,Verb.Craft,Tool.Bread);
+            Check(p.Hp==60 && p.Pack[ItemId.Rye]==0,"bread");
+        }
+    }
+}

@@ -1,16 +1,8 @@
 using System;
-using TMPro;
 using UnityEngine;
 
 namespace Vysota
 {
-    [Serializable]
-    public struct ScreenPrefab
-    {
-        public string Id;
-        public GameObject Prefab;
-    }
-
     public sealed class UIRootView : MonoBehaviour
     {
         [SerializeField] ScreenPrefab[] screens;
@@ -44,7 +36,5 @@ namespace Vysota
                 }
             throw new InvalidOperationException("Не найден экран " + id);
         }
-
-
     }
 }

@@ -36,7 +36,7 @@ namespace Vysota
         {
             var w=World(out var p);
             w.Tamed=3;
-            Check(FishBreeding.CountPets(w,MountKind.Whale)==1&&FishBreeding.CountPets(w,MountKind.Spark)==1,"legacy ownership");
+            Check(FishBreeding.CountPets(w,MountKind.Whale)==1&&FishBreeding.CountPets(w,MountKind.Spark)==1,"first tamed pair");
             Act(w,p,Verb.Stock,1,valid:false);
             Act(w,p,Verb.Stock,257,valid:false);
             Act(w,p,Verb.FeedRoe,valid:false);
@@ -91,16 +91,10 @@ namespace Vysota
             Act(w,p,Verb.FeedRoe,valid:false);
             Check(FishBreeding.DailyRoe(w)*FishBreeding.RoePrice<=50,"economy");
             w=World(out p);
-            p.Pos=IslandPlots.IslandCenter(1)+V.forward*.5f;
-            var delta=IslandPlots.IslandCenter(1)+V.forward*4.5f;
-            Act(w,p,Verb.BuildPen,2,delta,false);
-            w.Islands=1;
-            foreach(int n in new[]{0,1})
-            {
-                var parking=IslandGarages.IslandParking(1,n);
-                p.Pos=parking+V.forward*5;
-                Act(w,p,Verb.BuildPen,2,parking,false);
-            }
+            var remote=new V(-81,0,-6);
+            p.Pos=remote-V.forward*6;
+            Act(w,p,Verb.BuildPen,2,remote,false);
+            var delta=at;
             p.Pos=delta-V.forward*6;
             Act(w,p,Verb.BuildPen,2,delta);
             int id=w.Nursery.Pens[0].Id;
@@ -114,20 +108,22 @@ namespace Vysota
             Check(w.Nursery.Roe==1,"simulation tick");
 
             w=World(out p);
-            w.Islands=63;
             p.Pack.Tier=PackEconomy.MaxPack;
             w.Money=1200;
             p.Pack.SetStock(ItemId.Spark,0);p.Pack.SetStock(ItemId.Whale,0);
-            p.Pack.SetStock(ItemId.Wood,FishBreeding.PenWood*FishBreeding.PenLimit);
-            p.Pack.SetStock(ItemId.Iron,FishBreeding.PenIron*FishBreeding.PenLimit);
+            p.Pack.SetStock(ItemId.Wood,FishBreeding.PenWood*2);
+            p.Pack.SetStock(ItemId.Iron,FishBreeding.PenIron*2);
             PackEconomy.NormalizePack(w,p.Pack);
-            for(int i=0;i<FishBreeding.PenLimit;i++)
+            for(int i=0;i<2;i++)
             {
-                var site=i==0?at:i==1?at-V.right*9:IslandPlots.IslandCenter(i-1)+V.forward*4.5f;
+                var site=at-V.right*9*i;
                 p.Pos=site-V.forward*6;
-                Act(w,p,Verb.BuildPen,1+i%2,site);
+                Act(w,p,Verb.BuildPen,1+i,site);
             }
-            Check(p.Pack[ItemId.Wood]==0&&p.Pack[ItemId.Iron]==0&&w.Nursery.Pens.Count==FishBreeding.PenLimit,"all plots");
+            Check(p.Pack[ItemId.Wood]==0&&p.Pack[ItemId.Iron]==0&&w.Nursery.Pens.Count==2,"home pens");
+            // Exercise the production cap independently of the available building area.
+            for(int i=2;i<FishBreeding.PenLimit;i++)
+                w.Nursery.Pens.Add(new FishPen{Id=++w.NextId,Kind=(MountKind)(1+i%2)});
             p.Pack.SetStock(ItemId.Wood,6);p.Pack.SetStock(ItemId.Iron,3);p.Pack.SetStock(ItemId.Spark,9);p.Pack.SetStock(ItemId.Whale,9);
             PackEconomy.NormalizePack(w,p.Pack);
             Act(w,p,Verb.BuildPen,1,at,false);

@@ -1,0 +1,29 @@
+namespace Vysota
+{
+    public enum Control
+    {
+        Pause,
+        Inventory,
+        Sprint,
+        Jump,
+        Interact,
+        Primary,
+        Secondary,
+        Move,
+        Look,
+        StickLook,
+        Scroll,
+        PreviousSlot,
+        NextSlot,
+        Left,
+        Right,
+        Descend,
+        BailOut,
+        Remove,
+        MousePosition,
+        WinchTurn,
+        CursorMove,
+        CursorClick,
+        CursorAlternate
+    }
+}

@@ -1,13 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 using VContainer;
 
 namespace Vysota.Net
 {
-    public enum Mode { Solo, Steam, Socket }
-
     public sealed class Session
     {
         const uint WorldId=1;

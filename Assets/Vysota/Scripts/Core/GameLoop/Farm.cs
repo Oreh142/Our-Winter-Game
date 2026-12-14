@@ -37,7 +37,7 @@ namespace Vysota
             foreach (var record in world.Absent) PackEconomy.NormalizePack(world,record.Pack);
         }
 
-        public static WorldState Create(int seed)
+        public static WorldState Create(int seed,System.Collections.Generic.IEnumerable<Vector3> grove=null)
         {
             var w=new WorldState { Seed=seed };
             Add(w, SiteKind.Well, WorldQuery.Well);
@@ -66,8 +66,8 @@ namespace Vysota
                     Add(w,(i%2==0)==(side<0)?SiteKind.Stump:SiteKind.Scrap,new Vector3(x,0,z));
                 }
             }
-            Production.EnsureTables(w);
-            Forestry.SeedGrove(w,0);
+            Production.CreateHomeTables(w);
+            Forestry.SeedGrove(w,grove);
             return w;
         }
 
@@ -123,10 +123,10 @@ namespace Vysota
         {
             var a=WorldQuery.Snap(point);
             if(!Finite(a.x)||!Finite(a.z))return false;
-            if(FishBreeding.PenBlocked(w,a)||IslandGarages.InParking(a))return false;
+            if(FishBreeding.PenBlocked(w,a))return false;
             foreach(var site in w.Sites)
                 if(site.Kind==SiteKind.Workbench&&Near(site.Pos,a,1.95f))return false;
-            if(IslandPlots.IslandAt(a)>0)return IslandPlots.IslandPlot(w,a);
+            if(IslandPlots.IslandAt(a)!=0)return false;
             if(Near(a,TractorActions.TractorHome,2.6f))return false;
             if(Mathf.Abs(a.x)>12f||a.z< -10||a.z>13) return false;
             if(a.x>=4.5f && a.z>=0f && a.z<=7.5f) return false; // house and porch
@@ -150,7 +150,7 @@ namespace Vysota
                 if(s.Kind==SiteKind.Plot && s.Watered && s.Growth<1)
                 {
                     float rate=s.Crop==Tool.Moon && w.Phase==Phase.Night ? GameRules.Current.Cultivation.NightGrowthMultiplier:1f;
-                    s.Growth=Mathf.Min(1,s.Growth+dt*rate*IslandPlots.IslandRate(w,s)*(1+GameRules.Current.Cultivation.FieldMasteryBonus*Progression.Mastery(w,Discipline.Field))/GrowTime(s.Crop));
+                    s.Growth=Mathf.Min(1,s.Growth+dt*rate*(1+GameRules.Current.Cultivation.FieldMasteryBonus*Progression.Mastery(w,Discipline.Field))/GrowTime(s.Crop));
                 }
                 if(s.Kind==SiteKind.Beacon && s.Cooldown<=0)
                 {

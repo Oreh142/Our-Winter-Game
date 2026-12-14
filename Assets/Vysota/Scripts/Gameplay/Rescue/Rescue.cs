@@ -91,7 +91,7 @@ namespace Vysota
                 if(p.DropSpeed<=0||p.HookedBy!=0)continue;
                 if(p.Hp<=0){p.DropSpeed=0;continue;}
                 p.DropSpeed=Min(GameRules.Current.Workers.RescueFallCap,p.DropSpeed+GameRules.Current.Workers.RescueGravity*dt);
-                bool land=p.Pos.y>=-.08f&&IslandPlots.Owned(w,IslandPlots.IslandAt(p.Pos));
+                bool land=p.Pos.y>=-.08f&&IslandPlots.IslandAt(p.Pos)==0;
                 p.Pos.y-=p.DropSpeed*dt;
                 if(p.Pos.y<=0&&land||p.Pos.y< -32){
                     if(!land)p.Pos=Farm.Spawn;
@@ -136,18 +136,10 @@ namespace Vysota
                 float speed=GameRules.Current.Transport.ReturnDepartureSpeed;
                 switch(c.Phase){
                     case 0:
-                        int id=IslandPlots.IslandAt(c.Pos);
-                        if(id<0){
-                            for(int n=0;n<=IslandPlots.IslandCount;n++){
-                                Vector3 d=c.Pos-IslandPlots.IslandCenter(n);d.y=0;
-                                float r=n==0?38:IslandPlots.IslandRadius(n)+6;
-                                if(d.sqrMagnitude<r*r){id=n;break;}
-                            }
-                        }
-                        if(id<0){c.Phase=1;continue;}
-                        var radial=dest-IslandPlots.IslandCenter(id);radial.y=0;
+                        var radial=dest;radial.y=0;
+                        if(radial.magnitude>=IslandPlots.Radius+6){c.Phase=1;continue;}
                         if(radial.sqrMagnitude<.01f)radial=Vector3.back;
-                        dest=IslandPlots.IslandCenter(id)+radial.normalized*(id==0?39:IslandPlots.IslandRadius(id)+7);
+                        dest=radial.normalized*(IslandPlots.Radius+7);
                         dest.y=c.Pos.y;
                         break;
                     case 1:dest.y=Max(GameRules.Current.Transport.ReturnAltitude,c.Pos.y);speed=GameRules.Current.Transport.ReturnClimb;break;

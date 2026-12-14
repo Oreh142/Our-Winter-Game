@@ -5,15 +5,6 @@ using System.Reflection;
 
 namespace Vysota.Net
 {
-    public enum Side { Host, Client }
-    [AttributeUsage(AttributeTargets.Method)]
-    public sealed class RpcAttribute : Attribute
-    {
-        public readonly ushort Id;
-        public readonly Side Receiver;
-        public RpcAttribute(ushort id, Side receiver){Id=id;Receiver=receiver;}
-    }
-
     // IDs scope calls to a network object. Only explicitly registered methods can be invoked.
     public sealed class RpcBus
     {

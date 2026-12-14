@@ -15,7 +15,8 @@ namespace Vysota
         public int Destination=>destination;
         internal int destination=-1,lastRank=-1;
         public void Navigate(int island){
-            destination=destination==island?-1:island;
+            if(island!=0)return;
+            destination=destination==0?-1:0;
             client.Resume();
         }
         internal void GuideState(Worker p){
@@ -108,8 +109,6 @@ namespace Vysota
             if(!wasFlying)return client.Aim(w,p);
             string fishing=client.FlightControls.AirAim(w,p);
             if(tractorHint.Length!=0&&p.Hook==0)return tractorHint;
-            int id=IslandPlots.IslandAt(p.Pos);
-            if(id>0&&!IslandPlots.Owned(w,id)&&p.Pos.y<10&&p.Hook==0)return "Пауза → Участки   •   "+IslandPlots.IslandName(id);
             return fishing;
         }
     }

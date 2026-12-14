@@ -20,7 +20,6 @@ namespace Vysota
             var screen = sheet ? sheet.GetComponent<StationScreen>() : home.GetComponent<StationScreen>();
             Button button = id switch
             {
-                nameof(GarageView.NextLot) => ((GarageView)screen).NextLot,
                 nameof(GarageView.Purchase) => ((GarageView)screen).Purchase,
                 nameof(GarageView.SendHome) => ((GarageView)screen).SendHome[index],
                 nameof(GarageView.TuneCar) => ((GarageView)screen).TuneCar[index],

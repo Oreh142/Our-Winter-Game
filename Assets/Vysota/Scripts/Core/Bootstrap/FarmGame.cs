@@ -7,6 +7,8 @@ namespace Vysota
     {
         [SerializeField] InputActionAsset controls;
         [SerializeField] UIRootView uiPrefab;
+        [SerializeField] FarmScenery scenery;
+        internal FarmScenery Scenery => scenery;
         FarmClient client;
 
         void Awake() => client = new FarmClient(this, controls, uiPrefab);

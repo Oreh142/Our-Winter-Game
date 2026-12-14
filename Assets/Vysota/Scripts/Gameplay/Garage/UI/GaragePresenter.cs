@@ -14,31 +14,17 @@ namespace Vysota
         readonly Button[] sendHome=new Button[8],tuneCar=new Button[8];
         Button purchase,hood,fan,voiceToggle;
         internal Text count,price,account,identity,locationName,micName;
-        int lot;
         public void ToggleGarage()
         {
             if(owner.page==StationUI.Page.Garage||owner.page==StationUI.Page.Tuning)owner.game.Resume();
             else if(owner.page==StationUI.Page.None||owner.page==StationUI.Page.Pause||owner.page==StationUI.Page.Recipes)Garage();
-        }
-        void CycleLot(int dir){
-            var w=owner.game.Play.World;
-            for(int j=0;j<=IslandPlots.IslandCount;j++){
-                lot=(lot+dir+IslandPlots.IslandCount+1)%(IslandPlots.IslandCount+1);
-                if(IslandPlots.Owned(w,lot))break;
-            }
-            GarageStatus(w,owner.game.Play.Me);
         }
         internal void Garage()
         {
             owner.Sheet(StationUI.Page.Garage,"ГАРАЖ");
             identity=((GarageView)owner.view).Identity;
             count=((GarageView)owner.view).Count;
-            lot=IslandPlots.IslandAt(owner.game.Play.Me.Pos);
-            if(!IslandPlots.Owned(owner.game.Play.World,lot))lot=0;
-
-            owner.BindButton(((GarageView)owner.view).PreviousLot,"<",()=>CycleLot(-1));
             locationName=((GarageView)owner.view).LocationName;
-            owner.BindButton(((GarageView)owner.view).NextLot,">",()=>CycleLot(1));
 
             for(int i=0;i<8;i++){
                 int index=i+1;
@@ -46,7 +32,7 @@ namespace Vysota
                 StationUI.BindText(((GarageView)owner.view).Numbers[i],index.ToString("00"));
                 parking[i]=((GarageView)owner.view).Parking[i];
                 tuneCar[i]=owner.BindButton(((GarageView)owner.view).TuneCar[i],"ТЮНИНГ",()=>owner.TuningScreen.OpenTuning(index));
-                sendHome[i]=owner.BindButton(((GarageView)owner.view).SendHome[i],"ПЕРЕГНАТЬ",()=>owner.game.Play.Do(new FarmCommand{Action=Verb.Recall,Target=index,Count=(byte)lot}));
+                sendHome[i]=owner.BindButton(((GarageView)owner.view).SendHome[i],"ПЕРЕГНАТЬ",()=>owner.game.Play.Do(new FarmCommand{Action=Verb.Recall,Target=index}));
             }
             purchase=owner.BindButton(((GarageView)owner.view).Purchase,"КУПИТЬ «ЖИГУЛИ»    /    "+CrewActions.CarPrice+" руб.",()=>owner.game.Play.Do(new FarmCommand{Action=Verb.BuyCar}));
             price=((GarageView)owner.view).Price;
@@ -62,7 +48,7 @@ namespace Vysota
         {
             count.text="Машин "+w.Cars.Count+"    Работников "+w.Workers.Count;
             identity.text="Касса бригады    "+w.Money+" руб.";
-            locationName.text=IslandPlots.IslandName(lot);
+            locationName.text=IslandPlots.Home;
             for(int i=0;i<8;i++){
                 var pilot=CrewActions.Driver(w,i+1);
                 var guest=CrewActions.Passenger(w,i+1);
@@ -72,14 +58,14 @@ namespace Vysota
                 bool empty=owned&&pilot==null&&guest==null&&!auto;
                 var label=parking[i];
                 label.color=owned?StationUI.Paper:StationUI.C(0x889792);
-                string address=owned?IslandPlots.IslandName(c.BaseIsland):"";
+                string address=owned?IslandPlots.Home:"";
                 label.text=!owned?"—":auto?"Автопилот  ·  "+address:
-                    empty?IslandPlots.IslandName(IslandPlots.IslandAt(c.Pos))+"   "+Mathf.RoundToInt(Vector3.Distance(c.Pos,p.Pos))+" м":
+                    empty?(IslandPlots.IslandAt(c.Pos)==0?IslandPlots.Home:"Небо")+"   "+Mathf.RoundToInt(Vector3.Distance(c.Pos,p.Pos))+" м":
                     pilot==null?"Ждёт водителя":(CrewActions.Grounded(pilot)?"На земле":"В полёте")+(guest==null?"   1/2":"   2/2");
                 HudPresenter.Active(tuneCar[i],owned);
                 HudPresenter.Active(sendHome[i],empty);
                 if(empty)HudPresenter.EnableRecipe(sendHome[i],w.Tractor.TowCar!=i+1&&
-                    !(c.BaseIsland==lot&&(lot==0?Vector3.Distance(c.Pos,CrewActions.Parking(i+1))<.25f:IslandGarages.InParking(c.Pos)&&IslandPlots.IslandAt(c.Pos)==lot)));
+                    Vector3.Distance(c.Pos,CrewActions.Parking(i+1))>=.25f);
             }
             HudPresenter.EnableRecipe(purchase,FarmCommands.Preview(w,p.Id,new FarmCommand{Action=Verb.BuyCar}));
             price.text=w.Cars.Count>=w.Workers.Count?"Лимит покупки — по машине на участника.":

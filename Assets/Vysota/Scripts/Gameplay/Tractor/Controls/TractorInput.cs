@@ -52,7 +52,7 @@ namespace Vysota
         bool OnTractorRoad(Vector3 at,float yaw)
         {
             int island=IslandPlots.IslandAt(at);
-            return IslandPlots.Owned(client.session.World,island) && FlightSpace.Road(at,yaw,tractor?.Root);
+            return island==0 && FlightSpace.Road(at,yaw,tractor?.Root);
         }
 
         internal void RideTractor(Worker p,float dt,bool play)

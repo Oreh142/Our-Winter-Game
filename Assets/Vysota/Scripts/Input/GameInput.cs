@@ -7,14 +7,6 @@ using UnityEngine.InputSystem.UI;
 
 namespace Vysota
 {
-    public enum ControlContext { Character, UI, Vehicle }
-    public enum Control
-    {
-        Pause, Inventory, Sprint, Jump, Interact, Primary, Secondary, Move, Look, StickLook,
-        Scroll, PreviousSlot, NextSlot, Left, Right, Descend, BailOut, Remove, MousePosition,
-        WinchTurn, CursorMove, CursorClick, CursorAlternate
-    }
-
     public sealed class GameInput : IDisposable
     {
         readonly InputActionAsset actions;

@@ -6,6 +6,8 @@ When adding, updating or removing a library, sync this list with the [UPM manife
 
 [Unity 6000.7.0f1](../ProjectSettings/ProjectVersion.txt) provides UnityEngine, UnityEditor, C# and .NET. Game code in [Assets/Vysota/Scripts](../Assets/Vysota/Scripts) uses .NET collections, LINQ, binary I/O, text, reflection, interop, threading, SHA-256 and TCP sockets. Unity handles rendering, physics, audio, input, asset import and builds. The editor-only assemblies Vysota.Editor and Vysota.Tests use the existing packages. See the [assembly map](Architecture.md).
 
+The [island models](../Assets/Vysota/Art/Island) were exported once with Autodesk FBX SDK via Unity's FBX bindings outside the project. The editor uses its built-in model importer. The player ships the resulting meshes and materials. The export library is not required by the project.
+
 | Direct package | Version | Source and use |
 | --- | --- | --- |
 | jp.hadashikick.vcontainer | 1.19.0 | Vendor tarball. Injects and disposes the transport for each Session. |

@@ -106,17 +106,14 @@ namespace Vysota
             Check(w.Tractor.TowCar==1&&w.Tractor.Pos.y<a.Pos.y,"attach");
             a.Pos=new Vector3(42,6,0);
             Check(!FarmCommands.Preview(w,a.Id,tow),"released over empty sky");
-            for(int id=1;id<=IslandPlots.IslandCount;id++)
-            {
-                a.Pos=IslandPlots.IslandBay(id)+Vector3.up*6;
-                TractorActions.TractorTick(w,.12f);
-                Check(!FarmCommands.Preview(w,a.Id,tow),"unowned delivery");
-                w.Islands|=1<<(id-1);
-                FarmCommands.Apply(w,a.Id,tow);
-                Check(w.Tractor.TowCar==0 && w.Tractor.Pos.y==0 && IslandPlots.IslandAt(w.Tractor.Pos)==id,"delivery "+id);
-                FarmCommands.Apply(w,a.Id,tow);
-                Check(w.Tractor.TowCar==1,"reattach "+id);
-            }
+            a.Pos=new Vector3(81,6,-10.5f);
+            TractorActions.TractorTick(w,.12f);
+            Check(!FarmCommands.Preview(w,a.Id,tow),"no unloading at former parcel");
+            a.Pos=TractorActions.TractorHome+Vector3.up*6;
+            FarmCommands.Apply(w,a.Id,tow);
+            Check(w.Tractor.TowCar==0&&w.Tractor.Pos.y==0,"delivery home");
+            FarmCommands.Apply(w,a.Id,tow);
+            Check(w.Tractor.TowCar==1,"reattach at home");
             a.Flying=false;
             w.Cars[0].Auto=true;
             w.Cars[0].Pos=Vector3.up*15;

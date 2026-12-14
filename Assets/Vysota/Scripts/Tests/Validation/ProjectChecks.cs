@@ -24,6 +24,9 @@ namespace Vysota
                 foreach (var root in roots) CheckScripts(root);
                 var game = roots.SelectMany(root => root.GetComponentsInChildren<FarmGame>(true)).Single();
                 using var data = new SerializedObject(game);
+                var scenery = roots.SelectMany(root => root.GetComponentsInChildren<FarmScenery>(true)).Single();
+                Require(data.FindProperty("scenery").objectReferenceValue == scenery,"FarmGame.scenery");
+                CheckScenery(scenery);
                 Require(data.FindProperty("controls").objectReferenceValue == actions, "FarmGame.controls");
                 Require(data.FindProperty("uiPrefab").objectReferenceValue == uiRoot.GetComponent<UIRootView>(), "FarmGame.uiPrefab");
             }
@@ -68,6 +71,35 @@ namespace Vysota
                 Require(clip.loadType == (loop ? AudioClipLoadType.Streaming : AudioClipLoadType.DecompressOnLoad)
                     && clip.preloadAudioData == !loop, path + " import settings");
             }
+        }
+
+        static void CheckScenery(FarmScenery view)
+        {
+            foreach (var field in typeof(FarmScenery).GetFields())
+            {
+                var value = field.GetValue(view);
+                if (value is Array list)
+                    foreach (var element in list)
+                        Require(element is UnityEngine.Object part && part, "FarmScenery." + field.Name);
+                else Require(value is UnityEngine.Object reference && reference, "FarmScenery." + field.Name);
+            }
+            Require(view.Parking.Length == CrewActions.FleetLimit && view.Smoke.Length == 6 &&
+                view.Birches.Length == 4 && view.Spruces.Length == 4, "Scenery variants");
+            Require(view.Well.bounds.Contains(WorldQuery.Well + Vector3.up) &&
+                view.Depot.bounds.Contains(WorldQuery.Depot + Vector3.up), "Landmark anchors");
+            var ground = view.GetComponentsInChildren<MeshCollider>(true).Single();
+            Require(ground.name == "Ground" && ground.sharedMesh, "Single walkable surface");
+            foreach (var part in view.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mesh = part.sharedMesh;
+                Require(mesh && AssetDatabase.GetAssetPath(mesh).EndsWith(".fbx",StringComparison.OrdinalIgnoreCase) &&
+                    mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color) &&
+                    mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord1) &&
+                    part.GetComponent<MeshRenderer>().sharedMaterial, "Island FBX " + part.name);
+            }
+            var planted = view.TreePositions().ToArray();
+            var trees = Farm.Create(1978,planted).Sites.Where(s=>s.Kind==SiteKind.Tree).Select(s=>s.Pos);
+            Require(trees.SequenceEqual(planted), "Grove positions must be on free land");
         }
 
         static void CheckShader(Shader shader, string key)

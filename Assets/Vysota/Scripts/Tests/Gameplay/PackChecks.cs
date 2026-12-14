@@ -96,8 +96,13 @@ namespace Vysota
                 FarmCommands.Apply(w,a.Id,Move(rng.Next(Inventory.Size),rng.Next(Inventory.Size),rng.Next(2)==0));
                 foreach(var pair in totals)Check(bag[pair.Key]==pair.Value,"move lost "+pair.Key);
             }
+            // Empty stacks carry only their two-byte item id. A short grid must not be padded.
+            var shortGrid=Wire.Encode(new Inventory());
+            shortGrid[sizeof(bool)+sizeof(int)]=Inventory.Size-1;
+            Array.Resize(ref shortGrid,shortGrid.Length-sizeof(ushort));
+            try { Wire.Decode<Inventory>(shortGrid); throw new Exception("short grid accepted"); }
+            catch(InvalidDataException) {}
             HotbarChecks();
-            PackMigrationChecks.Run();
             UnityEngine.Debug.Log("Vysota personal inventory checks passed");
         }
 

@@ -6,8 +6,6 @@ namespace Vysota
 {
     using static Dye;
 
-    internal enum Mote { Spark, Scrap, Chip, Leaf, Dirt, Pollen, Drop, Steam, Ion, RedRing, BlueRing, AmberRing }
-
     internal sealed class FieldEffectPool
     {
         readonly IReadOnlyDictionary<int,Mesh> meshes;
@@ -115,6 +113,5 @@ namespace Vysota
                     Quaternion.Euler(203*p,f.twist+p*182,41+p*f.twist);
             }
         }
-
     }
 }

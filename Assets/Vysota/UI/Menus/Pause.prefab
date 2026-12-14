@@ -3487,11 +3487,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "M    \u0423\u0427\u0410\u0421\u0422\u041A\u0418"
+      value: "\u041A\u0410\u0420\u0422\u0410"
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "M    \u0423\u0427\u0410\u0421\u0422\u041A\u0418"
+      value: "\u041A\u0410\u0420\u0422\u0410"
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize

@@ -1,6 +1,12 @@
 # Карта проекта
 
-В сцене Vysota компонент FarmGame создаёт FarmClient со ссылками на UIRoot и Input Actions. FarmClient открывает сессию, загружает остров, передаёт команды и обновляет представление. При уничтожении объекта FarmGame вызывает FarmClient.Dispose.
+В [Vysota.unity](../Assets/Vysota/Scenes/Vysota.unity) находятся FarmGame и корень «Усадьба». FarmGame передаёт FarmClient ссылки на UIRoot, Input Actions и [FarmScenery](../Assets/Vysota/Scripts/World/FarmScenery.cs). FarmClient создаёт сессию, передаёт команды и обновляет представление. При уничтожении объекта FarmGame вызывает FarmClient.Dispose.
+
+## Окружение усадьбы
+
+Рельеф, здания, дорога, ограды и фоновые острова собраны из [префабов](../Assets/Vysota/Art/Island) и видны до Play. FarmScenery хранит ссылки на коллайдеры, подвижные узлы и образцы для посадки и строительства. FarmLevel обновляет освещение и анимацию. При смене сессии FarmClient освобождает объекты текущей игры и повторно использует окружение. [Порядок правки моделей](ArtPipeline.md#усадьба-в-unity).
+
+Для новой игры хост передаёт в Farm.Create позиции включённых деревьев из группы «Роща». Forestry.SeedGrove проверяет границы и отступы. Сохранённые позиции, идентификаторы, рост и зарубки приходят из WorldState. У гостя источником состояния служит снимок хоста. Визуальные экземпляры создаются по этим данным, поэтому после рубки исходные префабы остаются на месте. Для симуляции без сцены используется SimulationGrove.
 
 ## Где искать механику
 
@@ -9,6 +15,18 @@
 В [Gameplay](../Assets/Vysota/Scripts/Gameplay) каждая механика получает свою папку. Например, в [Tractor](../Assets/Vysota/Scripts/Gameplay/Tractor) лежат правила и расчёт движения, в `Controls` обработка ввода, в `Visuals` модель и анимация. В [Well/UI](../Assets/Vysota/Scripts/Gameplay/Well/UI) находятся View и Presenter колодца. [Префаб колодца](../Assets/Vysota/UI/Gameplay/Well/Well.prefab) лежит вместе с другими ресурсами интерфейса. Общие меню и HUD используют код из [Scripts/UI](../Assets/Vysota/Scripts/UI).
 
 В [Core](../Assets/Vysota/Scripts/Core) находятся запуск игры, цикл симуляции, общие модели и диспетчер команд. Код, который используют разные механики, распределён по папкам World, Characters, Camera, Audio, Rendering и VFX. Настройки меняют в [Configuration](../Assets/Vysota/Configuration), определения профилей лежат в [Scripts/Configuration](../Assets/Vysota/Scripts/Configuration). Путь для Resources.Load отсчитывается от ближайшей папки Resources.
+
+### Как найти код по типу
+
+Каждый самостоятельный тип объявлен в отдельном файле. Вложенные типы, которыми пользуется только один класс, остаются внутри него. Крупные классы разделены на части `partial` по задачам. Все части одного класса собираются в одной сборке.
+
+| Задача | Где искать |
+| --- | --- |
+| Изменить модель мира или запрос к ней | [WorldState](../Assets/Vysota/Scripts/Core/GameState/WorldState.cs), [Worker](../Assets/Vysota/Scripts/Core/GameState/Worker.cs), [Site](../Assets/Vysota/Scripts/Core/GameState/Site.cs) и [WorldQuery](../Assets/Vysota/Scripts/Core/GameState/WorldQuery.cs) в Core/GameState |
+| Добавить действие | [Verb](../Assets/Vysota/Scripts/Core/Commands/Verb.cs) и [FarmCommand](../Assets/Vysota/Scripts/Core/Commands/FarmCommand.cs). Проверка и исполнение остаются в [Husbandry.cs](../Assets/Vysota/Scripts/Core/Commands/Husbandry.cs). Заказы и изготовление вынесены в соседние FarmCommands.Orders.cs и FarmCommands.Crafting.cs |
+| Изменить поведение клиента | [FarmClient.cs](../Assets/Vysota/Scripts/Core/Bootstrap/FarmClient.cs) отвечает за запуск и завершение сессии, [GameLoop](../Assets/Vysota/Scripts/Core/Bootstrap/FarmClient.GameLoop.cs) за кадр и движение, [Interaction](../Assets/Vysota/Scripts/Core/Bootstrap/FarmClient.Interaction.cs) за выбор и прицеливание |
+| Изменить параметры механики | В [Configuration](../Assets/Vysota/Scripts/Configuration) лежат классы профилей Unity, в [Definitions](../Assets/Vysota/Scripts/Configuration/Definitions) структуры записей, в [Rules](../Assets/Vysota/Scripts/Configuration/Rules) правила для симуляции |
+| Изменить транспорт сессии | [ITransport](../Assets/Vysota/Scripts/Networking/Transport/ITransport.cs), [SocketTransport](../Assets/Vysota/Scripts/Networking/Transport/SocketTransport.cs) и [SteamTransport](../Assets/Vysota/Scripts/Networking/Transport/SteamTransport.cs) |
 
 В [Art/Shaders](../Assets/Vysota/Art/Shaders) лежат шейдеры мира и общие файлы HLSL. Материалы, создаваемые в коде, получают шейдеры через `GameConfig.Active.Shaders`. Ссылки хранятся в [GameConfig.asset](../Assets/Vysota/Resources/GameConfig.asset) и не участвуют в расчёте хеша игровых правил.
 
@@ -24,13 +42,13 @@
 | Vysota.Inventory | Независимая от Unity библиотека предметов и операций над ячейками. Каталог Items, ItemStack, IInventoryView и IInventory. |
 | Vysota.Simulation | WorldState хранит ферму. Farm.Tick делит время на шаги и вызывает выращивание, экономику, транспорт и бой. FarmCommands.Evaluate возвращает доступность команды и текст подсказки. Apply повторно проверяет команду перед расходом предметов исполнителя и денег бригады. |
 | Vysota.Serialization | Wire, Delta и таблица полей DTO задают двоичное представление. Числовые ключи установленных полей, действий и предметов сохраняются. |
-| Vysota.Persistence | FarmSave загружает файл, проверяет контрольную сумму, переносит старые форматы и атомарно заменяет существующее сохранение. |
+| Vysota.Persistence | FarmSave проверяет версию и контрольную сумму файла, а при записи атомарно заменяет существующее сохранение. |
 | Vysota.Network | Session и RpcBus обрабатывают адресацию, команды и вход через TCP или Steam. WorldReplication хранит полный снимок каждого гостя и строит дельты. PosePacket отделяет управление позой своего работника от авторитетных событий. |
 | Vysota.Input | GameInput переключает карты Character, UI и Vehicle из Assets/Vysota/Input/InputSystem_Actions.inputactions по состоянию местного работника и открытому экрану. Клавиатура с мышью и геймпад вызывают общие действия. EventSystem использует тот же экземпляр действий. Правый стик управляет обзором в игре и виртуальной мышью в меню. |
-| Vysota.World | FarmArt и FarmLevel отображают процедурный остров, работников и события. RailTrajectory принадлежит симуляции, RailMotion сглаживает клиентские снимки. Visuals рисует мир в текстуру высотой 360 строк. |
+| Vysota.World | FarmLevel управляет узлами сцены, FarmArt отображает работников, предметы и события. RailTrajectory принадлежит симуляции, RailMotion сглаживает клиентские снимки. [HandRig](../Assets/Vysota/Scripts/Characters/Hands/HandRig.cs) берёт позу кисти и поправку камеры из одного клипа. [Visuals.Eye](../Assets/Vysota/Scripts/Camera/Visuals.cs) применяет её перед проверкой прицела. Visuals рисует мир в текстуру высотой 360 строк. |
 | Vysota.UI | UIRoot содержит отдельную камеру, поверхность вывода мира и ссылки на префабы. Меню и HUD редактируются в Assets/Vysota/UI, префабы механик лежат в Assets/Vysota/UI/Gameplay. Типизированные View хранят ссылки на uGUI/TMP, Presenter привязывает команды и отображает результат. |
 | Vysota.Application | FarmClient связывает ввод, сессию и визуализацию. Контроллеры расположены в Controls соответствующих механик. |
-| Vysota.Tests | Проверки игрового состояния, совместимости сохранений, сети и ресурсов выполняются в редакторе. Точка входа — [NetworkChecks](../Assets/Vysota/Scripts/Tests/Network/NetworkChecks.cs). |
+| Vysota.Tests | Проверки игрового состояния, сохранения и загрузки, сети и ресурсов выполняются в редакторе. Точка входа — [NetworkChecks](../Assets/Vysota/Scripts/Tests/Network/NetworkChecks.cs). |
 | Vysota.Editor | Импорт аудио и сборка Windows. Перед сборкой запускается InterfaceChecks из Vysota.Tests. |
 
 ## Предметы и рюкзаки
@@ -47,20 +65,22 @@
 
 ## Новый предмет и рецепт
 
-1. В [Items.cs](../Assets/Vysota/Scripts/Gameplay/Inventory/Items/Items.cs) добавь свободный числовой `ItemId` и запись в `Items` с названием, индексом значка в Station, размером стопки и весом. Для инструмента укажи `limit: 1, tool: true`. Для нового груза задай цену и резерв в `PackEconomy`. Новых полей в `WorldState` и `Wire` для обычного предмета не требуется.
+1. В [ItemId.cs](../Assets/Vysota/Scripts/Gameplay/Inventory/Items/ItemId.cs) добавь свободный числовой идентификатор. В [Items.cs](../Assets/Vysota/Scripts/Gameplay/Inventory/Items/Items.cs) добавь запись с названием, индексом значка в Station, размером стопки и весом. Для инструмента укажи `limit: 1, tool: true`. Для нового груза задай цену и резерв в `PackEconomy`. Новых полей в `WorldState` и `Wire` для обычного предмета не требуется.
 2. В [Production.asset](../Assets/Vysota/Configuration/Production.asset) добавь следующий ID рецепта, номер станка, подпись, ингредиенты `Ingredients`, результат `Output` и количество `Quantity`. У каждого ингредиента свой `ItemId` и положительное количество. Для обычного изготовления используй `Product = 0`. Код 7 оставлен для улучшения сети. Стоимость и списание используют одну таблицу. Хеш GameRules учитывает игровые поля каталога и рецептов.
-3. Обычный новый предмет отсутствует в старом мире, пока игрок его не получит. Начальное снаряжение задаёт `PackInventory.Starter`. Если существующим игрокам нужна разовая выдача, добавь версионный перенос в FarmSave. Не выдавай предмет при каждом подключении.
+3. Начальное снаряжение задаёт `PackInventory.Starter`. При повторном подключении игрок получает свой рюкзак из мира хозяина.
 
 ## Сохранение и вход
 
 У всех участников действуют правила текущей сборки. Файл содержит состояние игры. При первом подключении гость сообщает версию приложения и хеш игровых правил. Хозяин отправляет объяснение несовместимости до добавления нового работника. После успешной проверки гость получает Welcome и полный снимок.
 
+Границы единственной игровой площадки и полёта заданы в [Islands.asset](../Assets/Vysota/Configuration/Islands.asset). Схема хеша правил имеет номер 3. Поля Islands и BaseIsland зарезервированы в Wire, их значение должно быть нулевым. Команда BuyIsland отклоняется без списания денег.
+
 Формат файла `0x5659530C`, протокол `0x560C`. Активные рюкзаки входят в снимок вместе с работниками. Идентификаторы профилей и список рюкзаков отсутствующих игроков сериализуются только в файле фермы. На выходе Farm.Leave переносит рюкзак в этот список, Farm.Join при входе забирает его обратно. Хозяин сохраняет своё место при смене транспорта. Steam использует идентификатор отправителя. В TCP применяется GUID из PlayerPrefs клиента. Это идентификатор для игры с доверенными участниками, он не подтверждает личность.
 
-Для формата 0B прежние 24 ячейки сохраняют индексы. В сетке появляется 12 дополнительных мест, в одно из свободных мест добавляется лейка, в том числе у вышедших гостей. Выбирается серп, если он на панели, иначе первая ячейка. При записи сохраняется копия `.v09`. В формате 0C за массивом ячеек в Wire следует один байт с номером выбранной ячейки.
-
-Для форматов 03–0A LegacyFarm читает прежние поля. Хозяину переходят общие остатки, готовые установки, уровни рюкзака и серпа. Старые ячейки задают предпочтительную раскладку в пределах имеющихся количеств. При первой перезаписи 0A остаётся копия `.v08`, отдельно от `.bak`.
+[FarmSave](../Assets/Vysota/Scripts/SaveSystem/FarmSave.cs) читает только текущий формат в `Application.persistentDataPath/sovhoz.vys`. При несовпадении версии, повреждении контрольной суммы SHA-256 или наличии купленных островов загрузка завершается ошибкой. Открытие файла не меняет его содержимое. После записи через временный файл предыдущая версия остаётся в `.bak`. У рюкзака ровно 36 ячеек и один байт с номером активной ячейки. Общие столы и стартовую рощу создаёт только новая игра.
 
 ## Проверки
 
-NetworkChecks запускает проверки симуляции, чистоты команд, правил, интерфейса, совместимости и TCP. Стандартные сценарии ограничены тремя игроками в мире. InterfaceChecks дополнительно вызывается перед обеими сборками. Временный файл, переданный в FarmSave.Load/Save, позволяет проверить перенос без обращения к слоту игрока.
+Группы зарегистрированы в [NetworkChecks.cs](../Assets/Vysota/Scripts/Tests/Network/NetworkChecks.cs). Сценарии подключения и перезапуска лежат в [NetworkChecks.Session.cs](../Assets/Vysota/Scripts/Tests/Network/NetworkChecks.Session.cs), движения и восстановления позы в [NetworkChecks.Motion.cs](../Assets/Vysota/Scripts/Tests/Network/NetworkChecks.Motion.cs). [FarmChecks.cs](../Assets/Vysota/Scripts/Tests/Gameplay/FarmChecks.cs) запускает проверки из файлов FarmChecks.Field, Combat, Pack, Vehicles, Fishing и Trains.
+
+NetworkChecks запускает проверки симуляции, чистоты команд, правил, интерфейса, совместимости и TCP. Стандартные сценарии ограничены тремя игроками в мире. InterfaceChecks дополнительно вызывается перед обеими сборками. Временный файл, переданный в FarmSave.Load/Save, позволяет проверить запись и загрузку без обращения к слоту игрока.

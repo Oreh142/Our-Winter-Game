@@ -42,7 +42,6 @@ namespace Vysota
                         client.level.HideSprout();
                         client.art.TreeHand(true,true);
                         client.sound.Action(cmd,null,true);
-                        client.visual.Impulse(.18f);
                         client.uiRefresh=0;
                         return "";
                     }
@@ -70,17 +69,16 @@ namespace Vysota
             bool close=(p.Pos-tree.Pos).sqrMagnitude<=Forestry.ChopReach*Forestry.ChopReach+.16f;
             if(!close)return text;
             bool fire=pressing&&client.attackLock<=0&&canChop;
-            client.art.TreeHand(false,fire);
+            bool felled=fire && tree.Cuts+1>=Forestry.TreeCuts(tree);
+            client.art.TreeHand(false,fire,felled);
             if(fire)
             {
-                bool felled=tree.Cuts+1>=Forestry.TreeCuts(tree);
                 client.session.Do(cut);
                 client.attackLock=Forestry.ChopInterval;
                 chopping=true;
                 client.sound.Cast();
                 client.sound.Action(cut,SiteKind.Stump,true);
                 if(felled)client.sound.Creak();
-                client.visual.Impulse(felled?.52f:.36f);
                 client.uiRefresh=0;
             }
             return client.Binding(Control.Primary)+"   Рубить    "+text;

@@ -3,32 +3,6 @@ using System.IO;
 
 namespace Vysota
 {
-    public interface IInventoryView
-    {
-        int Tier { get; }
-        int ActiveSlot { get; }
-        ItemStack Held { get; }
-        int Load { get; }
-        ItemStack this[int slot] { get; }
-        int this[ItemId id] { get; }
-        int Find(ItemId id);
-        int Level(ItemId id);
-        bool CanExchange(ReadOnlySpan<ItemStack> costs, ReadOnlySpan<ItemStack> rewards);
-    }
-
-    public interface IInventory : IInventoryView
-    {
-        bool TrySelect(int slot);
-        bool TryUseHeld(ItemId id, bool apply);
-        bool TrySwap(int from, int to, ItemStack source, ItemStack destination, bool apply);
-        bool TryAdd(ItemId id, int count = 1);
-        bool TryRemove(ItemId id, int count = 1);
-        bool TryExchange(ReadOnlySpan<ItemStack> costs, ReadOnlySpan<ItemStack> rewards);
-        MoveResult Move(int from, int to, bool half, ItemStack source, ItemStack destination, bool apply);
-    }
-
-    public enum MoveResult { Invalid, Changed, Single, Occupied, Full, Swap, Merge, Split, Transfer }
-
     // Slots are the sole authority. Farm rules decide what to sell when cargo exceeds the tier budget.
     [Serializable]
     public sealed class Inventory : IInventory

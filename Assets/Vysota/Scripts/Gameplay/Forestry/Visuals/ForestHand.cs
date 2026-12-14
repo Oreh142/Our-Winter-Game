@@ -49,9 +49,13 @@ namespace Vysota
             if(forestSwing>=0&&clock-forestSwing<.56f&&wrist.gameObject.activeSelf)
                 TreeHand(settingTree,false);
         }
-        internal void TreeHand(bool planting,bool swing)
+        internal void TreeHand(bool planting,bool swing,bool felled=false)
         {
-            if(swing){forestSwing=clock;settingTree=planting;}
+            if(swing){
+                forestSwing=clock;
+                settingTree=planting;
+                hand.ImpactStrength=felled ? .52f/.36f : 1f;
+            }
             if(HideHands||!wrist.gameObject.activeSelf)return;
             float t=settingTree==planting && forestSwing>=0 ? (clock-forestSwing)/.56f : 0;
             hand.Tree(planting,t<1?t:0);

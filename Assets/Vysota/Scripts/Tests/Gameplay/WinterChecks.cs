@@ -54,10 +54,10 @@ namespace Vysota
             Array.Clear(samples,0,samples.Length);
             for(int i=0;i<8;i++)gate.Process(samples,1,16000);
             Check(!gate.Active,"stop in silence");
-            w.Money=2*CrewActions.CarPrice+IslandPlots.IslandPrice(1);
-            Do(a,Verb.Recall,1,1,false);Do(a,Verb.BuyIsland,1);
+            w.Money=2*CrewActions.CarPrice;
+            Do(a,Verb.Recall,1,1,false);Do(a,Verb.BuyIsland,1,valid:false);
             Do(a,Verb.BuyCar);Do(a,Verb.BuyCar);
-            Do(a,Verb.Recall,1,1);Do(a,Verb.Recall,2,1);Do(a,Verb.Recall,3,1,false);
+            Do(a,Verb.Recall,1);Do(a,Verb.Recall,2);Do(a,Verb.Recall,3,1,false);
             Check(w.Cars[0].Pos!=w.Cars[1].Pos&&w.Money==0,"parking capacity");
             a.Pos=w.Cars[0].Pos;b.Pos=a.Pos+Vector3.forward*6;
             Do(a,Verb.Snag,valid:false,peer:b.Id);
@@ -67,7 +67,7 @@ namespace Vysota
             a.Pos=new Vector3(-40,10,0);
             Do(a,Verb.Jump);
             Farm.Tick(w,10);
-            Check(w.Cars[0].Pos==IslandGarages.IslandParking(1,0)&&!w.Cars[0].Auto,"island autopilot");
+            Check(w.Cars[0].Pos==SkyFishing.AirPad&&!w.Cars[0].Auto,"home autopilot");
             Do(a,Verb.Recall,1);
             Check(w.Cars[0].Pos==SkyFishing.AirPad&&w.Cars[0].BaseIsland==0,"back at home");
             for(int i=0;i<4;i++){
@@ -79,10 +79,8 @@ namespace Vysota
             var farmer=Farm.Join(economy,1,"Маша");
             farmer.Pos=WorldQuery.Depot;
             var cargo=new FarmCommand{Action=Verb.Use,Target=economy.Sites.Find(s=>s.Kind==SiteKind.Depot).Id};
-            int startCash=economy.Money,firstIsland=0;
-            int prices=0;
-            for(int id=1;id<=6;id++)prices+=IslandPlots.IslandPrice(id);
-            Check(prices==7610&&CrewActions.CarPrice==360&&PackEconomy.FirstPackCost+PackEconomy.SecondPackCost==305,"progression budget");
+            int startCash=economy.Money,firstCar=0;
+            Check(CrewActions.CarPrice==360&&PackEconomy.FirstPackCost+PackEconomy.SecondPackCost==305,"progression budget");
             // One pre-filled train order each day. No fish, surplus, extra materials or combat.
             for(int day=1;day<=28;day++){
                 economy.Day=day;economy.Dispatch=0;
@@ -91,11 +89,11 @@ namespace Vysota
                 FarmCommands.Apply(economy,farmer.Id,cargo);
                 Check(economy.Orders==day,"count delivery");
                 if(day==1)Check(economy.Money==startCash+10,"winter premium");
-                if(firstIsland==0&&economy.Money>=IslandPlots.IslandPrice(1))firstIsland=day;
+                if(firstCar==0&&economy.Money>=CrewActions.CarPrice)firstCar=day;
             }
-            Check(firstIsland>7&&firstIsland<=28&&economy.Money<prices,"first year economy");
-            Debug.Log($"Vysota winter budget | start={startCash} | 28 orders total cash={economy.Money} | first island day={firstIsland}");
-            Debug.Log("Vysota winter OK | benches | voice | vehicle cast | island parking | calendar");
+            Check(firstCar>7&&firstCar<=28,"first year economy");
+            Debug.Log($"Vysota winter budget | start={startCash} | 28 orders total cash={economy.Money} | first car day={firstCar}");
+            Debug.Log("Vysota winter OK | benches | voice | vehicle cast | home parking | calendar");
         }
     }
 }

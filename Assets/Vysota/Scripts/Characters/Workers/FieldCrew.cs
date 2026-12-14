@@ -24,6 +24,10 @@ namespace Vysota
             }
         }
 
+        // Riders keep the actual farm crew's oilskin, respirator, headlamp and pack.
+        internal static void FlightCoat(Weave mesh)=>Coat(mesh);
+        internal static void FlightHood(Weave mesh)=>Hood(mesh);
+
         static void Coat(Weave m) => Coat(m,true);
 
         static void Coat(Weave m,bool pack)

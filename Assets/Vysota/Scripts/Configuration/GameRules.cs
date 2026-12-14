@@ -37,7 +37,7 @@ namespace Vysota
         {
             using var bytes = new MemoryStream();
             using var canonical = new BinaryWriter(bytes);
-            canonical.Write(2); // Canonical rules schema.
+            canonical.Write(3); // Canonical rules schema.
             canonical.Write(Inventory.Size);
             canonical.Write(Inventory.Hotbar);
             foreach (var item in System.Linq.Enumerable.OrderBy(Items.All,item => item.Id))

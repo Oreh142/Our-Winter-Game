@@ -28,10 +28,6 @@ namespace Vysota
             Require(p.Pack[ItemId.Sapling]==4,"starter seedlings");
             var forest=w.Sites.FindAll(s=>s.Kind==SiteKind.Tree);
             Require(forest.Count>=16&&forest.TrueForAll(s=>s.Growth==1&&s.Cuts==0),"initial mature grove");
-            int n=w.Sites.Count;
-            Forestry.SeedGrove(w,0);
-            Forestry.SeedGrove(w,4);
-            Require(w.Sites.Count==n,"migration is idempotent");
             var first=forest.Find(s=>s.Pos==Forestry.MeadowBirch);
             Require(first!=null,"meadow tree");
             Require(!FarmCommands.Preview(w,p.Id,Chop(1))&&!FarmCommands.Preview(w,p.Id,Chop(first.Id)),"invalid and far targets");
@@ -78,15 +74,13 @@ namespace Vysota
             Require(young.Growth==1&&FarmCommands.Preview(w,p.Id,Chop(young.Id)),"grown");
 
             p.HoldItem(ItemId.Sapling);
-            V cedar=IslandPlots.IslandCenter(4)+new V(.43f,0,1.23f);
-            p.Pos=cedar-V.forward*2.25f;
-            Require(!FarmCommands.Preview(w,p.Id,Plant(cedar)),"closed island");
-            w.Money=IslandPlots.IslandPrice(4);
-            FarmCommands.Apply(w,p.Id,new FarmCommand{Action=Verb.BuyIsland,Target=4});
-            Require(w.Sites.Exists(s=>s.Kind==SiteKind.Tree&&IslandPlots.IslandAt(s.Pos)==4),"cedar reserve");
-            Require(FarmCommands.Preview(w,p.Id,Plant(cedar)),"owned island");
+            V retired=new(45.43f,0,70.23f);
+            p.Pos=retired-V.forward*2.25f;
+            Require(!FarmCommands.Preview(w,p.Id,Plant(retired)),"no remote planting");
+            p.Pos=first.Pos-V.forward*2.36f;
+            Require(FarmCommands.Preview(w,p.Id,Plant(first.Pos)),"replant on home island");
             p.Pack.SetStock(ItemId.Sapling,0);
-            Require(!FarmCommands.Preview(w,p.Id,Plant(cedar)),"out of seedlings");
+            Require(!FarmCommands.Preview(w,p.Id,Plant(first.Pos)),"out of seedlings");
 #if UNITY_EDITOR
             Debug.Log("Vysota grove checks passed");
 #endif

@@ -11,17 +11,10 @@ namespace Vysota
         public static float ChopReach => GameRules.Current.Cultivation.ChopReach;
         public static float ChopInterval => GameRules.Current.Cultivation.ChopInterval;
         public static float TreeSeconds => GameRules.Current.Cultivation.TreeSeconds;
-        public const int GroveSegments = 24;
         public static readonly V MeadowBirch=new(10.61f,0,10.93f);
 
-        // Stable species and scale need no extra per-tree network state. They are
-        // functions of the plot and the planting coordinates, never of purchase order.
         public static int TreeStyle(V at)
         {
-            int id=IslandPlots.IslandAt(at);
-            if(id==2||id==4||id==6)return id;
-            if(id==1)return 2;
-            if(id==3||id==5)return 1;
             if(Farm.Near(at,MeadowBirch,.05f)||Abs(at.x)<16.5f&&at.z>0)return 0;
             return (TreeHash(at)&3)==0?1:0;
         }
@@ -33,15 +26,13 @@ namespace Vysota
         }
         public static string TreeName(V at)=>TreeStyle(at) switch
         {
-            1=>"Ель",2=>"Рябина",4=>"Кедр",6=>"Ива",_=>"Берёза"
+            1=>"Ель",_=>"Берёза"
         };
-        static bool HardTree(Site s) => TreeStyle(s.Pos) is 1 or 4;
+        static bool HardTree(Site s) => TreeStyle(s.Pos)==1;
         public static int TreeCuts(Site s)=>HardTree(s)?GameRules.Current.Cultivation.HardTreeCuts:GameRules.Current.Cultivation.TreeCuts;
-        public static bool GroveSlot(int id,int j)=>id is 2 or 4 or 6||j%4==0;
-
         static bool OrchardClear(WorldState w,V p,float separation)
         {
-            if(FishBreeding.PenBlocked(w,p)||IslandGarages.InParking(p))return false;
+            if(FishBreeding.PenBlocked(w,p))return false;
             foreach(var s in w.Sites)
             {
                 float gap=s.Kind switch
@@ -57,34 +48,20 @@ namespace Vysota
             return true;
         }
 
-        public static void SeedGrove(WorldState w,int island)
+        internal static void SeedGrove(WorldState w,IEnumerable<V> positions)
         {
-            if(!IslandPlots.Owned(w,island))return;
-            // Never overwrite a player-built structure when opening a legacy map.
-            foreach(var tree in w.Sites)
-                if(tree.Kind==SiteKind.Tree&&IslandPlots.IslandAt(tree.Pos)==island)return;
-            foreach(var pos in GrovePositions(w.Seed,island))
+            foreach(var pos in positions??SimulationGrove(w.Seed))
             {
-                if(IslandPlots.IslandAt(pos)!=island||!OrchardClear(w,pos,2.15f))continue;
+                if(IslandPlots.IslandAt(pos)!=0||!OrchardClear(w,pos,2.15f))continue;
                 Farm.Add(w,SiteKind.Tree,pos).Growth=1;
             }
         }
 
-        public static IEnumerable<V> GrovePositions(int seed,int island)
+        // Headless simulations have no scene references.
+        static IEnumerable<V> SimulationGrove(int seed)
         {
-            var rnd=new System.Random(unchecked(seed*107+island*2971));
+            var rnd=new System.Random(unchecked(seed*107));
             float R(float lo,float hi)=>lo+(hi-lo)*(float)rnd.NextDouble();
-            if(island!=0)
-            {
-                for(int j=0;j<GroveSegments;j++)
-                {
-                    if(!GroveSlot(island,j))continue;
-                    float angle=j*2*PI/GroveSegments+R(-.045f,.045f);
-                    if(Abs(Sin(angle))<.36f)continue;
-                    yield return IslandPlots.IslandCenter(island)+new V(Sin(angle),0,Cos(angle))*(IslandPlots.IslandRadius(island)-R(2.17f,3.57f));
-                }
-                yield break;
-            }
             yield return MeadowBirch;
             yield return new V(-13.97f,0,6.17f);
             yield return new V(-15.72f,0,8.35f);
@@ -105,7 +82,7 @@ namespace Vysota
         static float ForestRate(WorldState w,Site s)
         {
             float season=WorldSeasons.SeasonIndex(w) switch {0=>GameRules.Current.Cultivation.WinterTreeRate,1=>GameRules.Current.Cultivation.SpringTreeRate,2=>GameRules.Current.Cultivation.SummerTreeRate,_=>1};
-            return season*(IslandPlots.IslandAt(s.Pos)==4?GameRules.Current.Cultivation.ForestTreeRate:1f)*(1+GameRules.Current.Cultivation.TreeMastery*Progression.Mastery(w,Discipline.Works));
+            return season*(1+GameRules.Current.Cultivation.TreeMastery*Progression.Mastery(w,Discipline.Works));
         }
         public static void GrowTree(WorldState w,Site s,float dt)
         {
@@ -118,27 +95,17 @@ namespace Vysota
             if(player.Pack.Held.Id!=ItemId.Sapling)return PackInventory.Need(player.Pack,ItemId.Sapling);
             if(!Farm.Finite(at.x)||!Farm.Finite(at.z)||!Farm.Finite(at.y)||Abs(at.y)>.25f)return "Выберите землю";
             int id=IslandPlots.IslandAt(at);
-            if(!IslandPlots.Owned(w,id)||!CrewActions.FlatGround(at))return "Нужна своя земля";
+            if(id!=0||!CrewActions.FlatGround(at))return "Нужна своя земля";
             if(id!=IslandPlots.IslandAt(player.Pos)||!Farm.Near(at,player.Pos,SaplingReach))return "Подойдите ближе";
-            if(!Farm.Near(at,IslandPlots.IslandCenter(id),IslandPlots.IslandRadius(id)-2.13f))return "Слишком близко к краю";
-            if(id==0)
-            {
-                if(at.z>14.1f&&at.z<25.3f||at.z< -16.2f&&Abs(at.x)<16.7f||
-                   at.x>16&&at.z>=8&&at.z<18||Farm.Near(at,new V(-17.7f,0,13.8f),3.58f))
-                    return "Оставьте проход к станции и стоянке";
-                if(at.x>=4.18f&&at.x<12.82f&&at.z> -1.38f&&at.z<8.4f)return "Оставьте проход к дому";
-                if(Farm.Near(at,Farm.Spawn,1.87f)||Farm.Near(at,TractorActions.TractorHome,2.69f)||Farm.Near(at,SkyFishing.AirPad,3.47f))
-                    return "Оставьте место для проезда";
-                if(Abs(at.x+20)<5.17f&&Abs(at.z)<5.17f||Abs(at.x-22)<7.17f&&Abs(at.z+2)<7.17f)
-                    return "Слишком близко к загону";
-            }
-            else
-            {
-                V d=at-IslandPlots.IslandCenter(id);
-                if(d.z>IslandPlots.IslandRadius(id)-8.34f&&Abs(d.x)<5.3f)return "Здесь стоит постройка";
-                if(Farm.Near(at,IslandPlots.IslandBay(id),3.1f)||Farm.Near(at,IslandPlots.IslandPad(id),4.27f)||
-                   Farm.Near(at,IslandGarages.IslandParking(id,0),3.32f)||Farm.Near(at,IslandGarages.IslandParking(id,1),3.32f))return "Оставьте место для посадки";
-            }
+            if(!Farm.Near(at,V.zero,IslandPlots.Radius-2.13f))return "Слишком близко к краю";
+            if(at.z>14.1f&&at.z<25.3f||at.z< -16.2f&&Abs(at.x)<16.7f||
+               at.x>16&&at.z>=8&&at.z<18||Farm.Near(at,new V(-17.7f,0,13.8f),3.58f))
+                return "Оставьте проход к станции и стоянке";
+            if(at.x>=4.18f&&at.x<12.82f&&at.z> -1.38f&&at.z<8.4f)return "Оставьте проход к дому";
+            if(Farm.Near(at,Farm.Spawn,1.87f)||Farm.Near(at,TractorActions.TractorHome,2.69f)||Farm.Near(at,SkyFishing.AirPad,3.47f))
+                return "Оставьте место для проезда";
+            if(Abs(at.x+20)<5.17f&&Abs(at.z)<5.17f||Abs(at.x-22)<7.17f&&Abs(at.z+2)<7.17f)
+                return "Слишком близко к загону";
             foreach(var other in w.Workers)
                 if(other.Pos.y<3&&Farm.Near(other.Pos,at,other.Flying?2.55f:1.04f))
                     return other==player?"Отойдите на шаг":"Здесь стоит работник";
@@ -169,7 +136,7 @@ namespace Vysota
             var tree=WorldQuery.FindSite(w,cmd.Target);
             if(tree==null||tree.Kind!=SiteKind.Tree)return "Дерева уже нет";
             int island=IslandPlots.IslandAt(tree.Pos);
-            if(!IslandPlots.Owned(w,island)||island!=IslandPlots.IslandAt(p.Pos)||!Farm.Near(p.Pos,tree.Pos,ChopReach))return "Подойдите к дереву";
+            if(island!=0||island!=IslandPlots.IslandAt(p.Pos)||!Farm.Near(p.Pos,tree.Pos,ChopReach))return "Подойдите к дереву";
             if(tree.Growth<1)
             {
                 int left=CeilToInt((1-tree.Growth)*TreeSeconds/ForestRate(w,tree));

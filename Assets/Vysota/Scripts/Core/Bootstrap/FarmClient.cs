@@ -101,13 +101,13 @@ namespace Vysota
             body.enabled=false;body.radius=.31f;body.height=1.82f;
             body.center=new Vector3(0,.915f,0);body.stepOffset=.29f;body.skinWidth=.025f;body.minMoveDistance=0;
         }
-        void Scene(int worldSeed)
+        void Scene()
         {
             TractorControls.DisposeTractor();HatcheryControls.ResetPenTool();WorkshopControls.ResetTableTool();ResetSproutTool();voice.Stop();sentSpeech=false;ui.WellScreen.HideWell();WellControls.usingWell=0;RescueControls.guided=false;
             TrainControls.backrooms?.Dispose();TrainControls.backrooms=null;
             if(scenery){scenery.gameObject.SetActive(false);FlightControls.fleet.Dispose();art.Dispose();level.Dispose();UnityEngine.Object.Destroy(scenery.gameObject);}
-            scenery=new GameObject("Архипелаг").transform;
-            level=new FarmLevel();level.Build(worldSeed,scenery);
+            scenery=new GameObject("Объекты сессии").transform;
+            level=new FarmLevel(owner.Scenery,scenery);
             art=new FarmArt();art.Build(scenery,cam);
             FlightControls.fleet=new SkyFleet(scenery){Eyes=cam};
             Physics.SyncTransforms();
@@ -119,9 +119,9 @@ namespace Vysota
             TrainControls.railSeat=CrewControls.seat=0;TrainControls.seenFall=TrainControls.railLock=0;FlightControls.airborne=false;FlightControls.velocity=Vector3.zero;FlightControls.flightLock=0;FlightControls.FocusFish=0;
             loaded=null;lastSlot=-1;scrollUntil=0;walk=swing=fall=attackLock=0;
             seed=UnityEngine.Random.Range(100000,1000000);
-            backdrop=Farm.Create(1978);
+            backdrop=Farm.Create(1978,owner.Scenery.TreePositions());
             foreach(var s in backdrop.Sites)if(s.Kind==SiteKind.Plot){s.Watered=true;s.Growth=1;}
-            Scene(backdrop.Seed);
+            Scene();
             FlightControls.fleet.Tick(backdrop,null,0,0,0);
             visual.Title();visual.Seasons(backdrop,null,0);ui.Home();
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
@@ -142,7 +142,7 @@ namespace Vysota
         {
             if(session!=null)return;
             try{
-                var world=host?(resume?FarmSave.Load():Farm.Create(seed)):null;
+                var world=host?(resume?FarmSave.Load():Farm.Create(seed,owner.Scenery.TreePositions())):null;
                 Mode=mode;
                 root=Session.Build(mode);session=root.Resolve<Session>();
                 session.Feedback=text=>ui.Toast(text);
@@ -153,11 +153,11 @@ namespace Vysota
         void Ready()
         {
             loaded=session.World;
-            Scene(loaded.Seed);
+            Scene();
             notice=loaded.NoticeId;hp=session.Me.Hp;
             wasDead=hp<=0;
             Teleport(session.Me);
-            visual.Eye(session.Me,0,0);
+            visual.Eye(session.Me,0);
             autoSave=25;
             ui.HudScreen.Hud();Resume();
             bool fan=PlayerPrefs.GetInt("vysota.fan",session.Me.Fan?1:0)!=0;
@@ -199,264 +199,6 @@ namespace Vysota
             voice.Stop();TractorControls.DisposeTractor();TrainControls.backrooms?.Dispose();root?.Dispose();FlightControls.fleet?.Dispose();art?.Dispose();level?.Dispose();visual?.Dispose();ui?.Dispose();
             Inputs?.Dispose();
             sound.Dispose();
-        }
-        public void Tick()
-        {
-            if(closing)return;
-            float dt=Min(Time.deltaTime,.12f);
-            if(Inputs.Pressed(Control.Pause)&&(session?.Me?.WellId??0)==0)ui.Back();
-            Inputs.SetMenuPointer(ui.Blocked);
-            ui.UpdatePointer();
-            if(session!=null&&!(Mode==Mode.Solo&&ui.Blocked))session.Tick(dt);
-            if(session?.Failure!=null){var msg=session.Failure;End(false);ui.Toast(msg);return;}
-            if(session!=null&&loaded==null&&session.Me!=null)Ready();
-            if(loaded==null){
-                Inputs.SetContext(ControlContext.UI);
-                visual.Title();visual.Seasons(backdrop,null,dt);level.Tick(Daylight.Postcard,0);
-                art.Tick(backdrop,0,0,0);
-                level.Grove(backdrop,dt,art);
-                sound.Motor(false,0,false);sound.Tick(null,null,0);
-                return;
-            }
-            var w=session.World;var p=session.Me;
-            if(p==null){Inputs.SetContext(ControlContext.UI);return;}
-            if(w.NoticeId!=notice){notice=w.NoticeId;ui.Toast(w.Notice,4.2f);}
-            if(RescueControls.lastRank>=0&&RescueControls.lastRank!=w.Career.Level)ui.Toast("Бригада   •   Уровень "+w.Career.Level+"    ·    Навыки в меню паузы",4);
-            RescueControls.lastRank=w.Career.Level;
-            UpdateVoice(p);
-            FlightControls.FlightState(p);
-            CrewControls.BenchState(p);
-            TrainControls.RailState(p);
-            TractorControls.TractorStateChanged(p);
-            WellControls.WellState(w,p);
-            RescueControls.GuideState(p);
-            SyncInputContext(p);
-            if(hp>p.Hp)visual.Hit();
-            hp=p.Hp;
-            if(wasDead&&hp>0)Teleport(p);
-            wasDead=hp<=0;
-            if(session.Host&&(autoSave-=dt)<=0){Save();autoSave=25;}
-            if(p.Hp>0&&p.WellId==0&&p.RailSeat==0&&!RescueLines.Guided(p)&&Inputs.Pressed(Control.Inventory))ui.HudScreen.ToggleCraft();
-            SyncInputContext(p);
-            bool play=!ui.Blocked&&p.Hp>0&&Time.unscaledTime>suppressInput;
-            if((ui.Blocked||p.Hp<=0)&&art.HideHands)art.HideHands=false;
-            ui.HudScreen.SetVisible(!art.HideHands&&p.FallTime<=0&&p.WellId==0);
-            if(p.WellId!=0){if(!ui.Blocked&&p.Hp>0)WellControls.Pump(p,dt);}
-            else if(RescueControls.guided)RescueControls.GuideInput(p,play);
-            else if(p.Tractor)TractorControls.RideTractor(p,dt,play);
-            else if(p.RailSeat!=0)TrainControls.RailInput(p,play);
-            else if(p.Seat!=0)CrewControls.BenchInput(p,play);
-            else if(p.Flying)FlightControls.Fly(p,dt,play);
-            else if(play&&Inputs!=null)Move(p,dt);
-            else {walk=0;stride=Vector3.zero;}
-            var bag=p.Pack;
-            if(lastSlot!=bag.ActiveSlot||lastItem!=bag.Held.Id)
-            {
-                lastSlot=bag.ActiveSlot;lastItem=bag.Held.Id;
-                swing=0;uiRefresh=0;
-                art.CancelGrip();
-                ui.HudScreen.Pulse(lastSlot);
-            }
-            if(swing>0){swing+=dt*(art.Pouring?1.31f:w.Incursion>0?2.85f:2.10f);if(swing>=1)swing=0;}
-            attackLock-=dt;
-            visual.Light(w.Time,false,w.Incursion>0||TrainIncursions.Incoming(w));
-            visual.Seasons(w,p,Mode==Mode.Solo&&ui.Blocked?0:dt);
-            visual.Impacts(w,p);
-            float elapsed=Mode==Mode.Solo&&ui.Blocked?0:dt;
-            CrewActions.SyncCars(w);
-            level.Islands(w);
-            level.PumpWells(w,elapsed);
-            level.Pens(w,elapsed);
-            level.Tick(w.Time,w.Dispatch,w.Orders,elapsed,session.Host,TrainIncursions.Incoming(w)||w.Incursion>0);
-            FlightControls.fleet.Tick(w,p,elapsed,FlightControls.bank,FlightControls.velocity.magnitude,FlightControls.steer);
-            TrainControls.RailView(w,p);
-            TractorControls.TractorView(w,p,elapsed);
-            if(p.RailSeat==0&&!p.Tractor&&p.WellId==0){
-                if(RescueControls.guided)RescueControls.GuideView(p);
-                else if(p.Seat!=0)visual.Portrait((p.Seat+1)/2,CrewControls.photoYaw,CrewControls.photoPitch,CrewControls.photoDistance);
-                else if(p.Flying)visual.Chase(p,FlightControls.AirSpeed,FlightControls.bank,FlightControls.fleet.Vehicle(p.Car),FlightControls.roadLook,p.Car>0&&w.Tractor.TowCar==p.Car);
-                else visual.Eye(p,walk,swing);
-            }
-            sound.Train(level.TrainPosition,level.Rail.Speed,p,w);
-            art.Tick(w,session.LocalId,walk,swing);
-            level.Grove(w,elapsed,art);
-            level.HideSprout();
-            sound.Tick(w,p,walk);
-            sound.Motor(p.Tractor||p.Flying&&!SkyFishing.Riding(p),p.Tractor?TractorControls.TractorSpeed:FlightControls.AirSpeed,p.Reeling);
-            string hint=play&&p.Seat==0?RescueControls.ContextAction(w,p):"";
-            art.ApplyGrip();
-            if(!play||art.HideHands)art.HidePreview();
-            uiRefresh-=dt;
-            if(uiRefresh<=0){uiRefresh=.073f;ui.HudScreen.Refresh(w,p,hint);}
-            ui.PackScreen.PackTick();ui.NavigationScreen.LedgerTick(w,p);ui.HatcheryScreen.HatcheryTick(w);ui.TuningScreen.TuningTick(w);ui.WorkshopScreen.WorkshopTick(w);
-            ui.HudScreen.Animate(w,p);
-            if(play&&p.Seat!=0&&Inputs.Pressed(Control.Primary))CrewControls.Photograph();
-            SyncInputContext(p);
-        }
-        void SyncInputContext(Worker p)
-        {
-            var context = ui.Blocked || p.Hp <= 0 || p.WellId != 0 ? ControlContext.UI :
-                RescueLines.Guided(p) || p.Tractor || p.RailSeat != 0 || p.Flying ? ControlContext.Vehicle :
-                ControlContext.Character;
-            Inputs.SetContext(context);
-            Inputs.SetMenuPointer(ui.Blocked);
-        }
-        void Move(Worker p,float dt)
-        {
-            Vector2 delta=LookDelta(315,dt);
-            p.Yaw=Repeat(p.Yaw+delta.x,360);
-            p.Pitch=Clamp(p.Pitch-delta.y,-83,82);
-            Vector2 move=Inputs.Vector(Control.Move);
-            Vector3 dir=new Vector3(move.x,0,move.y);
-            bool action=session.World.Incursion>0||TrainIncursions.Incoming(session.World);
-            float speed=Inputs.Held(Control.Sprint)?(action?GameRules.Current.Workers.RunCombat:GameRules.Current.Workers.Run):(action?GameRules.Current.Workers.WalkCombat:GameRules.Current.Workers.Walk);
-            dir=Quaternion.Euler(0,p.Yaw,0)*Vector3.ClampMagnitude(dir,1)*speed;
-            if(body.isGrounded)fall=-2;
-            if(Inputs.Pressed(Control.Jump)&&body.isGrounded){fall=GameRules.Current.Workers.JumpSpeed;visual.Impulse(.21f);}
-            fall=Max(-GameRules.Current.Workers.FallCap,fall-GameRules.Current.Workers.Gravity*dt);
-            var old=body.transform.position;
-            stride=Vector3.MoveTowards(stride,dir,dt*(action?44:dir.sqrMagnitude<.1f?26:17));
-            body.Move((stride+Vector3.up*fall)*dt);
-            if(body.isGrounded&&fall< -4.6f)visual.Impulse(Min(.92f,-fall*.084f));
-            var pos=body.transform.position;
-            if(!IslandPlots.Owned(session.World,IslandPlots.IslandAt(pos))||pos.y< -1){
-                p.Pos=pos.y< -1?new Vector3(0,0,-4):old;
-                Teleport(p);
-            }else p.Pos=pos;
-            walk=MoveTowards(walk,stride.magnitude/6,dt*7);
-            float wheel=Inputs.Vector(Control.Scroll).y;
-            int step=(Inputs.Pressed(Control.NextSlot)?1:0)-(Inputs.Pressed(Control.PreviousSlot)?1:0);
-            if(step==0&&Abs(wheel)>.01f)step=wheel>0?-1:1;
-            if(step!=0)
-            {
-                // Wheel ticks can be faster than the guest receives authoritative snapshots.
-                int current=Time.unscaledTime<scrollUntil?scrollSlot:p.Pack.ActiveSlot;
-                SelectCell((current+Inventory.Hotbar+step)%Inventory.Hotbar);
-            }
-        }
-
-        public void SelectCell(int index, int shortcut=-1)
-        {
-            var bag=session.Me.Pack;
-            var cmd=shortcut<0?PackInventory.QuickSelect(bag,index):
-                shortcut==index?PackInventory.Select(index):PackInventory.Equip(bag,index,shortcut);
-            if(!FarmCommands.Preview(session.World,session.LocalId,cmd))return;
-            scrollSlot=cmd.Action==Verb.SelectSlot?cmd.Target:cmd.Target>>8;
-            scrollUntil=Time.unscaledTime+.26f;
-            session.Do(cmd);
-            sound.Click();uiRefresh=0;
-            WorkshopControls.ResetTableTool();HatcheryControls.ResetPenTool();
-        }
-
-        public void Select(Tool tool)
-        {
-            var bag=session.Me.Pack;
-            for(int i=0;i<Inventory.Size;i++)
-                if(!bag[i].Empty&&PackInventory.ToolFor(bag[i].Id)==tool){SelectCell(i);return;}
-            ui.Toast("Нет в рюкзаке   ·   "+FarmCommands.Name(tool));
-        }
-        public void Craft(Tool t)
-        {
-            Perform(new FarmCommand{Action=Verb.Craft,Tool=t});
-        }
-        void Perform(FarmCommand command)
-        {
-            var w=session.World;
-            bool ok=FarmCommands.Preview(w,session.LocalId,command);
-            var target=WorldQuery.FindSite(w,command.Target);
-            var kind=target?.Kind;
-            bool pour=ok&&command.Action==Verb.Use&&session.Me.Pack.Held.Id==ItemId.WateringCan&&kind is SiteKind.Plot or SiteKind.Sprinkler;
-            sound.Action(command,kind,ok);
-            if(command.Action==Verb.Attack){attackLock=ok?.34f:.35f;visual.Impulse(ok?.61f:.12f);}
-            else if(ok&&command.Action!=Verb.Craft)visual.Impulse(pour?.075f:command.Tool==Tool.Sprinkler||command.Tool==Tool.Beacon?.43f:.23f);
-            session.Do(command);
-            if(command.Action!=Verb.Craft&&(ok||command.Action==Verb.Attack)){
-                swing=.001f;
-                var point=target?.Pos??Vector3.zero;
-                art.UseTool(command,pour,kind==SiteKind.Sprinkler?point+Vector3.up*.44f:point);
-            }
-            uiRefresh=0;
-        }
-        internal string Aim(WorldState w,Worker p)
-        {
-            var tr=cam.transform;
-
-            bool rail=TrainRiders.ClosestBar(w,p)>0;
-            string grab=Binding(Control.Interact)+"   Зацепиться за поезд";
-            var point=tr.position+tr.forward*5.4f;
-            var cmd=new FarmCommand{Point=point,Tool=PackInventory.ToolFor(p.Pack.Held.Id)};
-            bool hit=Physics.Raycast(tr.position,tr.forward,out var r,5.4f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Collide);
-            if(hit){
-                cmd.Point=r.point;cmd.Target=art.Target(r.collider);
-                int landmark=level.Landmark(r.collider);
-                if(landmark!=0)cmd.Target=landmark;
-                if(cmd.Target==0&&r.collider.name!="Ground")hit=false;
-            }
-            int bench=level.Bench(r.collider);
-            if(bench!=0)return CrewControls.BenchAim(w,p,bench,r.point.x);
-            var pen=level.Pen(r.collider);
-            if(pen!=MountKind.Car){
-                art.HidePreview();
-                string species=pen==MountKind.Spark?"Искра":"Китолёт";
-                if(!SkyFishing.Tamed(w,pen))return species+"   ·   Приручить улов в загонах";
-                if(FishBreeding.AtHome(w,pen)==0)return "Все в полёте   ·   Рюкзак → Загоны";
-                if(Inputs.Pressed(Control.Interact))FlightControls.Companion(pen,false);
-                return Binding(Control.Interact)+"   Оседлать   ·   "+species;
-            }
-            int slot=FlightControls.fleet.Bay(r.collider);
-            if(slot==0&&!hit&&!rail&&(Inputs.Pressed(Control.Interact)||Inputs.Pressed(Control.Secondary)))slot=CrewActions.NearbyCar(w,p);
-            if(slot!=0)return CrewControls.CarAim(w,p,slot);
-            var b=WorldQuery.FindBeast(w,cmd.Target);
-            var s=WorldQuery.FindSite(w,cmd.Target);
-            if(hit&&b==null&&s==null){
-                var tile=WorldQuery.Snap(cmd.Point);
-                foreach(var item in w.Sites)
-                    if((item.Pos-tile).sqrMagnitude<.01f){s=item;cmd.Target=item.Id;break;}
-            }
-            bool ripe=s?.Kind==SiteKind.Plot&&s.Growth>=1;
-            bool swingSickle=cmd.Tool==Tool.Sickle&&!ripe;
-            if(swingSickle&&Inputs.Held(Control.Primary)&&attackLock<=0&&p.AttackCd<=0){
-                var atk=cmd;atk.Action=Verb.Attack;
-                if(b==null||b.Kind!=BeastKind.Leviathan)atk.Point=point;
-                Perform(atk);
-            }
-            if(!hit||b!=null)art.HidePreview();
-            if(!hit)return rail?GrabTrain(grab):"";
-            if(b!=null&&cmd.Tool!=Tool.Sickle)return PackInventory.Need(p.Pack,ItemId.Sickle);
-            if(b!=null)return $"{Binding(Control.Primary)}   {FarmCommands.Name(b.Kind)}   {b.Hp}/{b.MaxHp}";
-            if(s?.Kind==SiteKind.Workbench){art.HidePreview();return WorkshopControls.TableHint(w,p,s);}
-            if(s==null&&!PackInventory.Placeable(cmd.Tool))
-            {
-                art.HidePreview();
-                return rail?GrabTrain(grab):"";
-            }
-            var decision=FarmCommands.Evaluate(w,p.Id,cmd);
-            bool valid=decision.Allowed;
-            if(s==null&&(WorldQuery.Snap(cmd.Point)-p.Pos).sqrMagnitude<20)art.Preview(cmd,valid);
-            else art.HidePreview();
-            var use = s == null || s.Kind is SiteKind.Plot or SiteKind.Stump or SiteKind.Well or SiteKind.Sprinkler
-                ? Control.Primary : Control.Interact;
-            string hint=(valid?Binding(use)+"   ·   ":"")+decision.Hint;
-            if(Inputs.Pressed(use)&&(use!=Control.Primary||!swingSickle))
-                {if(s?.Kind==SiteKind.Well)session.Do(cmd);else Perform(cmd);}
-            else if(s?.Kind is SiteKind.Plot or SiteKind.Sprinkler or SiteKind.Beacon)
-            {
-                cmd.Action=Verb.Remove;
-                if(Inputs.Performed(Control.Remove))Perform(cmd);
-                if(s.Kind!=SiteKind.Plot)hint+="   ·   Удерж. "+Binding(Control.Remove)+" — убрать";
-            }
-            else if(rail&&s==null&&(!valid||Inputs.Pressed(Control.Interact)))return GrabTrain(grab);
-            return hint;
-        }
-
-        string GrabTrain(string hint)
-        {
-            if(Inputs.Pressed(Control.Interact)&&Time.unscaledTime>=TrainControls.railLock)
-            {
-                TrainControls.railLock=Time.unscaledTime+.28f;
-                session.Do(new FarmCommand{Action=Verb.Rail});
-            }
-            return hint;
         }
     }
 }

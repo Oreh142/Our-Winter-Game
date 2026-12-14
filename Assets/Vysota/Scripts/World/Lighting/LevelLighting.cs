@@ -5,7 +5,7 @@ namespace Vysota
 {
     internal static class LevelLighting
     {
-        public static void Update(Material material, float secs)
+        public static void Update(float secs)
         {
             var light=new Daylight(secs);
             float dusk=light.Dusk,night=light.Night,morning=light.Dawn;
@@ -14,10 +14,8 @@ namespace Vysota
             V sunlight=V.Lerp(V.Lerp(V.Lerp(new V(.78f,.70f,.51f),new V(1.15f,.63f,.24f),dusk),
                 new V(1.29f,.78f,.34f),morning),new V(.12f,.16f,.23f),night);
             var sun=new Vector4(sunlight.x,sunlight.y,sunlight.z,night+.23f*light.Warm);
-            material.SetVector("_Sun",sun);
-            material.SetVector("_Ambient",ambient);
             Shader.SetGlobalVector("_VysotaSun",sun);
-            Shader.SetGlobalVector("_VysotaAmbient",ambient);
+            Shader.SetGlobalVector("_VysotaAmbient",new Vector4(ambient.x,ambient.y,ambient.z,1));
         }
     }
 }

@@ -14,6 +14,8 @@ namespace Vysota
         readonly RawImage view;
         RenderTexture target;
         float wake,hurt,phase,trauma,lean,previousYaw,punch;
+        float eyeFov;
+        int eyeFrame=-2;
         readonly System.Collections.Generic.Dictionary<int,Intent> previous=new();
         public float Motion=1;
         public void Impulse(float force)
@@ -108,7 +110,7 @@ namespace Vysota
             Light(Daylight.Postcard,true);
         }
         public void Hit(){hurt=1;Impulse(.85f);}
-        public void Eye(Worker p,float speed,float swing)
+        public void Eye(Worker p,float speed,HandCamera action=default)
         {
             float dt=Min(.1f,Time.deltaTime);
             phase+=dt*speed*13.6f;
@@ -119,13 +121,16 @@ namespace Vysota
             float down=p.Hp>0?1.64f:.64f;
             float sway=Sin(phase*.5f)*speed;
             float lift=Sin(phase)*.064f*speed+Sin(Time.time*1.68f)*.009f-.081f*punch;
-            float action=Sin(swing*PI);
             tr.position=p.Pos+Vector3.up*down+Quaternion.Euler(0,p.Yaw,0)*
-                (new Vector3(sway*.059f,lift,action*.063f)+shake*.033f)*Motion;
-            var tilt=new Vector3(action*1.85f+hurt*2.9f+.48f*speed*Cos(phase),sway*.46f,
-                lean+sway*1.34f+hurt*2.15f+Sin(2*PI*swing)*1.28f);
+                (new Vector3(sway*.059f,lift,0)+action.Offset+shake*.033f)*Motion;
+            var tilt=action.Tilt+new Vector3(hurt*2.9f+.48f*speed*Cos(phase),sway*.46f,
+                lean+sway*1.34f+hurt*2.15f);
             tr.rotation=Quaternion.Euler(new Vector3(p.Pitch,p.Yaw,0)+tilt*Motion+shake*1.65f);
-            camera.fieldOfView=Lerp(camera.fieldOfView,GameConfig.Active.Camera.OnFoot+(Max(0,speed-.55f)*14+2.7f*punch)*Motion,1-Exp(-dt*9));
+            // Smooth only the locomotion FOV. The clip already contains its own easing.
+            if(Time.frameCount-eyeFrame>1)eyeFov=camera.fieldOfView;
+            eyeFrame=Time.frameCount;
+            eyeFov=Lerp(eyeFov,GameConfig.Active.Camera.OnFoot+(Max(0,speed-.55f)*14+2.7f*punch)*Motion,1-Exp(-dt*9));
+            camera.fieldOfView=Clamp(eyeFov+action.Fov*Motion,1,179);
         }
         public void Wake(){wake=1;previousYaw=0;lean=hurt=0;}
         static float Ease(float start,float end,float value)=>SmoothStep(0,1,InverseLerp(start,end,value));

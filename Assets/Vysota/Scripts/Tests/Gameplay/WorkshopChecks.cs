@@ -32,7 +32,13 @@ namespace Vysota
             var q=Farm.Join(w,2,"Б");
             var a=w.Workshop;
             Site Station(int type)=>WorldQuery.FindSite(w,a.Home[type-1]);
-            for(int i=1;i<=3;i++)Check(Station(i).Table==i&&Production.PublicTable(w,Station(i)),"starter station");
+            for(int i=1;i<=3;i++)
+            {
+                var station=Station(i);
+                Check(station.Table==i&&Production.PublicTable(w,station),"starter station");
+                Check(station.Pos==new V(-12+(i-1)*3,0,0)&&
+                    !w.Sites.Any(s=>s!=station&&(s.Pos-station.Pos).sqrMagnitude<1.9f),"starter table position");
+            }
             V free=new(0,0,-1.5f);
             var install=new FarmCommand{Tool=Tool.Sprinkler,Point=free};
             Command(w,p,install,false);
@@ -86,44 +92,19 @@ namespace Vysota
             Check(field.Table==2&&p.Pack[ItemId.Wood]==1&&p.Pack[ItemId.Iron]==1&&!Farm.CanPlace(w,free),"remote table");
             Command(w,p,Job(field.Id,3));
             var loaded=Wire.Decode<WorldState>(Wire.Encode(w));
-            Production.EnsureTables(loaded);
             Check(Wire.Encode(w).SequenceEqual(Wire.Encode(loaded)),"snapshot idempotence");
             Command(w,p,new FarmCommand{Action=Verb.Remove,Target=field.Id});
             Check(p.Pack[ItemId.Wood]==3&&p.Pack[ItemId.Iron]==1&&Farm.CanPlace(w,free),"field table refund");
             Command(w,p,Job(field.Id,3),false);
 
-            // A legacy crop and a parked vehicle occupy two preferred locations.
-            var old=Farm.Create(20);
-            old.Sites.RemoveAll(s=>s.Kind==SiteKind.Workbench);
-            old.Workshop=new Workshop();
-            old.Sites.Add(new Site{Id=++old.NextId,Kind=SiteKind.Plot,Pos=new V(-12,0,0)});
-            old.Cars[0].Pos=new V(-9,0,0);
-            var worker=Farm.Join(old,70,"В");worker.Pos=new V(-6,0,0);
-            Production.EnsureTables(old);
-            Check(old.Sites.Count(s=>s.Kind==SiteKind.Workbench)==3,"migration");
-            foreach(var s in old.Sites.Where(s=>s.Kind==SiteKind.Workbench))
-            {
-                Check((s.Pos-worker.Pos).sqrMagnitude>1&&(s.Pos-old.Cars[0].Pos).sqrMagnitude>6,"migration collision");
-                Check(!old.Sites.Any(t=>t!=s&&(t.Pos-s.Pos).sqrMagnitude<1.9f),"site overlap");
-            }
-            old.Sites.RemoveAll(s=>s.Kind==SiteKind.Workbench);
-            old.Workshop=new Workshop();
-            for(int x=-8;x<=8;x++)for(int z=-6;z<=8;z++)
-            {
-                var tile=new V(x*WorldQuery.Grid,0,z*WorldQuery.Grid);
-                if(Farm.CanPlace(old,tile))old.Sites.Add(new Site{Id=++old.NextId,Kind=SiteKind.Plot,Pos=tile});
-            }
-            int before=old.Sites.Count;
-            Production.EnsureTables(old);
-            Check(old.Sites.Count==before+3,"fully planted legacy migration");
-            worker.Pack.Tier=PackEconomy.MaxPack;
-            worker.Pack.SetStock(ItemId.Wood,66);
-            worker.Pack.SetStock(ItemId.Spark,1);
-            worker.Pack.SetStock(ItemId.Whale,1);
-            worker.Pack.SetCrops(1,1,1);
-            foreach (var item in Items.All) if (worker.Pack[item.Id]==0) worker.Pack.SetStock(item.Id,3);
-            Check(worker.Pack.Load==72,"components changed cargo capacity");
-            foreach (var item in Items.All) Check(worker.Pack.Find(item.Id)>=0,"missing item "+item.Id);
+            q.Pack.Tier=PackEconomy.MaxPack;
+            q.Pack.SetStock(ItemId.Wood,66);
+            q.Pack.SetStock(ItemId.Spark,1);
+            q.Pack.SetStock(ItemId.Whale,1);
+            q.Pack.SetCrops(1,1,1);
+            foreach (var item in Items.All) if (q.Pack[item.Id]==0) q.Pack.SetStock(item.Id,3);
+            Check(q.Pack.Load==72,"components changed cargo capacity");
+            foreach (var item in Items.All) Check(q.Pack.Find(item.Id)>=0,"missing item "+item.Id);
 #if UNITY_EDITOR
             Debug.Log("Vysota workshop checks passed");
 #endif
