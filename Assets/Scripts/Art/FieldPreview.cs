@@ -56,7 +56,7 @@ namespace Vysota
         {
             if(!guide) return;
             if(!guide.gameObject.activeSelf) guide.gameObject.SetActive(true);
-            guide.localPosition=Farm.Snap(command.Point);
+            guide.localPosition=WorldQuery.Snap(command.Point);
             var frameMesh=meshes[allowed?260:261];
             if(corners.sharedMesh!=frameMesh) corners.sharedMesh=frameMesh;
             bool machinery=command.Tool==Tool.Beacon || command.Tool==Tool.Sprinkler;

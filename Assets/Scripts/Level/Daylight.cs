@@ -12,11 +12,11 @@ namespace Vysota
 
         public Daylight(float time)
         {
-            float t=Repeat(time,Farm.DayLength);
-            float morning=t>Farm.DayLength-50?t-Farm.DayLength:t;
+            float t=Repeat(time,WorldQuery.DayLength);
+            float morning=t>WorldQuery.DayLength-50?t-WorldQuery.DayLength:t;
             Dawn=Ramp(-44,-1,morning)*(1-Ramp(22,92,morning));
-            Night=Ramp(Farm.SunsetAt+25,Farm.NightAt+8,t)*(1-Ramp(Farm.DayLength-42,Farm.DayLength,t));
-            Dusk=Ramp(Farm.SunsetAt-27,Farm.SunsetAt+30,t)*(1-Ramp(Farm.SunsetAt+30,Farm.NightAt+8,t));
+            Night=Ramp(WorldQuery.SunsetAt+25,WorldQuery.NightAt+8,t)*(1-Ramp(WorldQuery.DayLength-42,WorldQuery.DayLength,t));
+            Dusk=Ramp(WorldQuery.SunsetAt-27,WorldQuery.SunsetAt+30,t)*(1-Ramp(WorldQuery.SunsetAt+30,WorldQuery.NightAt+8,t));
             Warm=Max(Dawn,Dusk);
             float height=Lerp(.39f,.105f,Dusk);
             height=Lerp(height,Lerp(.052f,.214f,Ramp(-8,63,morning)),Dawn);

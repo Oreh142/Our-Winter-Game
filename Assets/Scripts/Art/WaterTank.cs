@@ -26,13 +26,13 @@ namespace Vysota
             if(v.status!=site.Tank){
                 v.status=site.Tank;
                 v.waterLevel.gameObject.SetActive(site.Tank>0);
-                v.waterLevel.localScale=V(1,.263f*site.Tank/Farm.TankCapacity,1);
+                v.waterLevel.localScale=V(1,.263f*site.Tank/IrrigationTanks.TankCapacity,1);
             }
             // Cooldowns for the idle scan and priming are shorter than the spray window.
             bool active=site.Cooldown>.55f;
             if(v.spray.gameObject.activeSelf!=active)v.spray.gameObject.SetActive(active);
             if(!active)return;
-            float elapsed=Farm.SpraySeconds-site.Cooldown;
+            float elapsed=IrrigationTanks.SpraySeconds-site.Cooldown;
             v.head.localRotation=Quaternion.Euler(0,v.phase*8+elapsed*314,0);
             v.spray.localScale=Vector3.one*(.98f+.04f*S(elapsed*21));
         }

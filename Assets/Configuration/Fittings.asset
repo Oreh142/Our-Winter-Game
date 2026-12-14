@@ -1,0 +1,179 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78749d3eb44457149ca339e39c2d5fa3, type: 3}
+  m_Name: Fittings
+  m_EditorClassIdentifier: 
+  Parts:
+  - Id: 0
+    Name: "Патина"
+    Price: 0
+    Color: 5155489
+  - Id: 1
+    Name: "Рябина"
+    Price: 45
+    Color: 13185317
+  - Id: 2
+    Name: "Янтарь"
+    Price: 45
+    Color: 15899431
+  - Id: 3
+    Name: "Василёк"
+    Price: 55
+    Color: 3893699
+  - Id: 4
+    Name: "Чёрный лак"
+    Price: 70
+    Color: 2565685
+  - Id: 5
+    Name: "Пломбир"
+    Price: 60
+    Color: 15984831
+  - Id: 6
+    Name: "Фуксия"
+    Price: 95
+    Color: 15750301
+  - Id: 7
+    Name: "Хвоя"
+    Price: 55
+    Color: 3704412
+  - Id: 8
+    Name: "Багажник"
+    Price: 0
+    Color: 0
+  - Id: 9
+    Name: "Седан"
+    Price: 20
+    Color: 0
+  - Id: 10
+    Name: "Кабриолет"
+    Price: 220
+    Color: 0
+  - Id: 16
+    Name: "Заводской"
+    Price: 0
+    Color: 0
+  - Id: 17
+    Name: "Картон"
+    Price: 25
+    Color: 13536589
+  - Id: 18
+    Name: "Спорт"
+    Price: 95
+    Color: 12502970
+  - Id: 19
+    Name: "Полярник"
+    Price: 135
+    Color: 15048488
+  - Id: 24
+    Name: "Без неона"
+    Price: 0
+    Color: 0
+  - Id: 25
+    Name: "Лёд"
+    Price: 75
+    Color: 3337215
+  - Id: 26
+    Name: "Малина"
+    Price: 80
+    Color: 16724102
+  - Id: 27
+    Name: "Лайм"
+    Price: 80
+    Color: 10485554
+  - Id: 28
+    Name: "Лава"
+    Price: 90
+    Color: 16730392
+  - Id: 29
+    Name: "Ультрафиолет"
+    Price: 105
+    Color: 10311423
+  - Id: 30
+    Name: "Золото"
+    Price: 110
+    Color: 16763940
+  - Id: 32
+    Name: "Без крыла"
+    Price: 0
+    Color: 0
+  - Id: 33
+    Name: "Плавник"
+    Price: 55
+    Color: 0
+  - Id: 34
+    Name: "Вираж"
+    Price: 105
+    Color: 0
+  - Id: 35
+    Name: "Биплан"
+    Price: 165
+    Color: 0
+  - Id: 40
+    Name: "Штатные"
+    Price: 0
+    Color: 16770715
+  - Id: 41
+    Name: "Галоген"
+    Price: 35
+    Color: 12054015
+  - Id: 42
+    Name: "Ралли"
+    Price: 85
+    Color: 16757542
+  - Id: 43
+    Name: "Квадро"
+    Price: 100
+    Color: 16737141
+  - Id: 44
+    Name: "Кольца"
+    Price: 115
+    Color: 6553565
+  - Id: 48
+    Name: "Стальные"
+    Price: 0
+    Color: 0
+  - Id: 49
+    Name: "Белая полка"
+    Price: 45
+    Color: 16777198
+  - Id: 50
+    Name: "Луч"
+    Price: 90
+    Color: 16759878
+  - Id: 51
+    Name: "Турбина"
+    Price: 115
+    Color: 10932699
+  - Id: 52
+    Name: "Медные"
+    Price: 120
+    Color: 15829847
+  - Id: 56
+    Name: "Без полос"
+    Price: 0
+    Color: 0
+  - Id: 57
+    Name: "Молния"
+    Price: 25
+    Color: 16770446
+  - Id: 58
+    Name: "Такси"
+    Price: 40
+    Color: 16758307
+  - Id: 59
+    Name: "Скорость"
+    Price: 65
+    Color: 16117468
+  - Id: 60
+    Name: "Закат"
+    Price: 90
+    Color: 16675898

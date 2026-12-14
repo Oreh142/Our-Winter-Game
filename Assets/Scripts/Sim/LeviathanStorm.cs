@@ -13,17 +13,17 @@ namespace Vysota
         public ulong Spent;
     }
 
-    public static partial class Farm
+    public static class StormCombat
     {
-        public const int MaxStormLanes=48;
-        public const float StormHitRadius=.48f;
+        public const int MaxStormLanes = 48;
+        public static float StormHitRadius => GameRules.Current.Combat.StormHitRadius;
 
         public static int StormPhase(Beast b) =>
             b.Hp*3>b.MaxHp*2?1:b.Hp*3>b.MaxHp?2:3;
         // A strong crew may reach the next threshold during a single
         // windup. Hold at most one boundary until this phase's first wave
         // is on the field. A resumed, already lower HP value is never raised.
-        static int StormFloor(Beast b)
+        internal static int StormFloor(Beast b)
         {
             if(b.Kind!=BeastKind.Leviathan)return 0;
             // On the way back to the train there is no further salvo to
@@ -38,11 +38,12 @@ namespace Vysota
             return limit<=b.Hp?limit:0;
         }
         public static bool StormGuarded(Beast b) => b.Hp>0 && b.Hp==StormFloor(b);
-        public static float StormOpens(int phase) => StormWarning(phase)+(phase==1?.56f:phase==2?1.34f:1.44f);
-        public static int StormLines(int phase) => phase==1?20:phase==2?17:12;
-        public static int StormWaves(int phase) => phase==1?1:phase==2?2:4;
-        public static float StormInterval(int phase) => phase==1?0:phase==2?1.34f:.72f;
-        public static float StormWarning(int phase) => phase==1?1.55f:phase==2?1.46f:1.25f;
+        static StormPhaseDefinition Pattern(int phase) => GameRules.Current.Combat.Entry(Mathf.Clamp(phase - 1, 0, GameRules.Current.Combat.Count - 1));
+        public static float StormOpens(int phase) => StormWarning(phase)+Pattern(phase).OpenDelay;
+        public static int StormLines(int phase) => Pattern(phase).Lines;
+        public static int StormWaves(int phase) => Pattern(phase).Waves;
+        public static float StormInterval(int phase) => Pattern(phase).Interval;
+        public static float StormWarning(int phase) => Pattern(phase).Warning;
         public static int StormFired(LeviathanStorm s)
         {
             int n=0;
@@ -50,8 +51,8 @@ namespace Vysota
                 while(n<StormWaves(s.Phase) && s.Clock>=StormWarning(s.Phase)+StormInterval(s.Phase)*n)n++;
             return n;
         }
-        static float StormSpeed(int phase) => phase==1?6.4f:phase==2?7.45f:8.1f;
-        static float StormLength(int phase) => phase==2?18.6f:15.3f;
+        static float StormSpeed(int phase) => Pattern(phase).Speed;
+        static float StormLength(int phase) => Pattern(phase).Length;
         public static float StormEnd(int phase) => StormWarning(phase)+
             (StormWaves(phase)-1)*StormInterval(phase)+StormLength(phase)/StormSpeed(phase);
 
@@ -82,8 +83,8 @@ namespace Vysota
             int stride=StormLines(phase), wave=i/stride, slot=i%stride;
             float time=StormWarning(phase)+StormInterval(phase)*wave;
             float angle=b.Yaw;
-            if(phase==1) angle+=slot*18;
-            if(phase==3) angle+=slot*30+wave*22.5f;
+            if(phase==1) angle+=slot*(360f/stride);
+            if(phase==3) angle+=slot*(360f/stride)+wave*22.5f;
             float a=angle*Mathf.Deg2Rad;
             var dir=new Vector3(Mathf.Sin(a),0,Mathf.Cos(a));
             var start=b.Pos+dir*1.6f;
@@ -92,15 +93,15 @@ namespace Vysota
             {
                 // Two curtains with staggered gaps. Lanes are 1.2 m apart;
                 // moving two lanes sideways reaches the next opening.
-                start=b.Pos-dir*1.6f+new Vector3(dir.z,0,-dir.x)*((slot-8)*1.2f);
-                gap=slot%4==1+2*wave;
+                start=b.Pos-dir*1.6f+new Vector3(dir.z,0,-dir.x)*((slot-(stride-1)*.5f)*1.2f);
+                gap=slot%4==(1+2*wave)%4;
             }
             float length=StormLength(phase);
             // Clip the entire lane at the farmhouse. Markings never advertise
             // a route through a wall, even if the front starts inside it.
             float enter=0,exit=length;
-            if(CrossSlab(start.x,dir.x,Left,Right,ref enter,ref exit) &&
-                CrossSlab(start.z,dir.z,Bottom,Top,ref enter,ref exit))
+            if(CrossSlab(start.x,dir.x,Combat.Left,Combat.Right,ref enter,ref exit) &&
+                CrossSlab(start.z,dir.z,Combat.Bottom,Combat.Top,ref enter,ref exit))
                 length=Mathf.Max(0,enter-.12f);
             return new StormLane(start,dir,StormSpeed(phase),length,time,gap);
         }
@@ -114,7 +115,7 @@ namespace Vysota
             return enter<exit;
         }
 
-        static void StartStorm(Beast b)
+        internal static void StartStorm(Beast b)
         {
             var s=b.Storm;
             s.Pending=false;
@@ -127,7 +128,7 @@ namespace Vysota
             b.Aim=b.Pos;
         }
 
-        static bool ContinueStorm(WorldState w,Beast b,float dt)
+        internal static bool ContinueStorm(WorldState w,Beast b,float dt)
         {
             var s=b.Storm??=new LeviathanStorm();
             int phase=StormPhase(b);
@@ -165,17 +166,17 @@ namespace Vysota
                 float first=float.MaxValue;
                 foreach(var p in w.Workers)
                 {
-                    if(p.Hp<=0 || p.HurtCd>0 || p.Flying || p.Tractor || p.RailSeat!=0 || Guided(p))continue;
+                    if(p.Hp<=0 || p.HurtCd>0 || p.Flying || p.Tractor || p.RailSeat!=0 || RescueLines.Guided(p))continue;
                     float along=Vector3.Dot(p.Pos-from,lane.Direction);
                     float nearest=Mathf.Clamp(along,0,step);
-                    if(!Near(p.Pos,from+lane.Direction*nearest,StormHitRadius))continue;
+                    if(!Farm.Near(p.Pos,from+lane.Direction*nearest,StormHitRadius))continue;
                     if(along>first || (along==first && victim!=null && p.Id>=victim.Id))continue;
                     victim=p;
                     first=along;
                 }
                 if(victim==null)continue;
                 s.Spent|=bit;
-                HitWorker(victim,phase==1?10:phase==2?12:13);
+                Combat.HitWorker(victim,Pattern(phase).Damage);
             }
             if(s.Clock>=StormEnd(phase))
             {

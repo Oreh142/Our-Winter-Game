@@ -61,49 +61,52 @@ namespace Vysota
         {
             var w=Arena(phase);
             var b=w.Beasts[0];
-            int width=Farm.StormLines(phase), waves=Farm.StormWaves(phase);
-            Check(width*waves<=Farm.MaxStormLanes && Farm.MaxStormLanes<=64,"hit mask capacity");
+            int width=StormCombat.StormLines(phase), waves=StormCombat.StormWaves(phase);
+            Check(width*waves<=StormCombat.MaxStormLanes && StormCombat.MaxStormLanes<=64,"hit mask capacity");
             for(int wave=0;wave<waves;wave++)
             {
                 int gaps=0;
                 for(int j=0;j<width;j++)
                 {
-                    var a=Farm.StormPath(b,wave*width+j);
-                    Check(a.Launch>=1.2f && a.End<=Farm.StormEnd(phase)+.001f,"visible warning");
+                    var a=StormCombat.StormPath(b,wave*width+j);
+                    Check(a.Launch>=1.2f && a.End<=StormCombat.StormEnd(phase)+.001f,"visible warning");
                     if(!a.Gap)continue;
                     gaps++;
                     for(int k=0;k<width;k++)
                     {
-                        var other=Farm.StormPath(b,wave*width+k);
+                        var other=StormCombat.StormPath(b,wave*width+k);
                         if(other.Gap)continue;
                         float t=a.Launch+.34f;
-                        Check((a.At(t)-other.At(t)).magnitude>Farm.StormHitRadius+.34f,"open lane");
+                        Check((a.At(t)-other.At(t)).magnitude>StormCombat.StormHitRadius+.34f,"open lane");
                     }
                 }
                 Check(gaps>=3,"multiple gaps / "+phase);
             }
 
             int line=phase==2?8:0;
-            var lane=Farm.StormPath(b,line);
+            var lane=StormCombat.StormPath(b,line);
             var p=w.Workers[0];
             var spare=Farm.Join(w,4,"Берёза");
             spare.Pos=b.Pos+Vector3.forward*6.17f;
             var safe=Farm.Join(w,5,"Окно");
-            var gap=Farm.StormPath(b,line+1);
+            var gap=StormCombat.StormPath(b,line+1);
             safe.Pos=gap.At(lane.Launch+.69f);
-            var pilot=Farm.Join(w,6,"Пилот");
+            var protectedWorld=Arena(phase);
+            var pilot=Farm.Join(protectedWorld,6,"Пилот");
             pilot.Flying=true;
             pilot.Pos=p.Pos;
-            var shield=Farm.Join(w,7,"Крыша");
+            var shield=Farm.Join(protectedWorld,7,"Крыша");
             shield.Pos=p.Pos;shield.HurtCd=6;
             Farm.Tick(w,lane.Launch-.04f);
-            Check(p.Hp==100 && b.Storm.Spent==0 && Farm.StormFired(b.Storm)==0,"no premature damage");
+            Check(p.Hp==100 && b.Storm.Spent==0 && StormCombat.StormFired(b.Storm)==0,"no premature damage");
 
             // A new peer can reconstruct every head and every gap from one
             // snapshot, then advance the same pattern independently.
             var restored=Wire.Decode<WorldState>(Wire.Encode(w));
             var copy=restored.Beasts[0];
             float step=.07f+(6-lane.Start.z+b.Pos.z)/lane.Speed;
+            Farm.Tick(protectedWorld,lane.Launch-.04f);
+            Farm.Tick(protectedWorld,step);
             Farm.Tick(w,step);
             Farm.Tick(restored,step);
             int expected=phase==1?90:phase==2?88:87;
@@ -114,22 +117,22 @@ namespace Vysota
             Check(late.Storm.Spent==b.Storm.Spent && late.Storm.Clock==b.Storm.Clock,"join after hit");
             for(int i=0;i<width*waves;i++)
             {
-                var a=Farm.StormPath(b,i);var other=Farm.StormPath(late,i);
+                var a=StormCombat.StormPath(b,i);var other=StormCombat.StormPath(late,i);
                 Check(a.Gap==other.Gap && a.At(b.Storm.Clock)==other.At(late.Storm.Clock),"same picture");
             }
-            Farm.Tick(restored,Farm.StormEnd(phase)-copy.Storm.Clock+.13f);
+            Farm.Tick(restored,StormCombat.StormEnd(phase)-copy.Storm.Clock+.13f);
             Check(!copy.Storm.Active && copy.Intent==Intent.Recover && copy.Timer>0,"melee opening");
             w=Arena(phase);b=w.Beasts[0];p=w.Workers[0];
             b.Hp=b.MaxHp*(3-phase)/3+2;
             p.Pos=b.Pos+Vector3.right*4;
-            Farm.Apply(w,p.Id,new FarmCommand {Action=Verb.Attack,Target=b.Id});
-            Check(Farm.StormGuarded(b) && b.Hp==b.MaxHp*(3-phase)/3+1,"shield catches burst");
-            Farm.Tick(w,Farm.StormOpens(phase)-b.Storm.Clock+.07f);
-            Check(!Farm.StormGuarded(b) && b.Storm.Open,"release shield");
+            FarmCommands.Apply(w,p.Id,new FarmCommand {Action=Verb.Attack,Target=b.Id});
+            Check(StormCombat.StormGuarded(b) && b.Hp==b.MaxHp*(3-phase)/3+1,"shield catches burst");
+            Farm.Tick(w,StormCombat.StormOpens(phase)-b.Storm.Clock+.07f);
+            Check(!StormCombat.StormGuarded(b) && b.Storm.Open,"release shield");
             if(phase!=3)return;
             p.AttackCd=0;
             b.Hp=1;
-            Farm.Apply(w,p.Id,new FarmCommand {Action=Verb.Attack,Target=b.Id});
+            FarmCommands.Apply(w,p.Id,new FarmCommand {Action=Verb.Attack,Target=b.Id});
             Check(w.Beasts.Count==0 && w.Bosses==1 && w.Money==30,"kill cancels all lanes");
         }
 
@@ -139,11 +142,11 @@ namespace Vysota
             var b=w.Beasts[0];
             b.Pos=new Vector3(1,0,2);
             b.Yaw=90;
-            var lane=Farm.StormPath(b,0);
+            var lane=StormCombat.StormPath(b,0);
             Check(lane.Length>2 && lane.At(lane.End).x<5,"house clips incoming lane");
             var p=w.Workers[0];
             p.Pos=new Vector3(8,0,2);
-            Farm.Tick(w,Farm.StormEnd(1));
+            Farm.Tick(w,StormCombat.StormEnd(1));
             Check(p.Hp==100,"no damage through farmhouse");
         }
     }

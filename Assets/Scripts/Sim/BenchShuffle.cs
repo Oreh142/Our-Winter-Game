@@ -2,9 +2,11 @@ using UnityEngine;
 
 namespace Vysota
 {
-    public static partial class Farm
+    public static class BenchSeats
     {
-        public const float SlideDuration=.91f, BumpDuration=1.52f, ContactAt=.305f;
+        public static float SlideDuration => GameRules.Current.Workers.SlideDuration;
+        public static float BumpDuration => GameRules.Current.Workers.BumpDuration;
+        public static float ContactAt => GameRules.Current.Workers.ContactAt;
         public static Worker BumpingNeighbour(WorldState w,Worker p){
             if(p.Seat==0)return null;
             foreach(var q in w.Workers)
@@ -12,7 +14,7 @@ namespace Vysota
                     (q.Seat+1)/2==(p.Seat+1)/2&&q.Bumped==p.Id)return q;
             return null;
         }
-        static string Slide(WorldState w,Worker p,int side,bool act,out bool ok){
+        internal static string Slide(WorldState w,Worker p,int side,bool act,out bool ok){
             ok=false;
             if(p.Seat<=0||p.SlideLeft>0||Mathf.Abs(side)!=1)return "";
             int to=p.Seat+side;
@@ -42,16 +44,16 @@ namespace Vysota
             return Mathf.Lerp(windup,1,lunge)*(1-rebound);
         }
         public static Vector3 SeatPosition(Worker p,float left){
-            var target=SeatPoint(p.Seat);
+            var target=CrewActions.SeatPoint(p.Seat);
             if(left<=0||p.SlideFrom==0)return target;
             float t=1-left/SlideDuration;
             if(p.SlideFrom==p.Seat)
                 return target+Vector3.right*((p.Seat%2==1?1:-1)*(p.Seat<=2?.367f:.556f)*PushAmount(1-left/BumpDuration));
             // Two short scoots with a pause for the feet to catch up.
             float s=Mathf.SmoothStep(0,1,t*2)*.5f+Mathf.SmoothStep(0,1,t*2-1)*.5f;
-            return Vector3.Lerp(SeatPoint(p.SlideFrom),target,s);
+            return Vector3.Lerp(CrewActions.SeatPoint(p.SlideFrom),target,s);
         }
-        static void BenchTick(WorldState w,float dt){
+        internal static void BenchTick(WorldState w,float dt){
             foreach(var p in w.Workers){
                 if(p.SlideLeft<=0)continue;
                 p.SlideLeft=p.Seat>0?Mathf.Max(0,p.SlideLeft-dt):0;

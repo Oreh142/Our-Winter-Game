@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Vysota
 {
-    public static partial class Farm
+    public static class PackInventory
     {
         // Aggregate stocks drive the economy. Slots are the brigade's persistent layout.
         // Low nibble is the item id; zero means empty. 1..7 are weighed goods, 8 is
@@ -101,7 +101,6 @@ namespace Vysota
         {
             ok=false;
             if(p==null||p.Hp<=0)return "Рюкзак недоступен";
-            if(act)SyncPack(w);
             int from=cmd.Target&255,to=(cmd.Target>>8)&255;
             bool half=(cmd.Target&(1<<16))!=0;
             var a=w.Slots;

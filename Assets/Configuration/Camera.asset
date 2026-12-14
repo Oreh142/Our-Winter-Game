@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd43ad28b38642444a7cef810d903cc8, type: 3}
+  m_Name: Camera
+  m_EditorClassIdentifier: Vysota.Configuration::Vysota.CameraConfig
+  Sensitivity: 0.13
+  Motion: 0.8
+  Title: 56
+  OnFoot: 68
+  Flight: 62
+  Tractor: 62
+  Fall: 73
+  Well: 42
+  Bench: 43
+  NearClip: 0.035
+  FarClip: 225

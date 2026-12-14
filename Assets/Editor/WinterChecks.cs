@@ -16,11 +16,11 @@ namespace Vysota
             var c=Farm.Join(w,3,"Пётр");
             void Do(Worker p,Verb v,int id=0,byte count=0,bool valid=true,ulong peer=0){
                 var cmd=new FarmCommand{Action=v,Target=id,Count=count,Peer=peer};
-                Check(Farm.Preview(w,p.Id,cmd)==valid,v+" / "+id+" "+Farm.Hint(w,p.Id,cmd));
-                Farm.Apply(w,p.Id,cmd);
+                Check(FarmCommands.Preview(w,p.Id,cmd)==valid,v+" / "+id+" "+FarmCommands.Hint(w,p.Id,cmd));
+                FarmCommands.Apply(w,p.Id,cmd);
             }
             foreach(int first in new[]{1,3}){
-                a.Pos=b.Pos=c.Pos=Farm.Bench((first+1)/2);
+                a.Pos=b.Pos=c.Pos=CrewActions.Bench((first+1)/2);
                 Do(a,Verb.Sit,first);
                 Do(a,Verb.Slide,-1,valid:false);
                 Do(a,Verb.Slide,1);
@@ -33,12 +33,12 @@ namespace Vysota
                 Do(a,Verb.Slide,-1);
                 Farm.Tick(w,.44f);
                 Check(a.Pos.x<start.x-.27f&&a.Seat==first+1&&b.Pos==other,"nudge");
-                Check(Farm.BumpingNeighbour(w,b)==a&&Farm.BumpingNeighbour(w,c)==null,"right neighbour flinches");
+                Check(BenchSeats.BumpingNeighbour(w,b)==a&&BenchSeats.BumpingNeighbour(w,c)==null,"right neighbour flinches");
                 Do(b,Verb.Slide,1,valid:false);
                 var copy=Wire.Decode<WorldState>(Wire.Encode(w));
-                Check(Farm.BumpingNeighbour(copy,copy.Workers[1])==copy.Workers[0],"bump in late snapshot");
-                Farm.Tick(w,Farm.BumpDuration);
-                Check(a.Pos==start&&b.Pos==other&&Farm.BumpingNeighbour(w,b)==null,"nudge return");
+                Check(BenchSeats.BumpingNeighbour(copy,copy.Workers[1])==copy.Workers[0],"bump in late snapshot");
+                Farm.Tick(w,BenchSeats.BumpDuration);
+                Check(a.Pos==start&&b.Pos==other&&BenchSeats.BumpingNeighbour(w,b)==null,"nudge return");
                 Do(a,Verb.Sit);Do(b,Verb.Sit);
             }
             Do(a,Verb.Skin,1);Do(a,Verb.Voice,1);
@@ -54,7 +54,7 @@ namespace Vysota
             Array.Clear(samples,0,samples.Length);
             for(int i=0;i<8;i++)gate.Process(samples,1,16000);
             Check(!gate.Active,"stop in silence");
-            w.Money=2*Farm.CarPrice+Farm.IslandPrice(1);
+            w.Money=2*CrewActions.CarPrice+IslandPlots.IslandPrice(1);
             Do(a,Verb.Recall,1,1,false);Do(a,Verb.BuyIsland,1);
             Do(a,Verb.BuyCar);Do(a,Verb.BuyCar);
             Do(a,Verb.Recall,1,1);Do(a,Verb.Recall,2,1);Do(a,Verb.Recall,3,1,false);
@@ -67,31 +67,31 @@ namespace Vysota
             a.Pos=new Vector3(-40,10,0);
             Do(a,Verb.Jump);
             Farm.Tick(w,10);
-            Check(w.Cars[0].Pos==Farm.IslandParking(1,0)&&!w.Cars[0].Auto,"island autopilot");
+            Check(w.Cars[0].Pos==IslandGarages.IslandParking(1,0)&&!w.Cars[0].Auto,"island autopilot");
             Do(a,Verb.Recall,1);
-            Check(w.Cars[0].Pos==Farm.AirPad&&w.Cars[0].BaseIsland==0,"back at home");
+            Check(w.Cars[0].Pos==SkyFishing.AirPad&&w.Cars[0].BaseIsland==0,"back at home");
             for(int i=0;i<4;i++){
-                w.Day=(i+1)*7;w.Time=Farm.DayLength-.02f;
+                w.Day=(i+1)*7;w.Time=WorldQuery.DayLength-.02f;
                 Farm.Tick(w,.05f);
-                Check(Farm.SeasonDay(w)==1&&Farm.SeasonIndex(w)==(i+1)%4,"season calendar");
+                Check(WorldSeasons.SeasonDay(w)==1&&WorldSeasons.SeasonIndex(w)==(i+1)%4,"season calendar");
             }
             var economy=Farm.Create(2006);
             var farmer=Farm.Join(economy,1,"Маша");
-            farmer.Pos=Farm.Depot;
+            farmer.Pos=WorldQuery.Depot;
             var cargo=new FarmCommand{Action=Verb.Use,Target=economy.Sites.Find(s=>s.Kind==SiteKind.Depot).Id};
             int startCash=economy.Money,firstIsland=0;
             int prices=0;
-            for(int id=1;id<=6;id++)prices+=Farm.IslandPrice(id);
-            Check(prices==7610&&Farm.CarPrice==360&&Farm.FirstPackCost+Farm.SecondPackCost==305,"progression budget");
+            for(int id=1;id<=6;id++)prices+=IslandPlots.IslandPrice(id);
+            Check(prices==7610&&CrewActions.CarPrice==360&&PackEconomy.FirstPackCost+PackEconomy.SecondPackCost==305,"progression budget");
             // One pre-filled train order each day. No fish, surplus, extra materials or combat.
             for(int day=1;day<=28;day++){
                 economy.Day=day;economy.Dispatch=0;
-                for(int i=0;i<3;i++)economy.Harvest[i]=Farm.Required(economy,(Tool)i);
-                Check(Farm.Preview(economy,farmer.Id,cargo),"scheduled delivery");
-                Farm.Apply(economy,farmer.Id,cargo);
+                for(int i=0;i<3;i++)economy.Harvest[i]=FarmCommands.Required(economy,(Tool)i);
+                Check(FarmCommands.Preview(economy,farmer.Id,cargo),"scheduled delivery");
+                FarmCommands.Apply(economy,farmer.Id,cargo);
                 Check(economy.Orders==day,"count delivery");
                 if(day==1)Check(economy.Money==startCash+10,"winter premium");
-                if(firstIsland==0&&economy.Money>=Farm.IslandPrice(1))firstIsland=day;
+                if(firstIsland==0&&economy.Money>=IslandPlots.IslandPrice(1))firstIsland=day;
             }
             Check(firstIsland>7&&firstIsland<=28&&economy.Money<prices,"first year economy");
             Debug.Log($"Vysota winter budget | start={startCash} | 28 orders total cash={economy.Money} | first island day={firstIsland}");

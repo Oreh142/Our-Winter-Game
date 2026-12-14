@@ -1,0 +1,226 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31a8bb1413bc532ea4749ffb62a6b974, type: 3}
+  m_Name: Combat
+  m_EditorClassIdentifier: 
+  StormHitRadius: 0.48
+  ApproachTime: 8.0
+  IncursionLength: 85.0
+  EscortLength: 40.0
+  RetreatTime: 3.0
+  MiteHealth: 24
+  WispHealth: 31
+  BellHealth: 260
+  LeviathanHealth: 470
+  ReaperHealth: 350
+  ExtraPlayerHealth: 0.45
+  SickleDamage: 18
+  SickleUpgradeDamage: 9
+  Entries:
+  - Id: 0
+    Lines: 20
+    Waves: 1
+    Interval: 0
+    Warning: 1.55
+    OpenDelay: 0.56
+    Speed: 6.4
+    Length: 15.3
+    Damage: 10
+  - Id: 1
+    Lines: 17
+    Waves: 2
+    Interval: 1.34
+    Warning: 1.46
+    OpenDelay: 1.34
+    Speed: 7.45
+    Length: 18.6
+    Damage: 12
+  - Id: 2
+    Lines: 12
+    Waves: 4
+    Interval: 0.72
+    Warning: 1.25
+    OpenDelay: 1.44
+    Speed: 8.1
+    Length: 15.3
+    Damage: 13
+  Enemies:
+  - Id: 0
+    Early:
+      Range: 2.15
+      Speed: 3.3
+      Radius: 1.25
+      Windup: 0.75
+      Recovery: 1.25
+      ManeuverWindow: 1.05
+      ManeuverSpeed: 1.8
+    Late:
+      Range: 2.15
+      Speed: 3.3
+      Radius: 1.25
+      Windup: 0.75
+      Recovery: 1.25
+      ManeuverWindow: 1.05
+      ManeuverSpeed: 1.8
+    Damage: 12
+    RushDamage: 12
+    Experience: 4
+    Money: 0
+    Iron: 1
+    Fertilizer: 0
+    Moon: 0
+    Rhythm: 0.26
+    Side: 0.7
+    ManeuverSide: 0.6
+    ManeuverDistanceSq: 1.6
+    Retreat: -1
+    Advance: 0
+  - Id: 1
+    Early:
+      Range: 6
+      Speed: 2.4
+      Radius: 1.8
+      Windup: 1.2
+      Recovery: 2.05
+      ManeuverWindow: 1.85
+      ManeuverSpeed: 2.2
+    Late:
+      Range: 6
+      Speed: 2.4
+      Radius: 1.8
+      Windup: 1.2
+      Recovery: 2.05
+      ManeuverWindow: 1.85
+      ManeuverSpeed: 2.2
+    Damage: 16
+    RushDamage: 16
+    Experience: 4
+    Money: 0
+    Iron: 0
+    Fertilizer: 0
+    Moon: 1
+    Rhythm: 0
+    Side: 0.45
+    ManeuverSide: 1.1
+    ManeuverDistanceSq: 20
+    Retreat: -1
+    Advance: 0.1
+  - Id: 2
+    Early:
+      Range: 3.1
+      Speed: 2.1
+      Radius: 4.2
+      Windup: 1.65
+      Recovery: 1.25
+      ManeuverWindow: 0
+      ManeuverSpeed: 0
+    Late:
+      Range: 3.1
+      Speed: 3.2
+      Radius: 5
+      Windup: 1.35
+      Recovery: 1.25
+      ManeuverWindow: 0
+      ManeuverSpeed: 0
+    Damage: 30
+    RushDamage: 30
+    Experience: 21
+    Money: 5
+    Iron: 3
+    Fertilizer: 4
+    Moon: 0
+    Rhythm: 0.44
+    Side: 0
+    ManeuverSide: 0
+    ManeuverDistanceSq: 0
+    Retreat: 0
+    Advance: 0
+  - Id: 3
+    Early:
+      Range: 8
+      Speed: 3.3
+      Radius: 1.5
+      Windup: 1.15
+      Recovery: 1.8
+      ManeuverWindow: 1.6
+      ManeuverSpeed: 2.6
+    Late:
+      Range: 8
+      Speed: 4.2
+      Radius: 1.9
+      Windup: 0.85
+      Recovery: 1.8
+      ManeuverWindow: 1.6
+      ManeuverSpeed: 3.6
+    Damage: 36
+    RushDamage: 36
+    Experience: 21
+    Money: 5
+    Iron: 3
+    Fertilizer: 4
+    Moon: 0
+    Rhythm: 0
+    Side: 0.45
+    ManeuverSide: 1.4
+    ManeuverDistanceSq: 9
+    Retreat: -0.7
+    Advance: 0.6
+  - Id: 4
+    Early:
+      Range: 11
+      Speed: 3.6
+      Radius: 2.2
+      Windup: 1.4
+      Recovery: 2.3
+      ManeuverWindow: 1.6
+      ManeuverSpeed: 2.7
+    Late:
+      Range: 13
+      Speed: 4.8
+      Radius: 2.6
+      Windup: 1.1
+      Recovery: 1.8
+      ManeuverWindow: 1.2
+      ManeuverSpeed: 3.9
+    Damage: 27
+    RushDamage: 23
+    Experience: 21
+    Money: 30
+    Iron: 6
+    Fertilizer: 8
+    Moon: 0
+    Rhythm: 0.3
+    Side: 0.45
+    ManeuverSide: -1.3
+    ManeuverDistanceSq: 10
+    Retreat: -0.5
+    Advance: 0.48
+  SickleCooldown: 0.55
+  HurtTime: 0.18
+  Invulnerability: 0.9
+  RespawnTime: 5.0
+  SicklePointReach: 8.4
+  GiantBodyReach: 5.25
+  NearArc: 0.6
+  AttackArc: 0.55
+  StormReady: 1.16
+  StormReach: 16.0
+  RhythmFrequency: 3.8
+  ReaperOverrun: 2.25
+  GiantOverrun: 4.1
+  StompDistance: 4.5
+  StompRadius: 5.6
+  LateStompRadius: 6.3
+  StompTime: 1.95
+  LateStompTime: 1.7
+  CrowdRadius: 1.4
+  CrowdForce: 0.8

@@ -12,9 +12,9 @@ namespace Vysota
         {
             public Transform root, field, halo, shield;
             public MeshFilter crown;
-            public readonly MeshFilter[] cells=new MeshFilter[Farm.MaxStormLanes];
-            public readonly Farm.StormLane[] lanes=new Farm.StormLane[Farm.MaxStormLanes];
-            public readonly Quaternion[] rotations=new Quaternion[Farm.MaxStormLanes];
+            public readonly MeshFilter[] cells=new MeshFilter[StormCombat.MaxStormLanes];
+            public readonly StormCombat.StormLane[] lanes=new StormCombat.StormLane[StormCombat.MaxStormLanes];
+            public readonly Quaternion[] rotations=new Quaternion[StormCombat.MaxStormLanes];
             public Mesh rocket, cue, gap, pass;
             public int phase, serial=-1, count;
             public float time;
@@ -161,10 +161,10 @@ namespace Vysota
             r.serial=s.Serial;
             r.time=s.Clock;
             r.spent=s.Spent;
-            r.count=Farm.StormLines(s.Phase)*Farm.StormWaves(s.Phase);
+            r.count=StormCombat.StormLines(s.Phase)*StormCombat.StormWaves(s.Phase);
             for(int i=0;i<r.count;i++)
             {
-                r.lanes[i]=Farm.StormPath(b,i);
+                r.lanes[i]=StormCombat.StormPath(b,i);
                 r.rotations[i]=Quaternion.LookRotation(r.lanes[i].Direction);
             }
             for(int i=r.count;i<r.cells.Length;i++)r.cells[i].gameObject.SetActive(false);
@@ -180,11 +180,11 @@ namespace Vysota
             }
             var r=v.storm??=CreateStorm(v);
             if(!r.root.gameObject.activeSelf)r.root.gameObject.SetActive(true);
-            bool closed=Farm.StormGuarded(b);
+            bool closed=StormCombat.StormGuarded(b);
             if(closed!=r.shield.gameObject.activeSelf)
             {
                 r.shield.gameObject.SetActive(closed);
-                if(!closed)Flurry(v.body.position,Mote.Ion,28,6.4f,3.23f);
+                if(!closed)effects.Flurry(v.body.position,Mote.Ion,28,6.4f,3.23f);
             }
             if(closed)
             {
@@ -195,8 +195,8 @@ namespace Vysota
             {
                 if(r.phase!=0)
                 {
-                    Ripple(b.Pos,5.9f,Mote.BlueRing,.61f);
-                    Flurry(v.body.position,Mote.Ion,26,5.7f,4.7f);
+                    effects.Ripple(b.Pos,5.9f,Mote.BlueRing,.61f);
+                    effects.Flurry(v.body.position,Mote.Ion,26,5.7f,4.7f);
                 }
                 StormPalette(r,s.Phase);
                 r.serial=-1;
@@ -214,8 +214,8 @@ namespace Vysota
             // one short frame of prediction. Never integrate a separate path.
             r.time=Mathf.Clamp(r.time+Time.deltaTime,s.Clock-.033f,s.Clock+.065f);
             float now=r.time;
-            float interval=Farm.StormInterval(s.Phase);
-            int width=Farm.StormLines(s.Phase);
+            float interval=StormCombat.StormInterval(s.Phase);
+            int width=StormCombat.StormLines(s.Phase);
             for(int i=0;i<r.count;i++)
             {
                 var lane=r.lanes[i];
@@ -224,13 +224,13 @@ namespace Vysota
                 ulong bit=1UL<<i;
                 bool gone=(s.Spent&bit)!=0;
                 float age=now-lane.Launch;
-                float lead=i<width?Farm.StormWarning(s.Phase):interval;
+                float lead=i<width?StormCombat.StormWarning(s.Phase):interval;
                 bool show=lane.Length>.01f && !gone && age>=-lead && now<lane.End;
                 if(gone && (r.spent&bit)==0)
                 {
                     var point=lane.At(s.Clock);
-                    Ripple(point,1.17f,Mote.RedRing,.27f);
-                    Flurry(point+Up(.53f),Mote.Spark,15,3.36f,2.83f);
+                    effects.Ripple(point,1.17f,Mote.RedRing,.27f);
+                    effects.Flurry(point+Up(.53f),Mote.Spark,15,3.36f,2.83f);
                 }
                 if(t.gameObject.activeSelf!=show)t.gameObject.SetActive(show);
                 if(!show)continue;
@@ -246,8 +246,8 @@ namespace Vysota
                 }
                 if(i%width==0 && before<lane.Launch)
                 {
-                    Flurry(v.body.position-Up(1.4f),Mote.Spark,16,4.83f,.87f);
-                    Ripple(b.Pos,2.79f,Mote.AmberRing,.34f);
+                    effects.Flurry(v.body.position-Up(1.4f),Mote.Spark,16,4.83f,.87f);
+                    effects.Ripple(b.Pos,2.79f,Mote.AmberRing,.34f);
                 }
                 if(lane.Gap)
                 {

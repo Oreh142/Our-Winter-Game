@@ -20,40 +20,40 @@ namespace Vysota
             var w=Farm.Create(1978);
             var p=Farm.Join(w,1,"А");
             var q=Farm.Join(w,2,"Б");
-            Require(Farm.IslandAt(V.zero)==0&&Farm.Owned(w,0)&&!Farm.Owned(w,-1),"home");
-            Require(Farm.IslandAt(new V(float.NaN,0,0))==-1,"finite");
-            Require(!Farm.Preview(w,p.Id,Buy(0))&&!Farm.Preview(w,p.Id,Buy(7)),"invalid deed");
-            Require(!Farm.Preview(w,p.Id,Buy(1))&&w.Islands==0,"credit");
+            Require(IslandPlots.IslandAt(V.zero)==0&&IslandPlots.Owned(w,0)&&!IslandPlots.Owned(w,-1),"home");
+            Require(IslandPlots.IslandAt(new V(float.NaN,0,0))==-1,"finite");
+            Require(!FarmCommands.Preview(w,p.Id,Buy(0))&&!FarmCommands.Preview(w,p.Id,Buy(7)),"invalid deed");
+            Require(!FarmCommands.Preview(w,p.Id,Buy(1))&&w.Islands==0,"credit");
             w.Money=0;
-            for(int i=1;i<=Farm.IslandCount;i++)w.Money+=Farm.IslandPrice(i);
+            for(int i=1;i<=IslandPlots.IslandCount;i++)w.Money+=IslandPlots.IslandPrice(i);
             var other=Farm.Create(w.Seed);
             Farm.Join(other,3,"В");
             other.Money=w.Money;
-            for(int i=Farm.IslandCount;i>=1;i--)Farm.Apply(other,3,Buy(i));
-            for(int id=1;id<=Farm.IslandCount;id++)
+            for(int i=IslandPlots.IslandCount;i>=1;i--)FarmCommands.Apply(other,3,Buy(i));
+            for(int id=1;id<=IslandPlots.IslandCount;id++)
             {
-                V c=Farm.IslandCenter(id);
-                float radius=Farm.IslandRadius(id);
-                Require(c==Farm.Snap(c)&&Farm.IslandAt(c)==id,"grid "+id);
+                V c=IslandPlots.IslandCenter(id);
+                float radius=IslandPlots.IslandRadius(id);
+                Require(c==WorldQuery.Snap(c)&&IslandPlots.IslandAt(c)==id,"grid "+id);
                 Require(c.magnitude>=75&&c.magnitude<=95&&Mathf.Abs(c.z-20.7f)>radius+5,"railway "+id);
-                Require(c.magnitude+radius+10<Farm.FlightLimit,"turnaround");
-                Require(Farm.IslandAt(c+V.right*radius)==-1,"rim");
-                Require(!Farm.CanPlace(w,c)&&!Farm.Owned(w,id),"closed "+id);
+                Require(c.magnitude+radius+10<IslandPlots.FlightLimit,"turnaround");
+                Require(IslandPlots.IslandAt(c+V.right*radius)==-1,"rim");
+                Require(!Farm.CanPlace(w,c)&&!IslandPlots.Owned(w,id),"closed "+id);
                 int sites=w.Sites.Count,cash=w.Money;
-                Require(Farm.Preview(w,p.Id,Buy(id))&&w.Sites.Count==sites&&cash==w.Money,"preview");
-                Farm.Apply(w,p.Id,Buy(id));
+                Require(FarmCommands.Preview(w,p.Id,Buy(id))&&w.Sites.Count==sites&&cash==w.Money,"preview");
+                FarmCommands.Apply(w,p.Id,Buy(id));
                 int total=w.Sites.Count;
-                Require(Farm.Owned(w,id)&&w.Money==cash-Farm.IslandPrice(id),"payment");
-                Farm.Apply(w,q.Id,Buy(id));
-                Require(w.Sites.Count==total&&w.Money==cash-Farm.IslandPrice(id),"duplicate");
-                Require(Farm.CanPlace(w,c)&&!Farm.CanPlace(w,Farm.IslandWell(id))&&
-                    !Farm.CanPlace(w,Farm.IslandPad(id))&&!Farm.CanPlace(w,Farm.IslandBay(id)),"reservations");
-                Require(Farm.FlatGround(Farm.IslandPad(id))&&Farm.FlatGround(Farm.IslandBay(id)),"parking");
+                Require(IslandPlots.Owned(w,id)&&w.Money==cash-IslandPlots.IslandPrice(id),"payment");
+                FarmCommands.Apply(w,q.Id,Buy(id));
+                Require(w.Sites.Count==total&&w.Money==cash-IslandPlots.IslandPrice(id),"duplicate");
+                Require(Farm.CanPlace(w,c)&&!Farm.CanPlace(w,IslandPlots.IslandWell(id))&&
+                    !Farm.CanPlace(w,IslandPlots.IslandPad(id))&&!Farm.CanPlace(w,IslandPlots.IslandBay(id)),"reservations");
+                Require(CrewActions.FlatGround(IslandPlots.IslandPad(id))&&CrewActions.FlatGround(IslandPlots.IslandBay(id)),"parking");
                 int wells=0,wood=0,iron=0;
                 for(int j=sites;j<total;j++)
                 {
                     var s=w.Sites[j];
-                    Require(Farm.IslandAt(s.Pos)==id&&s.Id==j+1,"site location");
+                    Require(IslandPlots.IslandAt(s.Pos)==id&&s.Id==j+1,"site location");
                     Require(other.Sites.Exists(t=>t.Pos==s.Pos&&t.Kind==s.Kind),"purchase order");
                     for(int k=sites;k<j;k++)Require((w.Sites[k].Pos-s.Pos).sqrMagnitude>4,"overlap");
                     if(s.Kind==SiteKind.Well)wells++;
@@ -64,11 +64,11 @@ namespace Vysota
                 var crop=id<=3?(Tool)(id-1):Tool.Rye;
                 p.Pos=c+V.back*2;
                 var cmd=new FarmCommand{Action=Verb.Use,Tool=crop,Point=c};
-                Require(Farm.Preview(w,p.Id,cmd),"plant");
-                Farm.Apply(w,p.Id,cmd);
+                Require(FarmCommands.Preview(w,p.Id,cmd),"plant");
+                FarmCommands.Apply(w,p.Id,cmd);
                 var bed=w.Sites.Find(s=>s.Kind==SiteKind.Plot&&s.Pos==c);
-                Require(bed!=null&&!Farm.CanPlace(w,c)&&Farm.IslandRate(w,bed)>1,"field");
-                Farm.Apply(w,p.Id,new FarmCommand{Action=Verb.Use,Target=bed.Id});
+                Require(bed!=null&&!Farm.CanPlace(w,c)&&IslandPlots.IslandRate(w,bed)>1,"field");
+                FarmCommands.Apply(w,p.Id,new FarmCommand{Action=Verb.Use,Target=bed.Id});
                 Farm.Tick(w,1);
                 Require(bed.Watered&&bed.Growth>1/Farm.GrowTime(crop),"growth");
                 var camera=FlightSpace.CameraOutside(c+V.down*31,c+V.up);

@@ -1,0 +1,8 @@
+{
+  "name": "Vysota.Persistence",
+  "rootNamespace": "Vysota",
+  "references": [
+    "Vysota.Serialization",
+    "Vysota.Simulation"
+  ]
+}

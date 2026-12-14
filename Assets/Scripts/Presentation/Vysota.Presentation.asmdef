@@ -1,0 +1,11 @@
+{
+  "name": "Vysota.Presentation",
+  "rootNamespace": "Vysota",
+  "references": [
+    "Vysota.Configuration",
+    "Vysota.Simulation",
+    "UnityEngine.UI",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
+  ]
+}

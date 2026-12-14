@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7cd26ddfefbd5c8e9a5d0e902e3b55ae, type: 3}
+  m_Name: Cultivation
+  m_EditorClassIdentifier: 
+  SprayRadius: 4.6
+  BeaconRadius: 6.0
+  SaplingReach: 4.25
+  ChopReach: 3.28
+  ChopInterval: 0.63
+  TreeSeconds: 102.0
+  RyeGrowthSeconds: 38.0
+  BeetGrowthSeconds: 55.0
+  MoonGrowthSeconds: 78.0
+  StarterGrowth: 0.48
+  NightGrowthMultiplier: 1.5
+  FieldMasteryBonus: 0.35
+  BeaconDamage: 10
+  BeaconCooldown: 2.25
+  StumpRegrowth: 135.0
+  ScrapRegrowth: 175.0
+  FertilizedGrowth: 0.5
+  HarvestYield: 2
+  SeedYield: 2
+  CropExperience: 4
+  CollectExperience: 3
+  WinterTreeRate: 0.85
+  SpringTreeRate: 1.35
+  SummerTreeRate: 1.12
+  ForestTreeRate: 1.4
+  TreeMastery: 0.25
+  HardTreeCuts: 4
+  TreeCuts: 3
+  HardTreeTimber: 3
+  TreeTimber: 2
+  TreeExperience: 6
+  FelledSaplings: 1

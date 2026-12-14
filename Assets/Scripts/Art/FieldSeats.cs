@@ -113,13 +113,13 @@ namespace Vysota
             else v.slidePose=Mathf.MoveTowards(v.slidePose,p.SlideLeft,Time.deltaTime*1.3f);
             v.previousSlide=p.SlideLeft;
             bool stuck=p.Seat==p.SlideFrom;
-            float progress=1-v.slidePose/(stuck?Farm.BumpDuration:Farm.SlideDuration);
+            float progress=1-v.slidePose/(stuck?BenchSeats.BumpDuration:BenchSeats.SlideDuration);
             int side=(tower?1:-1)*(stuck?p.Seat%2==1?1:-1:p.Seat-p.SlideFrom);
-            float push=stuck?Farm.PushAmount(progress):0;
+            float push=stuck?BenchSeats.PushAmount(progress):0;
             float lift=stuck?Mathf.Abs(push):Mathf.Abs(S(progress*2*Mathf.PI));
             if(p.SlideLeft<=0){lift=push=0;side=0;}
             float swivel=(stuck?push:lift)*side;
-            v.root.localPosition=Farm.SeatPosition(p,v.slidePose)+Up(.047f*lift);
+            v.root.localPosition=BenchSeats.SeatPosition(p,v.slidePose)+Up(.047f*lift);
             v.left.localRotation=Quaternion.Euler(lift*6,0,-swivel*13);
             v.right.localRotation=Quaternion.Euler(lift*7,0,swivel*13);
             v.body.localPosition=V(0,(tower?.511f:.600f)+.136f+breath*.004f+.094f*settle,.043f+.059f*settle);
@@ -136,8 +136,8 @@ namespace Vysota
                 Gesture(side>0?v.armR:v.armL,side,V(-.14f*side,-.22f,.38f),push);
                 Gesture(side>0?v.armL:v.armR,-side,V(-.23f*side,-.34f,.21f),push);
             }
-            var instigator=Farm.BumpingNeighbour(w,p);
-            float since=instigator!=null?Farm.BumpDuration*(1-Farm.ContactAt)-instigator.SlideLeft:-1;
+            var instigator=BenchSeats.BumpingNeighbour(w,p);
+            float since=instigator!=null?BenchSeats.BumpDuration*(1-BenchSeats.ContactAt)-instigator.SlideLeft:-1;
             if(since<0){
                 if(v.protest.gameObject.activeSelf)v.protest.gameObject.SetActive(false);
                 return;

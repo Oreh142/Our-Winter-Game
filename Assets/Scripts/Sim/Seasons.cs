@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Vysota
 {
-    public static partial class Farm
+    public static class WorldSeasons
     {
-        public const int DaysPerSeason=7;
+        public static int DaysPerSeason => GameRules.Current.World.DaysPerSeason;
         static readonly string[] Calendar={"Зима","Весна","Лето","Осень"};
 
         // The calendar is derived entirely from the replicated farm clock. Day
@@ -19,7 +19,7 @@ namespace Vysota
         public static Vector4 SeasonWeights(WorldState w)
         {
             int current=SeasonIndex(w);
-            float age=SeasonDay(w)-1+Mathf.Clamp01((w?.Time??0)/DayLength);
+            float age=SeasonDay(w)-1+Mathf.Clamp01((w?.Time??0)/WorldQuery.DayLength);
             float fraction=Mathf.SmoothStep(0,1,Mathf.InverseLerp(DaysPerSeason-1.5f,DaysPerSeason,age));
             Vector4 result=Vector4.zero;
             result[current]=1-fraction;

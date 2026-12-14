@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3620a798cad15417a6f7b3d26c3febae, type: 3}
+  m_Name: Fishing
+  m_EditorClassIdentifier: 
+  PenPrice: 100
+  PenWood: 6
+  PenIron: 3
+  PenPlaces: 2
+  RoePrice: 5
+  RoeCapacity: 30
+  PenReach: 7.75
+  PenHalf: 2.7
+  CastRange: 42
+  BreakRange: 55
+  BiteWindow: 13
+  WhalePull: 0.268
+  SparkPull: 0.62
+  WhaleTension: 0.59
+  SparkTension: 0.41
+  RelaxPerSecond: 1.04
+  PullDecay: 0.053
+  FeedCostBase: 4
+  DailyRoeLimit: 10
+  BroodRankYield: 0.15
+  SchoolSize: 23
+  WhaleCount: 3
+  WhaleXP: 22
+  SparkXP: 10
+  PenLimit: 8
+  BroodRanks: 3
+  RoeBaseRate: 2.5

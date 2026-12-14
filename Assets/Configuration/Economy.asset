@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f7582bb8ba95ba898af536b3445010e, type: 3}
+  m_Name: Economy
+  m_EditorClassIdentifier: 
+  FirstPackCost: 65
+  SecondPackCost: 240
+  SmallPack: 32
+  MediumPack: 48
+  LargePack: 72
+  BreadRye: 2
+  BreadHeal: 45
+  SickleIron: 2
+  SickleMoon: 1
+  SicklePrice: 4
+  FertilizerBeet: 1
+  FertilizerPrice: 1
+  FertilizerYield: 4
+  FirstPackWood: 3
+  FirstPackIron: 2
+  SecondPackWood: 6
+  SecondPackIron: 4
+  WoodPrice: 1
+  IronPrice: 2
+  RyePrice: 1
+  BeetPrice: 1
+  MoonPrice: 2
+  SparkPrice: 3
+  WhalePrice: 6
+  FirstOrderRye: 4
+  FirstOrderBeet: 2
+  SecondOrderBeet: 4
+  SecondOrderOther: 2
+  MaxOrderBeds: 4
+  OrderYield: 2
+  FreightFloor: 8
+  FreightGrowthCap: 12
+  FreightGrowth: 2
+  FreightBase: 2
+  MoonFreight: 2
+  WinterPremium: 2
+  PremiumUnits: 2
+  FreightXP: 16

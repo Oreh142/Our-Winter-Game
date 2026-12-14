@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33806adb2388571aa78de0c4fa334310, type: 3}
+  m_Name: Progression
+  m_EditorClassIdentifier: 
+  SkillOne: 10
+  SkillTwo: 50
+  SkillThree: 100
+  SkillFour: 200
+  MasteryReach: 0.5
+  BiteDelay: 1.12
+  BiteVariation: 0.23
+  BiteMastery: 0.15
+  MaxRank: 1000
+  MaxSkill: 200
+  RankBase: 120
+  RankCurve: 348
+  FreightDenominator: 400
+  BaseQuota: 48
+  QuotaIncrement: 12
+  QuotaTierLimit: 20
+  RewardCadence: 5
+  CrateCash: 4
+  CrateFertilizer: 2
+  WoodYield: 3
+  ScrapYield: 2
+  MaxAward: 250
+  ReelBonus: 0.36
+  TrickBonus: 0.5
+  ComboMastery: 0.4
+  RegrowthBonus: 0.6
+  StuntXpStep: 10
+  StuntXpCap: 20
+  StuntCheckpoint: 196
+  StuntCheckpointXP: 20
+  StuntMaxMultiplier: 5
+  TricksPerMultiplier: 4

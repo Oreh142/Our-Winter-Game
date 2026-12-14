@@ -203,7 +203,7 @@ namespace Vysota
                     if(leg.phase>=1)
                     {
                         leg.duration=0;
-                        if(grounded && !rig.failed) Flurry(leg.support,Mote.Dirt,2,.86f,.941f);
+                        if(grounded && !rig.failed) effects.Flurry(leg.support,Mote.Dirt,2,.86f,.941f);
                     }
                 }
                 Vector3 foot=leg.support;
@@ -246,8 +246,8 @@ namespace Vysota
             rig.shadow.position=V(root.position.x,.012f,root.position.z);
             if(grounded && rig.airborne)
             {
-                foreach(var l in rig.legs) Flurry(l.support,Mote.Dirt,3,1.441f,1.678f);
-                Ripple(root.position,3.876f,Mote.AmberRing,.439f);
+                foreach(var l in rig.legs) effects.Flurry(l.support,Mote.Dirt,3,1.441f,1.678f);
+                effects.Ripple(root.position,3.876f,Mote.AmberRing,.439f);
             }
             rig.airborne=!grounded;
         }
@@ -265,8 +265,8 @@ namespace Vysota
             if(b.Hp<v.lastHp)
             {
                 v.impulse=1;
-                Flurry(v.sensor.position,Mote.Spark,11,3.5f,2.91f);
-                Flurry(v.sensor.position,Mote.Scrap,4,1.78f,2.24f);
+                effects.Flurry(v.sensor.position,Mote.Spark,11,3.5f,2.91f);
+                effects.Flurry(v.sensor.position,Mote.Scrap,4,1.78f,2.24f);
             }
             v.lastHp=b.Hp;
             v.impulse=Mathf.MoveTowards(v.impulse,0,dt*5.91f);
@@ -296,9 +296,9 @@ namespace Vysota
             if(v.adjust<=0)
             {
                 v.adjust=.211f/intensity;
-                Flurry(v.body.TransformPoint(V(S(t*8)>0?.84f:-.84f,1.13f,-1.54f)),
+                effects.Flurry(v.body.TransformPoint(V(S(t*8)>0?.84f:-.84f,1.13f,-1.54f)),
                     Mote.Steam,2,.318f,1.232f);
-                if(charge>.62f) Flurry(v.body.position-Up(1.06f),Mote.Dirt,2,1.2f,1.007f);
+                if(charge>.62f) effects.Flurry(v.body.position-Up(1.06f),Mote.Dirt,2,1.2f,1.007f);
             }
         }
 
@@ -310,22 +310,22 @@ namespace Vysota
                 for(int j=0;j<=9;j++)
                 {
                     var pos=Vector3.Lerp(v.windStart,b.Aim,j/9f);
-                    Flurry(pos+Up(.21f),Mote.Dirt,4,2.638f,2.13f);
-                    Flurry(pos+Up(.28f),Mote.Spark,4,3.938f,3.41f);
+                    effects.Flurry(pos+Up(.21f),Mote.Dirt,4,2.638f,2.13f);
+                    effects.Flurry(pos+Up(.28f),Mote.Spark,4,3.938f,3.41f);
                 }
             }
             else
             {
                 foreach(var leg in rig.legs)
                 {
-                    Flurry(leg.support,Mote.Spark,5,2.54f,3.06f);
-                    Flurry(leg.support,Mote.Dirt,5,2.77f,2.61f);
-                    Ripple(leg.support,.842f,Mote.AmberRing,.274f);
+                    effects.Flurry(leg.support,Mote.Spark,5,2.54f,3.06f);
+                    effects.Flurry(leg.support,Mote.Dirt,5,2.77f,2.61f);
+                    effects.Ripple(leg.support,.842f,Mote.AmberRing,.274f);
                 }
             }
-            Flurry(b.Aim+Up(.28f),Mote.Ion,20,5.72f,4.61f);
-            Ripple(b.Aim,b.Radius,Mote.RedRing,.498f);
-            Ripple(b.Aim,b.Radius*.936f,Mote.BlueRing,.696f);
+            effects.Flurry(b.Aim+Up(.28f),Mote.Ion,20,5.72f,4.61f);
+            effects.Ripple(b.Aim,b.Radius,Mote.RedRing,.498f);
+            effects.Ripple(b.Aim,b.Radius*.936f,Mote.BlueRing,.696f);
         }
 
         void RetireLeviathan(Puppet v,bool departed)
@@ -340,7 +340,7 @@ namespace Vysota
             }
             if(departed)
             {
-                Flurry(v.body.position,Mote.Steam,17,2.91f,1.35f);
+                effects.Flurry(v.body.position,Mote.Steam,17,2.91f,1.35f);
                 Object.Destroy(v.root.gameObject);
                 return;
             }
@@ -354,8 +354,8 @@ namespace Vysota
             rig.rest=v.body.localPosition;
             rig.tilt=v.body.localRotation;
             v.paint.sharedMaterial=patina;
-            Flurry(v.sensor.position,Mote.Ion,18,3.271f,2.871f);
-            Flurry(v.body.position+Up(1),Mote.Scrap,14,2.831f,3.747f);
+            effects.Flurry(v.sensor.position,Mote.Ion,18,3.271f,2.871f);
+            effects.Flurry(v.body.position+Up(1),Mote.Scrap,14,2.831f,3.747f);
             wrecks.Add(v);
         }
 
@@ -380,14 +380,14 @@ namespace Vysota
                 if(!rig.landing && t>.597f)
                 {
                     rig.landing=true;
-                    foreach(var leg in rig.legs) Flurry(leg.support,Mote.Dirt,5,2.34f,2.71f);
-                    Ripple(v.root.position,4.572f,Mote.AmberRing,.49f);
+                    foreach(var leg in rig.legs) effects.Flurry(leg.support,Mote.Dirt,5,2.34f,2.71f);
+                    effects.Ripple(v.root.position,4.572f,Mote.AmberRing,.49f);
                 }
                 if(!rig.breaking && t>.959f)
                 {
                     rig.breaking=true;
                     Breakdown(v);
-                    Flurry(v.body.position+Up(.45f),Mote.Ion,22,4.68f,4.15f);
+                    effects.Flurry(v.body.position+Up(.45f),Mote.Ion,22,4.68f,4.15f);
                 }
                 if(t>=1.54f)
                 {

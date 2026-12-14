@@ -15,9 +15,9 @@ namespace Vysota
         {
             var cmd=new FarmCommand{Action=verb,Target=target,Point=point};
             byte[] before=Wire.Encode(w);
-            Check(Farm.Preview(w,p.Id,cmd)==valid,verb+" • "+Farm.Hint(w,p.Id,cmd));
+            Check(FarmCommands.Preview(w,p.Id,cmd)==valid,verb+" • "+FarmCommands.Hint(w,p.Id,cmd));
             Check(System.Linq.Enumerable.SequenceEqual(before,Wire.Encode(w)),"preview changed state");
-            Farm.Apply(w,p.Id,Wire.Decode<FarmCommand>(Wire.Encode(cmd)));
+            FarmCommands.Apply(w,p.Id,Wire.Decode<FarmCommand>(Wire.Encode(cmd)));
             if(!valid)Check(System.Linq.Enumerable.SequenceEqual(before,Wire.Encode(w)),"failed "+verb+" changed state");
         }
         static WorldState World(out Worker p)
@@ -36,7 +36,7 @@ namespace Vysota
         {
             var w=World(out var p);
             w.Tamed=3;
-            Check(Farm.CountPets(w,MountKind.Whale)==1&&Farm.CountPets(w,MountKind.Spark)==1,"legacy ownership");
+            Check(FishBreeding.CountPets(w,MountKind.Whale)==1&&FishBreeding.CountPets(w,MountKind.Spark)==1,"legacy ownership");
             Act(w,p,Verb.Stock,1,valid:false);
             Act(w,p,Verb.Stock,257,valid:false);
             Act(w,p,Verb.FeedRoe,valid:false);
@@ -58,45 +58,46 @@ namespace Vysota
             Act(w,p,Verb.Stock,1);
             Act(w,p,Verb.Tame,1);
             Act(w,p,Verb.Stock,1,valid:false);
-            Check(w.SmallFish==2&&w.Nursery.Sparks==2&&Farm.AtHome(w,MountKind.Spark)==3,"stock limit");
+            Check(w.SmallFish==2&&w.Nursery.Sparks==2&&FishBreeding.AtHome(w,MountKind.Spark)==3,"stock limit");
             Act(w,p,Verb.DismantlePen,w.Nursery.Pens[0].Id,valid:false);
             var q=Farm.Join(w,65,"Б");
-            var r=Farm.Join(w,66,"В");
+            w.Nursery.Sparks--; // Two sparks and a whale can all be ridden by three workers.
             var s=Farm.Join(w,67,"Г");
-            Act(w,p,Verb.Mount,1);Act(w,q,Verb.Mount,1);Act(w,r,Verb.Mount,1);
+            Act(w,p,Verb.Mount,1);Act(w,q,Verb.Mount,1);
             Act(w,s,Verb.Mount,1,valid:false);
-            Check(Farm.Favourite(w,s)==MountKind.Whale,"prefer free species");
+            Check(SkyFishing.Favourite(w,s)==MountKind.Whale,"prefer free species");
             Act(w,s,Verb.Mount,2);
-            Farm.HatcheryTick(w,Farm.DayLength);
-            Check(Farm.DailyRoe(w)==0&&w.Nursery.Roe==0,"no roe from flying mounts");
+            FishBreeding.HatcheryTick(w,WorldQuery.DayLength);
+            Check(FishBreeding.DailyRoe(w)==0&&w.Nursery.Roe==0,"no roe from flying mounts");
             Act(w,p,Verb.SellRoe,valid:false);
             Act(w,p,Verb.Flight);
             Act(w,p,Verb.DismantlePen,w.Nursery.Pens[0].Id,valid:false);
-            Farm.Leave(w,q.Id);Farm.Leave(w,r.Id);Farm.Leave(w,s.Id);
-            Check(Farm.AtHome(w,MountKind.Spark)==3&&Farm.AtHome(w,MountKind.Whale)==1,"return on disconnect");
-            Farm.HatcheryTick(w,Farm.DayLength*1.1f);
+            Farm.Leave(w,q.Id);Farm.Leave(w,s.Id);
+            w.Nursery.Sparks++;
+            Check(FishBreeding.AtHome(w,MountKind.Spark)==3&&FishBreeding.AtHome(w,MountKind.Whale)==1,"return on disconnect");
+            FishBreeding.HatcheryTick(w,WorldQuery.DayLength*1.1f);
             Check(w.Nursery.Roe==5&&w.Nursery.Progress>.49f,"accrual");
             var copy=Wire.Decode<WorldState>(Wire.Encode(w));
             Check(copy.Nursery.Roe==5&&copy.Nursery.Pens[0].Pos==at&&copy.Nursery.Sparks==2&&
                 copy.Nursery.Progress==w.Nursery.Progress,"snapshot");
-            float daily=Farm.DailyRoe(w);
+            float daily=FishBreeding.DailyRoe(w);
             Act(w,p,Verb.FeedRoe);
-            Check(w.Nursery.Rank==1&&w.Nursery.Roe==1&&Farm.DailyRoe(w)>daily,"feed");
+            Check(w.Nursery.Rank==1&&w.Nursery.Roe==1&&FishBreeding.DailyRoe(w)>daily,"feed");
             Act(w,p,Verb.SellRoe);
             Check(w.Money==135&&w.Nursery.Roe==0,"sale");
-            Farm.HatcheryTick(w,99999);
-            Check(w.Nursery.Roe==Farm.RoeCapacity&&w.Nursery.Progress==0,"bounded storage");
+            FishBreeding.HatcheryTick(w,99999);
+            Check(w.Nursery.Roe==FishBreeding.RoeCapacity&&w.Nursery.Progress==0,"bounded storage");
             Act(w,p,Verb.FeedRoe);Act(w,p,Verb.FeedRoe);
             Act(w,p,Verb.FeedRoe,valid:false);
-            Check(Farm.DailyRoe(w)*Farm.RoePrice<=50,"economy");
+            Check(FishBreeding.DailyRoe(w)*FishBreeding.RoePrice<=50,"economy");
             w=World(out p);
-            p.Pos=Farm.IslandCenter(1)+V.forward*.5f;
-            var delta=Farm.IslandCenter(1)+V.forward*4.5f;
+            p.Pos=IslandPlots.IslandCenter(1)+V.forward*.5f;
+            var delta=IslandPlots.IslandCenter(1)+V.forward*4.5f;
             Act(w,p,Verb.BuildPen,2,delta,false);
             w.Islands=1;
             foreach(int n in new[]{0,1})
             {
-                var parking=Farm.IslandParking(1,n);
+                var parking=IslandGarages.IslandParking(1,n);
                 p.Pos=parking+V.forward*5;
                 Act(w,p,Verb.BuildPen,2,parking,false);
             }
@@ -109,35 +110,35 @@ namespace Vysota
             Check(w.Money==180&&w.Nursery.Pens.Count==0&&Farm.CanPlace(w,delta),"dismantle refund");
             Act(w,p,Verb.Stock,2);
             Check(w.Tamed==2&&w.BigFish==3,"first stock");
-            Farm.Tick(w,Farm.DayLength*.45f);
+            Farm.Tick(w,WorldQuery.DayLength*.45f);
             Check(w.Nursery.Roe==1,"simulation tick");
 
             w=World(out p);
             w.Islands=63;
-            w.PackLevel=Farm.MaxPack;
+            w.PackLevel=PackEconomy.MaxPack;
             w.Money=1200;
             w.SmallFish=w.BigFish=0;
-            w.Wood=Farm.PenWood*Farm.PenLimit;
-            w.Iron=Farm.PenIron*Farm.PenLimit;
-            Farm.NormalizePack(w);
-            for(int i=0;i<Farm.PenLimit;i++)
+            w.Wood=FishBreeding.PenWood*FishBreeding.PenLimit;
+            w.Iron=FishBreeding.PenIron*FishBreeding.PenLimit;
+            PackEconomy.NormalizePack(w);
+            for(int i=0;i<FishBreeding.PenLimit;i++)
             {
-                var site=i==0?at:i==1?at-V.right*9:Farm.IslandCenter(i-1)+V.forward*4.5f;
+                var site=i==0?at:i==1?at-V.right*9:IslandPlots.IslandCenter(i-1)+V.forward*4.5f;
                 p.Pos=site-V.forward*6;
                 Act(w,p,Verb.BuildPen,1+i%2,site);
             }
-            Check(w.Wood==0&&w.Iron==0&&w.Nursery.Pens.Count==Farm.PenLimit,"all plots");
+            Check(w.Wood==0&&w.Iron==0&&w.Nursery.Pens.Count==FishBreeding.PenLimit,"all plots");
             w.Wood=6;w.Iron=3;w.SmallFish=9;w.BigFish=9;
-            Farm.NormalizePack(w);
+            PackEconomy.NormalizePack(w);
             Act(w,p,Verb.BuildPen,1,at,false);
             for(int i=0;i<18;i++)
             {
-                float old=Farm.DailyRoe(w);
+                float old=FishBreeding.DailyRoe(w);
                 Act(w,p,Verb.Stock,1+i%2);
-                Check(Farm.DailyRoe(w)>old,"each resident contributes");
+                Check(FishBreeding.DailyRoe(w)>old,"each resident contributes");
             }
-            w.Nursery.Rank=Farm.BroodRanks;
-            Farm.HatcheryTick(w,Farm.DayLength);
+            w.Nursery.Rank=FishBreeding.BroodRanks;
+            FishBreeding.HatcheryTick(w,WorldQuery.DayLength);
             Check(w.Nursery.Roe==10&&w.SmallFish==0&&w.BigFish==0,"shared output cap");
 #if UNITY_EDITOR
             Debug.Log("Vysota hatchery checks passed");

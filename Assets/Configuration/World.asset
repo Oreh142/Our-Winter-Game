@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c3c449d5a985a90a9ae2230041274fc, type: 3}
+  m_Name: World
+  m_EditorClassIdentifier: 
+  Grid: 1.5
+  Reach: 4.0
+  AttackReach: 3.6
+  DayLength: 420.0
+  SunsetAt: 228.0
+  NightAt: 294.0
+  TrainDuration: 48.0
+  WaterCapacity: 6
+  MaxSickle: 3
+  DaysPerSeason: 7
+  MaxTimeStep: 0.1
+  DawnHealing: 25
+  RespawnProtection: 3.0
+  StartWood: 3
+  StartIron: 1
+  StartSaplings: 4
+  StartRye: 8
+  StartBeet: 4
+  StartMoon: 2

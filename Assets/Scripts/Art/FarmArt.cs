@@ -93,8 +93,9 @@ namespace Vysota
             if(!stage || w==null) return;
             frame++;
             clock+=Mathf.Min(Time.deltaTime,.12f);
+            effects.Clock=clock;
             UpdateSky();
-            AnimateHand(tool,walking01,swing01,Farm.Player(w,local),w.SickleLevel);
+            AnimateHand(tool,walking01,swing01,WorldQuery.Player(w,local),w.SickleLevel);
             foreach(var s in w.Sites)
             {
                 if(s.Kind is SiteKind.Well or SiteKind.Depot or SiteKind.Tree) continue;
@@ -166,7 +167,7 @@ namespace Vysota
                 farmers.Remove(id);
             }
             TickWrecks();
-            UpdateEffects();
+            effects.Tick();
         }
 
         public void Dispose()
@@ -302,8 +303,8 @@ namespace Vysota
                 v.head.localRotation=Quaternion.Euler(0,clock*62+v.phase*8,0);
                 if(site.Cooldown>v.recovery+.08f && frame>1)
                 {
-                    Flurry(v.root.position+Up(1.81f),Mote.Spark,5,.9f,1.1f);
-                    Ripple(v.root.position,2.4f,Mote.AmberRing,.36f);
+                    effects.Flurry(v.root.position+Up(1.81f),Mote.Spark,5,.9f,1.1f);
+                    effects.Ripple(v.root.position,2.4f,Mote.AmberRing,.36f);
                 }
                 v.recovery=site.Cooldown;
             }
@@ -323,8 +324,8 @@ namespace Vysota
         {
             if(v.status!=-1 && (state&1)!=0)
             {
-                Flurry(v.root.position+Up(.35f),state>=2?Mote.Chip:Mote.Scrap,8,1.85f,2.9f);
-                Flurry(v.root.position+Up(.41f),state>=2?Mote.Leaf:Mote.Spark,5,2.4f,2.2f);
+                effects.Flurry(v.root.position+Up(.35f),state>=2?Mote.Chip:Mote.Scrap,8,1.85f,2.9f);
+                effects.Flurry(v.root.position+Up(.41f),state>=2?Mote.Leaf:Mote.Spark,5,2.4f,2.2f);
             }
             v.status=state;
             v.skin.sharedMesh=Shape(54+state,"Запасы",m=>Salvage(m,state>=2,(state&1)!=0));
@@ -334,12 +335,12 @@ namespace Vysota
         {
             if(v.status!=-1 && v.status!=status && s.Watered)
             {
-                Flurry(s.Pos+Up(.234f),Mote.Drop,10,1.37f,1.68f);
+                effects.Flurry(s.Pos+Up(.234f),Mote.Drop,10,1.37f,1.68f);
                 v.impulse=1;
             }
             if(v.variant!=-1 && v.variant!=variant && s.Growth>=1)
             {
-                Flurry(s.Pos+Up(.714f),Mote.Pollen,6,1.1f,1.48f);
+                effects.Flurry(s.Pos+Up(.714f),Mote.Pollen,6,1.1f,1.48f);
                 v.impulse=1;
             }
             v.status=status; v.variant=variant;

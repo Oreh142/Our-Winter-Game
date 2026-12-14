@@ -7,7 +7,7 @@ namespace Vysota
     [Serializable]
     public sealed class TractorState
     {
-        public Vector3 Pos=Farm.TractorHome;
+        public Vector3 Pos=TractorActions.TractorHome;
         public float Yaw=180, ComboTime;
         public int TowCar, Score, Combo, Best, Multiplier=1, Links, Progress;
         public string Trick="";
@@ -15,10 +15,11 @@ namespace Vysota
 
     public enum TractorTrick : byte { None, Drift, DriftSwitch, Hop, Spin, Flip, Corkscrew, DoubleSpin, Bump }
 
-    public static partial class Farm
+    public static class TractorActions
     {
         public static readonly Vector3 TractorHome=new(5.5f,0,-5);
-        public const float TractorReach=3.45f, ComboWindow=3.5f;
+        public static float TractorReach => GameRules.Current.Transport.TractorReach;
+        public static float ComboWindow => GameRules.Current.Transport.ComboWindow;
 
         public static Worker TractorDriver(WorldState w)
         {
@@ -37,23 +38,23 @@ namespace Vysota
 
         static bool ClearLanding(WorldState w,Vector3 at,int island,int car)
         {
-            if(IslandAt(at)!=island || !FlatGround(at) || PenBlocked(w,at) || InParking(at)) return false;
+            if(IslandPlots.IslandAt(at)!=island || !CrewActions.FlatGround(at) || FishBreeding.PenBlocked(w,at) || IslandGarages.InParking(at)) return false;
             foreach(var site in w.Sites)
             {
                 if(site.Kind==SiteKind.Plot) continue;
-                if(Near(at,site.Pos,site.Kind==SiteKind.Depot?3.75f:2.15f)) return false;
+                if(Farm.Near(at,site.Pos,site.Kind==SiteKind.Depot?3.75f:2.15f)) return false;
             }
             for(int i=0;i<w.Cars.Count;i++)
             {
-                var live=Driver(w,i+1);
+                var live=CrewActions.Driver(w,i+1);
                 var here=live?.Pos??w.Cars[i].Pos;
                 if(i+1==car && here.y>3.7f) continue;
-                if(Abs(here.y)<3.7f && Near(at,here,4.23f)) return false;
+                if(Abs(here.y)<3.7f && Farm.Near(at,here,4.23f)) return false;
             }
             if(island==0)
             {
                 if(Abs(at.x+20)<5.8f&&Abs(at.z)<5.8f || Abs(at.x-22)<7.8f&&Abs(at.z+2)<7.8f) return false;
-                if(Near(at,Bench(1),2.9f)||Near(at,Bench(2),2.9f)) return false;
+                if(Farm.Near(at,CrewActions.Bench(1),2.9f)||Farm.Near(at,CrewActions.Bench(2),2.9f)) return false;
             }
             return true;
         }
@@ -62,9 +63,9 @@ namespace Vysota
         // and autopilot can also choose a clear place without any loaded scene.
         public static bool TractorLanding(WorldState w,int slot,Vector3 car,float yaw,out Vector3 at)
         {
-            at=GroundPoint(TractorLoad(car,yaw));
-            int island=IslandAt(car);
-            if(island<0 || !Owned(w,island)) return false;
+            at=CrewActions.GroundPoint(TractorLoad(car,yaw));
+            int island=IslandPlots.IslandAt(car);
+            if(island<0 || !IslandPlots.Owned(w,island)) return false;
             if(ClearLanding(w,at,island,slot)) return true;
             for(int i=0;i<12;i++)
             {
@@ -80,9 +81,9 @@ namespace Vysota
             var t=w.Tractor;
             if(t==null || t.TowCar==0 || t.TowCar!=slot) return;
             var car=slot>0&&slot<=w.Cars.Count?w.Cars[slot-1]:null;
-            int island=car==null?-1:IslandAt(car.Pos);
+            int island=car==null?-1:IslandPlots.IslandAt(car.Pos);
             if(car!=null && TractorLanding(w,slot,car.Pos,car.Yaw,out var at)) t.Pos=at;
-            else t.Pos=island>0&&Owned(w,island)?IslandBay(island):TractorHome;
+            else t.Pos=island>0&&IslandPlots.Owned(w,island)?IslandPlots.IslandBay(island):TractorHome;
             t.Yaw=car?.Yaw??180;
             t.TowCar=0;
         }
@@ -94,7 +95,7 @@ namespace Vysota
             {
                 t.Best=Max(t.Combo,t.Best);
                 t.Score=(int)Math.Min(2000000000L,(long)t.Score+t.Combo);
-                Earn(w,Discipline.Stunts,Clamp((t.Progress+5)/10,1,20));
+                Progression.Earn(w,Discipline.Stunts,Clamp((t.Progress+GameRules.Current.Progression.StuntXpStep/2)/GameRules.Current.Progression.StuntXpStep,1,GameRules.Current.Progression.StuntXpCap));
             }
             t.Progress=t.Combo=t.Links=0;
             t.Trick="";
@@ -106,44 +107,38 @@ namespace Vysota
         {
             var t=w.Tractor;
             if(stunt==TractorTrick.Bump){FinishTricks(w);return;}
-            var (label,points,weight)=stunt switch {
-                TractorTrick.Drift=>("Дрифт",55,4),
-                TractorTrick.DriftSwitch=>("Перекладка",135,7),
-                TractorTrick.Hop=>("Прыжок",120,10),
-                TractorTrick.Spin=>("Винт 360°",350,18),
-                TractorTrick.Flip=>("Сальто",460,21),
-                TractorTrick.Corkscrew=>("Сальто + 360°",830,29),
-                _=>("Двойной винт 720°",980,34)
-            };
+            var award = GameRules.Current.Transport.Trick((int)stunt);
+            int points = award.Points, weight = award.Progress;
+            string label = award.Label;
             // Long unbroken runs pay progression in sections without breaking
             // the score multiplier. Short combos cash out on exit or timeout.
-            if(t.Progress>=196)
+            if(t.Progress>=GameRules.Current.Progression.StuntCheckpoint)
             {
-                Earn(w,Discipline.Stunts,20);
-                t.Progress-=196;
+                Progression.Earn(w,Discipline.Stunts,GameRules.Current.Progression.StuntCheckpointXP);
+                t.Progress-=GameRules.Current.Progression.StuntCheckpoint;
             }
             t.Progress+=weight;
             t.Trick=label;
             t.Links+=stunt==TractorTrick.Drift?1:2;
-            t.Multiplier=Min(5,1+(t.Links-1)/4);
-            t.Combo=Min(100000000,t.Combo+RoundToInt(points*t.Multiplier*TractorBoost(w)));
-            t.ComboTime=TrickTime(w);
+            t.Multiplier=Min(GameRules.Current.Progression.StuntMaxMultiplier,1+(t.Links-1)/GameRules.Current.Progression.TricksPerMultiplier);
+            t.Combo=Min(100000000,t.Combo+RoundToInt(points*t.Multiplier*Progression.TractorBoost(w)));
+            t.ComboTime=Progression.TrickTime(w);
         }
 
         public static void ParkTractor(WorldState w,Worker p)
         {
             if(p==null || !p.Tractor) return;
             var t=w.Tractor??=new TractorState();
-            if(FlatGround(p.Pos) && Owned(w,IslandAt(p.Pos)))
+            if(CrewActions.FlatGround(p.Pos) && IslandPlots.Owned(w,IslandPlots.IslandAt(p.Pos)))
             {
-                t.Pos=GroundPoint(p.Pos);
+                t.Pos=CrewActions.GroundPoint(p.Pos);
                 t.Yaw=p.Yaw;
             }
             else { t.Pos=TractorHome; t.Yaw=180; }
             t.TowCar=0;
             p.Tractor=false;
             p.Pitch=0;
-            p.Pos=SideExit(t.Pos,t.Yaw,false);
+            p.Pos=CrewActions.SideExit(t.Pos,t.Yaw,false);
             p.HurtCd=Max(1.5f,p.HurtCd);
             FinishTricks(w);
         }
@@ -157,7 +152,7 @@ namespace Vysota
             if(t.TowCar==0)
             {
                 if(TractorDriver(w)!=null) return "Трактор занят";
-                if(!Near(t.Pos,p.Pos,7.5f) || p.Pos.y<-.1f || p.Pos.y>10) return "Подлетите ближе к трактору";
+                if(!Farm.Near(t.Pos,p.Pos,7.5f) || p.Pos.y<-.1f || p.Pos.y>10) return "Подлетите ближе к трактору";
                 ok=true;
                 if(!act) return "T   Подцепить трактор";
                 t.TowCar=p.Car;
@@ -166,12 +161,12 @@ namespace Vysota
                 return "Стропы закреплены";
             }
             if(t.TowCar!=p.Car) return "Трактор уже на стропах";
-            int island=IslandAt(p.Pos);
-            if(island<0 || !Owned(w,island)) return "Доставьте трактор на свой участок";
+            int island=IslandPlots.IslandAt(p.Pos);
+            if(island<0 || !IslandPlots.Owned(w,island)) return "Доставьте трактор на свой участок";
             if(p.Pos.y<-.1f || p.Pos.y>8) return "Для разгрузки опуститесь ниже 8 м";
             if(!TractorLanding(w,p.Car,p.Pos,p.Yaw,out var at)) return "Найдите свободную площадку";
-            if(cmd.Point!=Vector3.zero && Near(cmd.Point,p.Pos,6.5f) && ClearLanding(w,cmd.Point,island,p.Car))
-                at=GroundPoint(cmd.Point);
+            if(cmd.Point!=Vector3.zero && Farm.Near(cmd.Point,p.Pos,6.5f) && ClearLanding(w,cmd.Point,island,p.Car))
+                at=CrewActions.GroundPoint(cmd.Point);
             ok=true;
             if(!act) return "T   Опустить трактор";
             t.TowCar=0;
@@ -196,19 +191,19 @@ namespace Vysota
             if(p.Flying) return "Сначала выйдите на землю";
             if(p.Tractor)
             {
-                if(!Grounded(p)) return "Дождитесь приземления";
+                if(!CrewActions.Grounded(p)) return "Дождитесь приземления";
                 var point=cmd.Point;
-                if(point!=Vector3.zero && (!FlatGround(point) || !Near(point,p.Pos,3.6f) || Near(point,p.Pos,1.2f)))
+                if(point!=Vector3.zero && (!CrewActions.FlatGround(point) || !Farm.Near(point,p.Pos,3.6f) || Farm.Near(point,p.Pos,1.2f)))
                     return "Мало места для выхода";
                 ok=true;
                 if(!act) return "E   Выйти";
                 ParkTractor(w,p);
-                if(point!=Vector3.zero) p.Pos=GroundPoint(point);
+                if(point!=Vector3.zero) p.Pos=CrewActions.GroundPoint(point);
                 return "";
             }
             if(t.TowCar!=0) return "Трактор на стропах";
             if(TractorDriver(w)!=null) return "За рулём другой работник";
-            if(!Near(t.Pos,p.Pos,TractorReach)||Abs(p.Pos.y-t.Pos.y)>2) return "Подойдите к трактору";
+            if(!Farm.Near(t.Pos,p.Pos,TractorReach)||Abs(p.Pos.y-t.Pos.y)>2) return "Подойдите к трактору";
             ok=true;
             if(!act) return "E   За руль трактора";
             p.Pos=t.Pos;
@@ -227,7 +222,7 @@ namespace Vysota
                 int slot=t.TowCar;
                 if(slot<1||slot>w.Cars.Count){UnloadTractor(w,slot);return;}
                 var car=w.Cars[slot-1];
-                var pilot=Driver(w,slot);
+                var pilot=CrewActions.Driver(w,slot);
                 if(pilot==null && !car.Auto){UnloadTractor(w,slot);return;}
                 t.Yaw=pilot?.Yaw??car.Yaw;
                 t.Pos=TractorLoad(pilot?.Pos??car.Pos,t.Yaw);

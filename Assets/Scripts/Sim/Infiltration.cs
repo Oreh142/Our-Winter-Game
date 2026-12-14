@@ -2,10 +2,13 @@ using UnityEngine;
 
 namespace Vysota
 {
-    public static partial class Farm
+    public static class TrainIncursions
     {
-        public const float ApproachTime=8f, IncursionLength=85f, EscortLength=40f;
-        const float RetreatTime=3f, EscortExit=IncursionLength-EscortLength;
+        public static float ApproachTime => GameRules.Current.Combat.ApproachTime;
+        public static float IncursionLength => GameRules.Current.Combat.IncursionLength;
+        public static float EscortLength => GameRules.Current.Combat.EscortLength;
+        internal static float RetreatTime => GameRules.Current.Combat.RetreatTime;
+        internal static float EscortExit => IncursionLength-EscortLength;
 
         // The timetable is a pure function of seed and trip number. Rolling a new
         // encounter on load would let a late client see a different warning.
@@ -30,17 +33,17 @@ namespace Vysota
             return trip;
         }
 
-        public static bool CanDispatch(WorldState w) => w.Dispatch<=0 && w.Incursion<=0 && Ready(w);
+        public static bool CanDispatch(WorldState w) => w.Dispatch<=0 && w.Incursion<=0 && FarmCommands.Ready(w);
 
         static bool Approaching(WorldState w) => w.Dispatch>0 && w.Dispatch<=ApproachTime;
-        static bool TrainBusy(WorldState w) => w.Incursion>0 || Approaching(w);
+        internal static bool TrainBusy(WorldState w) => w.Incursion>0 || Approaching(w);
         public static bool Incoming(WorldState w) => Approaching(w) && Infected(w,w.Orders);
         static BeastKind Passenger(int arrival) => arrival==1?BeastKind.Bell:
             arrival==2?BeastKind.Reaper:BeastKind.Leviathan;
 
-        static Beast Leader(WorldState w)
+        internal static Beast Leader(WorldState w)
         {
-            foreach(var b in w.Beasts) if(Boss(b.Kind)) return b;
+            foreach(var b in w.Beasts) if(WorldQuery.Boss(b.Kind)) return b;
             return null;
         }
 
@@ -48,19 +51,19 @@ namespace Vysota
         {
             if(Approaching(w))
             {
-                string message=Incoming(w)?"Состав заражён  ·  "+Name(Passenger(w.Orders))+" через ":"Чистый состав  ·  Прибытие через ";
+                string message=Incoming(w)?"Состав заражён  ·  "+FarmCommands.Name(Passenger(w.Orders))+" через ":"Чистый состав  ·  Прибытие через ";
                 return message+Mathf.CeilToInt(w.Dispatch)+" с";
             }
             if(w.Incursion<=0) return "";
             var leader=Leader(w);
             if(leader==null) return "Сопровождение уходит к поезду";
-            if(w.Incursion<=RetreatTime) return Name(leader.Kind)+" отступает к поезду";
+            if(w.Incursion<=RetreatTime) return FarmCommands.Name(leader.Kind)+" отступает к поезду";
             if(w.Incursion>EscortExit && w.Incursion<=EscortExit+RetreatTime && w.Beasts.Count>1)
                 return "Малые машины уходят к поезду";
             return "Инфильтрация  ·  До отхода "+Mathf.CeilToInt(w.Incursion)+" с";
         }
 
-        static void TrainTick(WorldState w,float dt)
+        internal static void TrainTick(WorldState w,float dt)
         {
             if(w.Incursion>0)
             {
@@ -71,13 +74,13 @@ namespace Vysota
                     bool escaped=Leader(w)!=null;
                     w.Beasts.Clear();
                     w.Incursion=0;
-                    if(escaped) Announce(w,"Машины отступили. Платформа снова принимает груз");
+                    if(escaped) Farm.Announce(w,"Машины отступили. Платформа снова принимает груз");
                 }
                 else if(w.Beasts.Count==0) w.Incursion=0;
                 else if(before>EscortExit && w.Incursion<=EscortExit)
                 {
-                    if(w.Beasts.RemoveAll(b=>!Boss(b.Kind))>0)
-                        Announce(w,"Сопровождение покинуло поле");
+                    if(w.Beasts.RemoveAll(b=>!WorldQuery.Boss(b.Kind))>0)
+                        Farm.Announce(w,"Сопровождение покинуло поле");
                 }
             }
             if(w.Dispatch<=0) return;
@@ -93,7 +96,7 @@ namespace Vysota
             w.BossOrder=w.Orders;
             if(!Infected(w,w.Orders))
             {
-                Announce(w,"Поезд прибыл. Платформа принимает груз");
+                Farm.Announce(w,"Поезд прибыл. Платформа принимает груз");
                 return;
             }
 
@@ -109,27 +112,27 @@ namespace Vysota
 
         static void Unload(WorldState w,BeastKind kind,float x,float endX,float duration)
         {
-            var b=SpawnBeast(w,kind,new Vector3(x,Boss(kind)?1.1f:.6f,17f));
+            var b=Combat.SpawnBeast(w,kind,new Vector3(x,WorldQuery.Boss(kind)?1.1f:.6f,17f));
             b.Yaw=180;
-            b.Aim=new Vector3(endX,0,Boss(kind)?12.7f:13.6f);
+            b.Aim=new Vector3(endX,0,WorldQuery.Boss(kind)?12.7f:13.6f);
             b.Timer=duration;
         }
 
         // The final three seconds are a visible withdrawal, not another attack.
         // Both the entry motion and the exit have their entire state in the snapshot.
-        static bool InTransit(WorldState w,Beast b,float dt)
+        internal static bool InTransit(WorldState w,Beast b,float dt)
         {
             bool leaving=w.Incursion>0 && (w.Incursion<=RetreatTime ||
-                (!Boss(b.Kind) && w.Incursion<=EscortExit+RetreatTime));
+                (!WorldQuery.Boss(b.Kind) && w.Incursion<=EscortExit+RetreatTime));
             if(leaving)
             {
                 b.Intent=Intent.Hunt;
                 b.Timer=0;
                 var exit=new Vector3(b.Pos.x<0?-10.5f:5.2f,0,17);
-                var target=Route(b.Pos,exit);
+                var target=Combat.Route(b.Pos,exit);
                 var delta=target-b.Pos;
                 b.Yaw=Mathf.Atan2(delta.x,delta.z)*Mathf.Rad2Deg;
-                b.Pos=Vector3.MoveTowards(b.Pos,target,dt*(Boss(b.Kind)?9:12));
+                b.Pos=Vector3.MoveTowards(b.Pos,target,dt*(WorldQuery.Boss(b.Kind)?9:12));
                 return true;
             }
             if(b.Intent!=Intent.Hunt || b.Timer<=0) return false;

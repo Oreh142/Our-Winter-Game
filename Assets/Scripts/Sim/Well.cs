@@ -2,15 +2,15 @@ using UnityEngine;
 
 namespace Vysota
 {
-    public static partial class Farm
+    public static class WellWinch
     {
-        public const int WellTurns=720;
+        public static int WellTurns => GameRules.Current.Water.WellTurns;
         public static Worker AtWell(WorldState w,int id){
             foreach(var p in w.Workers)if(p.WellId==id)return p;
             return null;
         }
-        static void Stow(Worker p){p.WellId=0;p.Depth=0;p.FullBucket=false;}
-        static string StartWell(WorldState w,Worker p,Site s,bool act,out bool ok){
+        internal static void Stow(Worker p){p.WellId=0;p.Depth=0;p.FullBucket=false;}
+        internal static string StartWell(WorldState w,Worker p,Site s,bool act,out bool ok){
             ok=false;
             if(AtWell(w,s.Id)!=null)return "Колодец занят";
             ok=true;
@@ -18,7 +18,7 @@ namespace Vysota
             Stow(p);p.WellId=s.Id;
             return "";
         }
-        static string Winch(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok){
+        internal static string Winch(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok){
             ok=false;
             if(p.WellId==0)return "Подойдите к колодцу";
             if(cmd.Action==Verb.Cancel){ok=true;if(act)Stow(p);return "";}
@@ -28,9 +28,9 @@ namespace Vysota
             p.Depth=Mathf.Clamp(p.Depth+cmd.Target,0,WellTurns);
             if(p.Depth>=WellTurns)p.FullBucket=true;
             if(p.Depth>0||!p.FullBucket)return "";
-            int units=WaterCapacity-p.Water;
-            Stow(p);p.Water=WaterCapacity;
-            Earn(w,Discipline.Field,Mathf.Max(0,units));
+            int units=WorldQuery.WaterCapacity-p.Water;
+            Stow(p);p.Water=WorldQuery.WaterCapacity;
+            Progression.Earn(w,Discipline.Field,Mathf.Max(0,units));
             return "Вода   +"+units;
         }
     }

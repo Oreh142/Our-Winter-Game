@@ -155,7 +155,7 @@ namespace Vysota
         void Handholds()
         {
             for(int n=1;n<=4;n++){
-                float x=Farm.RailOffset(n);
+                float x=TrainRiders.RailOffset(n);
                 V bar=At(x,2.38f,-1.47f);
                 for(int sign=-1;sign<=1;sign+=2){
                     V top=bar+V.right*(sign*.47f);

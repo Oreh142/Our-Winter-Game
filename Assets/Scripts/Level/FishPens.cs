@@ -28,7 +28,7 @@ namespace Vysota
         {
             if(Abs(point.x-SparkYard.x)<SparkHalf+padding && Abs(point.z-SparkYard.z)<SparkHalf+padding) return true;
             if(Abs(point.x-WhaleYard.x)<WhaleHalf+padding && Abs(point.z-WhaleYard.z)<WhaleHalf+padding) return true;
-            if(Abs(point.x-Farm.AirPad.x)<1.87f+padding && Abs(point.z-Farm.AirPad.z)<2.54f+padding) return true;
+            if(Abs(point.x-SkyFishing.AirPad.x)<1.87f+padding && Abs(point.z-SkyFishing.AirPad.z)<2.54f+padding) return true;
             return point.z< -17.21f+padding && Abs(point.x)<14.24f+padding;
         }
 
@@ -58,8 +58,8 @@ namespace Vysota
         public void Pens(WorldState w,float dt)
         {
             if(!root || w==null) return;
-            int sparks=Farm.AtHome(w,MountKind.Spark);
-            int whales=Farm.AtHome(w,MountKind.Whale);
+            int sparks=FishBreeding.AtHome(w,MountKind.Spark);
+            int whales=FishBreeding.AtHome(w,MountKind.Whale);
             if(swimClock<0) swimClock=w.Time;
             swimClock+=Clamp(dt,0,.12f);
             SwimInPen(ref spark,false,sparks>0,sparkLamp);

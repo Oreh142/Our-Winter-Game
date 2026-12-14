@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e51275658b1e56e09bac95b822990167, type: 3}
+  m_Name: Islands
+  m_EditorClassIdentifier: 
+  FlightLimit: 134.0
+  Entries:
+  - Id: 0
+    CropRates: {x: 1.0, y: 1.0, z: 1.0}
+    Name: "Усадьба"
+    Perk: ""
+    X: 0
+    Z: 0
+    Radius: 32
+    Cost: 0
+    Wood: 0
+    Iron: 0
+  - Id: 1
+    CropRates: {x: 1.75, y: 1.0, z: 1.0}
+    Name: "Ветряки"
+    Perk: "Рожь +75%"
+    X: -81
+    Z: -10.5
+    Radius: 19.5
+    Cost: 420
+    Wood: 4
+    Iron: 2
+  - Id: 2
+    CropRates: {x: 1.0, y: 1.75, z: 1.0}
+    Name: "Рябиновка"
+    Perk: "Свёкла +75%"
+    X: 81
+    Z: -10.5
+    Radius: 21
+    Cost: 720
+    Wood: 4
+    Iron: 2
+  - Id: 3
+    CropRates: {x: 1.0, y: 1.0, z: 1.75}
+    Name: "Лунная падь"
+    Perk: "Лунник +75%"
+    X: -45
+    Z: 69
+    Radius: 21
+    Cost: 1050
+    Wood: 2
+    Iron: 4
+  - Id: 4
+    CropRates: {x: 1.2, y: 1.2, z: 1.2}
+    Name: "Кедровый"
+    Perk: "8 пней • рост +20%"
+    X: 45
+    Z: 69
+    Radius: 22.5
+    Cost: 1380
+    Wood: 8
+    Iron: 2
+  - Id: 5
+    CropRates: {x: 1.2, y: 1.2, z: 1.2}
+    Name: "Горельник"
+    Perk: "8 куч лома • рост +20%"
+    X: -40.5
+    Z: -76.5
+    Radius: 22.5
+    Cost: 1740
+    Wood: 2
+    Iron: 8
+  - Id: 6
+    CropRates: {x: 1.45, y: 1.45, z: 1.45}
+    Name: "Плавни"
+    Perk: "Всё растёт на 45% быстрее"
+    X: 40.5
+    Z: -76.5
+    Radius: 24
+    Cost: 2300
+    Wood: 4
+    Iron: 4

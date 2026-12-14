@@ -10,10 +10,10 @@ namespace Vysota
         // The same meshes are reused for ghosts, permanent and field workstations.
         static readonly Vector3[] Pivot={default,V(-.08f,1.01f,-.17f),V(.03f,1.39f,-.09f),V(.15f,1.01f,-.08f)};
         static int BenchTone(int type)=>type==1?Ochre:type==2?Pool:Vermilion;
-        Mesh BenchMesh(int type)=>Shape(760+type,Farm.TableName(type),m=>BenchTop(m,type));
+        Mesh BenchMesh(int type)=>Shape(760+type,Production.TableName(type),m=>BenchTop(m,type));
         Puppet MakeTable(Site s)
         {
-            var v=Entity(Farm.TableName(s.Table),s.Id,s.Pos,V(1.42f,1.74f,.97f));
+            var v=Entity(Production.TableName(s.Table),s.Id,s.Pos,V(1.42f,1.74f,.97f));
             v.resource=SiteKind.Workbench;
             v.hit.isTrigger=false;
             v.born=frame>1?clock:clock-2;
@@ -28,7 +28,7 @@ namespace Vysota
             float age=Clamp01((clock-v.born)/.39f);
             v.body.localScale=V(1,1-Pow(1-age,3)*Cos(age*9),1);
             if(s.Cooldown>v.recovery+.12f&&frame>1)
-                Flurry(v.root.position+Pivot[s.Table],s.Table==1?Mote.Dirt:Mote.Spark,6,.8f,1.34f);
+                effects.Flurry(v.root.position+Pivot[s.Table],s.Table==1?Mote.Dirt:Mote.Spark,6,.8f,1.34f);
             v.recovery=s.Cooldown;
             if(s.Table==1)v.head.localPosition=Pivot[1]+Vector3.right*(f*.26f*Sin(21*f));
             if(s.Table==2)v.head.localPosition=Pivot[2]-Up(f*.245f*Abs(Sin(9*f)));
@@ -38,7 +38,7 @@ namespace Vysota
         {
             if(!guide)return;
             if(!guide.gameObject.activeSelf)guide.gameObject.SetActive(true);
-            guide.localPosition=Farm.Snap(point);
+            guide.localPosition=WorldQuery.Snap(point);
             var marks=meshes[valid?260:261];
             if(corners.sharedMesh!=marks)corners.sharedMesh=marks;
             if(!outline.gameObject.activeSelf)outline.gameObject.SetActive(true);

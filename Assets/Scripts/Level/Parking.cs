@@ -11,7 +11,7 @@ namespace Vysota
         {
             for(int slot=1;slot<=parkingPaint.Length;slot++)
             {
-                V pad=Farm.Parking(slot);
+                V pad=CrewActions.Parking(slot);
                 Shade(pad.x,pad.z,2.32f,3.25f,.27f);
                 for(int x=-1;x<=1;x+=2)
                 for(int z=-1;z<=1;z+=2)
@@ -25,7 +25,7 @@ namespace Vysota
 
             for(int slot=1;slot<=parkingPaint.Length;slot++)
             {
-                V pad=Farm.Parking(slot);
+                V pad=CrewActions.Parking(slot);
                 for(int s=-1;s<=1;s+=2)
                 {
                     m.Box(pad+At(s*1.797f,.009f,0),At(.079f,.015f,4.675f),Ivory,Rough,.28f);

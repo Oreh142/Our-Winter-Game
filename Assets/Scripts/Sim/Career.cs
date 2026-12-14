@@ -11,46 +11,47 @@ namespace Vysota
         public int[] Skills=new int[5], Ledgers=new int[5], Orders=new int[5], Completed=new int[5];
     }
 
-    public static partial class Farm
+    public static class Progression
     {
-        public const int MaxRank=1000, MaxSkill=200;
+        public static int MaxRank => GameRules.Current.Progression.MaxRank;
+        public static int MaxSkill => GameRules.Current.Progression.MaxSkill;
         static readonly string[] Badges={"Новосёлы","Прицепщики","Полеводы","Артель","Бригадиры","Мастера",
             "Механики неба","Хозяева рощи","Воздухоплаватели","Облаковеды","Первая смена","Железная дорога",
             "Сад над морем","Дальняя станция","Ночная почта","Ловцы сияния","За горизонтом","Директора",
             "Архипелаг","Звезда над полем","Легенда Высоты"};
         public static string RankTitle(int level)=>Badges[Mathf.Clamp(level/50,0,20)];
         // Cumulative cost, 123 XP for the first promotion and 3.6M at the summit.
-        public static int RankCost(int level)=>(int)(120L*level+348L*level*level/100L);
+        public static int RankCost(int level)=>(int)((long)GameRules.Current.Progression.RankBase*level+(long)GameRules.Current.Progression.RankCurve*level*level/100L);
         public static int Points(Career c){
             int n=c.Level;
             foreach(int grade in c.Skills)n-=grade;
             return n;
         }
         public static float Mastery(WorldState w,Discipline d)=>w.Career.Skills[(int)d]/(float)MaxSkill;
-        public static int Tier(int g)=>g>=200?4:g>=100?3:g>=50?2:g>=10?1:0;
+        public static int Tier(int g)=>g>=GameRules.Current.Progression.SkillFour?4:g>=GameRules.Current.Progression.SkillThree?3:g>=GameRules.Current.Progression.SkillTwo?2:g>=GameRules.Current.Progression.SkillOne?1:0;
         public static int Tier(WorldState w,Discipline d)=>Tier(w.Career.Skills[(int)d]);
-        public static float Irrigation(WorldState w)=>SprayRadius+.5f*(Tier(w,Discipline.Field)+w.Workshop.Rank);
-        public static float BeaconRange(WorldState w)=>BeaconRadius+.5f*(Tier(w,Discipline.Freight)+w.Workshop.Rank);
-        public static float TrickTime(WorldState w)=>ComboWindow+.4f*Tier(w,Discipline.Stunts);
-        public static float BiteDelay(WorldState w,int fish)=>1.12f+fish%4*.23f-.15f*Tier(w,Discipline.Fishing);
+        public static float Irrigation(WorldState w)=>Farm.SprayRadius+GameRules.Current.Progression.MasteryReach*(Tier(w,Discipline.Field)+w.Workshop.Rank);
+        public static float BeaconRange(WorldState w)=>Farm.BeaconRadius+GameRules.Current.Progression.MasteryReach*(Tier(w,Discipline.Freight)+w.Workshop.Rank);
+        public static float TrickTime(WorldState w)=>TractorActions.ComboWindow+GameRules.Current.Progression.ComboMastery*Tier(w,Discipline.Stunts);
+        public static float BiteDelay(WorldState w,int fish)=>GameRules.Current.Progression.BiteDelay+fish%4*GameRules.Current.Progression.BiteVariation-GameRules.Current.Progression.BiteMastery*Tier(w,Discipline.Fishing);
         public static int Yield(WorldState w,bool wood){
             int tier=Tier(w,Discipline.Works);
             int batch=1+w.Career.Ledgers[(int)Discipline.Works]/3;
-            return (wood?3:2)+(tier>0&&batch%(6-tier)==0?1:0);
+            return (wood?GameRules.Current.Progression.WoodYield:GameRules.Current.Progression.ScrapYield)+(tier>0&&batch%(6-tier)==0?1:0);
         }
         // Each grade is worth 1/400 of the base payment. Carry fractions over to
         // the next dispatch, so even a first upgrade is never rounded away.
         public static int FreightPay(WorldState w,int price,bool act){
             int credit=w.Career.FreightCredit+price*w.Career.Skills[(int)Discipline.Freight];
-            if(act)w.Career.FreightCredit=credit%400;
-            return price+credit/400;
+            if(act)w.Career.FreightCredit=credit%GameRules.Current.Progression.FreightDenominator;
+            return price+credit/GameRules.Current.Progression.FreightDenominator;
         }
-        public static float TractorBoost(WorldState w)=>1+.5f*Mastery(w,Discipline.Stunts);
+        public static float TractorBoost(WorldState w)=>1+GameRules.Current.Progression.TrickBonus*Mastery(w,Discipline.Stunts);
         public static int Objective(WorldState w,int branch){
             var c=w.Career;
             uint hash=unchecked((uint)(w.Seed*101+branch*433+c.Completed[branch]*17337));
             hash=(hash^(hash>>15))*0xed5ad4bbu;
-            return 48+(int)(hash%5)*12+Math.Min(20,c.Completed[branch]/4)*12;
+            return GameRules.Current.Progression.BaseQuota+(int)(hash%5)*GameRules.Current.Progression.QuotaIncrement+Math.Min(GameRules.Current.Progression.QuotaTierLimit,c.Completed[branch]/4)*GameRules.Current.Progression.QuotaIncrement;
         }
         // One rolling commission per trade. No clock or login XP. The next quota
         // depends only on completed work, so it cannot move while being filled.
@@ -58,19 +59,19 @@ namespace Vysota
             if(amount<=0)return;
             var c=w.Career;
             int i=(int)d;
-            amount=Math.Min(amount,250);
+            amount=Math.Min(amount,GameRules.Current.Progression.MaxAward);
             c.Ledgers[i]+=amount;
             c.Orders[i]+=amount;
             for(int cost=Objective(w,i);c.Orders[i]>=cost;cost=Objective(w,i)){
                 c.Orders[i]-=cost;c.Completed[i]++;c.Contracts++;
                 amount+=cost/4;
                 // Attend a full route in each trade to earn a crew-wide supply crate.
-                if(c.Completed[i]%5==0){w.Money+=4+c.Level/50;w.Fertilizer+=2;}
+                if(c.Completed[i]%GameRules.Current.Progression.RewardCadence==0){w.Money+=GameRules.Current.Progression.CrateCash+c.Level/50;w.Fertilizer+=GameRules.Current.Progression.CrateFertilizer;}
             }
             c.XP=Math.Min(RankCost(MaxRank),c.XP+amount);
             while(c.Level<MaxRank&&c.XP>=RankCost(c.Level+1))c.Level++;
         }
-        static string Study(WorldState w,int branch,int count,bool act,out bool ok){
+        internal static string Study(WorldState w,int branch,int count,bool act,out bool ok){
             ok=false;
             if(branch<0||branch>=5)return "Выберите направление";
             var c=w.Career;

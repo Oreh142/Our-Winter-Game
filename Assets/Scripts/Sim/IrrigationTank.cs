@@ -2,12 +2,12 @@ using System;
 
 namespace Vysota
 {
-    public static partial class Farm
+    public static class IrrigationTanks
     {
-        public const int TankCapacity=WaterCapacity*2;
-        const int BedsPerSpray=3;
-        public const float SpraySeconds=1.65f;
-        static string FillTank(Worker p,Site machine,bool act,out bool ok)
+        public static int TankCapacity => WorldQuery.WaterCapacity*GameRules.Current.Water.CanLoads;
+        static int BedsPerSpray => GameRules.Current.Water.BedsPerSpray;
+        public static float SpraySeconds => GameRules.Current.Water.SpraySeconds;
+        internal static string FillTank(Worker p,Site machine,bool act,out bool ok)
         {
             ok=false;
             string gauge=$"Бак   {machine.Tank} / {TankCapacity}";
@@ -18,23 +18,23 @@ namespace Vysota
             if(!act)return gauge+"   ·   Долить из лейки   +"+amount;
             // A refill never cancels an active spray or consumes more than fits.
             p.Water-=amount;
-            if(machine.Tank==0&&machine.Cooldown<=0)machine.Cooldown=.52f;
+            if(machine.Tank==0&&machine.Cooldown<=0)machine.Cooldown=GameRules.Current.Water.InitialPulseDelay;
             machine.Tank+=amount;
             return $"В бак перелито   +{amount}";
         }
 
-        static void Irrigate(WorldState w,Site machine,float radius)
+        internal static void Irrigate(WorldState w,Site machine,float radius)
         {
             int spent=0;
             foreach(var plant in w.Sites)
             {
-                if(plant.Kind!=SiteKind.Plot||plant.Watered||plant.Growth>=1||!Near(machine.Pos,plant.Pos,radius))continue;
+                if(plant.Kind!=SiteKind.Plot||plant.Watered||plant.Growth>=1||!Farm.Near(machine.Pos,plant.Pos,radius))continue;
                 plant.Watered=true;
                 machine.Tank--;
                 if(++spent==BedsPerSpray||machine.Tank==0)break;
             }
             // A short idle interval keeps a full field from doing a scan every frame.
-            machine.Cooldown=spent>0?SpraySeconds:.25f;
+            machine.Cooldown=spent>0?SpraySeconds:GameRules.Current.Water.IdleSeconds;
         }
     }
 }

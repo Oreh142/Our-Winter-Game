@@ -1,0 +1,16 @@
+{
+  "name": "Vysota.UI",
+  "rootNamespace": "Vysota",
+  "references": [
+    "Vysota.Input",
+    "Vysota.Configuration",
+    "Vysota.Simulation",
+    "Vysota.Presentation",
+    "Vysota.Network",
+    "Vysota.Persistence",
+    "Unity.InputSystem",
+    "UnityEngine.UI",
+    "Unity.TextMeshPro",
+    "LitMotion"
+  ]
+}

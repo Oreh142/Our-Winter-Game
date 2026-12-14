@@ -1,0 +1,131 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ec2efab1bbe53b48654dffb76610efd, type: 3}
+  m_Name: Production
+  m_EditorClassIdentifier: 
+  MachineLimit: 3
+  Entries:
+  - Id: 0
+    Station: 0
+    Label: "Нет рецепта"
+    Wood: 0
+    Iron: 0
+    Boards: 0
+    Frames: 0
+    Plates: 0
+    Drives: 0
+    Moon: 0
+    RankPrice: 0
+    Product: 0
+    Quantity: 0
+    Experience: 0
+  - Id: 1
+    Station: 1
+    Label: "Доски"
+    Wood: 1
+    Iron: 0
+    Boards: 0
+    Frames: 0
+    Plates: 0
+    Drives: 0
+    Moon: 0
+    RankPrice: 0
+    Product: 1
+    Quantity: 2
+    Experience: 1
+  - Id: 2
+    Station: 1
+    Label: "Рама"
+    Wood: 0
+    Iron: 0
+    Boards: 4
+    Frames: 0
+    Plates: 0
+    Drives: 0
+    Moon: 0
+    RankPrice: 0
+    Product: 2
+    Quantity: 1
+    Experience: 1
+  - Id: 3
+    Station: 2
+    Label: "Пластины"
+    Wood: 0
+    Iron: 1
+    Boards: 0
+    Frames: 0
+    Plates: 0
+    Drives: 0
+    Moon: 0
+    RankPrice: 0
+    Product: 3
+    Quantity: 2
+    Experience: 1
+  - Id: 4
+    Station: 2
+    Label: "Привод"
+    Wood: 0
+    Iron: 0
+    Boards: 2
+    Frames: 0
+    Plates: 2
+    Drives: 0
+    Moon: 0
+    RankPrice: 0
+    Product: 4
+    Quantity: 1
+    Experience: 1
+  - Id: 5
+    Station: 3
+    Label: "Поливалка"
+    Wood: 0
+    Iron: 0
+    Boards: 0
+    Frames: 1
+    Plates: 0
+    Drives: 1
+    Moon: 0
+    RankPrice: 0
+    Product: 5
+    Quantity: 1
+    Experience: 6
+  - Id: 6
+    Station: 3
+    Label: "Маяк"
+    Wood: 0
+    Iron: 0
+    Boards: 0
+    Frames: 1
+    Plates: 2
+    Drives: 2
+    Moon: 0
+    RankPrice: 0
+    Product: 6
+    Quantity: 1
+    Experience: 6
+  - Id: 7
+    Station: 3
+    Label: "Усиление сети"
+    Wood: 0
+    Iron: 0
+    Boards: 0
+    Frames: 1
+    Plates: 0
+    Drives: 1
+    Moon: 1
+    RankPrice: 12
+    Product: 7
+    Quantity: 1
+    Experience: 12
+  TableWood: 2
+  TableIron: 1
+  WorkPulse: 0.82

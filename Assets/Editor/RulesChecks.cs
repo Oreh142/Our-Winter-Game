@@ -1,0 +1,61 @@
+using System;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+using Vysota.Net;
+using Object = UnityEngine.Object;
+
+namespace Vysota
+{
+    internal static class RulesChecks
+    {
+        internal static void Run()
+        {
+            var source = GameConfig.Active;
+            string expected = source.Freeze().Hash;
+            var config = Object.Instantiate(source);
+            var world = config.World = Object.Instantiate(source.World);
+            var camera = config.Camera = Object.Instantiate(source.Camera);
+            var recipes = config.Production = Object.Instantiate(source.Production);
+            try
+            {
+                Require(expected.Length == 64 && expected == config.Freeze().Hash,"deterministic SHA-256");
+                camera.Title += 1;
+                recipes.Entries[1].Label += "!";
+                Require(expected == config.Freeze().Hash,"client preferences and wording");
+                var original = config.Freeze();
+                world.WaterCapacity++;
+                Require(expected != config.Freeze().Hash && expected == original.Hash &&
+                        original.World.WaterCapacity == source.World.WaterCapacity,"immutable rules");
+                world.Grid = float.NaN;
+                bool invalid = false;
+                try { config.Freeze(); } catch (InvalidDataException) { invalid = true; }
+                Require(invalid,"NaN");
+            }
+            finally
+            {
+                Object.DestroyImmediate(world); Object.DestroyImmediate(camera);
+                Object.DestroyImmediate(recipes); Object.DestroyImmediate(config);
+            }
+
+            var state = Farm.Create(144);
+            var worker = Farm.Join(state,1,"А");
+            foreach (Verb verb in Enum.GetValues(typeof(Verb)))
+            {
+                var command = new FarmCommand { Action=verb, Target=int.MaxValue, Count=255, Point=worker.Pos+Vector3.right*150 };
+                byte[] before = Wire.Encode(state);
+                var decision = FarmCommands.Evaluate(state,worker.Id,command);
+                Require(before.SequenceEqual(Wire.Encode(state)),"evaluate "+verb);
+                if (decision.Allowed) continue;
+                FarmCommands.Apply(state,worker.Id,command);
+                Require(before.SequenceEqual(Wire.Encode(state)),"reject "+verb);
+            }
+            Debug.Log("Vysota immutable rules, compatibility hash and command purity checks passed");
+        }
+
+        static void Require(bool condition,string detail)
+        {
+            if (!condition) throw new InvalidOperationException("Rules contract: "+detail);
+        }
+    }
+}

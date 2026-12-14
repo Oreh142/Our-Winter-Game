@@ -69,7 +69,7 @@ namespace Vysota
             Ground();
             Group("Дерновый пласт");
             House();
-            Well(Farm.Well,1);
+            Well(WorldQuery.Well,1);
             Station();
             Group("Усадьба, колодец, полустанок");
             Outskirts();
@@ -86,20 +86,10 @@ namespace Vysota
         public void Tick(float secs,float dispatch,int order=0,float dt=0,bool host=true,bool alarm=false)
         {
             if(!root)return;
-            var light=new Daylight(secs);
-            float dusk=light.Dusk,night=light.Night,morning=light.Dawn;
-            V ambient=V.Lerp(V.Lerp(V.Lerp(At(.68f,.71f,.73f), At(.68f,.49f,.47f),dusk),
-                At(.64f,.47f,.47f),morning),At(.18f,.235f,.37f),night);
-            V sunlight=V.Lerp(V.Lerp(V.Lerp(At(.78f,.70f,.51f),At(1.15f,.63f,.24f),dusk),
-                At(1.29f,.78f,.34f),morning),At(.12f,.16f,.23f),night);
-            var sun=new Vector4(sunlight.x,sunlight.y,sunlight.z,night+.23f*light.Warm);
-            material.SetVector("_Sun",sun);
-            material.SetVector("_Ambient",ambient);
-            Shader.SetGlobalVector("_VysotaSun",sun);
-            Shader.SetGlobalVector("_VysotaAmbient",ambient);
+            LevelLighting.Update(material,secs);
             Rail.Tick(order,dispatch,dt,host);
             train.localPosition=Rail.Position;
-            bool visible=Rail.Elapsed<15.95f||Rail.Elapsed>Farm.TrainDuration-15.95f;
+            bool visible=Rail.Elapsed<RailTrajectory.Turn-.05f||Rail.Elapsed>WorldQuery.TrainDuration-RailTrajectory.Turn+.05f;
             if(train.gameObject.activeSelf!=visible)train.gameObject.SetActive(visible);
             // Keep moving parts and smoke on a render clock between guest snapshots.
             // Daylight and arrival gameplay still use the replicated time.

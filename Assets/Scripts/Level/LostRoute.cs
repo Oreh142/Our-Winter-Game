@@ -65,7 +65,7 @@ namespace Vysota
         }
         void DriftRoute(float time)
         {
-            float t=Repeat(time+64,Farm.DayLength)-64;
+            float t=Repeat(time+64,WorldQuery.DayLength)-64;
             bool show=t>=-46&&t<=89;
             if(ghost.gameObject.activeSelf!=show)ghost.gameObject.SetActive(show);
             if(!show)return;

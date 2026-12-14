@@ -1,0 +1,7 @@
+{
+  "name": "Vysota.Configuration",
+  "rootNamespace": "Vysota",
+  "references": [
+    "Unity.TextMeshPro"
+  ]
+}

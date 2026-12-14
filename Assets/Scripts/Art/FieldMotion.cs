@@ -43,7 +43,7 @@ namespace Vysota
             sowing=cmd.Action==Verb.Use && !pour && cmd.Tool<=Tool.Moon && cmd.Target==0;
             if(sowing)
             {
-                var center=Farm.Snap(cmd.Point);
+                var center=WorldQuery.Snap(cmd.Point);
                 for(int i=0;i<grains.Length;i++) grains[i]=center+Turn(i*2.4f,.189f+.047f*i,.145f);
             }
             splash=point+Up(.23f);
@@ -52,7 +52,7 @@ namespace Vysota
         {
             if(Pouring && !watered && t>.57f)
             {
-                Flurry(splash,Mote.Drop,9,1.29f,1.36f);
+                effects.Flurry(splash,Mote.Drop,9,1.29f,1.36f);
                 watered=true;
             }
             for(int i=0;i<drops.Length;i++){
@@ -117,7 +117,7 @@ namespace Vysota
 
         void AnimateHand(Tool tool,float move,float swing,Worker worker,int quality)
         {
-            bool active=!HideHands && worker!=null && !worker.Tractor && worker.Snag==0 && !Farm.Guided(worker) && worker.Hp>0 && !worker.Flying && worker.Seat==0;
+            bool active=!HideHands && worker!=null && !worker.Tractor && worker.Snag==0 && !RescueLines.Guided(worker) && worker.Hp>0 && !worker.Flying && worker.Seat==0;
             bool riding=active && OnRail(worker);
             AnimateRailView(riding?worker:null);
             bool show=active && !riding;
@@ -141,7 +141,7 @@ namespace Vysota
             if(!sowing) Scatter(0,false);
             if(attacking)tool=Tool.Sickle;
             if(sowing)tool=packet;
-            int next=Pouring?298:sowing?383+(int)tool:340+10*Mathf.Clamp(quality,0,Farm.MaxSickle)+(int)tool;
+            int next=Pouring?298:sowing?383+(int)tool:340+10*Mathf.Clamp(quality,0,WorldQuery.MaxSickle)+(int)tool;
             if(heldId!=next) Equip(tool,next,quality);
             walking=Mathf.MoveTowards(walking,Mathf.Clamp01(move),Time.deltaTime*4.7f);
             stride+=Time.deltaTime*(7.17f+5.5f*walking);
@@ -368,13 +368,13 @@ namespace Vysota
             float clang=v.recovery;
             float lean=S(v.phase)*v.pace;
             bool bell=b.Kind==BeastKind.Bell;
-            bool giant=Farm.Boss(b.Kind);
+            bool giant=WorldQuery.Boss(b.Kind);
             if(v.lastHp>b.Hp)
             {
                 v.impulse=1;
                 var source=v.sensor.position;
-                Flurry(source,Mote.Spark,giant?11:7,3.1f,2.9f);
-                Flurry(source,Mote.Scrap,giant?5:3,1.81f,2.07f);
+                effects.Flurry(source,Mote.Spark,giant?11:7,3.1f,2.9f);
+                effects.Flurry(source,Mote.Scrap,giant?5:3,1.81f,2.07f);
             }
             v.lastHp=b.Hp;
             v.impulse=Mathf.MoveTowards(v.impulse,0,dt*5.6f);
@@ -444,13 +444,13 @@ namespace Vysota
                 v.adjust=(giant?.26f:.48f)/(1+charge*3);
                 if(b.Kind==BeastKind.Wisp)
                 {
-                    if(charge>0) Flurry(v.sensor.position,Mote.Ion,3,1.2f,.87f);
+                    if(charge>0) effects.Flurry(v.sensor.position,Mote.Ion,3,1.2f,.87f);
                 }
                 else
                 {
                     var vent=bell?V(-.29f,1.88f,-.25f):giant?V(.433f,1.34f,-.25f):V(-.22f,.47f,-.38f);
                     if(S(idle*5)>0) vent.x*=-1;
-                    Flurry(v.body.TransformPoint(vent),Mote.Steam,giant?2:1,.27f,giant?1.22f:.68f);
+                    effects.Flurry(v.body.TransformPoint(vent),Mote.Steam,giant?2:1,.27f,giant?1.22f:.68f);
                 }
             }
         }

@@ -15,7 +15,7 @@ namespace Vysota
         public float Impact {get;private set;}
         public float Bounce {get;private set;}
         public bool Flying=>duration>0;
-        public bool Sliding=>!Flying && Abs(Slip)>18 && Abs(Speed)>3.35f;
+        public bool Sliding=>!Flying && Abs(Slip)>GameRules.Current.Transport.TractorSlideAngle && Abs(Speed)>GameRules.Current.Transport.TractorSlideSpeed;
 
         float drift, cross, cooldown, timer, duration, height, takeoff, direction;
         int turns, last;
@@ -34,22 +34,22 @@ namespace Vysota
             if(hop && !Flying && cooldown<=0)
             {
                 takeoff=Abs(Speed);
-                float power=Clamp01(takeoff/14.8f);
+                float power=Clamp01(takeoff/GameRules.Current.Transport.JumpPowerSpeed);
                 timer=0;
-                turns=turn*(Sliding&&takeoff>6.25f?2:1);
+                turns=turn*(Sliding&&takeoff>GameRules.Current.Transport.DoubleSpinSpeed?2:1);
                 flip=boost && Abs(turns)<2;
                 direction=Heading-Slip;
                 clipped=false;
-                height=1.29f+1.14f*power+(flip?.36f:0);
-                duration=.81f+.28f*power+(turns*turns>1?.22f:0);
-                pending=takeoff<2.3f?TractorTrick.None:
+                height=GameRules.Current.Transport.TractorJumpHeight+GameRules.Current.Transport.PowerJumpHeight*power+(flip?GameRules.Current.Transport.FlipLift:0);
+                duration=GameRules.Current.Transport.TractorJumpSeconds+GameRules.Current.Transport.PowerJumpTime*power+(turns*turns>1?GameRules.Current.Transport.SpinJumpTime:0);
+                pending=takeoff<GameRules.Current.Transport.MinimumTrickSpeed?TractorTrick.None:
                     Abs(turns)==2?TractorTrick.DoubleSpin:
                     flip?turns!=0?TractorTrick.Corkscrew:TractorTrick.Flip:
                     turns!=0?TractorTrick.Spin:TractorTrick.Hop;
             }
             var result=TractorTrick.None;
             // At top speed each sweep advances at most 20 cm.
-            int n=Max(1,CeilToInt(seconds*90));
+            int n=Max(1,CeilToInt(seconds*GameRules.Current.Transport.TractorIntegrationHz));
             float dt=seconds/n;
             for(int i=0;i<n;i++)
             {
@@ -57,16 +57,16 @@ namespace Vysota
                 float yaw=Heading;
                 if(!air)
                 {
-                    float target=throttle<0?-6.9f:throttle>0?(boost?16.3f:10.8f):0;
-                    if(brake) target=turn==0?0:Clamp(target,-5,9.6f);
-                    float accel=brake&&turn==0?26:Speed*target<0?21:target==0?6.1f:boost?13.4f:9.6f;
+                    float target=throttle<0?-GameRules.Current.Transport.TractorReverse:throttle>0?(boost?GameRules.Current.Transport.TractorBoostSpeed:GameRules.Current.Transport.TractorSpeed):0;
+                    if(brake) target=turn==0?0:Clamp(target,-GameRules.Current.Transport.TractorBrakeReverse,GameRules.Current.Transport.TractorBrakeSpeed);
+                    float accel=brake&&turn==0?GameRules.Current.Transport.TractorBrakeAcceleration:Speed*target<0?GameRules.Current.Transport.TractorDirectionChange:target==0?GameRules.Current.Transport.TractorCoast:boost?GameRules.Current.Transport.TractorBoostAcceleration:GameRules.Current.Transport.TractorAcceleration;
                     Speed=MoveTowards(Speed,target,dt*accel);
-                    Steer=MoveTowards(Steer,turn,dt*(brake?8.6f:6.1f));
-                    float roll=Clamp01(Abs(Speed)/3.2f);
-                    float arc=brake?177f:Lerp(122,79,Clamp01(Abs(Speed)/14));
+                    Steer=MoveTowards(Steer,turn,dt*(brake?GameRules.Current.Transport.TractorBrakeSteering:GameRules.Current.Transport.TractorSteering));
+                    float roll=Clamp01(Abs(Speed)/GameRules.Current.Transport.TractorSteerSpeed);
+                    float arc=brake?GameRules.Current.Transport.TractorBrakeTurn:Lerp(GameRules.Current.Transport.TractorLowTurn,GameRules.Current.Transport.TractorHighTurn,Clamp01(Abs(Speed)/GameRules.Current.Transport.TractorTurnSpeed));
                     yaw=Repeat(Heading+dt*Steer*Sign(Speed)*roll*arc,360);
-                    float skid=Steer*Sign(Speed)*roll*(brake?52f:4.1f*Clamp01(Abs(Speed)/12));
-                    Slip=MoveTowards(Slip,skid,dt*(brake?183:118));
+                    float skid=Steer*Sign(Speed)*roll*(brake?GameRules.Current.Transport.TractorBrakeSkid:GameRules.Current.Transport.TractorSkid*Clamp01(Abs(Speed)/GameRules.Current.Transport.TractorSkidSpeed));
+                    Slip=MoveTowards(Slip,skid,dt*(brake?GameRules.Current.Transport.TractorBrakeSlipRate:GameRules.Current.Transport.TractorSlipRate));
                     direction=yaw-Slip;
                 }
                 float a=direction*Deg2Rad;
@@ -79,13 +79,13 @@ namespace Vysota
                 }
                 else if(Abs(Speed)>.001f)
                 {
-                    if(Abs(Speed)>2.1f)
+                    if(Abs(Speed)>GameRules.Current.Transport.TractorImpactSpeed)
                     {
                         Impact=Max(Impact,Clamp01(Abs(Speed)/11));
                         result=TractorTrick.Bump;
                     }
                     clipped=true;
-                    Speed=Abs(Speed)>2.1f?-Speed*.19f:0;
+                    Speed=Abs(Speed)>GameRules.Current.Transport.TractorImpactSpeed?-Speed*GameRules.Current.Transport.CollisionRestitution:0;
                     Slip=0;
                 }
                 if(!air)
@@ -101,15 +101,15 @@ namespace Vysota
                             drift=0;
                         }
                         last=side;
-                        cross=.96f;
+                        cross=GameRules.Current.Transport.SwitchInterval;
                         drift+=dt;
-                        if(drift>=.357f)
+                        if(drift>=GameRules.Current.Transport.DriftInterval)
                         {
-                            drift-=.357f;
+                            drift-=GameRules.Current.Transport.DriftInterval;
                             if(result==TractorTrick.None) result=TractorTrick.Drift;
                         }
                     }
-                    else drift=Max(0,drift-1.2f*dt);
+                    else drift=Max(0,drift-GameRules.Current.Transport.DriftDecay*dt);
                     continue;
                 }
                 timer+=dt;
@@ -124,7 +124,7 @@ namespace Vysota
                 duration=0;
                 p.Yaw=Heading;
                 p.Pitch=0;
-                cooldown=.45f;
+                cooldown=GameRules.Current.Transport.TractorJumpCooldown;
                 Bounce=Clamp(.39f+takeoff*.05f,.39f,1);
                 if(!clipped) result=pending;
                 drift=0;

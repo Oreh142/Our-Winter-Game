@@ -22,18 +22,18 @@ namespace Vysota
             switch(stage)
             {
                 case 0:
-                    Flurry(where+Up(.07f),Mote.Dirt,8,1.3f,1.65f);
-                    Flurry(where+Up(.27f),Mote.Leaf,4,.72f,1.31f);
+                    effects.Flurry(where+Up(.07f),Mote.Dirt,8,1.3f,1.65f);
+                    effects.Flurry(where+Up(.27f),Mote.Leaf,4,.72f,1.31f);
                     break;
                 case 1:
                 case 2:
-                    Flurry(where,Mote.Chip,stage==1?10:20,stage==1?2.21f:3,2.52f);
-                    Flurry(where+Up(1.62f),Mote.Leaf,stage==1?4:11,1.49f,.7f);
+                    effects.Flurry(where,Mote.Chip,stage==1?10:20,stage==1?2.21f:3,2.52f);
+                    effects.Flurry(where+Up(1.62f),Mote.Leaf,stage==1?4:11,1.49f,.7f);
                     break;
                 case 3:
-                    Flurry(where,Mote.Dirt,13,2.62f,2.34f);
-                    Flurry(where,Mote.Leaf,18,3.3f,2.58f);
-                    Flurry(where,Mote.Chip,9,2.13f,1.92f);
+                    effects.Flurry(where,Mote.Dirt,13,2.62f,2.34f);
+                    effects.Flurry(where,Mote.Leaf,18,3.3f,2.58f);
+                    effects.Flurry(where,Mote.Chip,9,2.13f,1.92f);
                     break;
             }
         }

@@ -115,7 +115,7 @@ namespace Vysota
             renderer.reflectionProbeUsage=ReflectionProbeUsage.Off;
             return filter;
         }
-        static int TreeKey(V p)=>Farm.TreeStyle(p)*4+(Farm.TreeHash(p)>>5&3);
+        static int TreeKey(V p)=>Forestry.TreeStyle(p)*4+(Forestry.TreeHash(p)>>5&3);
         public void HideSprout()
         {
             if(seedPreview&&seedPreview.gameObject.activeSelf)seedPreview.gameObject.SetActive(false);
@@ -133,19 +133,19 @@ namespace Vysota
             seedPreview.localPosition=at+V.up*.038f;
             previewRing.sharedMesh=TimberMesh(available?101:102);
             previewTree.sharedMesh=TimberMesh(TreeKey(at));
-            previewTree.transform.localScale=V.one*(.92f/TimberHeight(Farm.TreeStyle(at)));
-            previewTree.transform.localRotation=Quaternion.Euler(0,Farm.TreeHash(at)%360,0);
+            previewTree.transform.localScale=V.one*(.92f/TimberHeight(Forestry.TreeStyle(at)));
+            previewTree.transform.localRotation=Quaternion.Euler(0,Forestry.TreeHash(at)%360,0);
         }
 
         TimberStand RaiseTree(Site site,FarmArt art)
         {
             V pos=site.Pos;
-            int hash=Farm.TreeHash(pos),style=Farm.TreeStyle(pos);
+            int hash=Forestry.TreeHash(pos),style=Forestry.TreeStyle(pos);
             float scale=.78f+.49f*((hash>>8&255)/255f);
             float h=TimberHeight(style)*scale;
             var tree=new TimberStand
             {
-                root=new GameObject(Farm.TreeName(pos)+" #"+site.Id).transform,
+                root=new GameObject(Forestry.TreeName(pos)+" #"+site.Id).transform,
                 facing=Quaternion.Euler(0,hash%360,0),
                 scale=scale,height=h,radius=h*(style<2?.031f:.05f),
                 cuts=site.Cuts,age=groveFrame==1||site.Growth>.025f?1:0
@@ -154,7 +154,7 @@ namespace Vysota
             tree.root.localPosition=pos;
             tree.body=GrovePart(tree.root,"Крона",TimberMesh(TreeKey(pos))).transform;
             tree.body.localRotation=tree.facing;
-            var radial=pos-Farm.IslandCenter(Farm.IslandAt(pos));
+            var radial=pos-IslandPlots.IslandCenter(IslandPlots.IslandAt(pos));
             tree.outwards=radial.sqrMagnitude<.1f?V.forward:radial.normalized;
             tree.outwards=Quaternion.Euler(0,(hash%37)-18,0)*tree.outwards;
             tree.shadow=art.TreeShade(tree.root);
@@ -237,11 +237,11 @@ namespace Vysota
             // Scenery on islands not purchased yet has local negative IDs. Swap
             // to real, harvestable sites on purchase without replaying a fall.
             if(parcelRoot==root&&futureTrees.Count==0)
-                for(int id=1;id<=Farm.IslandCount;id++)
-                    foreach(var pos in Farm.GrovePositions(w.Seed,id))
+                for(int id=1;id<=IslandPlots.IslandCount;id++)
+                    foreach(var pos in Forestry.GrovePositions(w.Seed,id))
                         futureTrees.Add(new Site{Kind=SiteKind.Tree,Id=-1-futureTrees.Count,Pos=pos,Growth=1});
             foreach(var tree in futureTrees)
-                if(!Farm.Owned(w,Farm.IslandAt(tree.Pos)))GrowStand(tree,art,dt);
+                if(!IslandPlots.Owned(w,IslandPlots.IslandAt(tree.Pos)))GrowStand(tree,art,dt);
             foreach(var s in w.Sites)
                 if(s.Kind==SiteKind.Tree)GrowStand(s,art,dt);
             cutList.Clear();

@@ -8,8 +8,8 @@ namespace Vysota
     public sealed partial class FarmLevel
     {
         Transform parcelRoot,windSails,mineSheave;
-        readonly Transform[] parcelOpen=new Transform[Farm.IslandCount+1];
-        readonly Transform[] parcelClosed=new Transform[Farm.IslandCount+1];
+        readonly Transform[] parcelOpen=new Transform[IslandPlots.IslandCount+1];
+        readonly Transform[] parcelClosed=new Transform[IslandPlots.IslandCount+1];
         int parcelMask;
 
         public void Islands(WorldState w)
@@ -21,7 +21,7 @@ namespace Vysota
                 var prevTurf=turf;
                 var prevRandom=random;
                 m=new CountryMesh();
-                for(int i=1;i<=Farm.IslandCount;i++)
+                for(int i=1;i<=IslandPlots.IslandCount;i++)
                 {
                     random=new System.Random(unchecked(w.Seed*397^i*19087));
                     BuildParcel(i);
@@ -37,9 +37,9 @@ namespace Vysota
             mineSheave.localRotation=Quaternion.Euler(0,0,Sin(t*.34f)*125);
             if(parcelMask==w.Islands)return;
             parcelMask=w.Islands;
-            for(int i=1;i<=Farm.IslandCount;i++)
+            for(int i=1;i<=IslandPlots.IslandCount;i++)
             {
-                bool owned=Farm.Owned(w,i);
+                bool owned=IslandPlots.Owned(w,i);
                 parcelOpen[i].gameObject.SetActive(owned);
                 parcelClosed[i].gameObject.SetActive(!owned);
             }
@@ -52,10 +52,10 @@ namespace Vysota
 
         void BuildParcel(int id)
         {
-            V center=Farm.IslandCenter(id);
-            float radius=Farm.IslandRadius(id);
+            V center=IslandPlots.IslandCenter(id);
+            float radius=IslandPlots.IslandRadius(id);
             V landmark=center+V.forward*(radius-4.2f);
-            string title=Farm.IslandName(id);
+            string title=IslandPlots.IslandName(id);
             ParcelSoil(id,radius);
             ParcelRock(id,center,radius);
             ParcelVerge(id,center,radius);
@@ -172,7 +172,7 @@ namespace Vysota
 
         void ParcelAirstrip(int id)
         {
-            V p=Farm.IslandPad(id);
+            V p=IslandPlots.IslandPad(id);
             for(int j=0;j<36;j++)
             {
                 if(j%3==0)continue;
@@ -197,7 +197,7 @@ namespace Vysota
         }
         void ParcelLights(int id,bool opened)
         {
-            V p=Farm.IslandPad(id);
+            V p=IslandPlots.IslandPad(id);
             int color=opened?0x6deab1:0xfe492b;
             for(int s=-1;s<=1;s+=2)
             {
@@ -210,7 +210,7 @@ namespace Vysota
             if(!opened)return;
             m.Box(p+V.up*.025f,At(2.36f,.012f,.36f),White,Rough,.52f);
             for(int i=0;i<2;i++){
-                V bay=Farm.IslandParking(id,i);
+                V bay=IslandGarages.IslandParking(id,i);
                 m.Box(bay+V.up*.037f,At(2.48f,.046f,4.86f),0x4d5855,Rock);
                 for(int side=-1;side<=1;side+=2){
                     m.Box(bay+At(side*1.16f,.073f,0),At(.105f,.018f,4.82f),White,Rough);
@@ -233,11 +233,11 @@ namespace Vysota
         {
             // All collectible nodes use the inner belt at R-7 m. High detail stays
             // outside it, preserving a carriageway each side of the north landmark.
-            const int trees=Farm.GroveSegments;
+            const int trees=Forestry.GroveSegments;
             for(int j=0;j<trees;j++)
             {
                 float heading=j*2*PI/trees+F(-.075f,.075f);
-                if(Farm.GroveSlot(id,j)||Abs(Sin(heading))<.36f||random.Next(8)==0)continue;
+                if(Forestry.GroveSlot(id,j)||Abs(Sin(heading))<.36f||random.Next(8)==0)continue;
                 V local=Circle(heading)*(radius-F(1.88f,4.08f));
                 V p=center+local;
                 float scale=F(.78f,1.18f);

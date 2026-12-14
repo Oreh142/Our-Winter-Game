@@ -1,0 +1,6 @@
+{
+  "name": "Vysota.Input",
+  "references": [
+    "Unity.InputSystem"
+  ]
+}

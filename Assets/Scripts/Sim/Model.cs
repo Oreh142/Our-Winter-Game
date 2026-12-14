@@ -28,7 +28,7 @@ namespace Vysota
         public string Name;
         public Vector3 Pos;
         public float Yaw, Pitch;
-        public int Hp=100, Water=6;
+        public int Hp=GameRules.Current.Workers.Health, Water=WorldQuery.WaterCapacity;
         public float AttackCd, HurtCd, Respawn;
         public bool Flying, Reeling;
         public MountKind Ride;
@@ -84,10 +84,10 @@ namespace Vysota
         public int Seed, NextId, Day=1, Orders, Bosses, Kills;
         public float Time; // seconds in current day, 0..Farm.DayLength
         public Phase Phase;
-        public int Wood=3, Iron=1, Money, Fertilizer, SickleLevel;
-        public int[] Seeds={8,4,2}, Harvest={0,0,0};
+        public int Wood=GameRules.Current.World.StartWood, Iron=GameRules.Current.World.StartIron, Money, Fertilizer, SickleLevel;
+        public int[] Seeds={GameRules.Current.World.StartRye,GameRules.Current.World.StartBeet,GameRules.Current.World.StartMoon}, Harvest={0,0,0};
         public List<Worker> Workers=new List<Worker>();
-        public List<ParkedCar> Cars=new List<ParkedCar> { new ParkedCar { Pos=Farm.Parking(1) } };
+        public List<ParkedCar> Cars=new List<ParkedCar> { new ParkedCar { Pos=CrewActions.Parking(1) } };
         public List<Site> Sites=new List<Site>();
         public List<Beast> Beasts=new List<Beast>();
         public int PackLevel, SmallFish, BigFish;
@@ -96,7 +96,7 @@ namespace Vysota
         public TractorState Tractor=new();
         public Career Career=new();
         public Hatchery Nursery=new();
-        public int Saplings=4;
+        public int Saplings=GameRules.Current.World.StartSaplings;
         public Workshop Workshop=new();
         public byte Tamed;
         public ulong Caught;
@@ -106,11 +106,17 @@ namespace Vysota
         public int NoticeId;
     }
 
-    public static partial class Farm
+    public static class WorldQuery
     {
-        public const float Grid=1.5f, Reach=4f, AttackReach=3.6f, DayLength=420f;
-        public const float SunsetAt=228f, NightAt=294f, TrainDuration=48f;
-        public const int WaterCapacity=6, MaxSickle=3;
+        public static float Grid => GameRules.Current.World.Grid;
+        public static float Reach => GameRules.Current.World.Reach;
+        public static float AttackReach => GameRules.Current.World.AttackReach;
+        public static float DayLength => GameRules.Current.World.DayLength;
+        public static float SunsetAt => GameRules.Current.World.SunsetAt;
+        public static float NightAt => GameRules.Current.World.NightAt;
+        public static float TrainDuration => GameRules.Current.World.TrainDuration;
+        public static int WaterCapacity => GameRules.Current.World.WaterCapacity;
+        public static int MaxSickle => GameRules.Current.World.MaxSickle;
         public static readonly Vector3 Well=new Vector3(-5,0,2), Depot=new Vector3(0,0,17);
         public static Vector3 Snap(Vector3 p) => new Vector3(Mathf.Round(p.x/Grid)*Grid,0,Mathf.Round(p.z/Grid)*Grid);
         public static Worker Player(WorldState w,ulong id)

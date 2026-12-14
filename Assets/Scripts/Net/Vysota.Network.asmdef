@@ -1,0 +1,11 @@
+{
+  "name": "Vysota.Network",
+  "rootNamespace": "Vysota",
+  "references": [
+    "Vysota.Serialization",
+    "Vysota.Simulation",
+    "VContainer",
+    "com.rlabrecque.steamworks.net",
+    "Vysota.Configuration"
+  ]
+}

@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecb6a52742cb199459ddc195727e796f, type: 3}
+  m_Name: Station
+  m_EditorClassIdentifier: Vysota.Configuration::Vysota.UITheme
+  Timber: {fileID: 21300000, guid: 77a9df64d8af4434b9ed73ba2fe2b11d, type: 3}
+  Enamel: {fileID: 21300000, guid: 143e4b8290d541f46a237d8f308e4223, type: 3}
+  Copper: {fileID: 21300000, guid: e52b56cc265241fa93cdf03de8fc40c5, type: 3}
+  Parchment: {fileID: 21300000, guid: c9305f36f4c8483cb7067d8647cdf3ec, type: 3}
+  Pocket: {fileID: 21300000, guid: ed4e317ea27642efbe7a4f0aa44b1794, type: 3}
+  Body: {fileID: 11400000, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
+  Display: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
+  Icons:
+  - {fileID: 21300000, guid: 9c444403782ecb143b2e61ffeaa15677, type: 3}
+  - {fileID: 21300000, guid: eb44d551fed49b8409309181ce9b6023, type: 3}
+  - {fileID: 21300000, guid: 66a0e201801269542894cb724efae76d, type: 3}
+  - {fileID: 21300000, guid: f1241e5a797d70148a46065b45c76ed3, type: 3}
+  - {fileID: 21300000, guid: 64f2e525384dd3f49b84fef97cea9aaf, type: 3}
+  - {fileID: 21300000, guid: 14815568e0fe71542a7fe6701bfea835, type: 3}
+  - {fileID: 21300000, guid: f75eab255ab8f264bbf873c2e6cd02eb, type: 3}
+  - {fileID: 21300000, guid: 816ccd3d50096e74b8e19f2fd3150ee5, type: 3}
+  - {fileID: 21300000, guid: c9263bb48c1ad864e97de19a765c3cfb, type: 3}
+  - {fileID: 21300000, guid: 505737e1cc307d94885ec53e883512fa, type: 3}
+  - {fileID: 21300000, guid: 5517bccd16ec0fc4f97f3c8373faf48a, type: 3}
+  - {fileID: 21300000, guid: b2a789f5fb594204786756ef9fb27336, type: 3}
+  - {fileID: 21300000, guid: 701e4d64ede2ed742971f835d74bef5d, type: 3}
+  - {fileID: 21300000, guid: 47fbf04ebeef1be40903ed8d60d6fba4, type: 3}
+  - {fileID: 21300000, guid: a6595946a89f73a4dba8ed780b891f26, type: 3}
+  - {fileID: 21300000, guid: 54002421d9dcf2f4fa9d25efc9803ecb, type: 3}
+  - {fileID: 21300000, guid: 96e5d4c0e2b5d844e945d78afb30eab5, type: 3}
+  - {fileID: 21300000, guid: db6ffe19e0821a544986989f06d00280, type: 3}
+  - {fileID: 21300000, guid: ba413c4cb3d682c48b1e91d0f3873668, type: 3}
+  - {fileID: 21300000, guid: aee016c37f88fa84a83578f11b54795f, type: 3}
+  - {fileID: 21300000, guid: f837754dc0aa3ba429a1f31ccbfa0b12, type: 3}
+  - {fileID: 21300000, guid: b93f884279ae2544bb397cad0f3b0826, type: 3}
+  - {fileID: 21300000, guid: 890d94f0dc76e1448b4ebac8831cf119, type: 3}
+  - {fileID: 21300000, guid: 95bc0f688759e5d4eba72c01009d3193, type: 3}
+  - {fileID: 21300000, guid: 82ad31ff74c6ab84395e519cf336b845, type: 3}
+  Ink: {r: 0.09019608, g: 0.12941177, b: 0.1254902, a: 1}
+  Paper: {r: 1, g: 0.92156863, b: 0.7647059, a: 1}
+  Rust: {r: 0.76862746, g: 0.32941177, b: 0.1882353, a: 1}
+  Amber: {r: 0.9647059, g: 0.7529412, b: 0.4117647, a: 1}
+  Sky: {r: 0.4745098, g: 0.87058824, b: 0.78039217, a: 1}
+  Muted: {r: 0.76862746, g: 0.7764706, b: 0.6784314, a: 1}

@@ -2,16 +2,18 @@ using System;
 
 namespace Vysota
 {
-    public static partial class Farm
+    public static class PackEconomy
     {
         // One shared cargo space per unit. The seed box, tool belt and watering cans are separate.
-        public const int MaxPack=2,FirstPackCost=65,SecondPackCost=240;
-        public static int PackCapacity(WorldState w) => w.PackLevel<=0 ? 32 : w.PackLevel==1 ? 48 : 72;
+        public const int MaxPack = 2;
+        public static int FirstPackCost => GameRules.Current.Economy.FirstPackCost;
+        public static int SecondPackCost => GameRules.Current.Economy.SecondPackCost;
+        public static int PackCapacity(WorldState w) => w.PackLevel<=0 ? GameRules.Current.Economy.SmallPack : w.PackLevel==1 ? GameRules.Current.Economy.MediumPack : GameRules.Current.Economy.LargePack;
         public static int PackUsed(WorldState w) =>
             w.Wood+w.Iron+w.Harvest[0]+w.Harvest[1]+w.Harvest[2]+w.SmallFish+w.BigFish;
 
         static (int wood,int iron,int price,int capacity) Expansion(WorldState w) =>
-            w.PackLevel==0 ? (3,2,FirstPackCost,48) : (6,4,SecondPackCost,72);
+            w.PackLevel==0 ? (GameRules.Current.Economy.FirstPackWood,GameRules.Current.Economy.FirstPackIron,FirstPackCost,GameRules.Current.Economy.MediumPack) : (GameRules.Current.Economy.SecondPackWood,GameRules.Current.Economy.SecondPackIron,SecondPackCost,GameRules.Current.Economy.LargePack);
 
         public static string PackCost(WorldState w)
         {
@@ -20,7 +22,7 @@ namespace Vysota
             return $"Дерево {part.wood}  ·  Железо {part.iron}  ·  {part.price} руб.";
         }
 
-        static string ExpandPack(WorldState w,bool act,out bool ok)
+        internal static string ExpandPack(WorldState w,bool act,out bool ok)
         {
             ok=false;
             if(w.PackLevel>=MaxPack) return PackCost(w);
@@ -33,7 +35,7 @@ namespace Vysota
             w.Iron-=part.iron;
             w.Money-=part.price;
             w.PackLevel++;
-            Announce(w,"Рюкзак бригады расширен до "+PackCapacity(w)+" мест");
+            Farm.Announce(w,"Рюкзак бригады расширен до "+PackCapacity(w)+" мест");
             return w.Notice;
         }
 
@@ -49,20 +51,20 @@ namespace Vysota
                 income+=count*price;
                 if(act) stock-=count;
             }
-            Offer(ref w.Wood,w.PackLevel==1?6:4,1);
-            Offer(ref w.Harvest[0],Required(w,Tool.Rye),1);
-            Offer(ref w.Harvest[1],Required(w,Tool.Beet),1);
-            Offer(ref w.Iron,w.PackLevel==1?4:3,2);
-            Offer(ref w.Harvest[2],Required(w,Tool.Moon),2);
-            Offer(ref w.SmallFish,0,3);
-            Offer(ref w.BigFish,0,6);
+            Offer(ref w.Wood,w.PackLevel==1?6:4,GameRules.Current.Economy.WoodPrice);
+            Offer(ref w.Harvest[0],FarmCommands.Required(w,Tool.Rye),GameRules.Current.Economy.RyePrice);
+            Offer(ref w.Harvest[1],FarmCommands.Required(w,Tool.Beet),GameRules.Current.Economy.BeetPrice);
+            Offer(ref w.Iron,w.PackLevel==1?4:3,GameRules.Current.Economy.IronPrice);
+            Offer(ref w.Harvest[2],FarmCommands.Required(w,Tool.Moon),GameRules.Current.Economy.MoonPrice);
+            Offer(ref w.SmallFish,0,GameRules.Current.Economy.SparkPrice);
+            Offer(ref w.BigFish,0,GameRules.Current.Economy.WhalePrice);
             if(act) w.Money+=income;
             return income;
         }
 
         public static int PackSale(WorldState w) => SellStock(w,int.MaxValue,false);
 
-        static string SellSurplus(WorldState w,bool act,out bool ok)
+        internal static string SellSurplus(WorldState w,bool act,out bool ok)
         {
             int value=SellStock(w,int.MaxValue,act);
             ok=value>0;
@@ -72,20 +74,20 @@ namespace Vysota
 
         // Used both by old-save migration and by every shared loot source. No produce
         // required for the active train contract can be sold, even with a full bag.
-        static int FitPack(WorldState w)
+        internal static int FitPack(WorldState w)
         {
             int over=PackUsed(w)-PackCapacity(w);
             return over>0?SellStock(w,over,true):0;
         }
 
-        static string Overflow(int rubles) => rubles>0?"  ·  Излишки проданы за "+rubles+" руб.":"";
+        internal static string Overflow(int rubles) => rubles>0?"  ·  Излишки проданы за "+rubles+" руб.":"";
 
         public static void NormalizePack(WorldState w)
         {
             w.PackLevel=Math.Min(MaxPack,Math.Max(w.PackLevel,0));
             int paid=FitPack(w);
-            SyncPack(w);
-            if(paid>0) Announce(w,"Излишки из рюкзака проданы за "+paid+" руб.");
+            PackInventory.SyncPack(w);
+            if(paid>0) Farm.Announce(w,"Излишки из рюкзака проданы за "+paid+" руб.");
         }
 
         public static string AddCatch(WorldState w,bool big)
@@ -93,13 +95,13 @@ namespace Vysota
             string name=big?"Китолёт":"Искра";
             if(PackUsed(w)>=PackCapacity(w))
             {
-                int value=big?6:3;
+                int value=big?GameRules.Current.Economy.WhalePrice:GameRules.Current.Economy.SparkPrice;
                 w.Money+=value;
                 return name+"  ·  Рюкзак полон, улов продан за "+value+" руб.";
             }
             if(big) w.BigFish++;
             else w.SmallFish++;
-            SyncPack(w);
+            PackInventory.SyncPack(w);
             return name+"  ·  Улов в рюкзаке";
         }
     }

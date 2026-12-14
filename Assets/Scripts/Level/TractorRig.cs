@@ -73,7 +73,7 @@ namespace Vysota
             dt=Clamp(dt,0,.12f);
             clock+=dt;
             var t=w.Tractor;
-            var worker=Farm.TractorDriver(w);
+            var worker=TractorActions.TractorDriver(w);
             bool own=worker!=null&&worker==me&&input!=null;
             bool carrying=tow && t.TowCar>0;
             float mix=1-Exp(-dt*15);
@@ -83,7 +83,7 @@ namespace Vysota
             if(carrying)
             {
                 yaw=tow.eulerAngles.y;
-                goal=Farm.TractorLoad(tow.position,yaw);
+                goal=TractorActions.TractorLoad(tow.position,yaw);
                 if(!attached){lag=V.zero;priorCar=tow.position;}
                 var move=priorCar-tow.position;
                 if(move.sqrMagnitude>16) lag=V.zero;
@@ -247,7 +247,7 @@ namespace Vysota
         void Effects(float dt,bool ground,bool occupied,bool landing,float impact,bool drift)
         {
             var origin=Root.position;
-            bool cast=origin.y<7 && Farm.FlatGround(origin);
+            bool cast=origin.y<7 && CrewActions.FlatGround(origin);
             if(shadow.gameObject.activeSelf!=cast) shadow.gameObject.SetActive(cast);
             if(cast)
             {

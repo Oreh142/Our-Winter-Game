@@ -14,13 +14,14 @@ namespace Vysota
             public int Id;
             public Transform Root;
             public readonly List<Collider> Hits=new();
-            public readonly SkyFish[] Fish=new SkyFish[Farm.PenPlaces];
-            public readonly Transform[] Lamps=new Transform[Farm.PenPlaces];
+            public readonly SkyFish[] Fish=new SkyFish[FishBreeding.PenPlaces];
+            public readonly Transform[] Lamps=new Transform[FishBreeding.PenPlaces];
         }
         readonly List<PenView> builtPens=new();
         readonly Mesh[] nurseryMeshes=new Mesh[5];
         Transform previewPen;
-        const float Half=Farm.PenHalf,Gate=1.1f;
+        static float Half => FishBreeding.PenHalf;
+        const float Gate = 1.1f;
 
         // The preview and the finished fence share the exact same footprint.
         // Two production meshes, two illuminated wireframes and one lamp are
@@ -190,8 +191,8 @@ namespace Vysota
                 var view=builtPens[i];
                 bool big=pen.Kind==MountKind.Whale;
                 int present=big?whales:sparks;
-                if(big)whales-=Farm.PenPlaces;else sparks-=Farm.PenPlaces;
-                for(int j=0;j<Farm.PenPlaces;j++)
+                if(big)whales-=FishBreeding.PenPlaces;else sparks-=FishBreeding.PenPlaces;
+                for(int j=0;j<FishBreeding.PenPlaces;j++)
                 {
                     bool show=j<present;
                     if(view.Lamps[j].gameObject.activeSelf!=show)view.Lamps[j].gameObject.SetActive(show);

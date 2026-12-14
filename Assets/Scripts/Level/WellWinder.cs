@@ -57,7 +57,7 @@ namespace Vysota
         static void DrawWinder(Winder a,Worker p,float dt){
             a.Travel=p?.Depth??MoveTowards(a.Travel,0,dt*550);
             a.Crank.localRotation=Quaternion.AngleAxis(145+a.Travel,V.right);
-            float offset=a.Travel/Farm.WellTurns;
+            float offset=a.Travel/WellWinch.WellTurns;
             a.Pail.position=a.Origin+At(-.15f,1.033f-.87f*offset,-.13f);
             a.Cord.localScale=At(1,.126f+.87f*offset,1);
             a.Water.gameObject.SetActive(p?.FullBucket==true);
@@ -71,7 +71,7 @@ namespace Vysota
                     Well(s.Pos,s.Id);Group("Питьевая вода");m=previous;
                     a=wells[s.Id];
                 }
-                DrawWinder(a,Farm.AtWell(w,s.Id),dt);
+                DrawWinder(a,WellWinch.AtWell(w,s.Id),dt);
             }
         }
     }
