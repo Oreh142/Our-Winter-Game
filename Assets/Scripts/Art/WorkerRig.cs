@@ -29,6 +29,10 @@ namespace Vysota
             readonly Joint spine, head, upperL, upperR, elbowL, elbowR, thighL, thighR, kneeL, kneeR, footL, footR;
             readonly Transform model;
             readonly Renderer coat;
+            readonly MeshFilter heldMesh;
+            readonly HandRig props;
+            readonly SpriteRenderer carried;
+            ItemId shown=ItemId.None;
             readonly MaterialPropertyBlock flash=new MaterialPropertyBlock();
             bool hurt;
 
@@ -59,6 +63,12 @@ namespace Vysota
                 var grip=right.Find("Forearm.R/Hand.R/Grip.R");
                 var tool=Object.Instantiate(Resources.Load<GameObject>("Field/HandTool"),grip,false).transform;
                 tool.rotation=model.rotation*Quaternion.Euler(38,138,4)*tool.localRotation;
+                props=art.hand;
+                heldMesh=tool.GetComponent<MeshFilter>();
+                tool.gameObject.SetActive(false);
+                carried=CarriedSprite(grip);
+                carried.transform.rotation=model.rotation*Quaternion.Euler(0,40,20);
+                carried.transform.localPosition=new Vector3(0,.1f,0);
             }
 
             public void Damage(bool active)
@@ -71,6 +81,17 @@ namespace Vysota
 
             public void Walk(Puppet v, Worker p, float clock)
             {
+                var held=p.Pack.Held.Id;
+                if(shown!=held)
+                {
+                    shown=held;
+                    var mesh=props.PropMesh(held);
+                    heldMesh.sharedMesh=mesh;
+                    heldMesh.gameObject.SetActive(mesh!=null);
+                    bool visible=held!=ItemId.None&&!mesh;
+                    if(visible)SetSprite(carried,held,.27f);
+                    carried.gameObject.SetActive(visible);
+                }
                 float step=v.pace*S(v.phase), breath=S(clock*3.134f);
                 float attack=S(Mathf.Clamp01(p.AttackCd/.55f)*Mathf.PI);
                 model.localPosition=Up(-.052f*Mathf.Abs(step));

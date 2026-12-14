@@ -64,6 +64,15 @@ namespace Vysota
 
         static string Act(WorldState w,Worker p,Verb action,Tool t=Tool.Rye,int target=0,Vector3 pos=default)
         {
+            if(action==Verb.Attack)p.HoldItem(ItemId.Sickle);
+            if(action==Verb.Use)
+            {
+                var site=WorldQuery.FindSite(w,target);
+                if(site==null)p.HoldItem(t<=Tool.Moon?PackInventory.Seed((int)t):Production.Machine(t));
+                else if(site.Kind==SiteKind.Stump)p.HoldItem(ItemId.Axe);
+                else if(site.Kind==SiteKind.Plot&&site.Growth>=1)p.HoldItem(ItemId.Sickle);
+                else if(site.Kind is SiteKind.Plot or SiteKind.Sprinkler or SiteKind.Well)p.HoldItem(ItemId.WateringCan);
+            }
             var cmd=new FarmCommand {Action=action,Tool=t,Target=target,Point=pos};
             Check(FarmCommands.Preview(w,p.Id,cmd),action+" "+t+" "+FarmCommands.Hint(w,p.Id,cmd));
             return FarmCommands.Apply(w,p.Id,cmd);
@@ -85,6 +94,7 @@ namespace Vysota
             var b=Farm.Join(w,2,"Б");
             Check(a==Farm.Join(w,1,"А"),"duplicate connection");
             var bed=w.Sites.Find(s=>s.Kind==SiteKind.Plot);
+            a.HoldItem(ItemId.WateringCan);b.HoldItem(ItemId.WateringCan);
             var cmd=new FarmCommand {Target=bed.Id};
             Check(FarmCommands.Hint(w,a.Id,cmd).Contains("Полить"),"first hint");
             Check(FarmCommands.Preview(w,a.Id,cmd)&&a.Water==6&&!bed.Watered,"preview mutation");
@@ -95,9 +105,10 @@ namespace Vysota
             Check(bed.Growth<1,"rye growing");
             Farm.Tick(w,1);
             Check(bed.Growth==1,"ripening");
+            a.HoldItem(ItemId.Sickle);b.HoldItem(ItemId.Sickle);
             FarmCommands.Apply(w,b.Id,cmd);
             FarmCommands.Apply(w,a.Id,cmd);
-            Check(w.Harvest[0]==2&&w.Seeds[0]==10&&WorldQuery.FindSite(w,bed.Id)==null,"double harvest");
+            Check(b.Pack[ItemId.Rye]==2&&b.Pack[ItemId.RyeSeed]==10&&a.Pack[ItemId.Rye]==0&&WorldQuery.FindSite(w,bed.Id)==null,"double harvest");
             a.Pos=WorldQuery.Well;
             FillCan(w,a);
             Check(a.Water==6,"fill");
@@ -123,20 +134,20 @@ namespace Vysota
             Fabricate(1,1,1,2,3,4,5);
             Act(w,p,Verb.Use,Tool.Sprinkler,pos:new Vector3(0,0,-1.5f));
             var spr=w.Sites.Find(s=>s.Kind==SiteKind.Sprinkler);
-            Check(spr!=null && w.Wood==0&&w.Iron==0,"sprinkler cost");
+            Check(spr!=null && p.Pack[ItemId.Wood]==0&&p.Pack[ItemId.Iron]==0,"sprinkler cost");
             Farm.Tick(w,2.1f);
             Check(!w.Sites[2].Watered&&spr.Tank==0,"tank starts empty");
             Act(w,p,Verb.Use,target:spr.Id);
             Farm.Tick(w,2.1f);
             Check(w.Sites.TrueForAll(s=>s.Kind!=SiteKind.Plot || s.Watered),"irrigation");
             Act(w,p,Verb.Remove,target:spr.Id);
-            Check(w.Wood==0&&w.Iron==0&&w.Workshop.Sprinklers==1,"return built item");
+            Check(p.Pack[ItemId.Wood]==0&&p.Pack[ItemId.Iron]==0&&p.Pack[ItemId.Sprinkler]==1,"return built item");
             var wood=w.Sites.Find(s=>s.Kind==SiteKind.Stump);
             var iron=w.Sites.Find(s=>s.Kind==SiteKind.Scrap);
             p.Pos=wood.Pos;
             Act(w,p,Verb.Use,target:wood.Id);
             FarmCommands.Apply(w,p.Id,new FarmCommand {Target=wood.Id});
-            Check(w.Wood==3 && wood.Cooldown>0,"renewal cooldown");
+            Check(p.Pack[ItemId.Wood]==3 && wood.Cooldown>0,"renewal cooldown");
             p.Pos=iron.Pos;
             Act(w,p,Verb.Use,target:iron.Id);
             var moreWood=w.Sites.Find(s=>s.Kind==SiteKind.Stump&&s!=wood);
@@ -144,25 +155,29 @@ namespace Vysota
             p.Pos=moreWood.Pos;Act(w,p,Verb.Use,target:moreWood.Id);
             p.Pos=moreIron.Pos;Act(w,p,Verb.Use,target:moreIron.Id);
             Fabricate(1,1,1,1,2,3,3,3,4,4,6);
-            int ironBefore=w.Iron;
+            int ironBefore=p.Pack[ItemId.Iron];
             p.Pos=Vector3.zero;
             Act(w,p,Verb.Use,Tool.Beacon,pos:new Vector3(0,0,-1.5f));
             w.Beasts.Add(new Beast { Id=++w.NextId, Hp=10, MaxHp=10, Pos=p.Pos });
             Farm.Tick(w,.2f);
-            Check(w.Kills==1 && w.Iron==ironBefore+1,"beacon and loot");
+            Check(w.Kills==1 && p.Pack[ItemId.Iron]==ironBefore+1,"beacon and loot");
             Farm.Tick(w,60f);
             Check(wood.Cooldown>0&&iron.Cooldown>0,"longer resource rotation");
             Farm.Tick(w,116f);
             Check(wood.Cooldown==0 && iron.Cooldown==0,"resource renewal");
             w.Money=2;
-            w.Harvest[1]=1;
+            p.Pack.SetStock(ItemId.Beet,1);
             Act(w,p,Verb.Craft,Tool.Fertilizer);
             var tile=new Vector3(0,0,1.5f);
             Act(w,p,Verb.Use,Tool.Moon,pos:tile);
             var bed=w.Sites.Find(s=>s.Pos==tile);
-            Check(bed.Growth==.5f&&w.Fertilizer==3&&w.Seeds[2]==1,"fertilized sowing");
+            Check(bed.Growth==0&&p.Pack[ItemId.Fertilizer]==4,"fertilizer remains in storage");
+            p.HoldItem(ItemId.Fertilizer);
+            FarmCommands.Apply(w,p.Id,new FarmCommand{Target=bed.Id});
+            FarmCommands.Apply(w,p.Id,new FarmCommand{Target=bed.Id});
+            Check(bed.Growth==.5f&&p.Pack[ItemId.Fertilizer]==3&&p.Pack[ItemId.MoonSeed]==1,"fertilized sowing");
             Act(w,p,Verb.Remove,target:bed.Id);
-            Check(w.Seeds[2]==2,"seed return");
+            Check(p.Pack[ItemId.MoonSeed]==2,"seed return");
         }
 
         static void CheckContracts()
@@ -188,10 +203,10 @@ namespace Vysota
                 Farm.Tick(w,79);
                 foreach(var s in w.Sites.ToArray())
                     if(s.Kind==SiteKind.Plot) Act(w,p,Verb.Use,target:s.Id);
-                Check(FarmCommands.Ready(w),"contract ready");
+                Check(FarmCommands.Ready(w,p.Pack),"contract ready");
                 p.Pos=WorldQuery.Depot;
                 Act(w,p,Verb.Use,target:depot.Id);
-                Check(w.Orders==day+1 && w.Dispatch>0 && !FarmCommands.Ready(w),"delivery");
+                Check(w.Orders==day+1 && w.Dispatch>0 && !FarmCommands.Ready(w,p.Pack),"delivery");
                 Farm.Tick(w,39.9f);
                 Check(w.Beasts.Count==0 && !TrainIncursions.Incoming(w) && TrainIncursions.Alert(w)=="","no early incursion");
                 Farm.Tick(w,.2f);
@@ -234,16 +249,16 @@ namespace Vysota
                 if(day==0)
                 {
                     Act(w,p,Verb.Craft,Tool.Sickle);
-                    Check(Combat.Power(w)==27,"shared upgrade");
+                    Check(Combat.Power(p.Pack)==27,"personal upgrade");
                 }
                 Farm.Tick(w,3.2f);
                 Check(w.Beasts.Count==0 && w.Incursion==0,"escorts withdraw after leader defeat");
             }
-            Check(FarmCommands.Order(w).Length>0 && w.Money>0&&w.Orders==w.Bosses,"continued play");
+            Check(FarmCommands.Order(w,p.Pack).Length>0 && w.Money>0&&w.Orders==w.Bosses,"continued play");
             p.Hp=15;
-            w.Harvest[0]=2;
+            p.Pack.SetStock(ItemId.Rye,2);
             Act(w,p,Verb.Craft,Tool.Bread);
-            Check(p.Hp==60 && w.Harvest[0]==0,"bread");
+            Check(p.Hp==60 && p.Pack[ItemId.Rye]==0,"bread");
         }
 
         static void CheckNight()
@@ -299,55 +314,57 @@ namespace Vysota
             var w=Farm.Create(81);
             var p=Farm.Join(w,1,"А");
             var q=Farm.Join(w,2,"Б");
-            Check(PackEconomy.PackCapacity(w)==32 && PackEconomy.PackUsed(w)==4,"empty crew pack");
+            Check(PackEconomy.PackCapacity(p.Pack)==32 && p.Pack.Load==4,"starter pack");
             var expand=new FarmCommand { Action=Verb.Craft,Tool=Tool.Pack };
             Check(!FarmCommands.Preview(w,p.Id,expand),"insufficient upgrade cost");
-            w.Wood=4;
-            w.Iron=3;
-            w.Harvest=new[]{5,3,1};
-            w.SmallFish=2;
-            w.BigFish=1;
-            Check(PackEconomy.PackSale(w)==16 && w.Money==0 && PackEconomy.PackUsed(w)==19,"sale quote");
-            Act(w,q,Verb.Sell);
-            Check(FarmCommands.Ready(w) && PackEconomy.PackUsed(w)==13 && w.Money==16 && PackEconomy.PackSale(w)==0,"protected reserves");
+            p.Pack.SetStock(ItemId.Wood,4);
+            p.Pack.SetStock(ItemId.Iron,3);
+            p.Pack.SetCrops(5,3,1);
+            p.Pack.SetStock(ItemId.Spark,2);
+            p.Pack.SetStock(ItemId.Whale,1);
+            Check(PackEconomy.PackSale(w,p.Pack)==16 && w.Money==0 && p.Pack.Load==19,"sale quote");
+            Check(!FarmCommands.Preview(w,q.Id,new FarmCommand {Action=Verb.Sell}),"guest cannot sell host stock");
+            Act(w,p,Verb.Sell);
+            Check(FarmCommands.Ready(w,p.Pack) && p.Pack.Load==13 && w.Money==16 && PackEconomy.PackSale(w,p.Pack)==0,"protected reserves");
             Check(!FarmCommands.Preview(w,p.Id,expand),"first sale cannot pay for upgrade");
             w.Money=PackEconomy.FirstPackCost+8;
-            Check(FarmCommands.Preview(w,p.Id,expand) && w.PackLevel==0,"upgrade quote");
+            Check(FarmCommands.Preview(w,p.Id,expand) && p.Pack.Tier==0,"upgrade quote");
             Act(w,p,Verb.Craft,Tool.Pack);
-            Check(w.Wood==1 && w.Iron==1 && w.Money==8 && PackEconomy.PackCapacity(w)==48,"first upgrade");
-            w.Wood=6;
-            w.Iron=4;
+            Check(p.Pack[ItemId.Wood]==1 && p.Pack[ItemId.Iron]==1 && w.Money==8 && PackEconomy.PackCapacity(p.Pack)==48,"first upgrade");
+            p.Pack.SetStock(ItemId.Wood,6);
+            p.Pack.SetStock(ItemId.Iron,4);
             w.Money=PackEconomy.SecondPackCost;
-            Check(PackEconomy.PackSale(w)==0,"keep second upgrade materials");
-            Act(w,q,Verb.Craft,Tool.Pack);
-            Check(w.Wood==0 && w.Iron==0 && w.Money==0 && PackEconomy.PackCapacity(w)==72,"second upgrade");
-            w.Wood=w.Iron=12;
+            Check(PackEconomy.PackSale(w,p.Pack)==0,"keep second upgrade materials");
+            Check(!FarmCommands.Preview(w,q.Id,expand),"guest cannot spend host materials");
+            Act(w,p,Verb.Craft,Tool.Pack);
+            Check(p.Pack[ItemId.Wood]==0 && p.Pack[ItemId.Iron]==0 && w.Money==0 && PackEconomy.PackCapacity(p.Pack)==72,"second upgrade");
+            p.Pack.SetStock(ItemId.Wood,12);p.Pack.SetStock(ItemId.Iron,12);
             w.Money=50;
             FarmCommands.Apply(w,p.Id,expand);
-            Check(w.PackLevel==PackEconomy.MaxPack && w.Money==50 && w.Wood==12 && w.Iron==12,"upgrade cap");
+            Check(p.Pack.Tier==PackEconomy.MaxPack && w.Money==50 && p.Pack[ItemId.Wood]==12 && p.Pack[ItemId.Iron]==12,"upgrade cap");
         }
 
         static void CheckOverflow()
         {
             var w=Farm.Create(2);
-            w.Wood=40;
-            w.Iron=11;
-            w.Harvest=new[]{5,3,1};
-            w.BigFish=1;
             var p=Farm.Join(w,1,"А");
-            PackEconomy.NormalizePack(w);
-            Check(w.Money==29 && w.Wood==11 && PackEconomy.PackUsed(w)==32 && FarmCommands.Ready(w),"one-time legacy overflow payout");
-            PackEconomy.AddCatch(w,false);
-            PackEconomy.AddCatch(w,true);
-            Check(w.Money==38 && w.SmallFish==0 && w.BigFish==1,"auto-sell catch");
+            p.Pack.SetStock(ItemId.Wood,40);
+            p.Pack.SetStock(ItemId.Iron,11);
+            p.Pack.SetCrops(5,3,1);
+            p.Pack.SetStock(ItemId.Whale,1);
+            PackEconomy.NormalizePack(w,p.Pack);
+            Check(w.Money==29 && p.Pack[ItemId.Wood]==11 && p.Pack.Load==32 && FarmCommands.Ready(w,p.Pack),"one-time legacy overflow payout");
+            PackEconomy.AddCatch(w,p.Pack,false);
+            PackEconomy.AddCatch(w,p.Pack,true);
+            Check(w.Money==38 && p.Pack[ItemId.Spark]==0 && p.Pack[ItemId.Whale]==1,"auto-sell catch");
             var log=w.Sites.Find(s=>s.Kind==SiteKind.Stump);
             p.Pos=log.Pos;
             Act(w,p,Verb.Use,target:log.Id);
-            Check(w.Money==41 && w.Wood==11 && PackEconomy.PackUsed(w)==32,"sell excess wood");
+            Check(w.Money==41 && p.Pack[ItemId.Wood]==11 && p.Pack.Load==32,"sell excess wood");
             // A full bag of fish must never block a harvest needed for the train.
-            w.Wood=4; w.Iron=3;
-            w.BigFish=25;
-            w.Harvest=new int[3];
+            p.Pack.SetStock(ItemId.Wood,4); p.Pack.SetStock(ItemId.Iron,3);
+            p.Pack.SetStock(ItemId.Whale,25);
+            p.Pack.SetCrops(0,0,0);
             p.Pos=Vector3.zero;
             foreach(var s in w.Sites.ToArray())
             {
@@ -355,16 +372,18 @@ namespace Vysota
                 s.Growth=1;
                 Act(w,p,Verb.Use,target:s.Id);
             }
-            Check(w.BigFish==19 && w.Money==77 && PackEconomy.PackUsed(w)==32 && FarmCommands.Ready(w),"prioritise contract");
+            Check(p.Pack[ItemId.Whale]==19 && w.Money==77 && p.Pack.Load==32 && FarmCommands.Ready(w,p.Pack),"prioritise contract");
             // Stress each tier and the rolling contract quantities with old over-cap balances.
             for(int i=0;i<100;i++)
             {
-                w.PackLevel=i%3;
+                p.Pack.Tier=i%3;
                 w.Orders=i;
-                w.Wood=w.Iron=w.SmallFish=w.BigFish=100;
-                w.Harvest=new[]{100,100,100};
-                PackEconomy.NormalizePack(w);
-                Check(FarmCommands.Ready(w) && PackEconomy.PackUsed(w)==PackEconomy.PackCapacity(w),"contract always fits");
+                ItemStack[] delivery = {
+                    new(ItemId.Wood,100),new(ItemId.Iron,100),new(ItemId.Spark,100),new(ItemId.Whale,100),
+                    new(ItemId.Rye,100),new(ItemId.Beet,100),new(ItemId.Moon,100)
+                };
+                Check(PackEconomy.Receive(w,p.Pack,delivery,true,out _),"large delivery");
+                Check(FarmCommands.Ready(w,p.Pack) && p.Pack.Load==PackEconomy.PackCapacity(p.Pack),"contract always fits");
             }
         }
 
@@ -586,7 +605,7 @@ namespace Vysota
             Act(w,p,Verb.Reel,target:1);
             Act(w,q,Verb.Reel,target:1);
             Farm.Tick(w,1.76f);
-            Check(!SkyFishing.InSky(w,4)&&!SkyFishing.InSky(w,5)&&w.SmallFish==2&&p.Landed==1&&q.Landed==1&&p.Hook==0&&q.Hook==0,"two rods, separate catches");
+            Check(!SkyFishing.InSky(w,4)&&!SkyFishing.InSky(w,5)&&p.Pack[ItemId.Spark]==1&&q.Pack[ItemId.Spark]==1&&p.Landed==1&&q.Landed==1&&p.Hook==0&&q.Hook==0,"two rods, separate catches");
             p.Pos=SkyFishing.FishAt(w,1);
             Act(w,p,Verb.Cast,target:1);
             Farm.Tick(w,1.5f);
@@ -598,7 +617,7 @@ namespace Vysota
                 Act(w,p,Verb.Reel,target:0);
                 Farm.Tick(w,.65f);
             }
-            Check(w.BigFish==1 && p.Landed==2 && p.Hook==0,"large catch");
+            Check(p.Pack[ItemId.Whale]==1 && p.Landed==2 && p.Hook==0,"large catch");
             Farm.Tick(w,WorldQuery.DayLength-w.Time+.3f);
             Check(w.Caught==0 && !SkyFishing.InSky(w,1),"school reset at dawn");
         }
@@ -615,16 +634,16 @@ namespace Vysota
                 var tame=new FarmCommand { Action=Verb.Tame, Target=target };
                 var mount=new FarmCommand { Action=Verb.Mount, Target=target };
                 Check(!FarmCommands.Preview(w,keeper.Id,tame) && !FarmCommands.Preview(w,rider.Id,mount),"need catch before taming");
-                PackEconomy.AddCatch(w,target==2);
-                PackEconomy.AddCatch(w,target==2);
-                int used=PackEconomy.PackUsed(w);
-                Check(FarmCommands.Preview(w,keeper.Id,tame) && !SkyFishing.Tamed(w,kind) && PackEconomy.PackUsed(w)==used,"tame preview only");
+                PackEconomy.AddCatch(w,keeper.Pack,target==2);
+                PackEconomy.AddCatch(w,keeper.Pack,target==2);
+                int used=keeper.Pack.Load;
+                Check(FarmCommands.Preview(w,keeper.Id,tame) && !SkyFishing.Tamed(w,kind) && keeper.Pack.Load==used,"tame preview only");
                 Act(w,keeper,Verb.Tame,target:target);
                 Check(SkyFishing.Tamed(w,kind) && SkyFishing.Favourite(w,keeper)==kind && !keeper.Flying,"new companion");
-                Check(PackEconomy.PackUsed(w)==used-1 && (target==1?w.SmallFish:w.BigFish)==1,"exactly one catch consumed");
+                Check(keeper.Pack.Load==used-1 && (target==1?keeper.Pack[ItemId.Spark]:keeper.Pack[ItemId.Whale])==1,"exactly one catch consumed");
                 Check(!FarmCommands.Preview(w,rider.Id,tame),"already tamed for crew");
                 FarmCommands.Apply(w,rider.Id,tame);
-                Check(PackEconomy.PackUsed(w)==used-1,"repeat tame does not waste fish");
+                Check(keeper.Pack.Load==used-1,"repeat tame does not waste fish");
                 Act(w,rider,Verb.Mount,target:target);
                 Check(SkyFishing.Riding(rider) && rider.Ride==kind && rider.Pos.y==0 && !keeper.Flying,"shared mount");
                 rider.Pos=SkyFishing.FishAt(w,1);
@@ -691,8 +710,8 @@ namespace Vysota
             Farm.Tick(w,.2f);
             Check(w.BossOrder==3 && w.Beasts.Count==3 && w.Beasts.TrueForAll(b=>b.Pos.z>15),"landing near platform");
             int last=w.NextId;
-            for(int i=0;i<3;i++) w.Harvest[i]=FarmCommands.Required(w,(Tool)i);
-            Check(!TrainIncursions.CanDispatch(w) && !FarmCommands.Preview(w,p.Id,new FarmCommand { Target=2 }),"depot closed");
+            for(int i=0;i<3;i++) p.Pack.SetStock(PackInventory.Crop(i),FarmCommands.Required(w,(Tool)i));
+            Check(!TrainIncursions.CanDispatch(w,p.Pack) && !FarmCommands.Preview(w,p.Id,new FarmCommand { Target=2 }),"depot closed");
             p.Flying=true;
             Farm.Tick(w,4.5f);
             Check(w.Day==2 && w.Beasts.Count==3 && w.Beasts.TrueForAll(b=>b.Pos.y==0),"dawn preserves incursion");
@@ -705,7 +724,7 @@ namespace Vysota
             Farm.Tick(w,2f);
             Check(w.Incursion==0 && w.Beasts.Count==0 && w.Bosses==0 && w.Kills==0 && w.Money==0,"timeout without reward");
             p.Flying=false;
-            Check(TrainIncursions.CanDispatch(w),"open after escape");
+            Check(TrainIncursions.CanDispatch(w,p.Pack),"open after escape");
             Act(w,p,Verb.Use,target:2);
             Farm.Tick(w,40.2f);
             Check(!TrainIncursions.Incoming(w) && TrainIncursions.Alert(w).Contains("Чистый"),"peaceful approach");
@@ -738,9 +757,9 @@ namespace Vysota
             Check(!FarmCommands.Preview(w,p.Id,hit),"distant body still outside reach");
             p.Pos=b.Pos+Vector3.left*5;
             b.Hp=17;
-            int money=w.Money,iron=w.Iron;
+            int money=w.Money,iron=p.Pack[ItemId.Iron];
             Act(w,p,Verb.Attack,target:b.Id);
-            Check(w.Bosses==1 && w.Money==money+30 && w.Iron==iron+6 && w.Fertilizer==8,"leviathan reward");
+            Check(w.Bosses==1 && w.Money==money+30 && p.Pack[ItemId.Iron]==iron+6 && p.Pack[ItemId.Fertilizer]==8,"leviathan reward");
             Farm.Tick(w,3.2f);
             Check(w.Beasts.Count==0 && w.Incursion==0 && w.Kills==1,"recall escorts");
         }

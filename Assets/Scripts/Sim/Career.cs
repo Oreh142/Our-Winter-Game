@@ -55,7 +55,7 @@ namespace Vysota
         }
         // One rolling commission per trade. No clock or login XP. The next quota
         // depends only on completed work, so it cannot move while being filled.
-        public static void Earn(WorldState w,Discipline d,int amount){
+        public static void Earn(WorldState w,Discipline d,int amount,Worker earner=null){
             if(amount<=0)return;
             var c=w.Career;
             int i=(int)d;
@@ -65,8 +65,11 @@ namespace Vysota
             for(int cost=Objective(w,i);c.Orders[i]>=cost;cost=Objective(w,i)){
                 c.Orders[i]-=cost;c.Completed[i]++;c.Contracts++;
                 amount+=cost/4;
-                // Attend a full route in each trade to earn a crew-wide supply crate.
-                if(c.Completed[i]%GameRules.Current.Progression.RewardCadence==0){w.Money+=GameRules.Current.Progression.CrateCash+c.Level/50;w.Fertilizer+=GameRules.Current.Progression.CrateFertilizer;}
+                if(c.Completed[i]%GameRules.Current.Progression.RewardCadence==0)
+                {
+                    w.Money+=GameRules.Current.Progression.CrateCash+c.Level/50;
+                    earner?.Pack.TryAdd(ItemId.Fertilizer,GameRules.Current.Progression.CrateFertilizer);
+                }
             }
             c.XP=Math.Min(RankCost(MaxRank),c.XP+amount);
             while(c.Level<MaxRank&&c.XP>=RankCost(c.Level+1))c.Level++;

@@ -5,7 +5,7 @@ namespace Vysota
 {
     public static class FarmCommands
     {
-        static readonly string[] Names={"Рожь","Свёкла","Лунник","Поливалка","Маяк","Хлеб","Серп","Подкормка","Рюкзак"};
+        static readonly string[] Names={"Рожь","Свёкла","Лунник","Поливалка","Маяк","Хлеб","Серп","Подкормка","Рюкзак","Топор","Лейка","Саженец","Пустая рука"};
         static readonly string[] Costs={
             "1 семя", "1 семя", "1 семя", "Изготовить на станках", "Изготовить на станках",
             "2 ржи", "2 железа, 1 лунник, 4 руб.", "1 свёкла, 1 руб.", "Два уровня расширения"
@@ -34,22 +34,22 @@ namespace Vysota
             int beds=1+(int)((h^(h>>16))%(uint)Math.Min(GameRules.Current.Economy.MaxOrderBeds,2+w.Orders/3));
             return GameRules.Current.Economy.OrderYield*beds;
         }
-        public static bool Ready(WorldState w)
+        public static bool Ready(WorldState w,IInventoryView bag)
         {
-            for(int i=0;i<3;i++) if(w.Harvest[i]<Required(w,(Tool)i)) return false;
+            for(int i=0;i<3;i++) if(bag[PackInventory.Crop(i)]<Required(w,(Tool)i)) return false;
             return true;
         }
-        public static string Order(WorldState w)
+        public static string Order(WorldState w,IInventoryView bag)
         {
             string s="";
             for(int i=0;i<3;i++)
             {
                 int need=Required(w,(Tool)i);
-                if(need>0) s+=(s.Length>0?"  ·  ":"")+Name((Tool)i)+" "+w.Harvest[i]+"/"+need;
+                if(need>0) s+=(s.Length>0?"  ·  ":"")+Name((Tool)i)+" "+bag[PackInventory.Crop(i)]+"/"+need;
             }
             return s;
         }
-        public static string Goal(WorldState w)
+        public static string Goal(WorldState w,IInventoryView bag)
         {
             if(w.Incursion>0)
             {
@@ -61,13 +61,13 @@ namespace Vysota
             }
             if(TrainIncursions.Incoming(w)) return "Отойдите от платформы. Подготовьте маяк";
             if(w.Dispatch>0) return "Возврат состава через "+Mathf.CeilToInt(w.Dispatch)+" с";
-            if(Ready(w)) return "Отнесите урожай к поезду на севере";
+            if(Ready(w,bag)) return "Отнесите урожай к поезду на севере";
             bool dry=false;
             Tool missing=Tool.Rye;
             bool need=false;
             for(int i=0;i<3;i++)
             {
-                int deficit=Required(w,(Tool)i)-w.Harvest[i];
+                int deficit=Required(w,(Tool)i)-bag[PackInventory.Crop(i)];
                 if(deficit<=0) continue;
                 foreach(var s in w.Sites)
                 {
@@ -106,9 +106,7 @@ namespace Vysota
         {
             var decision = Evaluate(w, id, command);
             if (!decision.Allowed) return decision.Hint;
-            string result = Resolve(w, id, command, true, out bool applied);
-            if (applied) PackInventory.SyncPack(w);
-            return result;
+            return Resolve(w, id, command, true, out _);
         }
 
         static string Resolve(WorldState w,ulong id,FarmCommand cmd,bool act,out bool ok)
@@ -136,7 +134,9 @@ namespace Vysota
             if(cmd.Action==Verb.Tune)return VehicleTuning.Tune(w,p,cmd,act,out ok);
             if(cmd.Action is Verb.BuildPen or Verb.Stock or Verb.SellRoe or Verb.FeedRoe or Verb.DismantlePen)
                 return FishBreeding.HatcheryAction(w,p,cmd,act,out ok);
-            if(cmd.Action==Verb.PackMove)return PackInventory.MoveStack(w,p,cmd,act,out ok);
+            if(cmd.Action is Verb.SelectSlot or Verb.EquipSlot)
+                return PackInventory.SelectSlot(p.Pack,cmd,act,out ok);
+            if(cmd.Action==Verb.PackMove)return PackInventory.MoveStack(p.Pack,cmd,act,out ok);
             if(cmd.Action==Verb.BuyIsland)return IslandPlots.BuyIsland(w,p,cmd,act,out ok);
             if(cmd.Action==Verb.Study)return Progression.Study(w,cmd.Target,cmd.Count,act,out ok);
             if(p.Tractor||cmd.Action is Verb.Tractor or Verb.Tow or Verb.Trick)return TractorActions.TractorAction(w,p,cmd,act,out ok);
@@ -144,7 +144,7 @@ namespace Vysota
             if(p.Seat>0) return "Сначала встаньте со скамьи";
             if(cmd.Action is Verb.Cast or Verb.Reel or Verb.Cancel or Verb.Tame or Verb.Mount) return SkyFishing.AirAction(w,p,cmd,act,out ok);
             if(p.Flying) return "Сначала приземлитесь";
-            if(cmd.Action==Verb.Sell) return PackEconomy.SellSurplus(w,act,out ok);
+            if(cmd.Action==Verb.Sell) return PackEconomy.SellSurplus(w,p.Pack,act,out ok);
             if(cmd.Action==Verb.Craft) return Craft(w,p,cmd.Tool,act,out ok);
             if(cmd.Action==Verb.Attack) return Combat.Strike(w,p,cmd,act,out ok);
             if(cmd.Action!=Verb.Use && cmd.Action!=Verb.Remove) return "Нет действия";
@@ -165,7 +165,7 @@ namespace Vysota
             {
                 if(cmd.Action==Verb.Remove) return "Укажите грядку или постройку";
                 if(!Farm.Near(p.Pos,WorldQuery.Snap(cmd.Point),WorldQuery.Reach)) return "Подойдите ближе";
-                return Place(w,cmd.Tool,WorldQuery.Snap(cmd.Point),act,out ok);
+                return Place(w,p.Pack,cmd.Tool,WorldQuery.Snap(cmd.Point),act,out ok);
             }
             if(!Farm.Near(p.Pos,s.Pos,WorldQuery.Reach)) return "Подойдите ближе";
             if(s.Kind==SiteKind.Tree)return "ЛКМ   Рубить дерево";
@@ -174,18 +174,22 @@ namespace Vysota
             {
                 if(s.Kind==SiteKind.Plot)
                 {
+                    var refund=PackInventory.Seed((int)s.Crop);
+                    if(!p.Pack.CanExchange(default,stackalloc ItemStack[]{new(refund)}))return "Освободите ячейку";
                     ok=true;
                     if(!act) return "Убрать посев. Вернётся семя";
-                    w.Seeds[(int)s.Crop]++;
+                    p.Pack.TryAdd(refund);
                     w.Sites.Remove(s);
                     return "Семя возвращено";
                 }
                 if(s.Kind!=SiteKind.Beacon && s.Kind!=SiteKind.Sprinkler) return "Нельзя разобрать";
+                var machine=s.Kind==SiteKind.Beacon?ItemId.Beacon:ItemId.Sprinkler;
+                if(!p.Pack.CanExchange(default,stackalloc ItemStack[]{new(machine)}))return "Освободите ячейку";
                 ok=true;
-                if(!act) return "Вернуть установку на склад";
-                Production.ReturnMachine(w,s.Kind);
+                if(!act) return "Вернуть установку в рюкзак";
+                p.Pack.TryAdd(machine);
                 w.Sites.Remove(s);
-                return "Установка на складе";
+                return "Установка в рюкзаке";
             }
             switch(s.Kind)
             {
@@ -194,49 +198,67 @@ namespace Vysota
                     string crop=Name(s.Crop);
                     if(s.Growth>=1)
                     {
+                        if(p.Pack.Held.Id!=ItemId.Sickle)return PackInventory.Need(p.Pack,ItemId.Sickle);
+                        var rules=GameRules.Current.Cultivation;
+                        if(!PackEconomy.Receive(w,p.Pack,stackalloc ItemStack[]{
+                            new(PackInventory.Crop(i),rules.HarvestYield),new(PackInventory.Seed(i),rules.SeedYield)
+                        },act,out int sale))return "Освободите ячейку в рюкзаке";
                         ok=true;
                         if(!act) return "Собрать  ·  "+crop;
-                        Progression.Earn(w,Discipline.Field,GameRules.Current.Cultivation.CropExperience+i);
-                        w.Harvest[i]+=GameRules.Current.Cultivation.HarvestYield;
-                        w.Seeds[i]+=GameRules.Current.Cultivation.SeedYield;
+                        Progression.Earn(w,Discipline.Field,GameRules.Current.Cultivation.CropExperience+i,p);
                         w.Sites.Remove(s);
-                        return $"{crop} +{GameRules.Current.Cultivation.HarvestYield}  ·  Семена +{GameRules.Current.Cultivation.SeedYield}"+PackEconomy.Overflow(PackEconomy.FitPack(w));
+                        return $"{crop} +{GameRules.Current.Cultivation.HarvestYield}  ·  Семена +{GameRules.Current.Cultivation.SeedYield}"+PackEconomy.Overflow(sale);
+                    }
+                    if(p.Pack.Held.Id==ItemId.Fertilizer)
+                    {
+                        float growth=GameRules.Current.Cultivation.FertilizedGrowth;
+                        if(s.Growth>=growth)return "Подкормка уже не ускорит рост";
+                        ok=p.Pack.TryUseHeld(ItemId.Fertilizer,act);
+                        if(act&&ok)s.Growth=growth;
+                        return act?"Грядка подкормлена":"Подкормить  ·  "+crop;
                     }
                     if(s.Watered) return crop+"  ·  "+(int)(s.Growth*100)+"%  ·  Полито";
+                    if(p.Pack.Held.Id!=ItemId.WateringCan)return PackInventory.Need(p.Pack,ItemId.WateringCan);
                     if(p.Water<1) return "Наберите воду в колодце";
                     ok=true;
                     if(!act) return "Полить  ·  "+crop;
                     p.Water--;
                     s.Watered=true;
                     return "Грядка полита";
-                case SiteKind.Well:return WellWinch.StartWell(w,p,s,act,out ok);
+                case SiteKind.Well:
+                    if(p.Pack.Held.Id!=ItemId.WateringCan)return PackInventory.Need(p.Pack,ItemId.WateringCan);
+                    return WellWinch.StartWell(w,p,s,act,out ok);
                 case SiteKind.Beacon:
                     return $"Маяк  ·  Радиус {Progression.BeaconRange(w):0.#} м";
                 case SiteKind.Sprinkler:
+                    if(p.Pack.Held.Id!=ItemId.WateringCan)return PackInventory.Need(p.Pack,ItemId.WateringCan);
                     return IrrigationTanks.FillTank(p,s,act,out ok);
                 case SiteKind.Scrap:
                 case SiteKind.Stump:
                     if(s.Cooldown>0) return "Восстановится через "+Mathf.CeilToInt(s.Cooldown)+" с";
                     bool wood=s.Kind==SiteKind.Stump;
+                    if(wood&&p.Pack.Held.Id!=ItemId.Axe)return PackInventory.Need(p.Pack,ItemId.Axe);
+                    int yieldCount=Progression.Yield(w,wood);
+                    if(!PackEconomy.Receive(w,p.Pack,stackalloc ItemStack[]{
+                        new(wood?ItemId.Wood:ItemId.Iron,yieldCount)
+                    },act,out int extra))return "Освободите ячейку в рюкзаке";
                     ok=true;
                     if(!act) return wood?"Собрать древесину":"Собрать лом";
-                    int yieldCount=Progression.Yield(w,wood);
-                    if(wood) w.Wood+=yieldCount;
-                    else w.Iron+=yieldCount;
                     s.Cooldown=(wood?GameRules.Current.Cultivation.StumpRegrowth:GameRules.Current.Cultivation.ScrapRegrowth)/(1+GameRules.Current.Progression.RegrowthBonus*Progression.Mastery(w,Discipline.Works));
-                    Progression.Earn(w,Discipline.Works,GameRules.Current.Cultivation.CollectExperience);
-                    return (wood?"Дерево +":"Железо +")+yieldCount+PackEconomy.Overflow(PackEconomy.FitPack(w));
-                case SiteKind.Depot: return SendCargo(w,act,out ok);
+                    Progression.Earn(w,Discipline.Works,GameRules.Current.Cultivation.CollectExperience,p);
+                    return (wood?"Дерево +":"Железо +")+yieldCount+PackEconomy.Overflow(extra);
+                case SiteKind.Depot: return SendCargo(w,p,act,out ok);
                 default: return "Нет действия";
             }
         }
 
-        internal static string SendCargo(WorldState w,bool act,out bool ok)
+        internal static string SendCargo(WorldState w,Worker p,bool act,out bool ok)
         {
             ok=false;
             if(w.Dispatch>0) return "Состав в пути  ·  "+Mathf.CeilToInt(w.Dispatch)+" с";
             if(w.Incursion>0) return "Платформа занята машинами";
-            if(!Ready(w)) return "Нужен урожай  ·  "+Order(w);
+            var bag=p.Pack;
+            if(!Ready(w,bag)) return "Нужен урожай  ·  "+Order(w,bag);
             ok=true;
             int reward=Math.Max(GameRules.Current.Economy.FreightFloor+Math.Min(GameRules.Current.Economy.FreightGrowthCap,w.Orders*GameRules.Current.Economy.FreightGrowth),
                  GameRules.Current.Economy.FreightBase+Required(w,Tool.Rye)+Required(w,Tool.Beet)+GameRules.Current.Economy.MoonFreight*Required(w,Tool.Moon));
@@ -245,8 +267,12 @@ namespace Vysota
             int premium=season==0?GameRules.Current.Economy.WinterPremium:Required(w,(Tool)(season-1))/GameRules.Current.Economy.PremiumUnits;
             reward=Progression.FreightPay(w,reward+premium,act);
             if(!act) return "Сдать заказ  ·  +"+reward+" руб.";
-            for(int j=0;j<3;j++) w.Harvest[j]-=Required(w,(Tool)j);
-            Progression.Earn(w,Discipline.Freight,GameRules.Current.Economy.FreightXP);
+            for(int j=0;j<3;j++)
+            {
+                int need=Required(w,(Tool)j);
+                if(need>0)bag.TryRemove(PackInventory.Crop(j),need);
+            }
+            Progression.Earn(w,Discipline.Freight,GameRules.Current.Economy.FreightXP,p);
             w.Orders++;
             w.Money+=reward;
             w.Dispatch=WorldQuery.TrainDuration;
@@ -254,26 +280,25 @@ namespace Vysota
             return "Состав ушёл  ·  +"+reward+" руб.";
         }
 
-        static string Place(WorldState w,Tool tool,Vector3 tile,bool act,out bool ok)
+        static string Place(WorldState w,IInventory bag,Tool tool,Vector3 tile,bool act,out bool ok)
         {
             ok=false;
             if(!Farm.CanPlace(w,tile)) return "Нужна свободная земля в поле";
             if(tool<=Tool.Moon)
             {
                 int i=(int)tool;
-                if(w.Seeds[i]<=0) return "Дождитесь сбора семян  ·  "+Name(tool);
+                var seed=PackInventory.Seed(i);
+                if(!bag.TryUseHeld(seed,act))return PackInventory.Need(bag,seed);
                 ok=true;
-                if(!act) return "Посадить  ·  "+Name(tool)+(w.Fertilizer>0?"  + подкормка":"");
-                w.Seeds[i]--;
+                if(!act) return "Посадить  ·  "+Name(tool);
                 var s=Farm.Add(w,SiteKind.Plot,tile);
                 s.Crop=tool;
-                if(w.Fertilizer>0) { w.Fertilizer--; s.Growth=GameRules.Current.Cultivation.FertilizedGrowth; }
                 return "Посев  ·  "+Name(tool);
             }
             if(tool!=Tool.Beacon && tool!=Tool.Sprinkler) return "Выберите семена или постройку";
             bool beacon=tool==Tool.Beacon;
             foreach(var p in w.Workers) if(!p.Flying && Farm.Near(tile,p.Pos,1f)) return "Участок занят";
-            if(!Production.TakeMachine(w,tool,act,out string reason))return reason;
+            if(!Production.TakeMachine(bag,tool,act,out string reason))return reason;
             ok=true;
             if(!act) return "Поставить  ·  "+Name(tool);
             Farm.Add(w,beacon?SiteKind.Beacon:SiteKind.Sprinkler,tile);
@@ -286,32 +311,36 @@ namespace Vysota
             switch(t)
             {
                 case Tool.Pack:
-                    return PackEconomy.ExpandPack(w,act,out ok);
+                    return PackEconomy.ExpandPack(w,p.Pack,act,out ok);
                 case Tool.Bread:
                     if(p.Hp>=GameRules.Current.Workers.Health) return "Здоровье полное";
-                    if(w.Harvest[0]<GameRules.Current.Economy.BreadRye) return "Нужно  ·  "+Cost(t);
+                    if(p.Pack[ItemId.Rye]<GameRules.Current.Economy.BreadRye) return "Нужно  ·  "+Cost(t);
                     ok=true;
                     if(!act) return $"Испечь и съесть  ·  +{GameRules.Current.Economy.BreadHeal} здоровья";
-                    w.Harvest[0]-=GameRules.Current.Economy.BreadRye;
+                    p.Pack.TryRemove(ItemId.Rye,GameRules.Current.Economy.BreadRye);
                     p.Hp=Math.Min(GameRules.Current.Workers.Health,p.Hp+GameRules.Current.Economy.BreadHeal);
                     return "Хлеб съеден  ·  Здоровье "+p.Hp;
                 case Tool.Sickle:
-                    if(w.SickleLevel>=WorldQuery.MaxSickle) return "Серпы улучшены до предела";
-                    if(w.Harvest[2]<GameRules.Current.Economy.SickleMoon||w.Iron<GameRules.Current.Economy.SickleIron||w.Money<GameRules.Current.Economy.SicklePrice) return "Нужно  ·  "+Cost(t);
+                    if(p.Pack[ItemId.Sickle]==0)return "Нужен серп";
+                    if(p.Pack.Level(ItemId.Sickle)>=WorldQuery.MaxSickle) return "Серп улучшен до предела";
+                    if(p.Pack[ItemId.Moon]<GameRules.Current.Economy.SickleMoon||p.Pack[ItemId.Iron]<GameRules.Current.Economy.SickleIron||w.Money<GameRules.Current.Economy.SicklePrice) return "Нужно  ·  "+Cost(t);
                     ok=true;
-                    if(!act) return $"Улучшить серпы бригады  ·  +{GameRules.Current.Combat.SickleUpgradeDamage} урона";
-                    w.Harvest[2]-=GameRules.Current.Economy.SickleMoon;
-                    w.Iron-=GameRules.Current.Economy.SickleIron;
+                    if(!act) return $"Улучшить серп  ·  +{GameRules.Current.Combat.SickleUpgradeDamage} урона";
+                    p.Pack.TryRemove(ItemId.Moon,GameRules.Current.Economy.SickleMoon);
+                    p.Pack.TryRemove(ItemId.Iron,GameRules.Current.Economy.SickleIron);
                     w.Money-=GameRules.Current.Economy.SicklePrice;
-                    w.SickleLevel++;
-                    return "Серпы улучшены  ·  Уровень "+w.SickleLevel;
+                    p.Pack.SetToolLevel(ItemId.Sickle,p.Pack.Level(ItemId.Sickle)+1);
+                    return "Серп улучшен  ·  Уровень "+p.Pack.Level(ItemId.Sickle);
                 case Tool.Fertilizer:
-                    if(w.Harvest[1]<GameRules.Current.Economy.FertilizerBeet||w.Money<GameRules.Current.Economy.FertilizerPrice) return "Нужно  ·  "+Cost(t);
+                    if(p.Pack[ItemId.Beet]<GameRules.Current.Economy.FertilizerBeet||w.Money<GameRules.Current.Economy.FertilizerPrice) return "Нужно  ·  "+Cost(t);
+                    var economy=GameRules.Current.Economy;
+                    ReadOnlySpan<ItemStack> cost=stackalloc ItemStack[]{new(ItemId.Beet,economy.FertilizerBeet)};
+                    ReadOnlySpan<ItemStack> output=stackalloc ItemStack[]{new(ItemId.Fertilizer,economy.FertilizerYield)};
+                    if(!p.Pack.CanExchange(cost,output))return "Освободите ячейку в рюкзаке";
                     ok=true;
-                    if(!act) return "Подкормить 4 следующих посева  ·  Рост вдвое быстрее";
-                    w.Harvest[1]-=GameRules.Current.Economy.FertilizerBeet;
+                    if(!act) return $"Изготовить подкормку  ·  {economy.FertilizerYield}";
+                    p.Pack.TryExchange(cost,output);
                     w.Money-=GameRules.Current.Economy.FertilizerPrice;
-                    w.Fertilizer+=GameRules.Current.Economy.FertilizerYield;
                     return $"Подкормка +{GameRules.Current.Economy.FertilizerYield}";
                 default: return "Нет рецепта";
             }

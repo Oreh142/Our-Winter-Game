@@ -56,7 +56,7 @@ namespace Vysota
             var grip=WinchPixel(FarmLevel.Handle(wellPos,client.session.Host?p.Depth:predictedDepth));
             float turn=0;
             {
-                Vector2 pos=client.Inputs.Vector(Control.Point);
+                Vector2 pos=client.Inputs.Vector(Control.MousePosition);
                 Vector2 radius=pos-axis;
                 float angle=Atan2(radius.x,radius.y)*Rad2Deg;
                 if(client.Inputs.Pressed(Control.Primary)&&Vector2.Distance(pos,grip)<Screen.height*.12f){

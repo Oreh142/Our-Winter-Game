@@ -5,8 +5,8 @@ using UnityEngine;
 namespace Vysota
 {
     // Data only. Workers use the connection id, all other ids share the farm sequence.
-    public enum Tool : byte { Rye, Beet, Moon, Sprinkler, Beacon, Bread, Sickle, Fertilizer, Pack }
-    public enum Verb : byte { Use, Attack, Craft, Remove, Sell, Flight, Cast, Reel, Cancel, Tame, Mount, Sit, Skin, BuyCar, Recall, Passenger, Rail, PackMove, BuyIsland, Tractor, Tow, Trick, Winch, Jump, Snag, Struggle, Study, Slide, Voice, Tune, BuildPen, Stock, SellRoe, FeedRoe, DismantlePen, PlantTree, ChopTree, Produce, BuildTable }
+    public enum Tool : byte { Rye, Beet, Moon, Sprinkler, Beacon, Bread, Sickle, Fertilizer, Pack, Axe, WateringCan, Sapling, Empty }
+    public enum Verb : byte { Use, Attack, Craft, Remove, Sell, Flight, Cast, Reel, Cancel, Tame, Mount, Sit, Skin, BuyCar, Recall, Passenger, Rail, PackMove, BuyIsland, Tractor, Tow, Trick, Winch, Jump, Snag, Struggle, Study, Slide, Voice, Tune, BuildPen, Stock, SellRoe, FeedRoe, DismantlePen, PlantTree, ChopTree, Produce, BuildTable, SelectSlot, EquipSlot }
     public enum SiteKind : byte { Well, Depot, Stump, Scrap, Plot, Sprinkler, Beacon, Tree, Workbench }
     public enum BeastKind : byte { Mite, Wisp, Bell, Reaper, Leviathan }
     public enum Intent : byte { Hunt, Windup, Recover }
@@ -18,6 +18,7 @@ namespace Vysota
         public Verb Action;
         public ulong Peer;
         public byte Count;
+        public ItemStack Source, Destination; // expected cells for PackMove
         public Tool Tool;
         public Vector3 Point; // world space, ground at y=0
         public int Target; // Site or Beast id. 0 for ground.
@@ -26,6 +27,8 @@ namespace Vysota
     {
         public ulong Id;
         public string Name;
+        public Inventory Pack;
+        [NonSerialized] public string Profile; // host-only reconnect key
         public Vector3 Pos;
         public float Yaw, Pitch;
         public int Hp=GameRules.Current.Workers.Health, Water=WorldQuery.WaterCapacity;
@@ -84,19 +87,16 @@ namespace Vysota
         public int Seed, NextId, Day=1, Orders, Bosses, Kills;
         public float Time; // seconds in current day, 0..Farm.DayLength
         public Phase Phase;
-        public int Wood=GameRules.Current.World.StartWood, Iron=GameRules.Current.World.StartIron, Money, Fertilizer, SickleLevel;
-        public int[] Seeds={GameRules.Current.World.StartRye,GameRules.Current.World.StartBeet,GameRules.Current.World.StartMoon}, Harvest={0,0,0};
+        public int Money;
+        [NonSerialized] public List<StoredPack> Absent = new();
         public List<Worker> Workers=new List<Worker>();
         public List<ParkedCar> Cars=new List<ParkedCar> { new ParkedCar { Pos=CrewActions.Parking(1) } };
         public List<Site> Sites=new List<Site>();
         public List<Beast> Beasts=new List<Beast>();
-        public int PackLevel, SmallFish, BigFish;
-        public int[] Slots=Array.Empty<int>();
         public int Islands;
         public TractorState Tractor=new();
         public Career Career=new();
         public Hatchery Nursery=new();
-        public int Saplings=GameRules.Current.World.StartSaplings;
         public Workshop Workshop=new();
         public byte Tamed;
         public ulong Caught;

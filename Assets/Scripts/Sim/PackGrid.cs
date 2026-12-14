@@ -1,131 +1,121 @@
 using System;
-using UnityEngine;
 
 namespace Vysota
 {
+    [Serializable]
+    public sealed class StoredPack
+    {
+        public string Profile;
+        public Inventory Pack;
+    }
+
     public static class PackInventory
     {
-        // Aggregate stocks drive the economy. Slots are the brigade's persistent layout.
-        // Low nibble is the item id; zero means empty. 1..7 are weighed goods, 8 is
-        // fertilizer, 9..11 are seed packets and 12..15 are workshop components.
-        // Component storage is shared with the workshop and has no cargo weight.
-        public const int PackColumns=8, PackSlots=24, PackKinds=15;
-        public static int StackKind(int slot)=>slot&15;
-        public static int StackCount(int slot)=>slot>>4;
-        public static int StackLimit(int kind)=>kind<=7?8:999999;
-        static int Stack(int kind,int n)=>n>0?(n<<4)|kind:0;
+        public static ItemId Crop(int index) => index switch {
+            0 => ItemId.Rye, 1 => ItemId.Beet, 2 => ItemId.Moon, _ => throw new ArgumentOutOfRangeException(nameof(index))
+        };
+        public static ItemId Seed(int index) => index switch {
+            0 => ItemId.RyeSeed, 1 => ItemId.BeetSeed, 2 => ItemId.MoonSeed, _ => throw new ArgumentOutOfRangeException(nameof(index))
+        };
 
-        // This path is also called on every simulation tick. No allocations once
-        // initialized, and no writes to the layout if quantities haven't changed.
-        public static void SyncPack(WorldState w)
+        public static Inventory Starter()
         {
-            if(w.Slots==null||w.Slots.Length!=PackSlots)
+            var rules = GameRules.Current.World;
+            var bag = new Inventory();
+            void Give(ItemId id, int amount)
             {
-                var fresh=new int[PackSlots];
-                if(w.Slots!=null) Array.Copy(w.Slots,fresh,Math.Min(PackSlots,w.Slots.Length));
-                w.Slots=fresh;
+                if (amount > 0 && !bag.TryAdd(id,amount)) throw new InvalidOperationException("Стартовый рюкзак переполнен");
             }
-            var a=w.Slots;
-            Span<int> delta=stackalloc int[PackKinds+1] {
-                0,w.Harvest[0],w.Harvest[1],w.Harvest[2],w.Wood,w.Iron,
-                w.SmallFish,w.BigFish,w.Fertilizer,w.Seeds[0],w.Seeds[1],w.Seeds[2],
-                w.Workshop.Boards,w.Workshop.Frames,w.Workshop.Plates,w.Workshop.Drives
-            };
-            // Spend from the last stack first, preserving the player's front row.
-            for(int i=0;i<a.Length;i++)
-            {
-                if(a[i]==0)continue;
-                int kind=StackKind(a[i]);
-                if(kind==0||kind>PackKinds){a[i]=0;continue;}
-                int count=Math.Max(0,Math.Min(StackCount(a[i]),Math.Min(StackLimit(kind),delta[kind])));
-                delta[kind]-=count;
-                int valid=Stack(kind,count);
-                if(valid!=a[i])a[i]=valid;
-            }
-            for(int kind=1;kind<=PackKinds;kind++)
-            {
-                if(delta[kind]<=0)continue;
-                int limit=StackLimit(kind);
-                for(int i=0;i<a.Length&&delta[kind]>0;i++)
-                {
-                    if(StackKind(a[i])!=kind)continue;
-                    int count=StackCount(a[i]),add=Math.Min(limit-count,delta[kind]);
-                    a[i]=Stack(kind,count+add);
-                    delta[kind]-=add;
-                }
-                while(delta[kind]>0)
-                {
-                    int at=Array.IndexOf(a,0);
-                    if(at<0)at=GatherLooseStack(a);
-                    if(at<0)break; // malformed over-capacity save, normalized by FitPack
-                    int add=Math.Min(limit,delta[kind]);
-                    a[at]=Stack(kind,add);
-                    delta[kind]-=add;
-                }
-            }
+            Give(ItemId.Sickle,1);
+            Give(ItemId.Axe,1);
+            Give(ItemId.WateringCan,1);
+            Give(ItemId.RyeSeed,rules.StartRye);
+            Give(ItemId.BeetSeed,rules.StartBeet);
+            Give(ItemId.MoonSeed,rules.StartMoon);
+            Give(ItemId.Sapling,rules.StartSaplings);
+            Give(ItemId.Wood,rules.StartWood);
+            Give(ItemId.Iron,rules.StartIron);
+            return bag;
         }
 
-        // A player can split the last unit of free space into many small stacks.
-        // Free just one cell for the new drop without sorting other items.
-        static int GatherLooseStack(int[] a)
+        public static Tool ToolFor(ItemId id) => id switch {
+            ItemId.RyeSeed => Tool.Rye, ItemId.BeetSeed => Tool.Beet, ItemId.MoonSeed => Tool.Moon,
+            ItemId.Sprinkler => Tool.Sprinkler, ItemId.Beacon => Tool.Beacon,
+            ItemId.Axe => Tool.Axe, ItemId.Sickle => Tool.Sickle, ItemId.WateringCan => Tool.WateringCan,
+            ItemId.Sapling => Tool.Sapling, ItemId.Fertilizer => Tool.Fertilizer, _ => Tool.Empty
+        };
+        public static bool Placeable(Tool tool) => tool <= Tool.Beacon;
+        public static string Need(IInventoryView bag, ItemId item)
         {
-            for(int i=a.Length-1;i>0;i--)
-            {
-                int kind=StackKind(a[i]),left=StackCount(a[i]),limit=StackLimit(kind);
-                if(left==limit)continue;
-                for(int j=0;j<i;j++)
-                {
-                    if(StackKind(a[j])!=kind)continue;
-                    int here=StackCount(a[j]),take=Math.Min(limit-here,left);
-                    a[j]=Stack(kind,here+take);
-                    left-=take;
-                    a[i]=Stack(kind,left);
-                    if(left==0)return i;
-                }
-            }
-            return -1;
+            int index=bag.Find(item);
+            var name=Items.Get(item).Name;
+            if(index<0)return "В рюкзаке нет предмета   ·   "+name;
+            return index<Inventory.Hotbar ? (index+1)+"   Выбрать   ·   "+name :
+                "Tab   Перенесите на панель   ·   "+name;
         }
 
-        // Both packed cell values are exact integers in a float. Compare just these
-        // two on the host so unrelated simultaneous moves can both succeed.
-        public static FarmCommand StackMove(WorldState w,int from,int to,bool half=false)
+        public static FarmCommand Select(int slot) => new() { Action=Verb.SelectSlot, Target=slot };
+
+        public static FarmCommand Equip(IInventoryView bag, int from, int slot)
         {
-            var cmd=new FarmCommand{Action=Verb.PackMove,Target=-1};
-            if((uint)from>=PackSlots||(uint)to>=PackSlots||w.Slots?.Length!=PackSlots)return cmd;
-            cmd.Target=from|(to<<8)|(half?1<<16:0);
-            cmd.Point=new Vector3(w.Slots[from],w.Slots[to],0);
+            var cmd=StackMove(bag,from,slot);
+            cmd.Action=Verb.EquipSlot;
             return cmd;
         }
 
-        public static string MoveStack(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok)
+        // A click in storage puts the stack in a free shortcut, or swaps with the current one.
+        public static FarmCommand QuickSelect(IInventoryView bag, int index)
+        {
+            if ((uint)index < Inventory.Hotbar) return Select(index);
+            int empty=bag.Find(ItemId.None);
+            return Equip(bag,index,(uint)empty < Inventory.Hotbar ? empty : bag.ActiveSlot);
+        }
+
+        internal static string SelectSlot(IInventory bag, FarmCommand cmd, bool act, out bool ok)
         {
             ok=false;
-            if(p==null||p.Hp<=0)return "Рюкзак недоступен";
-            int from=cmd.Target&255,to=(cmd.Target>>8)&255;
-            bool half=(cmd.Target&(1<<16))!=0;
-            var a=w.Slots;
-            if(cmd.Action!=Verb.PackMove||(uint)cmd.Target>=1<<17||from>=PackSlots||to>=PackSlots||
-                from==to||a?.Length!=PackSlots||a[from]==0)return "Выберите другую ячейку";
-            if(cmd.Point.x!=a[from]||cmd.Point.y!=a[to])return "Бригада изменила ячейку. Повторите перенос";
-            int kind=StackKind(a[from]),n=StackCount(a[from]),other=StackCount(a[to]);
-            int take=half?(n+1)/2:n;
-            if(half&&n<2)return "Один предмет не разделить";
-            if(a[to]!=0&&StackKind(a[to])!=kind)
+            int slot=cmd.Target;
+            if(cmd.Action==Verb.EquipSlot)
             {
-                if(half)return "Для половины нужна свободная ячейка";
-                ok=true;
-                if(act)(a[from],a[to])=(a[to],a[from]);
-                return act?"":"Поменять местами";
+                if((uint)cmd.Target>=Inventory.Hotbar*256)return "Выберите ячейку панели";
+                slot=cmd.Target>>8;
+                if(!bag.TrySwap(cmd.Target&255,slot,cmd.Source,cmd.Destination,act))
+                    return "Ячейка изменилась. Повторите перенос";
             }
-            take=Math.Min(take,StackLimit(kind)-other);
-            if(take<=0)return "Стопка полна";
+            if((uint)slot>=Inventory.Hotbar)return "Выберите ячейку панели";
             ok=true;
-            if(act)
-            {
-                a[from]=Stack(kind,n-take);
-                a[to]=Stack(kind,other+take);
-            }
-            return act?"":other>0?"Объединить":half?"Разделить":"Переместить";
+            if(act)bag.TrySelect(slot);
+            return "";
+        }
+
+        public static FarmCommand StackMove(IInventoryView bag, int from, int to, bool half=false)
+        {
+            var cmd = new FarmCommand { Action=Verb.PackMove, Target=-1 };
+            if ((uint)from >= Inventory.Size || (uint)to >= Inventory.Size) return cmd;
+            cmd.Target = from | (to << 8) | (half ? 1 << 16 : 0);
+            cmd.Source = bag[from];
+            cmd.Destination = bag[to];
+            return cmd;
+        }
+
+        internal static string MoveStack(IInventory bag, FarmCommand cmd, bool act, out bool ok)
+        {
+            var result = (uint)cmd.Target >= 1 << 17 ? MoveResult.Invalid :
+                bag.Move(cmd.Target & 255, (cmd.Target >> 8) & 255, (cmd.Target & (1 << 16)) != 0,
+                    cmd.Source, cmd.Destination, act);
+            ok = result is MoveResult.Swap or MoveResult.Merge or MoveResult.Split or MoveResult.Transfer;
+            if (act && ok) return "";
+            return result switch {
+                MoveResult.Changed => "Ячейка изменилась. Повторите перенос",
+                MoveResult.Single => "Один предмет не разделить",
+                MoveResult.Occupied => "Для половины нужна свободная ячейка",
+                MoveResult.Full => "Стопка полна",
+                MoveResult.Swap => "Поменять местами",
+                MoveResult.Merge => "Объединить",
+                MoveResult.Split => "Разделить",
+                MoveResult.Transfer => "Переместить",
+                _ => "Выберите другую ячейку"
+            };
         }
     }
 }

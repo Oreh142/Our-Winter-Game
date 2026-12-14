@@ -36,6 +36,13 @@ namespace Vysota
             }
         }
 
+        public void CancelGrip()
+        {
+            forestSwing=-1;
+            attacking=Pouring=sowing=false;
+            handTime=0;
+        }
+
         internal void ResetTreeHand()
         {
             if(frame==1)forestSwing=-1;

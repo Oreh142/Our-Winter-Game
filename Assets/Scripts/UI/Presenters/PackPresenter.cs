@@ -11,28 +11,25 @@ namespace Vysota
         readonly StationUI owner;
         internal PackPresenter(StationUI owner) => this.owner = owner;
 
-        const int CellSize=60;
-        static readonly int[] PackIcons={0,0,1,2,9,10,11,12,7,17,18,19,21,22,23,24};
-        static readonly string[] PackNames={"","Рожь","Свёкла","Лунник","Дерево","Железо",
-            "Искра","Китолёт","Подкормка","Семена ржи","Семена свёклы","Семена лунника",
-            "Доски","Рама","Пластины","Привод"};
+        const int CellSize=49, BeltGap=8;
         static readonly Color Rim=StationUI.C(0x4d5e56),Recess=StationUI.C(0x1d2b2d),Stock=StationUI.C(0x2c403f);
         sealed class Pocket
         {
             public Image Frame,Face,Item,Badge;
             public Text Count;
-            public int Displayed=-1;
+            public ItemStack Displayed=new(ItemId.None,-1);
         }
 
         internal RectTransform packGrid,packGhost;
         Canvas packCanvas;
         internal Camera PackCamera=>packCanvas.renderMode==RenderMode.ScreenSpaceOverlay?null:packCanvas.worldCamera;
         CanvasGroup ghostAlpha;
-        readonly Pocket[] pockets=new Pocket[PackInventory.PackSlots];
+        readonly Pocket[] pockets=new Pocket[Inventory.Size];
         Pocket lifted;
         Text packLine;
-        internal int grabbed=-1,grabValue,landing,described;
-        bool split;
+        internal int grabbed=-1,landing;
+        ItemStack grabValue,described;
+        bool split,click;
         float landingTime,feedbackEnd;
         Vector2 floating,drift;
         string feedback,itemDescription;
@@ -60,24 +57,37 @@ namespace Vysota
             lifted=PocketAt(pockets.Length);
             lifted.Face.color=StationUI.C(0x445041);
             HudPresenter.Active(packGhost,false);
-            grabbed=-1;landingTime=feedbackEnd=0;
+            grabbed=-1;described=default;landingTime=feedbackEnd=0;
         }
-        internal static Vector2 CellCenter(int i)=>new Vector2(i%PackInventory.PackColumns+.5f,-(i/PackInventory.PackColumns)-.5f)*CellSize;
+        // The nine shortcuts share their indices with the HUD, below the storage rows.
+        internal static Vector2 CellCenter(int i)
+        {
+            int row=i<Inventory.Hotbar?Inventory.Size/Inventory.Columns-1:i/Inventory.Columns-1;
+            return new Vector2((i%Inventory.Columns+.5f)*CellSize,-(row+.5f)*CellSize-(i<Inventory.Hotbar?BeltGap:0));
+        }
+
         static int HitCell(Vector2 local)
         {
-            int x=Mathf.FloorToInt(local.x/CellSize),y=Mathf.FloorToInt(-local.y/CellSize);
-            if(x<0||x>=PackInventory.PackColumns||y<0||y>=PackInventory.PackSlots/PackInventory.PackColumns)return -1;
-            return y*PackInventory.PackColumns+x;
+            int x=Mathf.FloorToInt(local.x/CellSize);
+            float down=-local.y;
+            if(x<0||x>=Inventory.Columns||down<0)return -1;
+            int edge=(Inventory.Size/Inventory.Columns-1)*CellSize;
+            if(down<edge)return Inventory.Hotbar+Mathf.FloorToInt(down/CellSize)*Inventory.Columns+x;
+            return down>=edge+BeltGap&&down<edge+BeltGap+CellSize?x:-1;
         }
-        void PaintStack(Pocket cell,int value)
+
+        internal static string CountLabel(ItemStack stack) => stack.Count<=1 ? "" :
+            stack.Count>=10000 ? stack.Count/1000+"к" : stack.Count.ToString();
+
+        void PaintStack(Pocket cell,ItemStack value)
         {
             if(value==cell.Displayed)return;
             cell.Displayed=value;
-            HudPresenter.Active(cell.Item,value!=0);HudPresenter.Active(cell.Badge,value!=0);HudPresenter.Active(cell.Count,value!=0);
-            if(value==0)return;
-            cell.Item.sprite=owner.Stamp(PackIcons[PackInventory.StackKind(value)]);
-            int n=PackInventory.StackCount(value);
-            string text=n>=10000?n/1000+"к":n.ToString();
+            HudPresenter.Active(cell.Item,!value.Empty);
+            HudPresenter.Active(cell.Badge,value.Count>1);HudPresenter.Active(cell.Count,value.Count>1);
+            if(value.Empty)return;
+            cell.Item.sprite=owner.Stamp(Items.Get(value.Id).Icon);
+            string text=CountLabel(value);
             cell.Count.text=text;
             cell.Count.fontSize=text.Length>=4?13:16;
             var badge=cell.Badge.rectTransform;
@@ -85,38 +95,38 @@ namespace Vysota
             badge.anchoredPosition=new Vector2(54-width,-34);
             badge.sizeDelta=new Vector2(width,20);
         }
-        int Carry=>split?(PackInventory.StackCount(grabValue)+1)/2:PackInventory.StackCount(grabValue);
+        int Carry=>split?(grabValue.Count+1)/2:grabValue.Count;
 
-        internal void DrawPack(WorldState w)
+        internal void DrawPack(IInventoryView bag)
         {
-            if(w.Slots?.Length!=pockets.Length)return;
             for(int i=0;i<pockets.Length;i++)
             {
-                int content=w.Slots[i];
-                if(i==grabbed&&content==grabValue)content=split?content-(Carry<<4):0;
+                var content=bag[i];
+                if(i==grabbed&&content==grabValue)content=split?content.WithCount(content.Count-Carry):default;
                 PaintStack(pockets[i],content);
             }
         }
 
-        void Lift(WorldState w,int index,bool half)
+        void Lift(IInventoryView bag,int index,bool half)
         {
-            grabValue=w.Slots[index];
-            split=half&&PackInventory.StackCount(grabValue)>1;
+            grabValue=bag[index];
+            split=half&&grabValue.Count>1;
+            click=!half;
             grabbed=index;
             feedbackEnd=landingTime=0;
             floating=CellCenter(index);drift=Vector2.zero;
             HudPresenter.Active(packGhost,true);
             ghostAlpha.alpha=1;
-            PaintStack(lifted,(Carry<<4)|PackInventory.StackKind(grabValue));
+            PaintStack(lifted,grabValue.WithCount(Carry));
             owner.game.Click();
         }
-        void Drop(WorldState w,int target,bool valid,string message)
+        void Drop(IInventoryView bag,int target,bool valid,string message)
         {
             landing=valid?target:grabbed;
             landingTime=.24f;
             if(valid)
             {
-                owner.game.Play.Do(PackInventory.StackMove(w,grabbed,target,split));
+                owner.game.Play.Do(PackInventory.StackMove(bag,grabbed,target,split));
                 owner.game.Click();
             }
             feedback=message;
@@ -152,65 +162,93 @@ namespace Vysota
             tr.localScale=Vector3.one*(held?1.11f:1+.11f*Mathf.Cos((.24f-landingTime)*41)*ghostAlpha.alpha);
         }
 
+        bool SelectItem(Worker player,int index)
+        {
+            if(player.Flying||player.Tractor||player.Seat!=0||player.RailSeat!=0||player.WellId!=0||
+                RescueLines.Guided(player)||player.Hp<=0)return false;
+            owner.game.SelectCell(index);
+            owner.game.Resume();
+            grabbed=-1;
+            return true;
+        }
+
         public void PackTick()
         {
             if(owner.page!=StationUI.Page.Recipes||!packGrid||owner.game.Play?.Me==null)return;
             var w=owner.game.Play.World;
-            if(w.Slots?.Length!=pockets.Length)return;
+            IInventoryView bag=owner.game.Play.Me.Pack;
             var mouse=owner.game.Inputs;
             var pointer=new Vector2(-1,1);
             if(mouse!=null&&!RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                packGrid,mouse.Vector(Control.Point),PackCamera,out pointer))pointer=new Vector2(-1,1);
+                packGrid,mouse.Vector(Control.MousePosition),PackCamera,out pointer))pointer=new Vector2(-1,1);
             int hover=HitCell(pointer);
-            if(grabbed<0&&hover>=0&&w.Slots[hover]!=0&&mouse!=null)
+            if(grabbed<0&&hover>=0&&mouse!=null)
             {
-                if(mouse.Pressed(Control.Primary))Lift(w,hover,false);
-                else if(mouse.Pressed(Control.Secondary))Lift(w,hover,true);
+                for(int i=0;i<Inventory.Hotbar;i++)
+                    if(mouse.SlotPressed(i))
+                    {
+                        owner.game.SelectCell(hover,i);
+                        feedbackEnd=Time.unscaledTime+.8f;badDrop=false;
+                        feedback="Ячейка панели   ·   "+(i+1);
+                        break;
+                    }
+            }
+            if(grabbed<0&&hover>=0&&(!bag[hover].Empty||hover<Inventory.Hotbar)&&mouse!=null)
+            {
+                if(bag[hover].Empty)
+                {
+                    if(mouse.Pressed(Control.Primary)&&SelectItem(owner.game.Play.Me,hover))return;
+                }
+                else if(mouse.Pressed(Control.Primary))Lift(bag,hover,false);
+                else if(mouse.Pressed(Control.Secondary))Lift(bag,hover,true);
             }
             bool valid=false;
             string label=null;
             if(grabbed>=0)
             {
-                bool changed=grabValue!=w.Slots[grabbed];
+                bool changed=grabValue!=bag[grabbed];
                 bool held=mouse!=null&&(mouse.Held(Control.Primary)||mouse.Held(Control.Secondary));
+                if(hover!=grabbed)click=false;
+                if(click&&!changed&&!held&&SelectItem(owner.game.Play.Me,grabbed))return;
                 // A short right-click splits into the first free cell. Dragging the
                 // right button lets the player choose where to put the half.
                 bool quickSplit=!held&&split&&hover==grabbed;
-                if(quickSplit)hover=System.Array.IndexOf(w.Slots,0);
-                int kind=PackInventory.StackKind(grabValue);
+                if(quickSplit)hover=bag.Find(ItemId.None);
+                var kind=grabValue.Id;
                 if(changed)label="Ячейка изменилась. Выберите предмет заново";
                 else if(quickSplit&&hover<0)label="Для разделения нужна свободная ячейка";
                 else if(hover<0)label="Вне рюкзака  ·  отпустите для отмены";
-                else if(hover==grabbed)label=PackNames[kind]+"  ·  перетащите в другую ячейку";
+                else if(hover==grabbed)label=Items.Get(kind).Name+"  ·  перетащите в другую ячейку";
                 else
                 {
-                    var cmd=PackInventory.StackMove(w,grabbed,hover,split);
-                    valid=FarmCommands.Preview(w,owner.game.Play.Me.Id,cmd);
-                    label=FarmCommands.Hint(w,owner.game.Play.Me.Id,cmd);
+                    var cmd=PackInventory.StackMove(bag,grabbed,hover,split);
+                    var decision=FarmCommands.Evaluate(w,owner.game.Play.Me.Id,cmd);
+                    valid=decision.Allowed;
+                    label=decision.Hint;
                     if(valid)
                     {
-                        int n=PackInventory.StackKind(w.Slots[hover])==kind?
-                            Mathf.Min(Carry,PackInventory.StackLimit(kind)-PackInventory.StackCount(w.Slots[hover])):Carry;
-                        label=label+"  ·  "+PackNames[kind]+" ×"+n;
+                        int n=bag[hover].Id==kind?
+                            Mathf.Min(Carry,Items.Get(kind).StackLimit-bag[hover].Count):Carry;
+                        label=label+"  ·  "+Items.Get(kind).Name+" ×"+n;
                     }
                 }
                 if(changed||!held)
                 {
                     if(!changed&&!quickSplit&&(hover<0||hover==grabbed))label="Перенос отменён";
-                    if(valid)label=(owner.game.Play.Host?"Готово  ·  ":"Перенос  ·  ")+PackNames[kind];
-                    Drop(w,hover,valid,label);
+                    if(valid)label=(owner.game.Play.Host?"Готово  ·  ":"Перенос  ·  ")+Items.Get(kind).Name;
+                    Drop(bag,hover,valid,label);
                 }
             }
             SwingStack(pointer);
-            DrawPack(w);
+            DrawPack(bag);
             bool dragging=grabbed>=0;
             for(int i=0;i<pockets.Length;i++)
             {
                 var cell=pockets[i];
                 bool target=hover==i&&i!=grabbed;
-                cell.Frame.color=i==grabbed?StationUI.Sky:target?(dragging&&!valid?StationUI.Rust:StationUI.Amber):Rim;
+                cell.Frame.color=i==grabbed?StationUI.Sky:target?(dragging&&!valid?StationUI.Rust:StationUI.Amber):i==bag.ActiveSlot?StationUI.Amber:i<Inventory.Hotbar?StationUI.Sky:Rim;
                 cell.Face.color=target?(dragging&&!valid?StationUI.C(0x592f27):StationUI.C(0x485044)):
-                    cell.Displayed==0?Recess:Stock;
+                    cell.Displayed.Empty?Recess:Stock;
             }
             if(dragging)
             {
@@ -222,14 +260,20 @@ namespace Vysota
                 packLine.color=badDrop?StationUI.C(0xff9270):StationUI.Sky;
                 packLine.text=feedback;
             }
-            else if(hover>=0&&w.Slots[hover]!=0)
+            else if(hover>=0&&!bag[hover].Empty)
             {
-                if(described!=w.Slots[hover])
+                if(described!=bag[hover])
                 {
-                    described=w.Slots[hover];
-                    int kind=PackInventory.StackKind(described),amount=PackInventory.StackCount(described);
-                    itemDescription=PackNames[kind]+"   ×"+amount+(kind>7?"  ·  не занимает места":
-                        "  ·  в стопке до "+PackInventory.StackLimit(kind));
+                    described=bag[hover];
+                    var item=Items.Get(described.Id);
+                    string action=described.Id switch {
+                        ItemId.Axe=>"ЛКМ   Рубить", ItemId.Sickle=>"Ур. "+described.Level+"   ·   ЛКМ   Срезать",
+                        ItemId.WateringCan=>"ПКМ   Полить", ItemId.Fertilizer=>"ПКМ   Подкормить",
+                        ItemId.Sapling or ItemId.RyeSeed or ItemId.BeetSeed or ItemId.MoonSeed=>"ПКМ   Посадить",
+                        ItemId.Sprinkler or ItemId.Beacon=>"ПКМ   Установить",
+                        _=>item.Weight==0?"Без веса":"До "+item.StackLimit+" в стопке"
+                    };
+                    itemDescription=item.Name+(item.IsTool?"":"   ×"+described.Count)+"   ·   "+action;
                 }
                 packLine.color=StationUI.Amber;
                 packLine.text=itemDescription;
@@ -237,7 +281,7 @@ namespace Vysota
             else
             {
                 packLine.color=StationUI.Muted;
-                packLine.text="Семена, подкормка и детали не занимают места";
+                packLine.text="1–9   На панель     ЛКМ   Взять     ПКМ   Разделить";
             }
         }
     }

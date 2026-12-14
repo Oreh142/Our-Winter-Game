@@ -5,22 +5,27 @@ using UnityEngine;
 namespace Vysota
 {
     [Serializable]
+    public struct Ingredient
+    {
+        public ItemId Item;
+        public int Count;
+    }
+
+    // Codes 1..6 belonged to fixed products before recipes used ItemId.
+    public enum RecipeProduct { Item = 0, NetworkUpgrade = 7 }
+
+    [Serializable]
     public struct WorkshopRecipe
     {
         public int Id;
         public int Station;
         public string Label;
-        public int Wood;
-        public int Iron;
-        public int Boards;
-        public int Frames;
-        public int Plates;
-        public int Drives;
-        public int Moon;
         public int RankPrice;
-        public int Product;
+        public RecipeProduct Product;
         public int Quantity;
         public int Experience;
+        public Ingredient[] Ingredients;
+        public ItemId Output;
     }
 
     [CreateAssetMenu(menuName = "Vysota/Rules/Production")]
@@ -41,6 +46,9 @@ namespace Vysota
         public int MachineLimit { get; }
 
         readonly WorkshopRecipe[] entries;
+        readonly ItemStack[][] costs;
+        public ReadOnlySpan<ItemStack> Cost(int id) => costs[id];
+
         public int Count => entries.Length;
         public WorkshopRecipe Entry(int id) => entries[id];
 
@@ -51,23 +59,45 @@ namespace Vysota
             WorkPulse = GameRules.Positive(source.WorkPulse, nameof(ProductionConfig.WorkPulse), canonical);
             if (source.Entries == null || source.Entries.Length == 0) throw new InvalidDataException("Production.Entries");
             entries = (WorkshopRecipe[])source.Entries.Clone();
+            costs = new ItemStack[entries.Length][];
             canonical.Write(entries.Length);
             for (int i = 0; i < entries.Length; i++)
             {
                 var row = entries[i];
-                if (row.Id != i || i > byte.MaxValue || (i > 0 && (row.Station < 1 || row.Station > 3 || row.Quantity < 1 || row.Product < 1 || row.Product > 7)) || row.Wood < 0 || row.Iron < 0 || row.Boards < 0 || row.Frames < 0 || row.Plates < 0 || row.Drives < 0 || row.Moon < 0 || row.RankPrice < 0 || row.Experience < 0) throw new InvalidDataException($"Production[{i}]");
+                if (row.Id != i || i > byte.MaxValue || row.RankPrice < 0 || row.Experience < 0 ||
+                    (i > 0 && (row.Station is < 1 or > 3 || row.Quantity < 1)))
+                    throw new InvalidDataException($"Production[{i}]");
+                bool upgrade = row.Product == RecipeProduct.NetworkUpgrade;
+                if (i > 0 && (upgrade ? row.Output != ItemId.None || row.Quantity != 1 :
+                    row.Product != RecipeProduct.Item || !Items.Known(row.Output) ||
+                    (Items.Get(row.Output).IsTool && row.Quantity != 1)))
+                    throw new InvalidDataException($"Production[{i}].Output");
+
+                var inputs = new ItemStack[row.Ingredients?.Length ?? 0];
+                var seen = new System.Collections.Generic.HashSet<ItemId>();
+                for (int j = 0; j < inputs.Length; j++)
+                {
+                    var input = row.Ingredients[j];
+                    if (input.Count <= 0 || !Items.Known(input.Item) || !seen.Add(input.Item) ||
+                        (Items.Get(input.Item).IsTool && input.Count != 1))
+                        throw new InvalidDataException($"Production[{i}].Ingredients[{j}]");
+                    inputs[j] = new ItemStack(input.Item,input.Count);
+                }
+                costs[i] = inputs;
+                row.Ingredients = null; // Only the frozen Cost span is exposed at runtime.
+                entries[i] = row;
+                canonical.Write((ushort)row.Output);
+                canonical.Write(inputs.Length);
+                foreach (var input in inputs)
+                {
+                    canonical.Write((ushort)input.Id);
+                    canonical.Write(input.Count);
+                }
                 canonical.Write(row.Id);
                 canonical.Write(row.Station);
 
-                canonical.Write(row.Wood);
-                canonical.Write(row.Iron);
-                canonical.Write(row.Boards);
-                canonical.Write(row.Frames);
-                canonical.Write(row.Plates);
-                canonical.Write(row.Drives);
-                canonical.Write(row.Moon);
                 canonical.Write(row.RankPrice);
-                canonical.Write(row.Product);
+                canonical.Write((int)row.Product);
                 canonical.Write(row.Quantity);
                 canonical.Write(row.Experience);
             }

@@ -95,7 +95,7 @@ namespace Vysota
             {
                 t.Best=Max(t.Combo,t.Best);
                 t.Score=(int)Math.Min(2000000000L,(long)t.Score+t.Combo);
-                Progression.Earn(w,Discipline.Stunts,Clamp((t.Progress+GameRules.Current.Progression.StuntXpStep/2)/GameRules.Current.Progression.StuntXpStep,1,GameRules.Current.Progression.StuntXpCap));
+                Progression.Earn(w,Discipline.Stunts,Clamp((t.Progress+GameRules.Current.Progression.StuntXpStep/2)/GameRules.Current.Progression.StuntXpStep,1,GameRules.Current.Progression.StuntXpCap),TractorDriver(w));
             }
             t.Progress=t.Combo=t.Links=0;
             t.Trick="";
@@ -114,7 +114,7 @@ namespace Vysota
             // the score multiplier. Short combos cash out on exit or timeout.
             if(t.Progress>=GameRules.Current.Progression.StuntCheckpoint)
             {
-                Progression.Earn(w,Discipline.Stunts,GameRules.Current.Progression.StuntCheckpointXP);
+                Progression.Earn(w,Discipline.Stunts,GameRules.Current.Progression.StuntCheckpointXP,TractorDriver(w));
                 t.Progress-=GameRules.Current.Progression.StuntCheckpoint;
             }
             t.Progress+=weight;
@@ -136,11 +136,11 @@ namespace Vysota
             }
             else { t.Pos=TractorHome; t.Yaw=180; }
             t.TowCar=0;
+            FinishTricks(w);
             p.Tractor=false;
             p.Pitch=0;
             p.Pos=CrewActions.SideExit(t.Pos,t.Yaw,false);
             p.HurtCd=Max(1.5f,p.HurtCd);
-            FinishTricks(w);
         }
 
         static string TractorTow(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok)

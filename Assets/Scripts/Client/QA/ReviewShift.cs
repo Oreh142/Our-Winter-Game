@@ -19,9 +19,9 @@ namespace Vysota
             Begin(Mode.Solo,true,false);
             var w=session.World;var p=session.Me;
             w.Time=24;w.Money=IslandPlots.IslandPrice(2)+28;p.Water=1;
-            w.Wood=3;w.Harvest=new[]{7,5,3};w.SmallFish=2;w.BigFish=3;
-            PackInventory.SyncPack(w);
+            session.Me.Pack.SetStock(ItemId.Wood,3);session.Me.Pack.SetCrops(7,5,3);session.Me.Pack.SetStock(ItemId.Spark,2);session.Me.Pack.SetStock(ItemId.Whale,3);
             CrewControls.Skin(true);
+            Select(Tool.WateringCan);
             StandAt(WorldQuery.Well+Vector3.back*2.85f,0,7);
             yield return new WaitForSecondsRealtime(.5f);
             Time.captureDeltaTime=1f/30;
@@ -59,7 +59,7 @@ namespace Vysota
                 yield return Tap(Key.Tab);
                 yield return Record(24);
                 for(int i=0;i<=30;i++){
-                    var pt=Vector2.Lerp(ui.PackPoint(0),ui.PackPoint(20),SmoothStep(0,1,i/30f));
+                    var pt=Vector2.Lerp(ui.PackPoint(p.Pack.Find(ItemId.Wood)),ui.PackPoint(20),SmoothStep(0,1,i/30f));
                     Pointer(pt,MouseButton.Right);
                     yield return Record(1);
                 }
@@ -110,8 +110,8 @@ namespace Vysota
             }
             Time.captureDeltaTime=0;
             UnityEngine.Object.Destroy(rgb);
-            bool ok=p.Water==6&&PackInventory.StackKind(w.Slots[20])==4&&PackInventory.StackCount(w.Slots[20])==2&&PackInventory.StackCount(w.Slots[0])==1&&w.Tractor.Score>0&&w.Tractor.TowCar==0&&IslandPlots.IslandAt(w.Tractor.Pos)==2;
-            Debug.Log($"QA farm film complete={ok} frames={count} water={p.Water} stack={PackInventory.StackCount(w.Slots[20])} score={w.Tractor.Score} destination={IslandPlots.IslandAt(w.Tractor.Pos)}");
+            bool ok=p.Water==6&&p.Pack[20].Id==ItemId.Wood&&p.Pack[20].Count==2&&p.Pack[p.Pack.Find(ItemId.Wood)].Count==1&&w.Tractor.Score>0&&w.Tractor.TowCar==0&&IslandPlots.IslandAt(w.Tractor.Pos)==2;
+            Debug.Log($"QA farm film complete={ok} frames={count} water={p.Water} stack={p.Pack[20].Count} score={w.Tractor.Score} destination={IslandPlots.IslandAt(w.Tractor.Pos)}");
             End(false);Application.Quit(ok?0:44);
         }
 
@@ -121,6 +121,7 @@ namespace Vysota
             Begin(Mode.Solo,true,false);
             var w=session.World;var p=session.Me;
             w.Time=25;p.Water=1;
+            Select(Tool.WateringCan);
             StandAt(WorldQuery.Well+Vector3.back*2.85f,0,7);
             yield return new WaitForSecondsRealtime(.47f);
             yield return Tap(Key.E);
@@ -198,6 +199,7 @@ namespace Vysota
             }else{
                 yield return Until(()=>session.Me.Water==0,"tools ready");
                 yield return new WaitForSecondsRealtime(.44f);
+                Select(Tool.WateringCan);
                 StandAt(WorldQuery.Well+Vector3.back*2.85f,0,7);
                 yield return new WaitForSecondsRealtime(.33f);
                 yield return Tap(Key.E);
@@ -210,8 +212,8 @@ namespace Vysota
                 Hold();
                 session.Do(new FarmCommand{Action=Verb.BuyIsland,Target=1});
                 session.Do(new FarmCommand{Action=Verb.Study,Target=1});
-                session.Do(PackInventory.StackMove(session.World,0,23));
-                yield return Until(()=>session.World.Slots[23]>0,"shared layout");
+                session.Do(PackInventory.StackMove(session.Me.Pack,0,35));
+                yield return Until(()=>!session.Me.Pack[35].Empty,"personal layout");
                 StandAt(TractorActions.TractorHome+new Vector3(2.39f,0,-2.024f),-49.6f,9);
                 yield return new WaitForSecondsRealtime(.36f);
                 yield return Tap(Key.E);
@@ -225,7 +227,7 @@ namespace Vysota
                 yield return Until(()=>session.World.Tractor.Score>0&&!session.Me.Tractor,"client bank");
             }
             var state=session.World;
-            bool ok=state.Workers[1].Water==6&&IslandPlots.Owned(state,1)&&state.Money==0&&state.Career.Skills[1]==1&&state.Slots[23]>0&&state.Tractor.Best>0;
+            bool ok=state.Workers[1].Water==6&&IslandPlots.Owned(state,1)&&state.Money==0&&state.Career.Skills[1]==1&&!state.Workers[1].Pack[35].Empty&&state.Workers[0].Pack[35].Empty&&state.Tractor.Best>0;
             Debug.Log($"QA tools sync={ok} tractor={state.Tractor.Score} sent={session.Sent} delta={session.DeltaCount}");
             yield return new WaitForSecondsRealtime(host?1.5f:.65f);
             End(false);Application.Quit(ok?0:41);

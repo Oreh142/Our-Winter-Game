@@ -17,7 +17,7 @@ namespace Vysota
             return b;
         }
 
-        internal static int Damage(WorldState w,Beast b,int amount)
+        internal static int Damage(WorldState w,Beast b,int amount,Worker earner=null)
         {
             int floor=StormCombat.StormFloor(b);
             if(b.Hp==floor)return 0;
@@ -26,32 +26,31 @@ namespace Vysota
             if(b.Hp>0) return 0;
             w.Beasts.Remove(b);
             var reward = GameRules.Current.Combat.Enemy((int)b.Kind);
-            Progression.Earn(w,Discipline.Freight,reward.Experience);
+            // Unattended beacons credit the farm owner.
+            earner ??= w.Workers.Count>0?w.Workers[0]:null;
+            Progression.Earn(w,Discipline.Freight,reward.Experience,earner);
             w.Kills++;
             w.Money+=reward.Money;
-            w.Iron+=reward.Iron;
-            w.Fertilizer+=reward.Fertilizer;
-            w.Harvest[2]+=reward.Moon;
+            int extra=0;
+            if(earner!=null)PackEconomy.Receive(w,earner.Pack,stackalloc ItemStack[]{
+                new(ItemId.Iron,reward.Iron),new(ItemId.Fertilizer,reward.Fertilizer),new(ItemId.Moon,reward.Moon)
+            },true,out extra);
             if(WorldQuery.Boss(b.Kind))
             {
                 w.Bosses++;
-                int extra=PackEconomy.FitPack(w);
                 if(w.Incursion>0) w.Incursion=w.Beasts.Count==0?0:Mathf.Min(w.Incursion,TrainIncursions.RetreatTime);
                 string prize=$"+{reward.Money} руб., +{reward.Iron} железа, +{reward.Fertilizer} подкормок";
                 Farm.Announce(w,FarmCommands.Name(b.Kind)+" повержен. "+prize+PackEconomy.Overflow(extra));
-                return extra;
             }
-            else
-            {
-                return PackEconomy.FitPack(w);
-            }
+            return extra;
         }
 
-        public static int Power(WorldState w) => GameRules.Current.Combat.SickleDamage+GameRules.Current.Combat.SickleUpgradeDamage*w.SickleLevel;
+        public static int Power(IInventoryView bag) => GameRules.Current.Combat.SickleDamage+GameRules.Current.Combat.SickleUpgradeDamage*bag.Level(ItemId.Sickle);
 
         internal static string Strike(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok)
         {
             ok=false;
+            if(p.Pack.Held.Id!=ItemId.Sickle)return PackInventory.Need(p.Pack,ItemId.Sickle);
             if(p.AttackCd>0) return "Замах";
             var target=WorldQuery.FindBeast(w,cmd.Target);
             if(target==null)
@@ -90,7 +89,7 @@ namespace Vysota
             if(!act) return name+"  ·  "+target.Hp+"/"+target.MaxHp;
             p.AttackCd=GameRules.Current.Combat.SickleCooldown;
             int before=target.Hp;
-            int extra=Damage(w,target,Power(w));
+            int extra=Damage(w,target,Power(p.Pack),p);
             int n=before-target.Hp;
             if(n==0)return "Левиафан   ·   Щит до залпа";
             if(target.Hp>0) return name+"  −"+n;

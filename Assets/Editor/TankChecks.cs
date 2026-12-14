@@ -20,13 +20,15 @@ namespace Vysota
             var here=Vector3.back*1.5f;
             var place=new FarmCommand{Tool=Tool.Sprinkler,Point=here};
             Check(!FarmCommands.Preview(w,a.Id,place),"assembly is required");
-            w.Workshop.Sprinklers=2;
+            a.Pack.SetStock(ItemId.Sprinkler,2);
+            a.HoldItem(ItemId.Sprinkler);
             b.Pos=here;
             FarmCommands.Apply(w,a.Id,place);
-            Check(w.Workshop.Sprinklers==2,"occupied tile keeps the item");
+            Check(a.Pack[ItemId.Sprinkler]==2,"occupied tile keeps the item");
             b.Pos=a.Pos;
             FarmCommands.Apply(w,a.Id,place);
             var tank=w.Sites.Find(s=>s.Kind==SiteKind.Sprinkler);
+            a.HoldItem(ItemId.WateringCan);b.HoldItem(ItemId.WateringCan);
             var pour=new FarmCommand{Target=tank.Id};
             var dry=w.Sites[2];
             Farm.Tick(w,3);
@@ -49,8 +51,10 @@ namespace Vysota
             Check(tank.Tank==10,"only two dry beds");
             FarmCommands.Apply(w,a.Id,pour);
             Check(a.Water==4&&tank.Tank==12,"partial transfer");
+            a.HoldItem(ItemId.Sprinkler);
             var second=new Vector3(1.5f,0,-1.5f);
             FarmCommands.Apply(w,a.Id,new FarmCommand{Tool=Tool.Sprinkler,Point=second});
+            a.HoldItem(ItemId.WateringCan);
             var other=w.Sites.Last(s=>s.Kind==SiteKind.Sprinkler);
             FarmCommands.Apply(w,a.Id,new FarmCommand{Target=other.Id});
             dry.Watered=false;
@@ -59,7 +63,7 @@ namespace Vysota
             var copy=Wire.Decode<WorldState>(Wire.Encode(w));
             Check(WorldQuery.FindSite(copy,other.Id).Tank==other.Tank,"replication");
             var remote=Farm.Join(w,90,"Далеко");
-            remote.Pos=WorldQuery.Depot;
+            remote.Pos=WorldQuery.Depot;remote.HoldItem(ItemId.WateringCan);
             Check(!FarmCommands.Preview(w,remote.Id,pour),"distance");
             Debug.Log("Vysota water OK | empty | overlapping | partial refill | idle | snapshot");
         }

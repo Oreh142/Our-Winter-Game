@@ -16,6 +16,7 @@ namespace Vysota
             Begin(Mode.Solo,true,false);
             session.World.Time=68;
             StandAt(Vector3.back*3.9f,0,34);
+            session.Me.Pack.SetStock(ItemId.Sprinkler,1);
             Select(Tool.Sprinkler);
             yield return Snap("137-wrench",.7f);
             var model=GameObject.Find("Hands(Clone)").transform;
@@ -24,7 +25,7 @@ namespace Vysota
             var grip=fingertip.localRotation;
             bool Showing(string item)=>tools.Find(item).gameObject.activeInHierarchy;
             bool ok=Showing("Wrench") && model.Find("Glove").GetComponent<SkinnedMeshRenderer>().bones.Length>=22;
-            Select(Tool.Rye);
+            Select(Tool.Sickle);
             yield return Snap("138-harvest",.5f);
             ok &= Showing("Sickle") && !Showing("Wrench");
             // Use the interact key for the centre plot and the ordinary command
@@ -32,21 +33,26 @@ namespace Vysota
             foreach(var crop in new[]{Tool.Rye,Tool.Beet,Tool.Moon})
             {
                 Select(crop);
-                int count=session.World.Seeds[(int)crop];
+                int count=session.Me.Pack[PackInventory.Seed((int)crop)];
+                yield return new WaitForSecondsRealtime(.26f);
                 if(crop==Tool.Rye)yield return Tap(Key.E);
                 else Perform(new FarmCommand{Tool=crop,Point=new Vector3(crop==Tool.Beet?-1.5f:1.5f,0,-1.5f)});
                 yield return Until(()=>Showing(crop.ToString()),"seed packet");
-                ok &= session.World.Seeds[(int)crop]==count-1 && Quaternion.Angle(grip,fingertip.localRotation)>20;
+                ok &= session.Me.Pack[PackInventory.Seed((int)crop)]==count-1 && Quaternion.Angle(grip,fingertip.localRotation)>20;
                 if(crop==Tool.Rye)yield return Snap("139-seeds",.13f);
-                yield return Until(()=>Showing("Sickle"),"return tool");
+                yield return new WaitForSecondsRealtime(.57f);
+                ok &= Showing(crop.ToString())&&!Showing("Sickle");
             }
-            Select(Tool.Rye);
+            Select(Tool.WateringCan);
             int water=session.Me.Water;
             yield return Tap(Key.E);
             yield return Until(()=>Showing("Can"),"watering can");
             yield return Snap("140-can",.28f);
             ok &= session.Me.Water<water;
-            yield return Until(()=>Showing("Sickle"),"end pour");
+            yield return new WaitForSecondsRealtime(.85f);
+            ok &= Showing("Can");
+            Select(Tool.Sickle);
+            yield return Until(()=>Showing("Sickle"),"switch after pour");
             art.HideHands=true;
             yield return null;
             ok &= !model.gameObject.activeInHierarchy;
@@ -63,7 +69,7 @@ namespace Vysota
             seed=1978;
             Begin(Mode.Solo,true,false);
             var w=session.World;
-            w.Day=8; w.Time=68; w.Workshop.Sprinklers=1;
+            w.Day=8; w.Time=68; session.Me.Pack.SetStock(ItemId.Sprinkler,1);
             var field=Vector3.back*3.9f;
             StandAt(field,0,34);
             yield return new WaitForSecondsRealtime(.5f);
@@ -86,7 +92,11 @@ namespace Vysota
                         var plot=w.Sites.Find(s=>s.Kind==SiteKind.Plot && s.Pos==Vector3.back*1.5f);
                         if(plot!=null && plot.Watered)plot.Growth=1;
                     }
+                    if(i==19)Select(Tool.Rye);
+                    if(i==48||i==161)Select(Tool.WateringCan);
+                    if(i==81)Select(Tool.Sickle);
                     if(i==114)Select(Tool.Sprinkler);
+                    if(i==219)Select(Tool.Axe);
                     if(i==203)Hold(Key.R);
                     if(i==218)StandAt(tree.Pos-Vector3.right*2.8f,90,12);
                     if(i==238)InputSystem.QueueStateEvent(reviewMouse,new MouseState().WithButton(MouseButton.Left));
@@ -120,7 +130,7 @@ namespace Vysota
             if(host)
             {
                 var world=session.World;
-                world.Time=68;world.Day=8;world.Workshop.Sprinklers=1;
+                world.Time=68;world.Day=8;session.Me.Pack.SetStock(ItemId.Sprinkler,1);
                 StandAt(Vector3.back*3.9f,0,34);
                 session.Do(new FarmCommand{Action=Verb.Skin,Target=0});
                 Select(Tool.Sprinkler);
@@ -134,13 +144,13 @@ namespace Vysota
                 bool refused=preview.gameObject.activeInHierarchy && block.HasColor("_Guide") &&
                     block.GetColor("_Guide")!=preview.sharedMaterial.GetColor("_Guide");
                 art.HidePreview();
-                if(!refused || guide.activeSelf || world.Workshop.Sprinklers!=1){
+                if(!refused || guide.activeSelf || session.Me.Pack[ItemId.Sprinkler]!=1){
                     Debug.LogError("QA pump preview");Application.Quit(81);yield break;
                 }
-                Select(Tool.Rye);
                 session.Do(place);
                 var pump=world.Sites.Find(s=>s.Kind==SiteKind.Sprinkler);
                 if(pump==null){Debug.LogError("QA pump missing");Application.Quit(82);yield break;}
+                Select(Tool.WateringCan);
                 session.Do(new FarmCommand{Target=pump.Id});
                 yield return new WaitForSecondsRealtime(2.4f);
                 StandAt(new Vector3(-.84f,0,-1.02f),164,4);
@@ -160,13 +170,22 @@ namespace Vysota
             if(tank==null){Debug.LogError("QA missing replicated pump");Application.Quit(82);yield break;}
             bool ok=actor && actor.bones.Length>=16 && tank.Tank>0 &&
                 Mathf.Abs(level.localScale.z-(float)tank.Tank/IrrigationTanks.TankCapacity)<.001f;
+            bool Equipped(string prop)
+            {
+                var held=actor.transform.parent.Find("Worker/Root/Pelvis/Spine/Chest/Clavicle.R/UpperArm.R/Forearm.R/Hand.R/Grip.R/HandTool(Clone)");
+                var local=GameObject.Find("Hands(Clone)").transform.Find("HandRig/Root/Sleeve/Wrist/Palm/ToolSocket/Tools/"+prop);
+                return held&&held.gameObject.activeInHierarchy&&held.GetComponent<MeshFilter>().sharedMesh==local.GetComponent<MeshFilter>().sharedMesh;
+            }
             yield return Until(()=>hood.enabled,"initial hood");
+            yield return Until(()=>Equipped(host?"Sickle":"Can"),"tool in late snapshot");
             yield return Snap(host?"135-field-host":"136-field-guest",1.3f);
             // Wait for the peer to see each change before making the next one.
             // Loading and capturing a frame can take longer than a snapshot interval.
             if(host)
             {
                 yield return Until(()=>!hood.enabled,"guest ready");
+                yield return Until(()=>Equipped("Forester"),"guest axe");
+                Select(Tool.Sapling);
                 session.Do(new FarmCommand{Action=Verb.Skin,Target=1});
                 yield return Until(()=>hood.enabled,"guest acknowledged");
                 session.Do(new FarmCommand{Action=Verb.Skin,Target=0});
@@ -175,13 +194,15 @@ namespace Vysota
             }
             else
             {
+                Select(Tool.Axe);
                 session.Do(new FarmCommand{Action=Verb.Skin,Target=1});
                 yield return Until(()=>!hood.enabled,"hood hidden");
+                yield return Until(()=>Equipped("Sapling"),"host sapling");
                 session.Do(new FarmCommand{Action=Verb.Skin,Target=0});
                 yield return Until(()=>hood.enabled,"hood restored");
             }
             yield return Until(()=>!level,"pump retired");
-            ok &= session.World.Workshop.Sprinklers==1;
+            ok &= session.World.Workers[0].Pack[ItemId.Sprinkler]==1;
             Debug.Log($"QA field host={host} success={ok}");
             yield return new WaitForSecondsRealtime(host?1.5f:.2f);
             End(false); Application.Quit(ok?0:83);

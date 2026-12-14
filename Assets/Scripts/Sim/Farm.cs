@@ -13,7 +13,6 @@ namespace Vysota
         {
             var rules = GameRules.Current;
             world.Dispatch = Mathf.Min(world.Dispatch,rules.World.TrainDuration);
-            world.SickleLevel = Mathf.Min(world.SickleLevel,rules.World.MaxSickle);
             world.Workshop.Rank = Mathf.Min(world.Workshop.Rank,rules.Production.MachineLimit);
             world.Nursery.Rank = Mathf.Min(world.Nursery.Rank,rules.Fishing.BroodRanks);
             world.Nursery.Roe = Mathf.Min(world.Nursery.Roe,rules.Fishing.RoeCapacity);
@@ -24,6 +23,7 @@ namespace Vysota
                 career.Skills[i] = Mathf.Min(career.Skills[i],rules.Progression.MaxSkill);
             foreach (var worker in world.Workers)
             {
+                PackEconomy.NormalizePack(world,worker.Pack);
                 worker.Hp = Mathf.Min(worker.Hp,rules.Workers.Health);
                 worker.Water = Mathf.Min(worker.Water,rules.World.WaterCapacity);
             }
@@ -34,7 +34,7 @@ namespace Vysota
                 world.Day += Mathf.FloorToInt(world.Time / rules.World.DayLength);
                 world.Time %= rules.World.DayLength;
             }
-            PackEconomy.NormalizePack(world);
+            foreach (var record in world.Absent) PackEconomy.NormalizePack(world,record.Pack);
         }
 
         public static WorldState Create(int seed)
@@ -78,12 +78,17 @@ namespace Vysota
             return site;
         }
 
-        public static Worker Join(WorldState w,ulong id,string name)
+        public static Worker Join(WorldState w,ulong id,string name,string profile=null)
         {
-            PackEconomy.NormalizePack(w);
             var p=WorldQuery.Player(w,id);
             if(p!=null) return p;
-            p=new Worker { Id=id, Name=name??"", Pos=Spawn };
+            profile ??= "local:" + id;
+            if (w.Workers.Exists(worker => worker.Profile == profile))
+                throw new InvalidOperationException("Этот игрок уже в смене");
+            var saved = w.Absent.Find(entry => entry.Profile == profile);
+            p=new Worker { Id=id, Name=name??"", Pos=Spawn, Profile=profile, Pack=saved?.Pack ?? PackInventory.Starter() };
+            if (saved != null) w.Absent.Remove(saved);
+            PackEconomy.NormalizePack(w,p.Pack);
             w.Workers.Add(p);
             return p;
         }
@@ -95,6 +100,7 @@ namespace Vysota
             RescueLines.CutLines(w,p);
             if(p.Tractor)TractorActions.ParkTractor(w,p);
             CrewActions.HandOver(w,p);
+            if (p.Profile != null) w.Absent.Add(new StoredPack { Profile=p.Profile, Pack=p.Pack });
             w.Workers.Remove(p);
         }
 
@@ -170,7 +176,6 @@ namespace Vysota
         public static void Tick(WorldState w,float dt)
         {
             if(!Finite(dt)) return;
-            PackEconomy.NormalizePack(w);
             while(dt>0)
             {
                 float step=Mathf.Min(dt,GameRules.Current.World.MaxTimeStep);
@@ -201,7 +206,6 @@ namespace Vysota
                 Grow(w,step);
                 foreach(var enemy in w.Beasts) Combat.Behave(w,enemy,step);
             }
-            PackInventory.SyncPack(w);
         }
 
         static void Clock(WorldState w,float dt)

@@ -12,120 +12,106 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ec2efab1bbe53b48654dffb76610efd, type: 3}
   m_Name: Production
   m_EditorClassIdentifier: 
-  MachineLimit: 3
+  TableWood: 2
+  TableIron: 1
+  WorkPulse: 0.82
   Entries:
   - Id: 0
     Station: 0
-    Label: "Нет рецепта"
-    Wood: 0
-    Iron: 0
-    Boards: 0
-    Frames: 0
-    Plates: 0
-    Drives: 0
-    Moon: 0
+    Label: "\u041D\u0435\u0442 \u0440\u0435\u0446\u0435\u043F\u0442\u0430"
     RankPrice: 0
     Product: 0
     Quantity: 0
     Experience: 0
+    Ingredients: []
+    Output: 0
   - Id: 1
     Station: 1
-    Label: "Доски"
-    Wood: 1
-    Iron: 0
-    Boards: 0
-    Frames: 0
-    Plates: 0
-    Drives: 0
-    Moon: 0
+    Label: "\u0414\u043E\u0441\u043A\u0438"
     RankPrice: 0
-    Product: 1
+    Product: 0
     Quantity: 2
     Experience: 1
+    Ingredients:
+    - Item: 4
+      Count: 1
+    Output: 12
   - Id: 2
     Station: 1
-    Label: "Рама"
-    Wood: 0
-    Iron: 0
-    Boards: 4
-    Frames: 0
-    Plates: 0
-    Drives: 0
-    Moon: 0
+    Label: "\u0420\u0430\u043C\u0430"
     RankPrice: 0
-    Product: 2
+    Product: 0
     Quantity: 1
     Experience: 1
+    Ingredients:
+    - Item: 12
+      Count: 4
+    Output: 13
   - Id: 3
     Station: 2
-    Label: "Пластины"
-    Wood: 0
-    Iron: 1
-    Boards: 0
-    Frames: 0
-    Plates: 0
-    Drives: 0
-    Moon: 0
+    Label: "\u041F\u043B\u0430\u0441\u0442\u0438\u043D\u044B"
     RankPrice: 0
-    Product: 3
+    Product: 0
     Quantity: 2
     Experience: 1
+    Ingredients:
+    - Item: 5
+      Count: 1
+    Output: 14
   - Id: 4
     Station: 2
-    Label: "Привод"
-    Wood: 0
-    Iron: 0
-    Boards: 2
-    Frames: 0
-    Plates: 2
-    Drives: 0
-    Moon: 0
+    Label: "\u041F\u0440\u0438\u0432\u043E\u0434"
     RankPrice: 0
-    Product: 4
+    Product: 0
     Quantity: 1
     Experience: 1
+    Ingredients:
+    - Item: 12
+      Count: 2
+    - Item: 14
+      Count: 2
+    Output: 15
   - Id: 5
     Station: 3
-    Label: "Поливалка"
-    Wood: 0
-    Iron: 0
-    Boards: 0
-    Frames: 1
-    Plates: 0
-    Drives: 1
-    Moon: 0
+    Label: "\u041F\u043E\u043B\u0438\u0432\u0430\u043B\u043A\u0430"
     RankPrice: 0
-    Product: 5
+    Product: 0
     Quantity: 1
     Experience: 6
+    Ingredients:
+    - Item: 13
+      Count: 1
+    - Item: 15
+      Count: 1
+    Output: 19
   - Id: 6
     Station: 3
-    Label: "Маяк"
-    Wood: 0
-    Iron: 0
-    Boards: 0
-    Frames: 1
-    Plates: 2
-    Drives: 2
-    Moon: 0
+    Label: "\u041C\u0430\u044F\u043A"
     RankPrice: 0
-    Product: 6
+    Product: 0
     Quantity: 1
     Experience: 6
+    Ingredients:
+    - Item: 13
+      Count: 1
+    - Item: 15
+      Count: 2
+    - Item: 14
+      Count: 2
+    Output: 20
   - Id: 7
     Station: 3
-    Label: "Усиление сети"
-    Wood: 0
-    Iron: 0
-    Boards: 0
-    Frames: 1
-    Plates: 0
-    Drives: 1
-    Moon: 1
+    Label: "\u0423\u0441\u0438\u043B\u0435\u043D\u0438\u0435 \u0441\u0435\u0442\u0438"
     RankPrice: 12
     Product: 7
     Quantity: 1
     Experience: 12
-  TableWood: 2
-  TableIron: 1
-  WorkPulse: 0.82
+    Ingredients:
+    - Item: 13
+      Count: 1
+    - Item: 15
+      Count: 1
+    - Item: 3
+      Count: 1
+    Output: 0
+  MachineLimit: 3

@@ -208,7 +208,7 @@ namespace Vysota
                 {
                     var surface=owner.Canvas.GetComponent<Canvas>();
                     turnDrag=RectTransformUtility.RectangleContainsScreenPoint(tuningImage.rectTransform,
-                        mouse.Vector(Control.Point),surface.worldCamera);
+                        mouse.Vector(Control.MousePosition),surface.worldCamera);
                 }
                 if(!mouse.Held(Control.Primary)) turnDrag=false;
                 if(turnDrag)

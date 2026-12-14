@@ -92,15 +92,15 @@ namespace Vysota
             var h=w.Nursery;
             var p=owner.game.Play.Me;
             bool canWork=!p.Flying&&!p.Tractor&&p.Seat==0&&CrewActions.Grounded(p)&&p.Hp>0;
-            bool affordable=FishBreeding.PenAffordable(w);
+            bool affordable=FishBreeding.PenAffordable(w,p.Pack);
             bool canBuild=canWork&&affordable&&h.Pens.Count<FishBreeding.PenLimit;
             bool Allowed(Verb verb,int target=0)=>FarmCommands.Preview(w,p.Id,new FarmCommand{Action=verb,Target=target});
-            yardMaterials.text=$"Дерево  {w.Wood}     Железо  {w.Iron}     {w.Money} руб.";
+            yardMaterials.text=$"Дерево  {p.Pack[ItemId.Wood]}     Железо  {p.Pack[ItemId.Iron]}     {w.Money} руб.";
             for(int i=0;i<2;i++)
             {
                 var kind=(MountKind)(i+1);
                 int total=FishBreeding.CountPets(w,kind),home=FishBreeding.AtHome(w,kind),space=FishBreeding.PetCapacity(w,kind);
-                int caught=i==0?w.SmallFish:w.BigFish;
+                int caught=p.Pack[i==0?ItemId.Spark:ItemId.Whale];
                 var card=fishCards[i];
                 card.Stock.text=$"МЕСТА   {total} / {space}";
                 card.Available.text=$"Дома {home}   Летят {total-home}   Улов {caught}";

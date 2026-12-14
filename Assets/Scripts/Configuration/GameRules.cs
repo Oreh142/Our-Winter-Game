@@ -37,7 +37,17 @@ namespace Vysota
         {
             using var bytes = new MemoryStream();
             using var canonical = new BinaryWriter(bytes);
-            canonical.Write(1); // Canonical rules schema.
+            canonical.Write(2); // Canonical rules schema.
+            canonical.Write(Inventory.Size);
+            canonical.Write(Inventory.Hotbar);
+            foreach (var item in System.Linq.Enumerable.OrderBy(Items.All,item => item.Id))
+            {
+                canonical.Write((ushort)item.Id);
+                canonical.Write(item.StackLimit);
+                canonical.Write(item.Weight);
+                canonical.Write(item.IsTool);
+            }
+            canonical.Write((ushort)ItemId.None);
             if (!config.World) throw new InvalidDataException("GameConfig.World отсутствует");
             World = new WorldRules(config.World, canonical);
             if (!config.Cultivation) throw new InvalidDataException("GameConfig.Cultivation отсутствует");

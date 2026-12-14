@@ -19,7 +19,8 @@ namespace Vysota
             w.Day=10;w.Time=86;w.Phase=Phase.Day;w.Wave=0;
             var tree=w.Sites.Find(s=>s.Kind==SiteKind.Tree&&s.Pos==Forestry.MeadowBirch);
             if(tree==null){Debug.LogError("QA no meadow birch");Application.Quit(41);yield break;}
-            int stock=w.Wood,seedlings=w.Saplings;
+            int stock=session.Me.Pack[ItemId.Wood],seedlings=session.Me.Pack[ItemId.Sapling];
+            yield return Tap(Key.Digit2);
             var viewpoint=tree.Pos-Vector3.right*2.8f;
             StandAt(viewpoint,90,12);
             yield return Snap("120-grove",.68f);
@@ -28,7 +29,7 @@ namespace Vysota
             yield return Snap("121-chips",.149f);
             yield return Until(()=>WorldQuery.FindSite(w,tree.Id)==null,"timber harvest");
             InputSystem.QueueStateEvent(reviewMouse,new MouseState());
-            if(w.Wood<=stock||w.Saplings!=seedlings+1)
+            if(session.Me.Pack[ItemId.Wood]<=stock||session.Me.Pack[ItemId.Sapling]!=seedlings+1)
             {
                 Debug.LogError("QA missing timber or sapling");Application.Quit(42);yield break;
             }
@@ -44,7 +45,7 @@ namespace Vysota
             Site Young()=>w.Sites.Find(s=>s.Kind==SiteKind.Tree&&(s.Pos-at).sqrMagnitude<.55f);
             yield return Until(()=>Young()!=null,"free placement");
             var planted=Young();
-            if(planted.Pos==WorldQuery.Snap(planted.Pos)||w.Saplings!=seedlings)
+            if(planted.Pos==WorldQuery.Snap(planted.Pos)||session.Me.Pack[ItemId.Sapling]!=seedlings)
             {
                 Debug.LogError("QA aligned tree or wrong price");Application.Quit(43);yield break;
             }
@@ -55,7 +56,7 @@ namespace Vysota
             yield return Snap("124-sapling",.62f);
             Farm.Tick(w,Forestry.TreeSeconds);
             yield return Until(()=>planted.Growth>=1,"mature tree");
-            Debug.Log($"QA grove complete +{w.Wood-stock} timber, saplings={w.Saplings}, regrown at {planted.Pos}");
+            Debug.Log($"QA grove complete +{session.Me.Pack[ItemId.Wood]-stock} timber, saplings={session.Me.Pack[ItemId.Sapling]}, regrown at {planted.Pos}");
             End(false);Application.Quit();
         }
     }

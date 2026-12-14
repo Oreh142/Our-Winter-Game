@@ -114,9 +114,9 @@ namespace Vysota
                 if(p.Pull>=1){
                     w.Caught|=1UL<<id;
                     ++p.Landed;
-                    Progression.Earn(w,Discipline.Fishing,giant?GameRules.Current.Fishing.WhaleXP:GameRules.Current.Fishing.SparkXP);
+                    Progression.Earn(w,Discipline.Fishing,giant?GameRules.Current.Fishing.WhaleXP:GameRules.Current.Fishing.SparkXP,p);
                     ClearLine(p);
-                    Farm.Announce(w,p.Name+"  ·  "+PackEconomy.AddCatch(w,giant));
+                    Farm.Announce(w,p.Name+"  ·  "+PackEconomy.AddCatch(w,p.Pack,giant));
                 }
             }
         }

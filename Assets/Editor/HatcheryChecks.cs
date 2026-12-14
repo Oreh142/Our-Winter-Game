@@ -23,8 +23,8 @@ namespace Vysota
         static WorldState World(out Worker p)
         {
             var w=Farm.Create(7431);
-            w.Wood=12;w.Iron=6;w.Money=230;w.SmallFish=4;w.BigFish=4;
             p=Farm.Join(w,64,"A");
+            p.Pack.SetStock(ItemId.Wood,12);p.Pack.SetStock(ItemId.Iron,6);w.Money=230;p.Pack.SetStock(ItemId.Spark,4);p.Pack.SetStock(ItemId.Whale,4);
             p.Pos=new V(0,0,3);
             return w;
         }
@@ -51,14 +51,14 @@ namespace Vysota
             Act(w,p,Verb.BuildPen,1,new V(0,0,12),false);
             Act(w,p,Verb.BuildPen,1,V.zero,false);
             Act(w,p,Verb.BuildPen,1,at);
-            Check(w.Money==130&&w.Wood==6&&w.Iron==3&&w.Nursery.Pens.Count==1,"build price");
+            Check(w.Money==130&&p.Pack[ItemId.Wood]==6&&p.Pack[ItemId.Iron]==3&&w.Nursery.Pens.Count==1,"build price");
             Check(!Farm.CanPlace(w,at)&&!Farm.CanPlace(w,at+V.right*3),"blocked plots");
             Act(w,p,Verb.BuildPen,1,at,false);
             Act(w,p,Verb.Stock,2,valid:false);
             Act(w,p,Verb.Stock,1);
             Act(w,p,Verb.Tame,1);
             Act(w,p,Verb.Stock,1,valid:false);
-            Check(w.SmallFish==2&&w.Nursery.Sparks==2&&FishBreeding.AtHome(w,MountKind.Spark)==3,"stock limit");
+            Check(p.Pack[ItemId.Spark]==2&&w.Nursery.Sparks==2&&FishBreeding.AtHome(w,MountKind.Spark)==3,"stock limit");
             Act(w,p,Verb.DismantlePen,w.Nursery.Pens[0].Id,valid:false);
             var q=Farm.Join(w,65,"Б");
             w.Nursery.Sparks--; // Two sparks and a whale can all be ridden by three workers.
@@ -109,27 +109,27 @@ namespace Vysota
             Act(w,p,Verb.DismantlePen,id,valid:false);
             Check(w.Money==180&&w.Nursery.Pens.Count==0&&Farm.CanPlace(w,delta),"dismantle refund");
             Act(w,p,Verb.Stock,2);
-            Check(w.Tamed==2&&w.BigFish==3,"first stock");
+            Check(w.Tamed==2&&p.Pack[ItemId.Whale]==3,"first stock");
             Farm.Tick(w,WorldQuery.DayLength*.45f);
             Check(w.Nursery.Roe==1,"simulation tick");
 
             w=World(out p);
             w.Islands=63;
-            w.PackLevel=PackEconomy.MaxPack;
+            p.Pack.Tier=PackEconomy.MaxPack;
             w.Money=1200;
-            w.SmallFish=w.BigFish=0;
-            w.Wood=FishBreeding.PenWood*FishBreeding.PenLimit;
-            w.Iron=FishBreeding.PenIron*FishBreeding.PenLimit;
-            PackEconomy.NormalizePack(w);
+            p.Pack.SetStock(ItemId.Spark,0);p.Pack.SetStock(ItemId.Whale,0);
+            p.Pack.SetStock(ItemId.Wood,FishBreeding.PenWood*FishBreeding.PenLimit);
+            p.Pack.SetStock(ItemId.Iron,FishBreeding.PenIron*FishBreeding.PenLimit);
+            PackEconomy.NormalizePack(w,p.Pack);
             for(int i=0;i<FishBreeding.PenLimit;i++)
             {
                 var site=i==0?at:i==1?at-V.right*9:IslandPlots.IslandCenter(i-1)+V.forward*4.5f;
                 p.Pos=site-V.forward*6;
                 Act(w,p,Verb.BuildPen,1+i%2,site);
             }
-            Check(w.Wood==0&&w.Iron==0&&w.Nursery.Pens.Count==FishBreeding.PenLimit,"all plots");
-            w.Wood=6;w.Iron=3;w.SmallFish=9;w.BigFish=9;
-            PackEconomy.NormalizePack(w);
+            Check(p.Pack[ItemId.Wood]==0&&p.Pack[ItemId.Iron]==0&&w.Nursery.Pens.Count==FishBreeding.PenLimit,"all plots");
+            p.Pack.SetStock(ItemId.Wood,6);p.Pack.SetStock(ItemId.Iron,3);p.Pack.SetStock(ItemId.Spark,9);p.Pack.SetStock(ItemId.Whale,9);
+            PackEconomy.NormalizePack(w,p.Pack);
             Act(w,p,Verb.BuildPen,1,at,false);
             for(int i=0;i<18;i++)
             {
@@ -139,7 +139,7 @@ namespace Vysota
             }
             w.Nursery.Rank=FishBreeding.BroodRanks;
             FishBreeding.HatcheryTick(w,WorldQuery.DayLength);
-            Check(w.Nursery.Roe==10&&w.SmallFish==0&&w.BigFish==0,"shared output cap");
+            Check(w.Nursery.Roe==10&&p.Pack[ItemId.Spark]==0&&p.Pack[ItemId.Whale]==0,"shared output cap");
 #if UNITY_EDITOR
             Debug.Log("Vysota hatchery checks passed");
 #endif

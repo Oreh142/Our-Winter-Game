@@ -1,0 +1,5 @@
+{
+  "name": "Vysota.Inventory",
+  "rootNamespace": "Vysota",
+  "noEngineReferences": true
+}

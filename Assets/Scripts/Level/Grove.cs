@@ -30,14 +30,12 @@ namespace Vysota
         int groveFrame;
         Transform seedPreview;
         MeshFilter previewRing,previewTree;
-        public bool Planting;
         public int TreeTarget(Collider c)=>c&&trunks.TryGetValue(c,out int id)?id:0;
 
         void DisposeGrove()
         {
             living.Clear();trunks.Clear();woodShapes.Clear();
             cutList.Clear();falling.Clear();futureTrees.Clear();
-            Planting=false;
             seedPreview=null;previewTree=previewRing=null;
             groveFrame=0;
         }

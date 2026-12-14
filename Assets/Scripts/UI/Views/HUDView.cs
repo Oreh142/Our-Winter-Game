@@ -31,7 +31,9 @@ namespace Vysota
         public RectTransform Strip;
         public Image[] Slots;
         public TMP_Text[] Items;
+        public Image[] Icons;
         public TMP_Text Selection;
+        public Image SelectionPlate;
         public TMP_Text RideKey;
         public TMP_Text Overage;
         public RectTransform Flying;

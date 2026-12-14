@@ -17,8 +17,7 @@ namespace Vysota
             yield return Until(()=>session.Me!=null,"spawn");
             var w=session.World;
             var p=session.Me;
-            w.Time=71;w.Money=240;w.Wood=12;w.Iron=6;w.SmallFish=3;w.BigFish=2;
-            PackInventory.SyncPack(w);
+            w.Time=71;w.Money=240;session.Me.Pack.SetStock(ItemId.Wood,12);session.Me.Pack.SetStock(ItemId.Iron,6);session.Me.Pack.SetStock(ItemId.Spark,3);session.Me.Pack.SetStock(ItemId.Whale,2);
             StandAt(new Vector3(0,0,3),0,15.3f);
             yield return new WaitForSecondsRealtime(.33f);
             IEnumerator PressYard(Verb action,int card=0)
@@ -39,7 +38,7 @@ namespace Vysota
             yield return Tap(Key.B);
             yield return PressYard(Verb.Stock);
             yield return PressYard(Verb.Stock,1);
-            yield return Until(()=>w.Tamed==3&&w.SmallFish==2&&w.BigFish==1,"first fish in both homes");
+            yield return Until(()=>w.Tamed==3&&session.Me.Pack[ItemId.Spark]==2&&session.Me.Pack[ItemId.Whale]==1,"first fish in both homes");
             yield return Snap("105-nursery",.34f);
             yield return PressYard(Verb.BuildPen);
             yield return Until(()=>HatcheryControls.plannedPen==MountKind.Spark,"select species");
@@ -49,13 +48,13 @@ namespace Vysota
             yield return Tap(Key.B);
             yield return PressYard(Verb.BuildPen);
             yield return Place(MouseButton.Left);
-            yield return Until(()=>w.Nursery.Pens.Count==1&&w.Money==140&&w.Wood==6&&w.Iron==3,"build");
+            yield return Until(()=>w.Nursery.Pens.Count==1&&w.Money==140&&session.Me.Pack[ItemId.Wood]==6&&session.Me.Pack[ItemId.Iron]==3,"build");
             var center=w.Nursery.Pens[0].Pos;
             yield return Until(()=>FishBreeding.PenBlocked(w,center)&&!Farm.CanPlace(w,center),"plot exclusion");
             yield return Tap(Key.B);
             yield return PressYard(Verb.Stock);
             yield return PressYard(Verb.Stock);
-            yield return Until(()=>w.SmallFish==0&&FishBreeding.AtHome(w,MountKind.Spark)==3&&
+            yield return Until(()=>session.Me.Pack[ItemId.Spark]==0&&FishBreeding.AtHome(w,MountKind.Spark)==3&&
                 !ui.PenControl(Verb.Stock,0).interactable&&!ui.PenControl(Verb.DismantlePen,0).interactable,"full pen");
             yield return Tap(Key.B);
             StandAt(center+new Vector3(3.9f,0,-6.4f),-31,2);

@@ -33,7 +33,7 @@ namespace Vysota
             return trip;
         }
 
-        public static bool CanDispatch(WorldState w) => w.Dispatch<=0 && w.Incursion<=0 && FarmCommands.Ready(w);
+        public static bool CanDispatch(WorldState w,IInventoryView bag) => w.Dispatch<=0 && w.Incursion<=0 && FarmCommands.Ready(w,bag);
 
         static bool Approaching(WorldState w) => w.Dispatch>0 && w.Dispatch<=ApproachTime;
         internal static bool TrainBusy(WorldState w) => w.Incursion>0 || Approaching(w);

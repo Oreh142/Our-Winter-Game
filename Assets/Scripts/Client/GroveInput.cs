@@ -14,42 +14,32 @@ namespace Vysota
         {
             bool pressing=client.Inputs.Held(Control.Primary);
             if(!pressing)chopping=false;
-            if(client.Inputs.Pressed(Control.PlantTree))
-            {
-                client.level.Planting=!client.level.Planting;
-                client.sound.Click();
-                client.uiRefresh=0;
-                if(!client.level.Planting){client.art.HidePreview();return "";}
-            }
             var view=client.cam.transform;
             bool hit=Physics.Raycast(view.position,view.forward,out var ray,5.15f,
                 Physics.DefaultRaycastLayers,QueryTriggerInteraction.Collide);
-            if(client.level.Planting)
+            if(p.Pack.Held.Id==ItemId.Sapling)
             {
                 client.art.HidePreview();
-                if(client.Inputs.Pressed(Control.Secondary))
-                {
-                    client.level.Planting=false;client.uiRefresh=0;
-                    client.sound.Click();
-                    return "";
-                }
+                if(hit&&ray.collider.name!="Ground"&&client.level.TreeTarget(ray.collider)==0)return null;
                 client.art.TreeHand(true,false);
                 if(!hit||ray.collider.name!="Ground")
-                    return "Саженцы  "+w.Saplings+"   •   Наведите на землю   •   ПКМ   Отмена";
+                    return "Саженцы  "+p.Pack.Held.Count+"   •   Наведите на землю   •   Смените слот для отмены";
                 var cmd=new FarmCommand{Action=Verb.PlantTree,Point=ray.point};
-                string hint=Forestry.TreeAction(w,p,cmd,false,out bool valid);
+                var decision=FarmCommands.Evaluate(w,p.Id,cmd);
+                string hint=decision.Hint;
+                bool valid=decision.Allowed;
                 if(valid&&Physics.CheckCapsule(ray.point+Vector3.up*.53f,ray.point+Vector3.up*2.63f,.451f,
                     Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
                 {
                     valid=false;hint="Над саженцем должно быть свободно";
                 }
                 client.level.ShowSprout(ray.point,valid);
-                if(client.Inputs.Pressed(Control.Primary)||client.Inputs.Pressed(Control.Interact))
+                if(client.Inputs.Pressed(Control.Secondary)||client.Inputs.Pressed(Control.Interact))
                 {
                     if(valid)
                     {
                         client.session.Do(cmd);
-                        client.level.HideSprout();client.level.Planting=false;
+                        client.level.HideSprout();
                         client.art.TreeHand(true,true);
                         client.sound.Action(cmd,null,true);
                         client.visual.Impulse(.18f);
@@ -59,7 +49,7 @@ namespace Vysota
                     }
                     client.sound.Click();
                 }
-                return (valid?"ЛКМ   ":"")+hint+"   •   Саженцы  "+w.Saplings+"   •   ПКМ   Отмена";
+                return (valid?"ПКМ   ":"")+hint+"   •   Саженцы  "+p.Pack.Held.Count+"   •   Смените слот для отмены";
             }
 
             int id=hit?client.level.TreeTarget(ray.collider):0;
@@ -74,8 +64,10 @@ namespace Vysota
             var tree=WorldQuery.FindSite(w,id);
             if(tree==null)return "";
             var cut=new FarmCommand{Action=Verb.ChopTree,Target=id,Point=ray.point};
-            string text=Forestry.TreeAction(w,p,cut,false,out bool canChop);
-            if(tree.Growth<1)return text;
+            var action=FarmCommands.Evaluate(w,p.Id,cut);
+            string text=action.Hint;
+            bool canChop=action.Allowed;
+            if(tree.Growth<1||p.Pack.Held.Id!=ItemId.Axe)return text;
             bool close=(p.Pos-tree.Pos).sqrMagnitude<=Forestry.ChopReach*Forestry.ChopReach+.16f;
             if(!close)return text;
             bool fire=pressing&&client.attackLock<=0&&canChop;
@@ -92,7 +84,7 @@ namespace Vysota
                 client.visual.Impulse(felled?.52f:.36f);
                 client.uiRefresh=0;
             }
-            return "ЛКМ   Рубить    "+text+"     N   Посадить ("+w.Saplings+")";
+            return "ЛКМ   Рубить    "+text;
         }
     }
 }

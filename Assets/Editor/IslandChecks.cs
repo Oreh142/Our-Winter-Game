@@ -63,11 +63,13 @@ namespace Vysota
                 Require(wells==1&&wood>=2&&iron>=2&&(id!=4||wood==8)&&(id!=5||iron==8),"resources");
                 var crop=id<=3?(Tool)(id-1):Tool.Rye;
                 p.Pos=c+V.back*2;
+                p.HoldItem(PackInventory.Seed((int)crop));
                 var cmd=new FarmCommand{Action=Verb.Use,Tool=crop,Point=c};
                 Require(FarmCommands.Preview(w,p.Id,cmd),"plant");
                 FarmCommands.Apply(w,p.Id,cmd);
                 var bed=w.Sites.Find(s=>s.Kind==SiteKind.Plot&&s.Pos==c);
                 Require(bed!=null&&!Farm.CanPlace(w,c)&&IslandPlots.IslandRate(w,bed)>1,"field");
+                p.HoldItem(ItemId.WateringCan);
                 FarmCommands.Apply(w,p.Id,new FarmCommand{Action=Verb.Use,Target=bed.Id});
                 Farm.Tick(w,1);
                 Require(bed.Watered&&bed.Growth>1/Farm.GrowTime(crop),"growth");

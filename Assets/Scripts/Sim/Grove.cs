@@ -115,7 +115,7 @@ namespace Vysota
 
         static string CheckSapling(WorldState w,Worker player,V at)
         {
-            if(w.Saplings<=0)return "Саженцы кончились   •   Срубите взрослое дерево";
+            if(player.Pack.Held.Id!=ItemId.Sapling)return PackInventory.Need(player.Pack,ItemId.Sapling);
             if(!Farm.Finite(at.x)||!Farm.Finite(at.z)||!Farm.Finite(at.y)||Abs(at.y)>.25f)return "Выберите землю";
             int id=IslandPlots.IslandAt(at);
             if(!IslandPlots.Owned(w,id)||!CrewActions.FlatGround(at))return "Нужна своя земля";
@@ -162,8 +162,8 @@ namespace Vysota
                 ok=true;
                 if(!act)return "Посадить   •   "+TreeName(at);
                 Farm.Add(w,SiteKind.Tree,at);
-                w.Saplings--;
-                return "Посажено   •   "+TreeName(at)+"   •   В запасе "+w.Saplings;
+                p.Pack.TryUseHeld(ItemId.Sapling,true);
+                return "Посажено   •   "+TreeName(at)+"   •   В запасе "+p.Pack[ItemId.Sapling];
             }
             if(cmd.Action!=Verb.ChopTree)return "Выберите дерево";
             var tree=WorldQuery.FindSite(w,cmd.Target);
@@ -175,21 +175,22 @@ namespace Vysota
                 int left=CeilToInt((1-tree.Growth)*TreeSeconds/ForestRate(w,tree));
                 return TreeName(tree.Pos)+"   •   Рост "+FloorToInt(tree.Growth*100)+"%   •   ~"+left+" с";
             }
+            if(p.Pack.Held.Id!=ItemId.Axe)return PackInventory.Need(p.Pack,ItemId.Axe);
             int cuts=TreeCuts(tree);
             string progress=TreeName(tree.Pos)+"   •   "+tree.Cuts+" / "+cuts;
             if(p.AttackCd>0)return progress;
+            int timber=Progression.Yield(w,true)+(HardTree(tree)?GameRules.Current.Cultivation.HardTreeTimber:GameRules.Current.Cultivation.TreeTimber);
+            int sold=0;
+            if(tree.Cuts+1>=cuts&&!PackEconomy.Receive(w,p.Pack,stackalloc ItemStack[]{
+                new(ItemId.Wood,timber),new(ItemId.Sapling,GameRules.Current.Cultivation.FelledSaplings)
+            },act,out sold))return "Освободите ячейку в рюкзаке";
             ok=true;
             if(!act)return progress;
             p.AttackCd=ChopInterval;
             tree.Cuts++;
             if(tree.Cuts<cuts)return "";
             w.Sites.Remove(tree);
-            int timber=Progression.Yield(w,true)+(HardTree(tree)?GameRules.Current.Cultivation.HardTreeTimber:GameRules.Current.Cultivation.TreeTimber);
-            w.Wood+=timber;
-            w.Saplings+=GameRules.Current.Cultivation.FelledSaplings;
-            Progression.Earn(w,Discipline.Works,GameRules.Current.Cultivation.TreeExperience);
-            int sold=PackEconomy.FitPack(w);
-            PackInventory.SyncPack(w);
+            Progression.Earn(w,Discipline.Works,GameRules.Current.Cultivation.TreeExperience,p);
             return "Дерево +"+timber+$"   •   Саженец +{GameRules.Current.Cultivation.FelledSaplings}"+PackEconomy.Overflow(sold);
         }
     }

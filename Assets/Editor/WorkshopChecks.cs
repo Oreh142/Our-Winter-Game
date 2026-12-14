@@ -41,11 +41,11 @@ namespace Vysota
             Command(w,p,Job(a.Home[0],3),false);
             Command(w,p,Job(a.Home[0],0),false);
             Command(w,p,Job(a.Home[0],1));
-            Check(a.Boards==2&&w.Wood==2&&PackEconomy.PackUsed(w)==3,"timber conversion");
-            int slot=Array.FindIndex(w.Slots,v=>PackInventory.StackKind(v)==12);
-            Check(slot>=0&&PackInventory.StackCount(w.Slots[slot])==2,"stack missing");
-            Command(w,p,PackInventory.StackMove(w,slot,23,true));
-            Check(PackInventory.StackCount(w.Slots[23])==1,"split components");
+            Check(p.Pack[ItemId.Boards]==2&&p.Pack[ItemId.Wood]==2&&p.Pack.Load==3,"timber conversion");
+            int slot=p.Pack.Find(ItemId.Boards);
+            Check(slot>=0&&p.Pack[slot].Count==2,"stack missing");
+            Command(w,p,PackInventory.StackMove(p.Pack,slot,23,true));
+            Check(p.Pack[23].Count==1,"split components");
             Command(w,p,new FarmCommand{Action=Verb.Remove,Target=a.Home[0]},false);
             void Craft(params byte[] codes)
             {
@@ -57,23 +57,23 @@ namespace Vysota
                 }
             }
             Craft(1,1,2,3,4);
-            Check(a.Frames==1&&a.Drives==1&&a.Plates==0&&a.Boards==0,"components");
+            Check(p.Pack[ItemId.Frame]==1&&p.Pack[ItemId.Drive]==1&&p.Pack[ItemId.Plate]==0&&p.Pack[ItemId.Boards]==0,"components");
             q.Pos=Station(3).Pos+V.forward;
             Craft(5);
             Command(w,q,Job(a.Home[2],5),false);
-            Check(a.Sprinklers==1&&a.Frames==0&&a.Drives==0,"double crafting");
+            Check(p.Pack[ItemId.Sprinkler]==1&&p.Pack[ItemId.Frame]==0&&p.Pack[ItemId.Drive]==0,"double crafting");
+            p.HoldItem(ItemId.Sprinkler);
             p.Pos=free;
             Command(w,p,install,false);
             p.Pos=free+V.back*2;
             Command(w,p,install);
-            Check(a.Sprinklers==0,"installation charge");
+            Check(p.Pack[ItemId.Sprinkler]==0,"installation charge");
             var machine=w.Sites.Find(s=>s.Kind==SiteKind.Sprinkler);
             Command(w,p,new FarmCommand{Action=Verb.Remove,Target=machine.Id});
-            Check(a.Sprinklers==1&&w.Wood==0&&w.Iron==0,"dismantle");
-            w.Wood=16;w.Iron=8;w.Money=72;w.Harvest[2]=3;
-            PackInventory.SyncPack(w);
+            Check(p.Pack[ItemId.Sprinkler]==1&&p.Pack[ItemId.Wood]==0&&p.Pack[ItemId.Iron]==0,"dismantle");
+            p.Pack.SetStock(ItemId.Wood,16);p.Pack.SetStock(ItemId.Iron,8);w.Money=72;p.Pack.SetStock(ItemId.Moon,3);
             Craft(1,1,1,1,2,3,3,3,4,4,6);
-            Check(w.Wood==12&&w.Iron==5&&a.Beacons==1,"beacon chain");
+            Check(p.Pack[ItemId.Wood]==12&&p.Pack[ItemId.Iron]==5&&p.Pack[ItemId.Beacon]==1,"beacon chain");
             float range=Progression.Irrigation(w),radius=Progression.BeaconRange(w);
             for(int i=0;i<3;i++)Craft(1,1,1,2,3,4,7);
             Check(w.Money==0&&a.Rank==3&&Progression.Irrigation(w)==range+1.5f&&Progression.BeaconRange(w)==radius+1.5f,"network tuning");
@@ -83,13 +83,13 @@ namespace Vysota
             Command(w,p,build);
             Command(w,p,build,false);
             var field=WorldQuery.FindSite(w,w.NextId);
-            Check(field.Table==2&&w.Wood==1&&w.Iron==1&&!Farm.CanPlace(w,free),"remote table");
+            Check(field.Table==2&&p.Pack[ItemId.Wood]==1&&p.Pack[ItemId.Iron]==1&&!Farm.CanPlace(w,free),"remote table");
             Command(w,p,Job(field.Id,3));
             var loaded=Wire.Decode<WorldState>(Wire.Encode(w));
             Production.EnsureTables(loaded);
             Check(Wire.Encode(w).SequenceEqual(Wire.Encode(loaded)),"snapshot idempotence");
             Command(w,p,new FarmCommand{Action=Verb.Remove,Target=field.Id});
-            Check(w.Wood==3&&w.Iron==1&&Farm.CanPlace(w,free),"field table refund");
+            Check(p.Pack[ItemId.Wood]==3&&p.Pack[ItemId.Iron]==1&&Farm.CanPlace(w,free),"field table refund");
             Command(w,p,Job(field.Id,3),false);
 
             // A legacy crop and a parked vehicle occupy two preferred locations.
@@ -116,13 +116,14 @@ namespace Vysota
             int before=old.Sites.Count;
             Production.EnsureTables(old);
             Check(old.Sites.Count==before+3,"fully planted legacy migration");
-            old.Wood=66;old.Iron=1;old.SmallFish=1;old.BigFish=1;
-            old.PackLevel=PackEconomy.MaxPack;old.Harvest=new[]{1,1,1};old.Fertilizer=8;
-            old.Workshop.Frames=old.Workshop.Drives=old.Workshop.Boards=old.Workshop.Plates=3;
-            PackEconomy.NormalizePack(old);
-            Check(PackEconomy.PackUsed(old)==72,"components changed cargo capacity");
-            for(int kind=1;kind<=15;kind++)
-                Check(old.Slots.Any(cell=>PackInventory.StackKind(cell)==kind),"missing item "+kind+" in packed inventory");
+            worker.Pack.Tier=PackEconomy.MaxPack;
+            worker.Pack.SetStock(ItemId.Wood,66);
+            worker.Pack.SetStock(ItemId.Spark,1);
+            worker.Pack.SetStock(ItemId.Whale,1);
+            worker.Pack.SetCrops(1,1,1);
+            foreach (var item in Items.All) if (worker.Pack[item.Id]==0) worker.Pack.SetStock(item.Id,3);
+            Check(worker.Pack.Load==72,"components changed cargo capacity");
+            foreach (var item in Items.All) Check(worker.Pack.Find(item.Id)>=0,"missing item "+item.Id);
 #if UNITY_EDITOR
             Debug.Log("Vysota workshop checks passed");
 #endif

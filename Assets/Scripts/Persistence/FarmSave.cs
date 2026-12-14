@@ -1,4 +1,5 @@
 using System.IO;
+using System.Collections.Generic;
 using System.Security.Cryptography;
 using UnityEngine;
 
@@ -6,7 +7,15 @@ namespace Vysota.Net
 {
     public static class FarmSave
     {
-        public const int CurrentFormat = 0x5659530A;
+        public const int CurrentFormat = 0x5659530C;
+
+        // Offline bags and reconnect keys never enter the replicated world.
+        sealed class SaveData
+        {
+            [Network(1)] public WorldState World;
+            [Network(2)] public string[] Profiles;
+            [Network(3)] public List<StoredPack> Absent;
+        }
         public static string PathName=>Path.Combine(Application.persistentDataPath,"sovhoz.vys");
         // Reading the old slot is non-destructive. The first write goes to the new product's folder.
         public static string Previous=>Path.Combine(Path.GetDirectoryName(Application.persistentDataPath),"Vysota","sovhoz.vys");
@@ -15,7 +24,9 @@ namespace Vysota.Net
         public static void Save(WorldState world,string file=null)
         {
             file??=PathName;
-            var body=Wire.Encode(world);
+            var body=Wire.Encode(new SaveData {
+                World=world, Profiles=world.Workers.ConvertAll(p=>p.Profile).ToArray(), Absent=world.Absent
+            });
             using var hash=SHA256.Create();
             using(var b=new BinaryWriter(File.Create(file+".new"))){
                 b.Write(CurrentFormat);b.Write(hash.ComputeHash(body));b.Write(body);
@@ -25,7 +36,7 @@ namespace Vysota.Net
                 int original;
                 using(var source=new BinaryReader(File.OpenRead(file)))
                     original=source.BaseStream.Length>=4?source.ReadInt32():0;
-                string legacy=original==0x56595303?".v01":original==0x56595304?".v02":original==0x56595305?".v03":original==0x56595306?".v04":original==0x56595307?".v05":original==0x56595308?".v06":original==0x56595309?".v07":null;
+                string legacy=original==0x56595303?".v01":original==0x56595304?".v02":original==0x56595305?".v03":original==0x56595306?".v04":original==0x56595307?".v05":original==0x56595308?".v06":original==0x56595309?".v07":original==0x5659530A?".v08":original==0x5659530B?".v09":null;
                 if(legacy!=null&&!File.Exists(file+legacy))File.Copy(file,file+legacy);
                 File.Replace(file+".new",file,file+".bak");
             }
@@ -40,8 +51,28 @@ namespace Vysota.Net
             var check=b.ReadBytes(32);var data=b.ReadBytes(Wire.MaxBytes+1);
             using var hash=SHA256.Create();
             if(!System.Linq.Enumerable.SequenceEqual(hash.ComputeHash(data),check))throw new InvalidDataException("Ошибка контрольной суммы");
-            if(version>=0x56595309)return Wire.Decode<WorldState>(data);
+            if(version>=0x5659530B)
+            {
+                var saved=version==CurrentFormat?Wire.Decode<SaveData>(data):Wire.DecodeV0B<SaveData>(data);
+                var w=saved?.World;
+                if(w?.Workers==null||saved.Profiles?.Length!=w.Workers.Count||saved.Absent==null)
+                    throw new InvalidDataException("Ошибка списка игроков");
+                var keys=new HashSet<string>();
+                for(int i=0;i<w.Workers.Count;i++)
+                {
+                    var p=w.Workers[i];
+                    if(p?.Pack==null||saved.Profiles[i]!=null&&!keys.Add(saved.Profiles[i]))
+                        throw new InvalidDataException("Ошибка рюкзака игрока");
+                    p.Profile=saved.Profiles[i];
+                }
+                foreach(var entry in saved.Absent)
+                    if(entry?.Pack==null||string.IsNullOrEmpty(entry.Profile)||!keys.Add(entry.Profile))
+                        throw new InvalidDataException("Ошибка сохранённого рюкзака");
+                w.Absent=saved.Absent;
+                return w;
+            }
             var old=Wire.DecodeOldFarm(data,version&255);
+            if(version>=0x56595309)return old;
             if(version<0x56595305)Upgrade(old);
             Production.EnsureTables(old);
             for(int island=0;island<=IslandPlots.IslandCount;island++)if(IslandPlots.Owned(old,island))Forestry.SeedGrove(old,island);

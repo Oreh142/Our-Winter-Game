@@ -91,7 +91,7 @@ namespace Vysota
             if(host&&session!=null){
                 var w=session.World;var p=session.Me;
                 w.Time=19;w.Orders=3;w.BossOrder=2;w.Dispatch=15.55f;
-                w.BigFish=1;
+                session.Me.Pack.SetStock(ItemId.Whale,1);
                 session.Do(new FarmCommand{Action=Verb.Tame,Target=2});
                 p.Pos=new Vector3(-11,0,-7);p.Yaw=33;p.Pitch=-40;Teleport(p);
                 Debug.Log("QA host approaching");

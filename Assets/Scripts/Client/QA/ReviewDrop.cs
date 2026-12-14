@@ -15,7 +15,7 @@ namespace Vysota
             yield return new WaitForSecondsRealtime(.53f);
             Begin(Mode.Solo,true,false);
             session.World.Time=19;
-            session.World.Harvest[0]=4;session.World.Harvest[1]=2;
+            session.Me.Pack.SetStock(ItemId.Rye,4);session.Me.Pack.SetStock(ItemId.Beet,2);
             StandAt(new Vector3(-1.9f,.15f,16.42f),0,-6);
             yield return new WaitForSecondsRealtime(.5f);
             Time.captureDeltaTime=1f/30;
@@ -48,11 +48,12 @@ namespace Vysota
             yield return new WaitForSecondsRealtime(.65f);
             Begin(Mode.Socket,host,false,"127.0.0.1:37483");
             if(host){
-                session.World.Time=18;session.World.Harvest[0]=4;session.World.Harvest[1]=2;
+                session.World.Time=18;
             }
             yield return Until(()=>session.Me!=null&&session.World.Workers.Count==2,"drop connect");
             yield return new WaitForSecondsRealtime(.48f);
             if(host){
+                session.World.Workers[1].Pack.SetCrops(4,2,0);
                 StandAt(new Vector3(-4.04f,0,15.68f),34,-4);
                 art.HideHands=true;
                 yield return Until(()=>session.World.Workers[1].RailSeat>0,"remote boarding");

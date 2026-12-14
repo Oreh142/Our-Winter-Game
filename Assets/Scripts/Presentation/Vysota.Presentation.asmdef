@@ -2,6 +2,7 @@
   "name": "Vysota.Presentation",
   "rootNamespace": "Vysota",
   "references": [
+    "Vysota.Inventory",
     "Vysota.Configuration",
     "Vysota.Simulation",
     "UnityEngine.UI",

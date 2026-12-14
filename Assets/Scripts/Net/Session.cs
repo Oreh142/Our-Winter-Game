@@ -20,6 +20,7 @@ namespace Vysota.Net
         readonly List<ulong> recipients=new();
         float sendAt,clock,lastHeard;
         PosePacket prev;
+        string tcpProfile;
         public bool Host {get;private set;}
         public WorldState World {get;private set;}
         public ulong LocalId {get;private set;}
@@ -48,9 +49,24 @@ namespace Vysota.Net
             else builder.Register<Session>(Lifetime.Singleton);
             return builder.Build();
         }
-        public void Start(bool host,string address,WorldState world=null)
+        public void Start(bool host,string address,WorldState world=null,string profile=null)
         {
             Host=host;
+            if(!host&&transport is SocketTransport)
+            {
+                const string key="vysota.tcp.profile";
+                if(profile==null)
+                {
+                    profile=PlayerPrefs.GetString(key,"");
+                    if(!Guid.TryParseExact(profile,"N",out _))
+                    {
+                        profile=Guid.NewGuid().ToString("N");
+                        PlayerPrefs.SetString(key,profile);
+                        PlayerPrefs.Save();
+                    }
+                }
+                tcpProfile=profile;
+            }
             bus.Register(WorldId,this,host?Side.Host:Side.Client);
             if(transport!=null){
                 transport.Connected+=OnConnect;
@@ -64,9 +80,11 @@ namespace Vysota.Net
                 Farm.RestoreRules(World);
                 CrewActions.ResetCrew(World);
                 var saved=World.Workers.Count>0?World.Workers[0]:null;
+                // Saved guests may reconnect in any order and with different transport IDs.
+                for(int i=World.Workers.Count-1;i>0;i--)Farm.Leave(World,World.Workers[i].Id);
                 World.Workers.Clear();
-                if(saved!=null){saved.Id=LocalId;saved.Name="Бригадир";World.Workers.Add(saved);}
-                else Farm.Join(World,LocalId,"Бригадир").Pitch=21;
+                if(saved!=null){saved.Id=LocalId;saved.Profile="host";saved.Name="Бригадир";World.Workers.Add(saved);}
+                else Farm.Join(World,LocalId,"Бригадир","host").Pitch=21;
             }
         }
         void OnMessage(ulong id,byte[] a)
@@ -82,7 +100,10 @@ namespace Vysota.Net
         }
         void OnConnect(ulong id)
         {
-            if(!Host)Send(id,RpcBus.Frame(WorldId,JoinRequest,identity.Packet));
+            if(Host)return;
+            var hello=identity.Packet;
+            hello.Profile=tcpProfile;
+            Send(id,RpcBus.Frame(WorldId,JoinRequest,hello));
         }
         void OnLost(ulong id,string why)
         {
@@ -113,7 +134,15 @@ namespace Vysota.Net
             var failure = identity.Compare(guest);
             if (failure != null) { Reject(sender, failure); return; }
             if(replication.Contains(sender)||World.Workers.Count>=8){transport.Drop(sender,"Смена заполнена");return;}
-            var p=Farm.Join(World,sender,"Агроном "+(World.Workers.Count));
+            string profile;
+            if(transport is SocketTransport)
+            {
+                if(!Guid.TryParseExact(guest.Profile,"N",out var key)){Reject(sender,"Неизвестный профиль");return;}
+                profile="tcp:"+key.ToString("N");
+            }
+            else profile="steam:"+sender;
+            if(World.Workers.Exists(worker=>worker.Profile==profile)){Reject(sender,"Этот профиль уже в смене");return;}
+            var p=Farm.Join(World,sender,"Агроном "+World.Workers.Count,profile);
             p.Pitch=21;p.Pos.x=(World.Workers.Count%2==0?-1:1)*(World.Workers.Count/2)*1.1f;
             Send(sender,RpcBus.Frame(WorldId,Welcome,sender));
             replication.Join(sender,World);

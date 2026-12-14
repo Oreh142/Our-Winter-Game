@@ -29,7 +29,6 @@ namespace Vysota
         Transform swipe;
         Material streak;
         bool sowing, watered;
-        Tool packet;
         readonly Vector3[] grains=new Vector3[7];
         Vector3 splash;
         readonly Transform[] drops=new Transform[14];
@@ -38,7 +37,6 @@ namespace Vysota
             attacking=cmd.Action==Verb.Attack;
             Pouring=pour;
             watered=false;
-            packet=cmd.Tool;
             sowing=cmd.Action==Verb.Use && !pour && cmd.Tool<=Tool.Moon && cmd.Target==0;
             if(sowing)
             {
@@ -115,7 +113,7 @@ namespace Vysota
             }
         }
 
-        void AnimateHand(Tool tool,float move,float swing,Worker worker,int quality)
+        void AnimateHand(float move,float swing,Worker worker)
         {
             bool active=!HideHands && worker!=null && !worker.Tractor && worker.Snag==0 && !RescueLines.Guided(worker) && worker.Hp>0 && !worker.Flying && worker.Seat==0;
             bool riding=active && OnRail(worker);
@@ -134,7 +132,7 @@ namespace Vysota
             previousHealth=worker.Hp;
             handKick=Mathf.MoveTowards(handKick,0,Time.deltaTime*4.4f);
             handTime=swing;
-            hand.Equip(sowing?packet:tool,attacking,Pouring,sowing,quality,swing);
+            hand.Equip(worker.Pack.Held,attacking,swing);
             walking=Mathf.MoveTowards(walking,Mathf.Clamp01(move),Time.deltaTime*4.7f);
             stride+=Time.deltaTime*(7.17f+5.5f*walking);
             float drag=S(clock*1.97f);

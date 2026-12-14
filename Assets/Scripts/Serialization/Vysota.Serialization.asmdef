@@ -2,6 +2,8 @@
   "name": "Vysota.Serialization",
   "rootNamespace": "Vysota",
   "references": [
+    "Vysota.Configuration",
+    "Vysota.Inventory",
     "Vysota.Simulation"
   ]
 }

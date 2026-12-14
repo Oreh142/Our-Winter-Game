@@ -9,7 +9,6 @@ namespace Vysota
         Session Play { get; }
         Mode Mode { get; }
         Camera View { get; }
-        Tool Selected { get; }
         float Motion { get; }
         float Sensitivity { get; }
         float Music { get; }
@@ -40,5 +39,6 @@ namespace Vysota
         void ResetPenTool();
         void ResetTableTool();
         void ResetSproutTool();
+        void SelectCell(int index, int shortcut = -1);
     }
 }

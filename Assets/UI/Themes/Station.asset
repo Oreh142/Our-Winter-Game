@@ -45,6 +45,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 890d94f0dc76e1448b4ebac8831cf119, type: 3}
   - {fileID: 21300000, guid: 95bc0f688759e5d4eba72c01009d3193, type: 3}
   - {fileID: 21300000, guid: 82ad31ff74c6ab84395e519cf336b845, type: 3}
+  - {fileID: 21300000, guid: 089027b55d916254cb75df83399c7964, type: 3}
+  - {fileID: 21300000, guid: 624ac64480871b740ba786aa28e2eff6, type: 3}
+  - {fileID: 21300000, guid: ed28b56b449f88542baabe1cfa464da4, type: 3}
   Ink: {r: 0.09019608, g: 0.12941177, b: 0.1254902, a: 1}
   Paper: {r: 1, g: 0.92156863, b: 0.7647059, a: 1}
   Rust: {r: 0.76862746, g: 0.32941177, b: 0.1882353, a: 1}

@@ -1,62 +1,23 @@
-# Our Winter Game · правила разработки
+# Our Winter Game | Unity 6000.7.0f1
 
-## До создания новой системы
+Trace the closest feature and tests through input, validation, feedback, saves and guest snapshots. Extend existing systems. Explain the gap before adding one. Keep tuning in `Assets/Configuration` and define defaults for old saves.
 
-1. Найди в проекте самое близкое действие. Проследи его от ввода до команды, проверки в симуляции, ответа игроку, сохранения и отображения у гостя. Посмотри и соответствующие тесты.
-2. Проверь, можно ли добавить тип, рецепт, параметр, метод или визуальное состояние в существующую архитектуру. Для самостоятельной системы сначала укажи, чего именно не хватает в текущей. Не заводи дублирующий инвентарь, таймер мира, транспорт или менеджер сохранений.
-3. Планируй расширение. Прежде чем писать код, определи, как добавить следующий предмет, станок или фазу босса, откуда берутся их характеристики и как старый мир получит значения по умолчанию. Вынеси повторяющиеся правила в одно место, а изменяемые данные отдели от представления.
-4. Проверь список зависимостей ниже. Если добавляешь кодовую библиотеку, сразу запиши её точное имя, версию, назначение, место использования и способ подключения. При удалении и обновлении синхронизируй список и файлы пакетов. Учитывай обязательные лицензии в Windows-сборке.
+Use scoped `rg` for symbols or `search_codebase` (compact, limit 3) for concepts. If [RTK](.codex/README.md) is installed, use `.\.codex\bin\rtk.exe` for large diffs and logs. Verify against source, raw logs or `git --no-pager diff`.
 
-[Карта проекта](Docs/Architecture.md) описывает границы сборок и порядок расширения. Игровые коэффициенты и цены настраиваются в Assets/Configuration, камера, звук и оформление находятся в отдельных профилях GameConfig.
+## Gameplay (`Assets/Scripts`)
 
-## Точки расширения
+- In `Sim/Husbandry.cs`, use `FarmCommands.Evaluate` for hints and availability, `Apply` for execution. Previews and rejected commands must never mutate state.
+- Give sites stable IDs via `NextId`. Preserve planting coordinates. Use `WorldQuery.Snap` for grid buildings. Check overlap and island ownership.
+- Keep items in `Worker.Pack`. See `Inventory/` and `Sim/PackGrid.cs`. Test ownership, reconnects with new IDs and layout migration. For trades and recipes, test balances, refunds and competing commands.
+- Preserve `Farm.Tick` substeps. Share trajectory math across warnings, hits and rendering. Test long frames.
+- Reuse `Session` and its injected `ITransport`. Keep effects local. Late joiners must recover shared state from a snapshot alone.
+- Preserve `Wire` field order. Never reuse IDs, field names or enum values. Format changes require protocol and save version bumps, compatible readers, migration and backups.
+- Show simulation data in `Assets/UI` via typed views and presenters. Reuse models, materials and pooled effects in `FarmArt` and `FarmLevel`. Follow [FBX export](Docs/ArtPipeline.md) for `WorkerRig`, `HandRig` and `WaterTank`. Run `FieldModelChecks` after replacements.
 
-| Что меняется | Где начать |
-| --- | --- |
-| Действие игрока | [Модель](Assets/Scripts/Sim/Model.cs) и [проверка команд](Assets/Scripts/Sim/Husbandry.cs). Для доступности и подсказки используй FarmCommands.Evaluate, для выполнения FarmCommands.Apply. Предпросмотр и отклонённое действие оставляют состояние неизменным. |
-| Объект на карте | Site, SiteKind и стабильный NextId. Координаты свободных посадок сохраняй как есть. Сеточные постройки привязывай через WorldQuery.Snap. Проверяй перекрытия и владение островом. |
-| Экономика | [Рюкзак](Assets/Scripts/Sim/PackGrid.cs), [рецепты](Assets/Scripts/Sim/Workshop.cs), [занятия бригады](Assets/Scripts/Sim/Career.cs). Проверяй остатки, расход, возврат и повторную команду двух игроков. UI читает данные симуляции. |
-| Время и бой | [Farm.Tick](Assets/Scripts/Sim/Farm.cs) разбивает большой шаг. Общий расчёт траектории используй для предупреждения, попадания и отрисовки. Сверь обычный и длинный кадр. |
-| Вид и анимация | FarmGame связывает ввод и представление. В FarmArt и FarmLevel переиспользуй модели, материалы и пул эффектов. Проверяй создание, удаление и восстановление объектов в позднем снимке. Редактируй экраны в Assets/UI и связывай их через типизированные View и Presenter. |
-| Модели Blender | [Исходники](ArtSource/Field) и [экспорт](Assets/Art/Field) связаны через [порядок экспорта](Docs/ArtPipeline.md). Для пешего рабочего, кисти и поливалки используй WorkerRig, HandRig и WaterTank. После замены FBX проверь FieldModelChecks в NetworkChecks. |
-| Кооператив | [Session](Assets/Scripts/Net/Session.cs) подключает ITransport через VContainer. Добавляй команды в существующий поток, отделяй локальные эффекты от общего состояния. Подключившийся игрок должен узнать текущее состояние без истории событий. |
-| Совместимость | [Wire](Assets/Scripts/Serialization/Wire.cs) кодирует поля DTO в определённом порядке. Не переиспользуй старые номера, имена полей или индексы перечислений. Для изменённого формата обнови версию протокола и файла, правила чтения, перенос старого мира и резервную копию. |
+## Verification
 
-## Как проверить изменение
+- Register tests in `Assets/Editor/NetworkChecks.cs`. Run `Vysota.NetworkChecks.Run` using temporary files or save copies. Test shared state on host, guest, late join and reload.
+- For visible changes, build with `Vysota.BuildVysota.Review`. Test actions, cancellation, hints, animation, reuse and cleanup in the client. Isolate QA scenarios in separate `VYSOTA_QA` files.
+- Release with `Vysota.BuildVysota.Windows`. Update `Docs/Играть.txt` and `Docs/Verification.md`. Separate observed results from estimates.
 
-- В Unity 6000.7.0f1 выбери **Vysota → Check network, serialization and saves**. Подключай новые проверки через [NetworkChecks](Assets/Editor/NetworkChecks.cs). Для записи на диск используй временные файлы или копии.
-- Для видимых изменений проверь действие и его отмену в игровом клиенте. Автосценарии размещай в отдельном файле под `VYSOTA_QA`. [BuildVysota.Review](Assets/Editor/BuildVysota.cs) собирает проверочный клиент. Проверь подсказки, анимацию, повторное использование и исчезновение эффекта.
-- Для общего состояния проверь хоста, гостя, позднее подключение и повторную загрузку. Для пользовательской версии применяй **Vysota → Build Windows x64**. Обнови [руководство](Docs/Играть.txt) и [отчёт](Docs/Verification.md), отделив реальные проверки от расчётов.
-
-## Библиотеки и инструменты
-
-Версии прямых пакетов записаны в [manifest.json](Packages/manifest.json), полное дерево с обязательными модулями Unity в [packages-lock.json](Packages/packages-lock.json). Внешние UPM-архивы и лицензии лежат в [Vendor](Vendor).
-
-| Код или пакет | Версия | Зачем используется |
-| --- | --- | --- |
-| UnityEngine, UnityEditor, C# и стандартная библиотека .NET | Unity 6000.7.0f1 | Движок, координаты и математика, меши, материалы, физика, звук и микрофон, PNG, импорт, проверки и сборки. System.Collections, Linq, IO, Text, Reflection, Runtime.InteropServices, Threading и Security.Cryptography используются для игровых коллекций, двоичного формата, RPC, потоков и SHA-256. System.Net и Net.Sockets обеспечивают TCP в Transport.cs. |
-| jp.hadashikick.vcontainer | 1.19.0, Vendor | Контейнер отдельной сессии, внедрение SteamTransport или SocketTransport в Session, освобождение при выходе. |
-| com.rlabrecque.steamworks.net | 2025.165.0, Vendor | Привязки Steamworks и нативный steam_api64.dll. SteamTransport использует SteamID и тестовый AppID 480. |
-| com.annulusgames.lit-motion | 2.0.2, Vendor | Анимации интерфейса в StationUI и StationHUD, включая появление панелей и выбор инструмента. |
-| com.unity.inputsystem | 6.7.0 | Устройства, клавиши, мышь, события интерфейса, виртуальный ввод в Review. |
-| com.unity.ugui | 2.7.0 | Canvas, кнопки, текст, события и перетаскивание предметов. UIElements встречается в редакторской справке TutorialInfo. |
-| com.unity.render-pipelines.universal | 17.7.0 | URP, камеры, шейдеры, материалы, пиксельный фильтр и запросы захвата кадров. |
-| com.unity.pipeline | 1.1.0 | Инструменты редактора и проверок через Unity CLI. |
-| com.unity.cinemachine | 3.1.8 | Подключённый пакет камер. Игровые ракурсы и тряска реализованы в Visuals, вызовов Cinemachine в игровом коде нет. |
-| com.unity.collab-proxy, com.unity.ide.rider, com.unity.ide.visualstudio | 2.15.0, 3.0.40, 2.0.29 | Интеграции редактора с контролем версий и средами разработки. |
-
-### Косвенные зависимости
-
-Имена в таблице приведены без общего префикса `com.unity.`. Эти пакеты приходят по дереву зависимостей Unity.
-
-| Пакеты | Назначение |
-| --- | --- |
-| burst 2.0.0, collections 6.7.0, mathematics 1.4.0 | Компиляция, коллекции и математика для LitMotion, рендеринга и пакетов движка. |
-| render-pipelines.core, render-pipelines.universal-config, shadergraph 17.7.0 | Общий рендеринг, конфигурация URP и графы шейдеров. |
-| graph-authoring 1.0.0, searcher 4.9.5, profiling.core 1.0.3 | Редактирование и поиск узлов, средства профилирования. |
-| splines 2.9.2, settings-manager 2.1.2 | Кривые и настройки, подключённые через Cinemachine. |
-| nuget.mono-cecil 1.11.6, nuget.newtonsoft-json 3.2.2 | Обработка сборок и JSON инструментами Pipeline и Collections. Игровой сетевой формат реализован в Wire. |
-| ext.nunit 2.1.1, test-framework 1.9.0, test-framework.performance 6.7.0 | Фреймворки тестирования и замеров в зависимостях редактора. Проверки проекта запускаются из NetworkChecks. |
-| modules.* 1.0.0 | Штатные модули движка, включая physics, audio, imageconversion, screencapture, ui, hierarchycore и subsystems. Полный перечень и связи с пакетами см. в lock-файле. |
-
-Собственные модули сети, симуляции, построения геометрии и озвучивания находятся в [Assets/Scripts](Assets/Scripts). При изменении архитектуры обновляй эту карту вместе с кодом.
+Keep [architecture](Docs/Architecture.md), [dependencies](Docs/Dependencies.md) and package files in sync. Ship required licenses.

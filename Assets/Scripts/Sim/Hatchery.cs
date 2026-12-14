@@ -75,10 +75,11 @@ namespace Vysota
             if(kind!=MountKind.Spark&&kind!=MountKind.Whale)return "Выберите вид рыбы";
             bool big=kind==MountKind.Whale;
             if(CountPets(w,kind)>=PetCapacity(w,kind))return "Не хватает мест   ·   B   Построить загон";
-            if((big?w.BigFish:w.SmallFish)<=0)return "Сначала поймайте рыбу   ·   "+PetName(kind);
+            var fish=big?ItemId.Whale:ItemId.Spark;
+            if(p.Pack[fish]<=0)return "Сначала поймайте рыбу   ·   "+PetName(kind);
             ok=true;
             if(!act)return "Приручить   ·   "+PetName(kind);
-            if(big)w.BigFish--;else w.SmallFish--;
+            p.Pack.TryRemove(fish);
             if(SkyFishing.Tamed(w,kind))
             {
                 if(big)w.Nursery.Whales++;else w.Nursery.Sparks++;
@@ -108,7 +109,7 @@ namespace Vysota
             }
             return nearest;
         }
-        public static bool PenAffordable(WorldState w)=>w.Money>=PenPrice&&w.Wood>=PenWood&&w.Iron>=PenIron;
+        public static bool PenAffordable(WorldState w,IInventoryView bag)=>w.Money>=PenPrice&&bag[ItemId.Wood]>=PenWood&&bag[ItemId.Iron]>=PenIron;
         static string PenSite(WorldState w,Worker p,Vector3 center)
         {
             int island=IslandPlots.IslandAt(center);
@@ -145,13 +146,13 @@ namespace Vysota
                     if(cmd.Target!=1&&cmd.Target!=2)return "Выберите вид рыбы";
                     if(!CrewActions.Grounded(p)||!Farm.Finite(cmd.Point.x)||!Farm.Finite(cmd.Point.z))return "Выберите участок на земле";
                     if(h.Pens.Count>=PenLimit)return "Все загоны построены";
-                    if(!PenAffordable(w))return "Нужно 100 руб., 6 дерева и 3 железа";
+                    if(!PenAffordable(w,p.Pack))return "Нужно 100 руб., 6 дерева и 3 железа";
                     var at=WorldQuery.Snap(cmd.Point);
                     var issue=PenSite(w,p,at);
                     if(issue!=null)return issue;
                     ok=true;
                     if(!act)return "Поставить загон   ·   "+PetName((MountKind)cmd.Target);
-                    w.Wood-=PenWood;w.Iron-=PenIron;w.Money-=PenPrice;
+                    p.Pack.TryRemove(ItemId.Wood,PenWood);p.Pack.TryRemove(ItemId.Iron,PenIron);w.Money-=PenPrice;
                     h.Pens.Add(new FishPen{Id=++w.NextId,Kind=(MountKind)cmd.Target,Pos=at});
                     Farm.Announce(w,"Новый загон   ·   "+PetName((MountKind)cmd.Target)+"   +2 места");
                     return "";

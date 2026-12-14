@@ -56,7 +56,7 @@ namespace Vysota
             const string exit="F   Сойти";
             if(w.Dispatch>0)return exit;
             var cmd=new FarmCommand{Action=Verb.Use};
-            return exit+"     "+(FarmCommands.Ready(w)?"E   ":"")+FarmCommands.Hint(w,p.Id,cmd);
+            return exit+"     "+(FarmCommands.Ready(w,p.Pack)?"E   ":"")+FarmCommands.Hint(w,p.Id,cmd);
         }
         internal void RailView(WorldState w,Worker p)
         {

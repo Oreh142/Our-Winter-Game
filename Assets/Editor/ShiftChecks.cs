@@ -20,6 +20,7 @@ namespace Vysota
             }
             p.Water=q.Water=1;
             p.Pos=q.Pos=WorldQuery.Well;
+            p.HoldItem(ItemId.WateringCan);q.HoldItem(ItemId.WateringCan);
             Act(p,Verb.Use,1);
             Act(p,Verb.Winch,90);
             Act(p,Verb.Winch,-90);

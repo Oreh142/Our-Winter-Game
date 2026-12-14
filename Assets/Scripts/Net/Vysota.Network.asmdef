@@ -2,6 +2,7 @@
   "name": "Vysota.Network",
   "rootNamespace": "Vysota",
   "references": [
+    "Vysota.Inventory",
     "Vysota.Serialization",
     "Vysota.Simulation",
     "VContainer",

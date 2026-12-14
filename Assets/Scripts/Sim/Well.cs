@@ -30,7 +30,7 @@ namespace Vysota
             if(p.Depth>0||!p.FullBucket)return "";
             int units=WorldQuery.WaterCapacity-p.Water;
             Stow(p);p.Water=WorldQuery.WaterCapacity;
-            Progression.Earn(w,Discipline.Field,Mathf.Max(0,units));
+            Progression.Earn(w,Discipline.Field,Mathf.Max(0,units),p);
             return "Вода   +"+units;
         }
     }

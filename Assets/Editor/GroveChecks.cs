@@ -24,7 +24,8 @@ namespace Vysota
             var w=Farm.Create(1978);
             var p=Farm.Join(w,11,"Лесник");
             var q=Farm.Join(w,12,"Плотник");
-            Require(w.Saplings==4,"starter seedlings");
+            p.HoldItem(ItemId.Axe);q.HoldItem(ItemId.Axe);
+            Require(p.Pack[ItemId.Sapling]==4,"starter seedlings");
             var forest=w.Sites.FindAll(s=>s.Kind==SiteKind.Tree);
             Require(forest.Count>=16&&forest.TrueForAll(s=>s.Growth==1&&s.Cuts==0),"initial mature grove");
             int n=w.Sites.Count;
@@ -39,23 +40,24 @@ namespace Vysota
             var cut=Chop(first.Id);
             var before=Wire.Encode(w);
             Require(FarmCommands.Preview(w,p.Id,cut)&&before.SequenceEqual(Wire.Encode(w)),"read-only hint");
-            int wood=w.Wood;
+            int wood=p.Pack[ItemId.Wood];
             FarmCommands.Apply(w,p.Id,cut);
             FarmCommands.Apply(w,p.Id,cut);
-            Require(first.Cuts==1&&w.Wood==wood,"one hit per swing");
+            Require(first.Cuts==1&&p.Pack[ItemId.Wood]==wood,"one hit per swing");
             var copy=Wire.Decode<WorldState>(Wire.Encode(w));
-            Require(WorldQuery.FindSite(copy,first.Id).Cuts==1&&copy.Saplings==4,"partial cut late join");
+            Require(WorldQuery.FindSite(copy,first.Id).Cuts==1&&copy.Workers[0].Pack[ItemId.Sapling]==4,"partial cut late join");
             FarmCommands.Apply(w,q.Id,cut);
             Require(first.Cuts==2,"shared progress");
             Farm.Tick(w,Forestry.ChopInterval+.07f);
             FarmCommands.Apply(w,p.Id,cut);
             FarmCommands.Apply(w,q.Id,cut);
-            Require(WorldQuery.FindSite(w,first.Id)==null&&w.Saplings==5&&w.Wood==wood+5,"one harvest");
+            Require(WorldQuery.FindSite(w,first.Id)==null&&p.Pack[ItemId.Sapling]==5&&p.Pack[ItemId.Wood]==wood+5,"one harvest");
             Require(!FarmCommands.Preview(w,q.Id,cut),"stale id");
 
             V spot=new(-7.13f,0,7.38f);
             p.Pos=spot-V.forward*2.45f;
             q.Pos=spot-V.right*2.51f;
+            p.HoldItem(ItemId.Sapling);q.HoldItem(ItemId.Sapling);
             var sow=Plant(spot);
             Require(!FarmCommands.Preview(w,p.Id,Plant(new V(float.NaN,0,8))),"finite");
             Require(!FarmCommands.Preview(w,p.Id,Plant(p.Pos)),"occupied by player");
@@ -65,7 +67,8 @@ namespace Vysota
             FarmCommands.Apply(w,p.Id,Wire.Decode<FarmCommand>(Wire.Encode(sow)));
             FarmCommands.Apply(w,q.Id,sow);
             var young=w.Sites.Find(s=>s.Kind==SiteKind.Tree&&s.Pos==spot);
-            Require(young!=null&&young.Pos!=WorldQuery.Snap(spot)&&w.Saplings==4,"free placement race");
+            Require(young!=null&&young.Pos!=WorldQuery.Snap(spot)&&p.Pack[ItemId.Sapling]==4,"free placement race");
+            p.HoldItem(ItemId.Axe);
             Require(!Farm.CanPlace(w,spot)&&!FarmCommands.Preview(w,p.Id,Chop(young.Id)),"immature and occupied");
             Farm.Tick(w,10);
             Require(young.Growth>0&&young.Growth<1,"growth");
@@ -74,6 +77,7 @@ namespace Vysota
             Farm.Tick(w,Forestry.TreeSeconds*1.2f);
             Require(young.Growth==1&&FarmCommands.Preview(w,p.Id,Chop(young.Id)),"grown");
 
+            p.HoldItem(ItemId.Sapling);
             V cedar=IslandPlots.IslandCenter(4)+new V(.43f,0,1.23f);
             p.Pos=cedar-V.forward*2.25f;
             Require(!FarmCommands.Preview(w,p.Id,Plant(cedar)),"closed island");
@@ -81,7 +85,7 @@ namespace Vysota
             FarmCommands.Apply(w,p.Id,new FarmCommand{Action=Verb.BuyIsland,Target=4});
             Require(w.Sites.Exists(s=>s.Kind==SiteKind.Tree&&IslandPlots.IslandAt(s.Pos)==4),"cedar reserve");
             Require(FarmCommands.Preview(w,p.Id,Plant(cedar)),"owned island");
-            w.Saplings=0;
+            p.Pack.SetStock(ItemId.Sapling,0);
             Require(!FarmCommands.Preview(w,p.Id,Plant(cedar)),"out of seedlings");
 #if UNITY_EDITOR
             Debug.Log("Vysota grove checks passed");

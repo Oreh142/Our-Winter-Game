@@ -20,8 +20,8 @@ namespace Vysota
             Begin(Mode.Socket,host,false,"127.0.0.1:37486");
             if(host){
                 var farm=session.World;
-                farm.Time=54;farm.Money=2500;farm.Tamed=1;farm.SmallFish=2;
-                farm.Wood=9;farm.Iron=6;
+                farm.Time=54;farm.Money=2500;farm.Tamed=1;session.Me.Pack.SetStock(ItemId.Spark,2);
+                session.Me.Pack.SetStock(ItemId.Wood,9);session.Me.Pack.SetStock(ItemId.Iron,6);
                 StandAt(new Vector3(0,0,5),0);
                 session.Do(new FarmCommand{Action=Verb.BuildPen,Target=1,Point=new Vector3(0,0,9)});
                 session.Do(new FarmCommand{Action=Verb.Stock,Target=1});

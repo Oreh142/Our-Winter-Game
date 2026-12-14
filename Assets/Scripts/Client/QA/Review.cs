@@ -70,6 +70,8 @@ namespace Vysota
             else if(Array.IndexOf(args,"-seatHost")>=0)owner.StartCoroutine(SeatTest(true));
             else if(Array.IndexOf(args,"-seatGuest")>=0)owner.StartCoroutine(SeatTest(false));
             else if(Array.IndexOf(args,"-parkingTest")>=0)owner.StartCoroutine(ParkingTest());
+            else if(Array.IndexOf(args,"-controlsTest")>=0)owner.StartCoroutine(ControlsTest());
+            else if(Array.IndexOf(args,"-hotbarTest")>=0)owner.StartCoroutine(HotbarTest());
             else if(Array.IndexOf(args,"-packTest")>=0)owner.StartCoroutine(PackTest());
             else if(Array.IndexOf(args,"-tractorTest")>=0)owner.StartCoroutine(TractorTest());
             else if(Array.IndexOf(args,"-islandTest")>=0)owner.StartCoroutine(IslandTest());
@@ -124,16 +126,19 @@ namespace Vysota
             if(host&&session!=null){
                 session.Me.Pos=new Vector3(0,0,-2.75f);
                 Teleport(session.Me);
+                Select(Tool.WateringCan);
                 session.Do(new FarmCommand{Target=3});
-                session.World.Workshop.Sprinklers=1;
+                session.Me.Pack.SetStock(ItemId.Sprinkler,1);
+                Select(Tool.Sprinkler);
                 session.Do(new FarmCommand{Tool=Tool.Sprinkler,Point=new Vector3(1.5f,0,-1.5f)});
                 var pump=session.World.Sites.Find(s=>s.Kind==SiteKind.Sprinkler);
+                Select(Tool.WateringCan);
                 session.Do(new FarmCommand{Target=pump.Id});
                 session.Me.Pitch=4;session.Me.Yaw=14;
                 session.World.Time=WorldQuery.NightAt+2;
                 session.World.Phase=Phase.Night;
                 session.World.Wave=1;
-                session.World.PackLevel=1;
+                session.Me.Pack.Tier=1;
                 session.Me.Pos=SkyFishing.AirPad;
                 session.Do(new FarmCommand{Action=Verb.Flight});
                 session.Me.Pos=new Vector3(-6,14,1);
@@ -142,12 +147,14 @@ namespace Vysota
             float limit=Time.realtimeSinceStartup+14;
             while(session!=null&&Time.realtimeSinceStartup<limit&&(session.Me==null||session.World.Workers.Count!=2))yield return null;
             if(session?.Me==null||session.World.Workers.Count!=2){Debug.LogError("QA connection timeout");Application.Quit(2);yield break;}
+            string guestProfile=session.World.Workers[1].Profile;
             if(!host){
                 var w=session.World;
-                bool late=w.Workers[0].Flying&&w.PackLevel==1&&w.Sites[2].Watered&&w.Sites.Exists(x=>x.Kind==SiteKind.Sprinkler&&x.Tank>0);
+                bool late=w.Workers[0].Flying&&w.Workers[0].Pack.Tier==1&&w.Sites[2].Watered&&w.Sites.Exists(x=>x.Kind==SiteKind.Sprinkler&&x.Tank>0);
                 Debug.Log("QA client late join, sprinkler & wet plot = "+late+" seed="+w.Seed);
                 session.Me.Pos=new Vector3(2,0,.74f);session.Me.Yaw=210;session.Me.Pitch=4;
                 Teleport(session.Me);
+                Select(Tool.Beet);
                 session.Do(new FarmCommand{Point=new Vector3(3,0,1.5f),Tool=Tool.Beet});
                 if(!late){Debug.LogError("late flight");Application.Quit(4);yield break;}
                 yield return new WaitForSecondsRealtime(.26f);
@@ -166,7 +173,9 @@ namespace Vysota
                 yield return Snap("15-host",3.15f);
             }
             float deadline=Time.realtimeSinceStartup+11;
-            while(session?.World!=null&&session.World.SmallFish<1&&Time.realtimeSinceStartup<deadline)yield return null;
+            // The guest leaves after docking. The host checks that same profile once it is offline.
+            while(session?.World!=null&&Time.realtimeSinceStartup<deadline&&
+                (host ? session.World.Workers.Count>1 : session.Me!=null&&session.Me.Pack[ItemId.Spark]<1))yield return null;
             if(!host&&session?.World!=null){
                 InputSystem.QueueStateEvent(reviewMouse,new MouseState());
                 session.Me.Pos=CrewActions.Parking(2);
@@ -174,8 +183,11 @@ namespace Vysota
             }
             yield return new WaitForSecondsRealtime(host?.77f:.42f);
             var farm=session?.World;
-            Debug.Log("QA fish="+farm?.SmallFish+" pack="+farm?.PackLevel+" dock="+(host||session?.Me?.Flying==false));
-            bool success=farm!=null&&farm.SmallFish==1&&farm.PackLevel==1&&(host||!session.Me.Flying)&&farm.Sites.Exists(x=>x.Kind==SiteKind.Plot&&x.Pos==new Vector3(3,0,1.5f)&&x.Crop==Tool.Beet)&&farm.Seeds[1]==3;
+            var guestPack=host ? farm?.Absent.Find(entry=>entry.Profile==guestProfile)?.Pack : session?.Me?.Pack;
+            Debug.Log("QA fish="+guestPack?[ItemId.Spark]+" pack="+farm?.Workers[0].Pack.Tier+" dock="+(host||session?.Me?.Flying==false));
+            bool success=guestPack!=null&&guestPack[ItemId.Spark]==1&&farm.Workers[0].Pack[ItemId.Spark]==0&&farm.Workers[0].Pack.Tier==1&&
+                (host||!session.Me.Flying)&&farm.Sites.Exists(x=>x.Kind==SiteKind.Plot&&x.Pos==new Vector3(3,0,1.5f)&&x.Crop==Tool.Beet)&&
+                guestPack[ItemId.BeetSeed]==3&&farm.Workers[0].Pack[ItemId.BeetSeed]==4;
             Debug.Log("QA "+(host?"host":"guest")+" shared plot = "+success+" seed="+farm?.Seed+" sent="+session?.Sent+" delta="+session?.DeltaCount);
             End(false);Application.Quit(success?0:3);
         }
@@ -229,7 +241,7 @@ namespace Vysota
                     yield return null;
                 }
                 Wind(false);
-                Debug.Log("QA catch "+p.Landed+" small="+w.SmallFish+" big="+w.BigFish);
+                Debug.Log("QA catch "+p.Landed+" small="+session.Me.Pack[ItemId.Spark]+" big="+session.Me.Pack[ItemId.Whale]);
                 if(p.Landed!=1)Debug.LogError("Fish escaped");
             }
             yield return Snap("26-caught",.31f);
@@ -240,14 +252,14 @@ namespace Vysota
             KeyPress(Key.F);yield return null;yield return null;KeyPress();
             yield return new WaitForSecondsRealtime(.38f);
             Debug.Log("QA docked "+!p.Flying);
-            w.Wood=6;w.Iron=4;w.Money=PackEconomy.FirstPackCost+6;
+            session.Me.Pack.SetStock(ItemId.Wood,6);session.Me.Pack.SetStock(ItemId.Iron,4);w.Money=PackEconomy.FirstPackCost+6;
             ui.HudScreen.ToggleCraft();yield return Snap("27-gear");
             ui.PressControl(nameof(RecipesView.Improve));
             yield return Snap("28-pack");
             ui.PressControl(nameof(RecipesView.Choice),1);
             yield return Snap("32-tamed");
-            if(w.Tamed!=2||w.BigFish!=0)Debug.LogError("QA missing tame");
-            Debug.Log("QA backpack "+w.PackLevel);
+            if(w.Tamed!=2||session.Me.Pack[ItemId.Whale]!=0)Debug.LogError("QA missing tame");
+            Debug.Log("QA backpack "+session.Me.Pack.Tier);
             ui.HudScreen.ToggleCraft();yield return new WaitForSecondsRealtime(.32f);
             KeyPress(Key.G);yield return null;yield return null;KeyPress();
             yield return new WaitForSecondsRealtime(2.3f);
@@ -264,7 +276,7 @@ namespace Vysota
             KeyPress(Key.LeftCtrl);yield return new WaitForSecondsRealtime(.88f);
             KeyPress(Key.G);yield return null;yield return null;KeyPress();
             yield return new WaitForSecondsRealtime(.5f);
-            w.SmallFish=1;
+            session.Me.Pack.SetStock(ItemId.Spark,1);
             session.Do(new FarmCommand{Action=Verb.Tame,Target=1});
             session.Do(new FarmCommand{Action=Verb.Mount,Target=1});
             yield return new WaitForSecondsRealtime(.53f);
@@ -331,6 +343,7 @@ namespace Vysota
                 yield return CargoReview(session.World,session.Me);
                 End(false);Application.Quit();yield break;
             }
+            Select(Tool.WateringCan);
             yield return Snap("02-start");
             var p=session.Me;
             var w=session.World;
@@ -356,11 +369,11 @@ namespace Vysota
             foreach(var s in w.Sites)if(s.Kind==SiteKind.Plot){s.Growth=1;s.Watered=true;}
             yield return Snap("05-sunset");
             p.Pitch=33;p.Yaw=-34;
-            w.Workshop.Sprinklers=1;
+            session.Me.Pack.SetStock(ItemId.Sprinkler,1);
             Select(Tool.Sprinkler);
             yield return Snap("06-sprinkler");
             p.Pos=new Vector3(0,0,13.8f);p.Yaw=0;p.Pitch=13;Teleport(p);
-            w.Harvest=new int[]{4,2,2};
+            session.Me.Pack.SetCrops(4,2,2);
             yield return Snap("07-station");
             Debug.Log("QA depot = "+Aim(w,p)+" pos="+p.Pos+" angle="+cam.transform.rotation.eulerAngles);
             if(Physics.Raycast(cam.transform.position,cam.transform.forward,out var rhit,10,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Collide))Debug.Log("QA ray "+rhit.collider.name);

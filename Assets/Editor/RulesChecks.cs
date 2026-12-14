@@ -24,6 +24,13 @@ namespace Vysota
                 recipes.Entries[1].Label += "!";
                 Require(expected == config.Freeze().Hash,"client preferences and wording");
                 var original = config.Freeze();
+                recipes.Entries[1].Ingredients[0].Count++;
+                Require(expected != config.Freeze().Hash && original.Production.Cost(1)[0].Count == 1,
+                    "inventory recipe cost hash and immutable copy");
+                recipes.Entries[1].Ingredients[0].Count--;
+                recipes.Entries[1].Output=ItemId.Sapling;
+                Require(expected != config.Freeze().Hash, "inventory recipe output hash");
+                recipes.Entries[1].Output=ItemId.Boards;
                 world.WaterCapacity++;
                 Require(expected != config.Freeze().Hash && expected == original.Hash &&
                         original.World.WaterCapacity == source.World.WaterCapacity,"immutable rules");

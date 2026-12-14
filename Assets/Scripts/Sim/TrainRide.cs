@@ -33,7 +33,7 @@ namespace Vysota
         {
             ok=false;
             if(p.FallTime>0)return "";
-            if(p.RailSeat>0&&cmd.Action==Verb.Use&&w.Dispatch<=0)return FarmCommands.SendCargo(w,act,out ok);
+            if(p.RailSeat>0&&cmd.Action==Verb.Use&&w.Dispatch<=0)return FarmCommands.SendCargo(w,p,act,out ok);
             if(cmd.Action!=Verb.Rail)return "Сначала сойдите с поезда";
             if(p.RailSeat>0){
                 if(p.Pos.x>15)return "Платформа позади";

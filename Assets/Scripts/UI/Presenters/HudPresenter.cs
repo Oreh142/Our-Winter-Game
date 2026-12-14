@@ -13,13 +13,13 @@ namespace Vysota
 
         internal Text health,water,day,command,bossName,location,death,flightKeys,flightMeter,focus,selection,capacity,overage,balance,order,goal,packCost,sale;
         internal Image life,jar,bossHealth,pull,tension,used;
-        readonly Text[] items=new Text[5],tags=new Text[8],counters=new Text[3];
-        readonly Image[] slots=new Image[5];
+        readonly Text[] items=new Text[Inventory.Hotbar],tags=new Text[8],counters=new Text[3];
+        readonly Image[] slots=new Image[Inventory.Hotbar], icons=new Image[Inventory.Hotbar];
         readonly Button[] recipes=new Button[5];
         Button improve,trade;
         readonly Button[] mounts=new Button[2];
         Text alert,rideKey,photoKeys;
-        RectTransform crosshair;
+        RectTransform crosshair,selectionPlate;
         RectTransform strip,prompt,bossPanel,wipe,vitals,manifest,flying,meters;
         float showName;
         readonly Color[] crops={StationUI.C(0xf3bd51),StationUI.C(0xff7854),StationUI.C(0x95dbd9),StationUI.C(0x86c3e8),StationUI.C(0xf9e8b1)};
@@ -54,12 +54,13 @@ namespace Vysota
 
             photoKeys=((HUDView)owner.view).PhotoKeys;
             strip=((HUDView)owner.view).Strip;
-            for(int i=0;i<5;i++){
-                var t=slots[i]=((HUDView)owner.view).Slots[i];
-
+            for(int i=0;i<slots.Length;i++){
+                slots[i]=((HUDView)owner.view).Slots[i];
+                icons[i]=((HUDView)owner.view).Icons[i];
                 items[i]=((HUDView)owner.view).Items[i];
             }
             selection=((HUDView)owner.view).Selection;
+            selectionPlate=((HUDView)owner.view).SelectionPlate.rectTransform;
 
             rideKey=((HUDView)owner.view).RideKey;
             overage=((HUDView)owner.view).Overage;
@@ -105,21 +106,31 @@ namespace Vysota
                 health.text=p.Hp.ToString();water.text=p.Water.ToString();
                 life.rectTransform.sizeDelta=new Vector2(84f*p.Hp/GameRules.Current.Workers.Health,5);
                 jar.rectTransform.sizeDelta=new Vector2(p.Water*84f/WorldQuery.WaterCapacity,5);
-                int n=(int)owner.game.Selected;
-                for(int i=0;i<5;i++){
-                    if(i<3){
-                        int need=FarmCommands.Required(w,(Tool)i);
-                        counters[i].text=need>0?w.Harvest[i]+"/"+need:"–";
-                        counters[i].color=need>0&&w.Harvest[i]>=need?StationUI.Sky:StationUI.Paper;
-                        items[i].text=w.Seeds[i].ToString();
-                    }
-                    else items[i].text=(i==3?w.Workshop.Sprinklers:w.Workshop.Beacons).ToString();
-                    slots[i].sprite=n==i?GameConfig.Active.Theme.Copper:GameConfig.Active.Theme.Pocket;
-                    slots[i].color=Color.white;
-                    slots[i].rectTransform.anchoredPosition=new Vector2(i*58,n==i?7:0);
+                var bag=p.Pack;
+                for(int i=0;i<3;i++)
+                {
+                    int need=FarmCommands.Required(w,(Tool)i);
+                    int stock=bag[PackInventory.Crop(i)];
+                    counters[i].text=need>0?stock+"/"+need:"–";
+                    counters[i].color=need>0&&stock>=need?StationUI.Sky:StationUI.Paper;
                 }
-                selection.text=Time.unscaledTime<showName?FarmCommands.Name(owner.game.Selected)+((owner.game.Selected is Tool.Sprinkler or Tool.Beacon)&&Production.MachineStock(w,owner.game.Selected)==0?"   Tab   Станки":""):"";
-                overage.text=PackEconomy.PackUsed(w)>=PackEconomy.PackCapacity(w)?"Полон":"";
+                for(int i=0;i<slots.Length;i++)
+                {
+                    var cell=bag[i];
+                    bool current=i==bag.ActiveSlot;
+                    icons[i].enabled=!cell.Empty;
+                    if(!cell.Empty)icons[i].sprite=owner.Stamp(Items.Get(cell.Id).Icon);
+                    items[i].text=PackPresenter.CountLabel(cell);
+                    slots[i].sprite=current?GameConfig.Active.Theme.Copper:GameConfig.Active.Theme.Pocket;
+                    slots[i].color=current?Color.white:StationUI.C(0xe4ebe5);
+                    slots[i].rectTransform.anchoredPosition=new Vector2(i*58,current?7:0);
+                }
+                selection.text=Time.unscaledTime<showName?
+                    (bag.Held.Empty?"Пустая рука":Items.Get(bag.Held.Id).Name):"";
+                Active(selectionPlate,selection.text.Length>0);
+                if(selectionPlate.gameObject.activeSelf)
+                    selectionPlate.sizeDelta=new Vector2(selection.preferredWidth+26,26);
+                overage.text=p.Pack.Load>=PackEconomy.PackCapacity(p.Pack)?"Полон":"";
             }else if(p.Tractor){
                 var t=w.Tractor;
                 flightMeter.text="Трактор    "+Mathf.RoundToInt(owner.game.TractorSpeed*3.6f)+" км/ч";
@@ -179,7 +190,7 @@ namespace Vysota
                 foreach(var tag in tags)Active(tag,false);
                 return;
             }
-            bool depot=TrainIncursions.CanDispatch(w);
+            bool depot=TrainIncursions.CanDispatch(w,p.Pack);
             int slot=!p.Flying&&w.Phase!=Phase.Day?CrewActions.NearbyCar(w,p,1000):0;
             int region=IslandPlots.IslandAt(p.Pos);
             if(!p.Flying&&(depot||p.Water==0)&&owner.game.Destination<0)
@@ -231,7 +242,7 @@ namespace Vysota
                 StationUI.BindText(((RecipesView)owner.view).Descriptions[i],desc[i]);
                 var need=StationUI.BindText(((RecipesView)owner.view).Need[i],FarmCommands.Cost(t));
                 if(i>=3)assembled[i-3]=need;
-                recipes[i]=owner.BindButton(((RecipesView)owner.view).Recipes[i],i<3?"СОЗДАТЬ":"ВЫБРАТЬ",()=>{
+                recipes[i]=owner.BindButton(((RecipesView)owner.view).Recipes[i],t==Tool.Sickle?"УЛУЧШИТЬ":i<3?"СОЗДАТЬ":"ВЫБРАТЬ",()=>{
                     if(t>=Tool.Bread)owner.game.Craft(t);else{owner.game.Select(t);owner.game.Resume();}
                 });
             }
@@ -256,21 +267,21 @@ namespace Vysota
         readonly Text[] assembled=new Text[2];
         void UpdateBag(WorldState w,Worker p)
         {
-            int space=PackEconomy.PackCapacity(w),load=PackEconomy.PackUsed(w);
+            int space=PackEconomy.PackCapacity(p.Pack),load=p.Pack.Load;
             capacity.text=load+" / "+space;
             used.rectTransform.sizeDelta=new Vector2(184f*Mathf.Clamp01((float)load/space),10);
             used.color=load>=space?StationUI.Rust:StationUI.Sky;
             balance.text=w.Money+" руб.";
-            owner.PackScreen.DrawPack(w);
-            packCost.text=PackEconomy.PackCost(w);
-            improve.GetComponentInChildren<Text>().text=w.PackLevel>=PackEconomy.MaxPack?"ОБЪЁМ МАКСИМАЛЕН":
-                "СШИТЬ НА "+(w.PackLevel==0?GameRules.Current.Economy.MediumPack:GameRules.Current.Economy.LargePack)+" МЕСТ";
+            owner.PackScreen.DrawPack(p.Pack);
+            packCost.text=PackEconomy.PackCost(p.Pack);
+            improve.GetComponentInChildren<Text>().text=p.Pack.Tier>=PackEconomy.MaxPack?"ОБЪЁМ МАКСИМАЛЕН":
+                "СШИТЬ НА "+(p.Pack.Tier==0?GameRules.Current.Economy.MediumPack:GameRules.Current.Economy.LargePack)+" МЕСТ";
             EnableRecipe(improve,FarmCommands.Preview(w,p.Id,new FarmCommand{Action=Verb.Craft,Tool=Tool.Pack}));
-            sale.text="ПРОДАТЬ ИЗЛИШКИ\n+"+PackEconomy.PackSale(w)+" руб.";
+            sale.text="ПРОДАТЬ ИЗЛИШКИ\n+"+PackEconomy.PackSale(w,p.Pack)+" руб.";
             EnableRecipe(trade,FarmCommands.Preview(w,p.Id,new FarmCommand{Action=Verb.Sell}));
             for(int i=0;i<3;i++)EnableRecipe(recipes[i],FarmCommands.Preview(w,p.Id,new FarmCommand{Action=Verb.Craft,Tool=tools[i]}));
             for(int i=0;i<2;i++){
-                int available=i==0?w.Workshop.Sprinklers:w.Workshop.Beacons;
+                int available=Production.MachineStock(p.Pack,tools[i+3]);
                 assembled[i].text="Сборочный стол   ·   Готово  "+available;
                 EnableRecipe(recipes[i+3],available>0&&!p.Flying);
             }
@@ -281,8 +292,8 @@ namespace Vysota
                 mounts[i].GetComponentInChildren<Text>().text=(i==0?"ИСКРА":"КИТОЛЁТ")+(trained?"   /   ОСЕДЛАТЬ":"   /   ПРИРУЧИТЬ ×1");
                 EnableRecipe(mounts[i],FarmCommands.Preview(w,p.Id,new FarmCommand{Action=verb,Target=i+1}));
             }
-            order.text=$"Рейс {w.Orders+1:00}    {FarmCommands.Order(w)}";
-            goal.text=p.Flying?"Приземлитесь и нажмите F для выхода":FarmCommands.Goal(w);
+            order.text=$"Рейс {w.Orders+1:00}    {FarmCommands.Order(w,p.Pack)}";
+            goal.text=p.Flying?"Приземлитесь и нажмите F для выхода":FarmCommands.Goal(w,p.Pack);
         }
     }
 }

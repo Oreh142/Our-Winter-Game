@@ -96,7 +96,7 @@ namespace Vysota
 
             void HitTo(int hp)
             {
-                b.Hp=hp+Combat.Power(w);
+                b.Hp=hp+Combat.Power(session.Me.Pack);
                 StandAt(b.Pos+Vector3.back*4,0,0);
                 p.AttackCd=0;
                 session.Do(new FarmCommand{Action=Verb.Attack,Target=b.Id});

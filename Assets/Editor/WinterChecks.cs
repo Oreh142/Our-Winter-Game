@@ -86,7 +86,7 @@ namespace Vysota
             // One pre-filled train order each day. No fish, surplus, extra materials or combat.
             for(int day=1;day<=28;day++){
                 economy.Day=day;economy.Dispatch=0;
-                for(int i=0;i<3;i++)economy.Harvest[i]=FarmCommands.Required(economy,(Tool)i);
+                for(int i=0;i<3;i++)farmer.Pack.SetStock(PackInventory.Crop(i),FarmCommands.Required(economy,(Tool)i));
                 Check(FarmCommands.Preview(economy,farmer.Id,cargo),"scheduled delivery");
                 FarmCommands.Apply(economy,farmer.Id,cargo);
                 Check(economy.Orders==day,"count delivery");

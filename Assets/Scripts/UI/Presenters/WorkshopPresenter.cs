@@ -18,8 +18,7 @@ namespace Vysota
         Text[] workFactors;
         internal Button[] makePart;
         internal readonly Button[] buildBench=new Button[4],deploy=new Button[2];
-        static readonly string[] supplyName={"Дерево","Железо","Доски","Рамы","Пластины","Приводы","Лунник"};
-        static readonly int[] resultIcon={0,21,22,23,24,3,4,2};
+        static readonly ItemId[] supplies={ItemId.Wood,ItemId.Iron,ItemId.Boards,ItemId.Frame,ItemId.Plate,ItemId.Drive,ItemId.Moon};
 
         public void ToggleWorkshop()
         {
@@ -36,9 +35,9 @@ namespace Vysota
             var view = (WorkshopView)owner.view;
             workStatus = view.WorkStatus;
             workWallet = view.WorkWallet;
-            for (int i = 0; i < supplyName.Length; i++)
+            for (int i = 0; i < supplies.Length; i++)
             {
-                view.Supplies[i].text = supplyName[i];
+                view.Supplies[i].text = Items.Get(supplies[i]).Name;
                 workTotals[i] = view.WorkTotals[i];
             }
             for (int i = 0; i < view.Stations.Length; i++)
@@ -57,7 +56,7 @@ namespace Vysota
                 var recipe = Production.Recipe(code);
                 var row = Object.Instantiate(view.RecipeRow,view.RecipeLists[recipe.Station-1],false).GetComponent<RecipeRowView>();
                 row.Product.text = Production.WorkProduct(code);
-                row.Icon.sprite = owner.Stamp(resultIcon[recipe.Product]);
+                row.Icon.sprite = owner.Stamp(recipe.Product==RecipeProduct.NetworkUpgrade?2:Items.Get(recipe.Output).Icon);
                 workFactors[code] = row.Cost;
                 makePart[code] = row.Create;
                 owner.BindButton(row.Create, current == recipe.Station ? "СОЗДАТЬ" : "К СТОЛУ", () => Produce(code));
@@ -80,11 +79,11 @@ namespace Vysota
             owner.game.Play.Do(new FarmCommand{Action=Verb.Produce,Target=activeTable,Count=(byte)code});
             workRefresh=0;
         }
-        static string NextStage(Workshop a)
+        static string NextStage(IInventoryView bag)
         {
-            if(a.Sprinklers+a.Beacons>0)return "Выберите установку справа и поставьте её на поле клавишей E";
-            if(a.Frames==0)return "Столярный стол    ·    Подготовьте доски и соберите раму.";
-            if(a.Drives>0)return "Сборочный стол    ·    Проверьте стоимость установки и соберите её.";
+            if(bag[ItemId.Sprinkler]+bag[ItemId.Beacon]>0)return "Выберите установку справа и поставьте её на поле клавишей E";
+            if(bag[ItemId.Frame]==0)return "Столярный стол    ·    Подготовьте доски и соберите раму.";
+            if(bag[ItemId.Drive]>0)return "Сборочный стол    ·    Проверьте стоимость установки и соберите её.";
             return "Слесарный стол    ·    Подготовьте пластины и привод.";
         }
         public void WorkshopTick(WorldState w)
@@ -93,15 +92,14 @@ namespace Vysota
             workRefresh=Time.unscaledTime+.1f;
             var p=owner.game.Play.Me;
             var a=w.Workshop;
+            IInventoryView bag=p.Pack;
             var table=WorldQuery.FindSite(w,activeTable);
             bool open=table!=null&&FarmCommands.Preview(w,p.Id,new FarmCommand{Target=activeTable});
             workStatus.text=open?"В работе    /    "+Production.TableName(table.Table):
                 activeTable==0?"Рецепты    /    E у нужного стола":"Станок недоступен";
             workWallet.text=w.Money+" руб.";
-            for(int i=0;i<7;i++)
-                workTotals[i].text=(i switch{
-                    0=>w.Wood,1=>w.Iron,2=>a.Boards,3=>a.Frames,4=>a.Plates,5=>a.Drives,_=>w.Harvest[2]
-                }).ToString();
+            for(int i=0;i<supplies.Length;i++)
+                workTotals[i].text=bag[supplies[i]].ToString();
             for(int code=1;code<makePart.Length;code++)
             {
                 bool here=open&&table.Table==Production.RecipeTable(code);
@@ -111,16 +109,16 @@ namespace Vysota
                 workFactors[code].color=craft?StationUI.Sky:here?StationUI.Amber:StationUI.Muted;
             }
             var rules = GameRules.Current.Production;
-            bool canBuild=w.Wood>=rules.TableWood&&w.Iron>=rules.TableIron&&!p.Flying&&!p.Tractor&&p.Seat==0&&p.Hp>0;
+            bool canBuild=bag[ItemId.Wood]>=rules.TableWood&&bag[ItemId.Iron]>=rules.TableIron&&!p.Flying&&!p.Tractor&&p.Seat==0&&p.Hp>0;
             for(int n=1;n<=3;n++)HudPresenter.EnableRecipe(buildBench[n],canBuild);
             for(int i=0;i<2;i++)
             {
-                int stock=i==0?a.Sprinklers:a.Beacons;
+                int stock=i==0?bag[ItemId.Sprinkler]:bag[ItemId.Beacon];
                 deploy[i].GetComponentInChildren<Text>().text=(i==0?"ПОЛИВАЛКА":"МАЯК")+"   ×"+stock;
                 HudPresenter.EnableRecipe(deploy[i],stock>0&&!p.Flying&&!p.Tractor&&p.Seat==0);
             }
             workFee.text=$"Общие станки стоят слева от колодца. Свой станок    ·    Дерево {rules.TableWood}    Железо {rules.TableIron}";
-            workHint.text=NextStage(a);
+            workHint.text=NextStage(bag);
             workLevel.text=$"Сеть   {a.Rank}/{rules.MachineLimit}    ·    Каждый уровень даёт поливалкам и маякам +{GameRules.Current.Progression.MasteryReach:0.##} м к радиусу.";
         }
     }

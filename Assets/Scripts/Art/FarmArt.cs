@@ -92,14 +92,15 @@ namespace Vysota
         public int Target(Collider collider) =>
             collider && targets.TryGetValue(collider,out int id)?id:0;
 
-        public void Tick(WorldState w, ulong local, Tool tool, float walking01, float swing01)
+        public void Tick(WorldState w, ulong local, float walking01, float swing01)
         {
             if(!stage || w==null) return;
             frame++;
             clock+=Mathf.Min(Time.deltaTime,.12f);
             effects.Clock=clock;
             UpdateSky();
-            AnimateHand(tool,walking01,swing01,WorldQuery.Player(w,local),w.SickleLevel);
+            var worker=WorldQuery.Player(w,local);
+            AnimateHand(walking01,swing01,worker);
             foreach(var s in w.Sites)
             {
                 if(s.Kind is SiteKind.Well or SiteKind.Depot or SiteKind.Tree) continue;
