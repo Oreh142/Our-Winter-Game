@@ -6,27 +6,36 @@ namespace Vysota
     {
         sealed class HandRig
         {
-            // Start markers on the Blender timeline. Each motion spans 16 frames.
-            enum Motion { Reap=55, Fasten=75, Water=95, Scatter=115, Chop=135, Plant=155, Sweep=175 }
-            const float Span=16;
+            // Normalized position of the Release marker in the Plant action.
+            const float ReleaseProgress=.625f;
             readonly GameObject model, can, wrench, sickle, sapling, forester;
             readonly GameObject[] packets, trim;
             readonly SpriteRenderer carried;
             readonly Renderer sicklePaint;
-            readonly AnimationClip poses;
+            readonly AnimationClip reap, fasten, water, scatter, chop, plant, sweep;
             readonly MaterialPropertyBlock finish=new MaterialPropertyBlock();
             readonly Transform wrist;
             public readonly Transform Spout, SeedLip, Edge;
             GameObject current, requested;
-            Motion motion;
+            AnimationClip motion, lastMotion;
             int quality, applied=-1;
-            float progress, lowered, lastFrame=-1;
+            float progress, lowered, lastTime;
 
             public HandRig(Transform wrist)
             {
                 this.wrist=wrist;
                 model=Object.Instantiate(Resources.Load<GameObject>("Field/Hands"),wrist,false);
-                poses=model.GetComponent<Animation>().clip;
+                var actions=model.GetComponent<Animation>();
+                AnimationClip Clip(string name)=>actions.GetClip("HandRig|"+name)
+                    ?? throw new System.InvalidOperationException("Missing hand action: "+name);
+                reap=Clip("Reap");
+                fasten=Clip("Fasten");
+                water=Clip("Water");
+                scatter=Clip("Scatter");
+                chop=Clip("Chop");
+                plant=Clip("Plant");
+                sweep=Clip("Sweep");
+                motion=reap;
                 var tools=model.transform.Find("HandRig/Root/Sleeve/Wrist/Palm/ToolSocket/Tools");
                 GameObject Item(string name)=>tools.Find(name).gameObject;
                 wrench=Item("Wrench");
@@ -71,10 +80,10 @@ namespace Vysota
                     SetSprite(carried,held.Id,.128f);
                 }
                 motion=tool switch {
-                    Tool.Sickle when attack=>Motion.Sweep,
-                    Tool.WateringCan=>Motion.Water, Tool.Axe=>Motion.Chop, Tool.Sapling=>Motion.Plant,
-                    Tool.Rye or Tool.Beet or Tool.Moon=>Motion.Scatter,
-                    Tool.Sprinkler or Tool.Beacon=>Motion.Fasten, _=>Motion.Reap
+                    Tool.Sickle when attack=>sweep,
+                    Tool.WateringCan=>water, Tool.Axe=>chop, Tool.Sapling=>plant,
+                    Tool.Rye or Tool.Beet or Tool.Moon=>scatter,
+                    Tool.Sprinkler or Tool.Beacon=>fasten, _=>reap
                 };
                 progress=swing;
                 quality=held.Level;
@@ -83,7 +92,7 @@ namespace Vysota
             public void Tree(bool planting,float time)
             {
                 requested=planting?sapling:forester;
-                motion=planting?Motion.Plant:Motion.Chop;
+                motion=planting?plant:chop;
                 progress=time;
             }
 
@@ -119,18 +128,18 @@ namespace Vysota
                 if(current!=requested)return;
                 if(current==sapling)
                 {
-                    // Release on Blender frame 165 and draw back the empty hand.
-                    bool held=progress*Span<10;
+                    bool held=progress<ReleaseProgress;
                     if(sapling.activeSelf!=held)sapling.SetActive(held);
                 }
-                float sample=(int)motion-1+Mathf.Clamp01(progress)*Span;
-                if(sample==lastFrame)return;
-                poses.SampleAnimation(model,sample/poses.frameRate);
-                lastFrame=sample;
+                float time=Mathf.Clamp01(progress)*motion.length;
+                if(motion==lastMotion && time==lastTime)return;
+                motion.SampleAnimation(model,time);
+                lastMotion=motion;
+                lastTime=time;
             }
 
             public bool Watering=>current==can;
-            public bool Seeding=>motion==Motion.Scatter && current==requested;
+            public bool Seeding=>motion==scatter && current==requested;
         }
 
         static SpriteRenderer CarriedSprite(Transform parent)

@@ -52,7 +52,7 @@ namespace Vysota
             }
             var hand=Model("Hands");
             var grips=hand.GetComponent<Animation>();
-            Require(grips && grips.clip && grips.clip.length*grips.clip.frameRate>=189.99f,"hand actions");
+            Require(grips && !grips.playAutomatically,"hand actions must be sampled manually");
             var tools=hand.Find("HandRig/Root/Sleeve/Wrist/Palm/ToolSocket/Tools");
             Require(tools && tools.Find("SeedLip") && tools.Find("Can/Spout") && tools.Find("Sickle/Edge"),"tool sockets");
             Require(hand.Find("Glove").GetComponent<SkinnedMeshRenderer>().bones.Length>=22,"hand rig");
@@ -61,11 +61,11 @@ namespace Vysota
                 var part=tools.Find(item);
                 Require(part && !part.gameObject.activeSelf,item+" must start hidden");
             }
-            CheckHandMotion(hand.gameObject,grips.clip);
+            CheckHandMotion(hand.gameObject,grips);
             Model("HandTool");
         }
 
-        static void CheckHandMotion(GameObject prefab,AnimationClip clip)
+        static void CheckHandMotion(GameObject prefab,Animation actions)
         {
             var model=UnityEngine.Object.Instantiate(prefab);
             try
@@ -74,21 +74,29 @@ namespace Vysota
                 var socket=palm.Find("ToolSocket");
                 var tools=socket.Find("Tools");
                 var index=palm.Find("Index.Base/Index.1");
-                void Pose(int frame)
+                void Pose(AnimationClip clip,float progress)
                 {
-                    clip.SampleAnimation(model,(frame-1)/clip.frameRate);
-                    Require((socket.position-tools.position).sqrMagnitude<.000001f,"grip drift at frame "+frame);
+                    clip.SampleAnimation(model,progress*clip.length);
+                    Require((socket.position-tools.position).sqrMagnitude<.000001f,"grip drift in "+clip.name);
                 }
-                foreach(int first in new[]{55,75,95,115,135,155,175})
+                var names=new[]{"Reap","Fasten","Water","Scatter","Chop","Plant","Sweep"};
+                Require(actions.GetClipCount()==names.Length,"unexpected hand actions");
+                foreach(string name in names)
                 {
-                    Pose(first);
+                    var clip=actions.GetClip("HandRig|"+name);
+                    Require(clip && clip.legacy && clip.length>0 && !clip.isLooping,"hand action "+name);
+                    Pose(clip,0);
                     var rest=socket.position;
-                    Pose(first+8);
-                    Require((socket.position-rest).magnitude>.06f,"missing gesture at frame "+first);
+                    Pose(clip,.5f);
+                    Require((socket.position-rest).magnitude>.06f,"missing gesture in "+name);
+                    Pose(clip,1);
+                    Pose(clip,0);
+                    Require(Vector3.Distance(socket.position,rest)<.00001f,"reset "+name);
                 }
-                Pose(164);
+                var plant=actions.GetClip("HandRig|Plant");
+                Pose(plant,.55f);
                 var closed=index.localRotation;
-                Pose(168);
+                Pose(plant,.82f);
                 Require(Quaternion.Angle(closed,index.localRotation)>45,"release sapling");
             }
             finally { UnityEngine.Object.DestroyImmediate(model); }
