@@ -8,6 +8,7 @@ namespace Vysota
 
         public void Dispose()
         {
+            Menus.Reset();
             TuningScreen.DisposeTuning();
             if (rootView) Object.Destroy(rootView.gameObject);
         }

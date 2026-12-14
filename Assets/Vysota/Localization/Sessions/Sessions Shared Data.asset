@@ -1,0 +1,368 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19403, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: Sessions Shared Data
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.SharedTableData
+  m_TableCollectionName: Sessions
+  m_TableCollectionNameGuid: 878979adff4d4fb4cbcc6c2600b8e5a3
+  m_KeyGenerator:
+    rid: 3467901785896386572
+  m_Entries:
+  - m_Id: 2573140099
+    m_Key: Net.BadEntityId
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140100
+    m_Key: Net.BadRevision
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140101
+    m_Key: Net.ChangeCount
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140102
+    m_Key: Net.Closed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140103
+    m_Key: Net.DuplicateEntity
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140104
+    m_Key: Net.EntityOperation
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140105
+    m_Key: Net.EntityOrder
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140106
+    m_Key: Net.EntityPosition
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140107
+    m_Key: Net.ExtraData
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140108
+    m_Key: Net.ExtraSnapshotData
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140109
+    m_Key: Net.Foreman
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140110
+    m_Key: Net.Full
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140111
+    m_Key: Net.GameVersion
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140112
+    m_Key: Net.HostOnly
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140113
+    m_Key: Net.InvalidEntity
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140114
+    m_Key: Net.Joined
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140115
+    m_Key: Net.KeyTooLong
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140116
+    m_Key: Net.LayoutMismatch
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140117
+    m_Key: Net.Left
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140118
+    m_Key: Net.LocalRemoved
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140119
+    m_Key: Net.MissingComponent
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140120
+    m_Key: Net.MissingPack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140121
+    m_Key: Net.MissingRevision
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140122
+    m_Key: Net.MissingState
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140123
+    m_Key: Net.MissingWorker
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140124
+    m_Key: Net.NoResponse
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140125
+    m_Key: Net.NullEntity
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140126
+    m_Key: Net.PackSize
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140127
+    m_Key: Net.PacketSize
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140128
+    m_Key: Net.PacketTooLarge
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140129
+    m_Key: Net.PartialSnapshot
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140130
+    m_Key: Net.ProfileOnline
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140131
+    m_Key: Net.ProtocolMismatch
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140132
+    m_Key: Net.Rejected
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140133
+    m_Key: Net.RulesMismatch
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140134
+    m_Key: Net.SchemaChanged
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140135
+    m_Key: Net.SchemaMismatch
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140136
+    m_Key: Net.Slow
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140137
+    m_Key: Net.SnapshotTooLarge
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140138
+    m_Key: Net.Solo
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140139
+    m_Key: Net.TooManyEntities
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140140
+    m_Key: Net.UnknownField
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140141
+    m_Key: Net.UnknownProfile
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140142
+    m_Key: Net.UnknownRpc
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140143
+    m_Key: Net.VersionMismatch
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140144
+    m_Key: Net.Worker
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140266
+    m_Key: Save.Cars
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140267
+    m_Key: Save.ChangedObject
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140268
+    m_Key: Save.Checksum
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140269
+    m_Key: Save.Corrupt
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140270
+    m_Key: Save.ExtraObject
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140271
+    m_Key: Save.Failed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140272
+    m_Key: Save.Incompatible
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140273
+    m_Key: Save.LayoutChanged
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140274
+    m_Key: Save.MissingStation
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140275
+    m_Key: Save.PlayerList
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140276
+    m_Key: Save.PlayerPack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140277
+    m_Key: Save.StoredPack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140278
+    m_Key: Save.WrongLayout
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140308
+    m_Key: Steam.AppId
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140309
+    m_Key: Steam.CheckId
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140310
+    m_Key: Steam.EnterFriend
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140311
+    m_Key: Steam.EnterHost
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140312
+    m_Key: Steam.Error
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140313
+    m_Key: Steam.NoP2P
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140314
+    m_Key: Steam.Offline
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140315
+    m_Key: Steam.Start
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140316
+    m_Key: Steam.Unreachable
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 3467901785896386572
+      type: {class: DistributedUIDGenerator, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CustomEpoch: 1797257374666

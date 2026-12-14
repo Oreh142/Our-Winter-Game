@@ -23,7 +23,7 @@ namespace Vysota
                 camera.Title += 1;
                 var alternate = new Unity.Localization.LocalizedString
                 {
-                    TableReference = Loc.Table,
+                    TableReference = "Inventory",
                     TableEntryReference = "Item.Beet"
                 };
                 recipes.Entries[1].DisplayName = alternate;

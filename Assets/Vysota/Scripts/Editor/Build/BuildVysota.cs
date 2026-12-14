@@ -32,8 +32,6 @@ namespace Vysota
                     if(path.EndsWith(".LICENSE")||path.EndsWith(".OFL.txt"))
                         File.Copy(path,Path.Combine(licenses,Path.GetFileName(path)),true);
                 }
-                var guide=Path.GetFileName(Loc.Get("Menu.GuideFile"));
-                File.Copy(Path.Combine("Docs",guide),Path.Combine(dir,guide),true);
             }
             Debug.Log("Vysota "+r.summary.result+" | "+r.summary.totalSize+" bytes | "+r.summary.totalErrors+" errors");
         }

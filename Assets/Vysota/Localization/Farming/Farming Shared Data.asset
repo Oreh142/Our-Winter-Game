@@ -1,0 +1,438 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19403, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: Farming Shared Data
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.SharedTableData
+  m_TableCollectionName: Farming
+  m_TableCollectionNameGuid: 258ba285eb21fae499818b0a9c6064f2
+  m_KeyGenerator:
+    rid: 3467901785896386564
+  m_Entries:
+  - m_Id: 2568945755
+    m_Key: Field.BeaconRadius
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945756
+    m_Key: Field.Built
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945757
+    m_Key: Field.CannotDismantle
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945758
+    m_Key: Field.DeviceReturned
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945759
+    m_Key: Field.EmptyTank
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945760
+    m_Key: Field.Fertilize
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945761
+    m_Key: Field.Fertilized
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945762
+    m_Key: Field.GatherScrap
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945763
+    m_Key: Field.GatherWood
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945764
+    m_Key: Field.GetWater
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945765
+    m_Key: Field.Harvest
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945766
+    m_Key: Field.IronGain
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945767
+    m_Key: Field.NeedOpenLand
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945768
+    m_Key: Field.Occupied
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945769
+    m_Key: Field.Place
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945770
+    m_Key: Field.Plant
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945771
+    m_Key: Field.Planted
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945772
+    m_Key: Field.RemoveCrop
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945773
+    m_Key: Field.RespawnIn
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945774
+    m_Key: Field.ReturnDevice
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945775
+    m_Key: Field.SeedReturned
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945776
+    m_Key: Field.SelectSite
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945777
+    m_Key: Field.SelectTool
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945778
+    m_Key: Field.TooLateToFeed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945779
+    m_Key: Field.Water
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945780
+    m_Key: Field.Watered
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945781
+    m_Key: Field.WateredPercent
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945782
+    m_Key: Field.WoodGain
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945783
+    m_Key: Field.Yield
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140089
+    m_Key: Mill.AlreadySwitched
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140090
+    m_Key: Mill.Busy
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140091
+    m_Key: Mill.Controls
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140092
+    m_Key: Mill.Manual
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140093
+    m_Key: Mill.Start
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140094
+    m_Key: Mill.Started
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140095
+    m_Key: Mill.Stop
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140096
+    m_Key: Mill.Stopped
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140097
+    m_Key: Mill.Turn
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140317
+    m_Key: Tank.EmptyCan
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140318
+    m_Key: Tank.Filled
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140319
+    m_Key: Tank.Full
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140320
+    m_Key: Tank.Gauge
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140321
+    m_Key: Tank.GoToWell
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140322
+    m_Key: Tank.TopUp
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140359
+    m_Key: Tree.Aim
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140360
+    m_Key: Tree.Approach
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140361
+    m_Key: Tree.Birch
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140362
+    m_Key: Tree.Cancel
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140363
+    m_Key: Tree.Car
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140364
+    m_Key: Tree.Chop
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140365
+    m_Key: Tree.ChopHint
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140366
+    m_Key: Tree.ClearAbove
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140367
+    m_Key: Tree.Count
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140368
+    m_Key: Tree.Growth
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140369
+    m_Key: Tree.KeepAccess
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140370
+    m_Key: Tree.KeepHouseAccess
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140371
+    m_Key: Tree.KeepRoad
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140372
+    m_Key: Tree.Missing
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140373
+    m_Key: Tree.MoreSpace
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140374
+    m_Key: Tree.NearEdge
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140375
+    m_Key: Tree.NeedOwnedLand
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140376
+    m_Key: Tree.Plant
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140377
+    m_Key: Tree.Planted
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140378
+    m_Key: Tree.SaplingGain
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140379
+    m_Key: Tree.Saplings
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140380
+    m_Key: Tree.SelectGround
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140381
+    m_Key: Tree.Spruce
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140382
+    m_Key: Tree.StepBack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140383
+    m_Key: Tree.Stock
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140384
+    m_Key: Tree.Tractor
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140385
+    m_Key: Tree.Worker
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140416
+    m_Key: Well.Approach
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140417
+    m_Key: Well.Busy
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140418
+    m_Key: Well.Empty
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140419
+    m_Key: Well.Filled
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140420
+    m_Key: Well.Gain
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140421
+    m_Key: Well.Lower
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140422
+    m_Key: Well.Raise
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140423
+    m_Key: Well.StickLeft
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140424
+    m_Key: Well.StickRight
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140425
+    m_Key: Well.Turn
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140501
+    m_Key: Well.WinchControls
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 3467901785896386564
+      type: {class: DistributedUIDGenerator, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CustomEpoch: 1797257365969

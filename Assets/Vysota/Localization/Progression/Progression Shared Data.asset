@@ -1,0 +1,338 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19403, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: Progression Shared Data
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.SharedTableData
+  m_TableCollectionName: Progression
+  m_TableCollectionNameGuid: acee77ab68dc194409732e85bd6c1c38
+  m_KeyGenerator:
+    rid: 3467901785896386571
+  m_Entries:
+  - m_Id: 2573140027
+    m_Key: Ledger.AllRanks
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140497
+    m_Key: Ledger.Assignment
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140028
+    m_Key: Ledger.Assignments
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140499
+    m_Key: Ledger.Bonus
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140496
+    m_Key: Ledger.Effect
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140029
+    m_Key: Ledger.Level
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140030
+    m_Key: Ledger.Mastery
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140031
+    m_Key: Ledger.Max
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140032
+    m_Key: Ledger.Next
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140033
+    m_Key: Ledger.NextRank
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140034
+    m_Key: Ledger.Points
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140498
+    m_Key: Ledger.ShiftBonus
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140495
+    m_Key: Ledger.Skill
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140035
+    m_Key: Ledger.Title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140036
+    m_Key: Ledger.Upgrade
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140037
+    m_Key: Ledger.Xp
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140234
+    m_Key: Rank.Aeronauts
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140235
+    m_Key: Rank.Archipelago
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140236
+    m_Key: Rank.CloudExperts
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140237
+    m_Key: Rank.Cooperative
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140238
+    m_Key: Rank.Couplers
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140239
+    m_Key: Rank.Directors
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140240
+    m_Key: Rank.DistantStation
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140241
+    m_Key: Rank.FieldStar
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140242
+    m_Key: Rank.FirstShift
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140243
+    m_Key: Rank.Foremen
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140244
+    m_Key: Rank.GroveKeepers
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140245
+    m_Key: Rank.Growers
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140246
+    m_Key: Rank.Horizon
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140247
+    m_Key: Rank.Legend
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140248
+    m_Key: Rank.LightCatchers
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140249
+    m_Key: Rank.Masters
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140250
+    m_Key: Rank.NightMail
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140251
+    m_Key: Rank.Railway
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140252
+    m_Key: Rank.Settlers
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140253
+    m_Key: Rank.SkyGarden
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140254
+    m_Key: Rank.SkyMechanics
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140283
+    m_Key: Skill.Beacon
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140284
+    m_Key: Skill.BeetBonus
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140285
+    m_Key: Skill.Bite
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140286
+    m_Key: Skill.Combo
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140287
+    m_Key: Skill.ExtraResource
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140288
+    m_Key: Skill.Farming
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140289
+    m_Key: Skill.Fishing
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140290
+    m_Key: Skill.Freight
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140291
+    m_Key: Skill.Growth
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140292
+    m_Key: Skill.Harvest
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140293
+    m_Key: Skill.MoonBonus
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140294
+    m_Key: Skill.OrderBonus
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140295
+    m_Key: Skill.Pay
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140296
+    m_Key: Skill.Points
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140297
+    m_Key: Skill.Reeling
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140298
+    m_Key: Skill.Refund
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140299
+    m_Key: Skill.RyeBonus
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140300
+    m_Key: Skill.Sprinkler
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140301
+    m_Key: Skill.Stunts
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140302
+    m_Key: Skills.Completed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140303
+    m_Key: Skills.Invest
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140304
+    m_Key: Skills.LevelRequired
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140305
+    m_Key: Skills.Mastery
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140306
+    m_Key: Skills.Select
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140307
+    m_Key: Skills.Upgraded
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 3467901785896386571
+      type: {class: DistributedUIDGenerator, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CustomEpoch: 1797257373699

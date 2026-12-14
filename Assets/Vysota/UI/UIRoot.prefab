@@ -130,8 +130,6 @@ MonoBehaviour:
     Prefab: {fileID: 3551200086620104653, guid: 6c832a3ca94f1024ea79f477cb0ac2d0, type: 3}
   - Id: Options
     Prefab: {fileID: 8028065391237723971, guid: 71783706da4b39847ac4b45432ef98d1, type: 3}
-  - Id: Help
-    Prefab: {fileID: 8238864740823373146, guid: b643dd17d1c70f343b17f40c49d87fe2, type: 3}
   - Id: Pause
     Prefab: {fileID: 8004078218909360950, guid: 3225cac37243ef94082614ab23695214, type: 3}
   - Id: HUD
@@ -154,6 +152,14 @@ MonoBehaviour:
     Prefab: {fileID: 4525696032504836520, guid: f7a9aa40ef32e2e44934e0858bd91e78, type: 3}
   - Id: Toast
     Prefab: {fileID: 6060480721158238927, guid: eeb07231b35abb14bb7b9fd36c6bed54, type: 3}
+  - Id: Play
+    Prefab: {fileID: 6573799372148124757, guid: 69bab62ae0ec6b5438297986a1980700, type: 3}
+  - Id: Slots
+    Prefab: {fileID: 4853203282991437860, guid: 51803d4c161908942b45ba0aeae6b136, type: 3}
+  - Id: Room
+    Prefab: {fileID: 6051408153245994130, guid: 60a7dbfa776016b4aa0628b02cfac01a, type: 3}
+  - Id: Credits
+    Prefab: {fileID: 204435686153402983, guid: a6a247fa9dd97c040928c1bd14dfe84a, type: 3}
   WorldSurface: {fileID: 8657445064388608048}
   DisplayCamera: {fileID: 6340030564602976852}
 --- !u!1 &4116761356288029415

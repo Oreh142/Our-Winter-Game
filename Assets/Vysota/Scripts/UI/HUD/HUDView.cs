@@ -29,6 +29,7 @@ namespace Vysota
         public RectTransform Crosshair;
         public TMP_Text PhotoKeys;
         public RectTransform Strip;
+        public Sprite ActiveSlot, SlotBackground;
         public Image[] Slots;
         public TMP_Text[] Items;
         public Image[] Icons;

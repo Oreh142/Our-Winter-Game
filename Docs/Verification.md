@@ -1,5 +1,38 @@
 # Проверка Our Winter Game 0.7.0
 
+## Колоды и три сохранения · 14 декабря 2026
+
+В Unity 6000.7.0f1 прошли проверки в 21 группе `Vysota.NetworkChecks.Run`. Методы `Vysota.BuildVysota.Review` и `Vysota.BuildVysota.Windows` завершились с нулём ошибок. В журнале Review сохранилось предупреждение о предварительном расчёте коллизии Walkable. Проверены пять лицензий и steam_appid.txt в Windows-сборке.
+
+В Review с `-reviewMenu "<папка кадров>"` проверены [главное меню](Frames/136-main.png), [режимы](Frames/137-play.png), [слоты](Frames/138-slots.png) и [авторы](Frames/139-credits.png). Сценарий прошёл при 1280×720, 1280×800, 1920×1080 и 2560×1080. Для каждого разрешения проверено по 13 кадров. Дополнительно к возврату фокуса, проверкам ввода и панелей сценарий контролирует зазор между заголовком и поднятой фотографией.
+
+В отдельной временной папке созданы три фермы. Первый и третий слоты открыты из одиночной игры в TCP, второй из TCP в одиночной игре. При продолжении совпали исходные значения Seed. Отмена создания комнаты не создала файл. Автосохранение второго слота создало его собственную резервную копию. Содержимое первого файла не изменилось. Повреждение третьего тестового файла вызвало уведомление без перезаписи. Путь первого слота совпадает со старым путём sovhoz.vys.
+
+Для подключения гостя проверены отмена, отказ, повторный вход с сохранённым адресом и потеря связи в игре. Пройдены также `-reviewRpc` в двух локальных процессах и `-reviewScenery`. Устройства ввода виртуальные, использованы события Input System и uGUI. Физический геймпад и два аккаунта Steam не проверялись. Журналы этой сборки — `Logs/polaroid-*Deck*.log` и `Logs/polaroid-deck*.log`.
+
+## Главное меню и переходы · 14 декабря 2026
+
+Unity 6000.7.0f1. Все проверки `Vysota.NetworkChecks.Run` в 21 группе прошли успешно. В их числе — навигация в `Menus`, ссылки интерфейса, совместимость правил, сохранение и загрузка, позднее подключение и репликация между тремя участниками TCP. Совпали индексы и GUID всех 28 иконок до и после переноса. У пяти спрайтов сохранились исходные файлы .meta.
+
+`Vysota.BuildVysota.Review` и `Vysota.BuildVysota.Windows` завершились с нулём ошибок. В Windows-сборке есть предупреждение Unity о предварительном расчёте коллизии меша Walkable. При компиляции редактор также предупреждает о статическом поле Groups в NetworkChecks. В Windows-папке проверены steam_appid.txt и пять лицензий.
+
+В клиенте Review [сценарий меню](../Assets/Vysota/Scripts/Core/Bootstrap/ReviewMenus.cs) прошёл при **1280×720, 1280×800, 1920×1080 и 2560×1080**. Для каждого размера записаны 11 кадров в исходном разрешении. Примеры — [меню с сохранением](Frames/134-polaroids.png) и [оборот сетевой карточки](Frames/135-network-menu.png).
+
+- Проверены четыре и пять карточек, быстрое переключение, подъём, блокировка ввода при перевороте, возврат фокуса после Esc, выбор и возврат геймпадом, отмена и подтверждение выхода. Проверены границы панелей и переполнение текста.
+- Сценарий запустил первую смену, открыл настройки из двух мест, рюкзак, гараж и мастерскую. Он сохранил ферму во временный файл, сравнил его побайтно после отмены новой смены, продолжил игру и подтвердил новую смену. После возврата остался один экземпляр главного меню.
+- Проверены пустой адрес, неправильный порт, отмена ожидания, отказ подключения и повторный вход с тем же адресом после запуска хоста. До первого снимка мира форма сохранилась. После отключения хоста в игре клиент вернулся в главное меню. Через сетевую форму также запущена смена хоста из сохранения.
+- Отдельные процессы `-reviewRpc` на локальном TCP подтвердили подсказку и анимацию полива, повторное взаимодействие с колодцем, отмену и очистку гостевой сессии. Прошёл `-reviewScenery` с двумя сменами.
+
+Для повтора передайте клиенту Review `-reviewMenu "<папка кадров>"` и нужные `-screen-width`, `-screen-height` и `-screen-fullscreen 0`. Сценарий использует виртуальные устройства Input System и события uGUI, проверка хоста занимает TCP-порт 27480. Физический геймпад и соединение между разными аккаунтами Steam в этом прогоне не проверялись. Локальные журналы находятся в `Logs/polaroid-*.log`.
+
+## Thematic localization tables · 14 December 2026
+
+Compared all 857 keys, numeric IDs, Russian values and Smart flags with the original collection before removing it. All matched. After removal, all 14 [feature collections](Architecture.md#player-text) were registered and every key resolved through `Loc`. All 50 Smart Strings matched the expected output with sample numeric arguments. The only configured locale was Russian.
+
+In Play Mode, all 57 display names resolved. All 32 localized TMP labels displayed the expected text on activation, refresh and reactivation, with no overflow in the tested layout. `Vysota.NetworkChecks.Run()` passed and the repeat run passed all 20 groups.
+
+`Vysota.BuildVysota.Review` succeeded with zero errors and the existing pre-baked collision warning for the Walkable mesh. The Windows client passed `-reviewScenery` across two sessions. The loopback host and guest passed `-reviewRpc`, including hints, animation, repeated well use and cancellation. All three processes exited with code 0. Local logs are in `Logs/split-scenery.log`, `Logs/split-host.log` and `Logs/split-guest.log`.
+
 ## Unity Localization Runtime · 14 December 2026
 
 Unity 6000.7.0f1 loaded the Russian `PlayerText` collection through direct references. All 827 original values matched after saving the assets. The additional 30 entries cover static UI labels, including shared text for title layers. The table check returned `COMPLETE: 857 entries checked, no gaps`. All 50 Smart String templates matched the expected Russian formatting with sample numeric arguments.

@@ -1,3 +1,4 @@
+using Unity.Localization;
 using UnityEngine;
 
 namespace Vysota
@@ -7,7 +8,10 @@ namespace Vysota
     {
         static GameConfig active;
         public static GameConfig Active => active ? active : active = Resources.Load<GameConfig>("GameConfig");
-        public UITheme Theme;
+        [Tooltip("Shared key data for the localization tables used by gameplay and UI.")]
+        public SharedTableData[] TextTables = System.Array.Empty<SharedTableData>();
+        public Sprite[] ItemIcons;
+        public MenuMotion Menu = new();
         public CameraConfig Camera;
         public AudioConfig Audio;
         public WorldShaders Shaders;

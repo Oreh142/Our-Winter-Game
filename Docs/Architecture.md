@@ -56,14 +56,42 @@ FarmLayout содержит позиции и повороты без ссыло
 
 В [Audio](../Assets/Vysota/Audio) лежат фоновые записи и короткие эффекты. [FarmSound](../Assets/Vysota/Scripts/Audio/FarmSound.cs) берёт клипы из поля `Clips` в [Audio.asset](../Assets/Vysota/Configuration/Audio.asset). Имена клипов должны быть уникальными, порядок в списке произвольный. Параметры импорта задаёт [FarmAudioImport](../Assets/Vysota/Scripts/Editor/Importers/FarmAudioImport.cs).
 
+## Экранная навигация
+
+[StationUI](../Assets/Vysota/Scripts/UI/StationUI.cs) объединяет обычные игровые окна и [стек меню](../Assets/Vysota/Scripts/UI/Menus/MenuNavigator.cs). Верхний экран определяет текущую страницу и получает ввод. Открытие игрового окна из паузы очищает стек. Рюкзак, гараж, карта и остальные игровые окна сохраняют собственные правила возврата. HUD, уведомления и виртуальный курсор остаются отдельными слоями.
+
+Чтобы добавить раздел, зарегистрируйте префаб со своим `StationScreen` в `UIRoot`, задайте `InitialSelection` и привяжите его в `MenuScreen<TView>`. При `Push` родитель сохраняет выбранную кнопку и форму. `Pop` возвращает фокус без повторной подписки. `Replace` меняет текущий экран, `Reset` освобождает весь стек при смене сессии. До первого снимка мира отмена подключения и ошибка гостя освобождают транспорт и возвращают ту же сетевую форму. При разрыве в игре клиент возвращается в главное меню.
+
+Главный экран, выбор режима, слоты и авторы наследуют [DeckView](../Assets/Vysota/Scripts/UI/Menus/DeckView.cs). Порядок ссылок `Cards` в префабе задаёт порядок снимков слева направо. При смене колоды `MenuTransition.Deal` разводит снимки веером. Options, Link, Room и подтверждение выхода открываются на обороте. Гость вводит адрес сразу после выбора «Подключиться», хозяин выбирает способ связи после слота.
+
+В [Title](../Assets/Vysota/UI/Menus/Title.prefab) фотографии из UI/Photos показаны в квадратных областях RawImage. PolaroidButton двигает только изображение карточки. MenuTransition поворачивает его до положения ребром, затем показывает панель оборота с живыми элементами управления. На время перехода обе стороны отключают ввод. Числа для анимации задаются в GameConfig → Menu и не участвуют в сетевом хеше.
+
 ## Player text
 
-Open **Window → Localization → Resource Tables** and select [PlayerText](../Assets/Vysota/Localization/PlayerText/PlayerText.asset). The [localization settings](../Assets/Vysota/Localization/LocalizationSettings.asset) select Russian (`ru`) as the project locale. The built-in Unity 6.7 Localization Runtime loads tables through direct references. Keep synchronous access available for command previews, startup and Edit Mode checks.
+Open **Window → Localization → Resource Tables** and select the collection for the feature. The [localization settings](../Assets/Vysota/Localization/LocalizationSettings.asset) select Russian (`ru`) as the project locale. Unity 6.7 Localization Runtime loads tables through direct references for synchronous command previews, startup and Edit Mode checks.
 
-- Give each new message a stable key in its feature group. Use [Loc.Get](../Assets/Vysota/Scripts/Configuration/Loc.cs) for a plain entry. For a template, enable **Smart**, use numbered arguments such as `{0:0.#}` and call `Loc.Format`. Both calls use Unity's resource database.
+| Collection | Content |
+| --- | --- |
+| [Combat](../Assets/Vysota/Localization/Combat/Combat.asset) | Enemies, attacks and combat warnings |
+| [Crew](../Assets/Vysota/Localization/Crew/Crew.asset) | Workers, interactions, benches, rescue, microphone and photos |
+| [Farming](../Assets/Vysota/Localization/Farming/Farming.asset) | Fields, trees, water tanks, wells and mills |
+| [Fishing](../Assets/Vysota/Localization/Fishing/Fishing.asset) | Fishing, companions, pens and hatchery |
+| [HUD](../Assets/Vysota/Localization/HUD/HUD.asset) | HUD labels, input hints, units and currency |
+| [Inventory](../Assets/Vysota/Localization/Inventory/Inventory.asset) | Items, pack and recipe screen labels |
+| [Menus](../Assets/Vysota/Localization/Menus/Menus.asset) | Title, menus, settings, confirmations and connection screens |
+| [Progression](../Assets/Vysota/Localization/Progression/Progression.asset) | Skills, ranks and ledger |
+| [Railway](../Assets/Vysota/Localization/Railway/Railway.asset) | Trains, platforms and deliveries |
+| [Sessions](../Assets/Vysota/Localization/Sessions/Sessions.asset) | Multiplayer, Steam, connections and saves |
+| [Tuning](../Assets/Vysota/Localization/Tuning/Tuning.asset) | Vehicle parts, fitting names and customization |
+| [Vehicles](../Assets/Vysota/Localization/Vehicles/Vehicles.asset) | Cars, garage, flight, tractor and stunts |
+| [Workshop](../Assets/Vysota/Localization/Workshop/Workshop.asset) | Crafting, costs and workbenches |
+| [World](../Assets/Vysota/Localization/World/World.asset) | Island, seasons, map and objectives |
+
+- Give each message a stable key that is unique across all collections. Use [Loc.Get](../Assets/Vysota/Scripts/Configuration/Loc.cs) for a plain entry. For a template, enable **Smart**, use numbered arguments such as `{0:0.#}` and call `Loc.Format`. The table name is independent of the key prefix.
+- Add a new collection under [Localization](../Assets/Vysota/Localization/) and drag its **Shared Data** asset into **Text Tables** on [GameConfig](../Assets/Vysota/Resources/GameConfig.asset). Adding keys to an existing collection requires no registration. When moving a key, update the table on any serialized `LocalizedString` that uses it.
 - Select an entry in the **Display Name** field for vehicle fittings, tricks, recipes and the island. Gameplay IDs and the rules hash stay independent of the wording.
 - For a static TMP label, add `LocalizeStringEvent`, select the entry and bind **On Update String** to the label's dynamic `text` setter in **Editor and Runtime** mode. Let presenters set captions that depend on the session or control scheme. Keep a single writer per label.
-- To add a locale, add it in **Project Settings → Localization** and populate its column in PlayerText. The Interface group checks the locale tables, configuration references and prefab listeners. The game currently ships one locale. Session messages already stored as strings keep the text composed by the sender.
+- To add a locale, add it in **Project Settings → Localization** and populate its column in each collection. The Interface group checks the locale tables, configuration references and prefab listeners. The game currently ships one locale. Session messages already stored as strings keep the text composed by the sender.
 
 ## Сборки
 
@@ -71,7 +99,7 @@ Open **Window → Localization → Resource Tables** and select [PlayerText](../
 
 | Сборка | Данные и ответственность |
 | --- | --- |
-| Vysota.Configuration | GameConfig в Resources ссылается на профили в Assets/Vysota/Configuration и тему в Assets/Vysota/UI/Themes. GameRules проверяет значения, копирует таблицы и рассчитывает SHA-256 по игровым полям в фиксированном порядке. Камера, громкость, текст и оформление локальны. |
+| Vysota.Configuration | GameConfig в Resources ссылается на профили в Assets/Vysota/Configuration. ItemIcons хранит общие спрайты предметов в порядке Items.Icon. Параметры движения карточек задаёт MenuMotion. GameRules проверяет значения, копирует таблицы и рассчитывает SHA-256 по игровым полям в фиксированном порядке. Камера, громкость, текст и оформление локальны. |
 | Vysota.Inventory | Независимая от Unity библиотека предметов и операций над ячейками. Каталог Items, ItemStack, IInventoryView и IInventory. |
 | Vysota.Network.Contracts | Атрибуты, разрешённые режимы работника и ReplicaNode. Общие объявления позволяют симуляции обходиться без зависимости от транспорта. |
 | Vysota.Simulation | WorldState хранит ферму. Farm.Tick делит время на шаги и вызывает выращивание, экономику, транспорт и бой. FarmCommands.Evaluate возвращает доступность команды и текст подсказки. Apply повторно проверяет команду перед расходом предметов исполнителя и денег бригады. |
@@ -111,7 +139,7 @@ Open **Window → Localization → Resource Tables** and select [PlayerText](../
 
 Формат файла `0x56595310`, протокол `0x5610`. Активные рюкзаки входят в снимок вместе с работниками. Идентификаторы профилей и список рюкзаков отсутствующих игроков сериализуются только в файле фермы. На выходе Farm.Leave переносит рюкзак в этот список, Farm.Join при входе забирает его обратно. Хозяин сохраняет своё место при смене транспорта. Steam использует идентификатор отправителя. В TCP применяется GUID из PlayerPrefs клиента. Это идентификатор для игры с доверенными участниками, он не подтверждает личность.
 
-[FarmSave](../Assets/Vysota/Scripts/SaveSystem/FarmSave.cs) читает форматы 10, 0F и 0E в `Application.persistentDataPath/sovhoz.vys`. При неизвестной версии, повреждении контрольной суммы SHA-256 или наличии купленных островов загрузка завершается ошибкой. Открытие файла не меняет его содержимое. После записи через временный файл предыдущая версия остаётся в `.bak`. У рюкзака ровно 36 ячеек и один байт с номером активной ячейки. Общие столы и стартовую рощу создаёт только новая игра.
+[FarmSave](../Assets/Vysota/Scripts/SaveSystem/FarmSave.cs) читает форматы 10, 0F и 0E. `SlotPath` сохраняет старый путь `Application.persistentDataPath/sovhoz.vys` для первого слота. Соседние файлы `sovhoz-2.vys` и `sovhoz-3.vys` принадлежат второму и третьему. Номер выбирается локально. `FarmClient.OpenSlot` привязывает файл к сессии хозяина для загрузки, автосохранения и выхода. Гостю достаточно снимка мира. При неизвестной версии, повреждении контрольной суммы SHA-256 или наличии купленных островов загрузка завершается ошибкой. Открытие файла не меняет его содержимое. После записи через временный файл предыдущая версия остаётся в `.bak`. У рюкзака ровно 36 ячеек и один байт с номером активной ячейки. Общие столы и стартовую рощу создаёт только новая игра.
 
 ## Проверки
 

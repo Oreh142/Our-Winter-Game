@@ -1,0 +1,378 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19403, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: Tuning Shared Data
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.SharedTableData
+  m_TableCollectionName: Tuning
+  m_TableCollectionNameGuid: d97d17a299e08ad4d9364c2065b33ea7
+  m_KeyGenerator:
+    rid: 3467901785896386566
+  m_Entries:
+  - m_Id: 2568945804
+    m_Key: Fitting.Amber
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945805
+    m_Key: Fitting.Beam
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945806
+    m_Key: Fitting.Biplane
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945807
+    m_Key: Fitting.BlackLacquer
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945808
+    m_Key: Fitting.Cardboard
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945809
+    m_Key: Fitting.Convertible
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945810
+    m_Key: Fitting.Copper
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945811
+    m_Key: Fitting.Cornflower
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945812
+    m_Key: Fitting.Factory
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945813
+    m_Key: Fitting.Fin
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945814
+    m_Key: Fitting.Fuchsia
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945815
+    m_Key: Fitting.Gold
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945816
+    m_Key: Fitting.Halogen
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945817
+    m_Key: Fitting.Ice
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945818
+    m_Key: Fitting.IceCream
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945819
+    m_Key: Fitting.Lava
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945820
+    m_Key: Fitting.Lightning
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945821
+    m_Key: Fitting.Lime
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945822
+    m_Key: Fitting.NoNeon
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945823
+    m_Key: Fitting.NoStripes
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945824
+    m_Key: Fitting.NoWing
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945825
+    m_Key: Fitting.Patina
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945826
+    m_Key: Fitting.Pine
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945827
+    m_Key: Fitting.Polar
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945828
+    m_Key: Fitting.Quad
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945829
+    m_Key: Fitting.Rally
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945830
+    m_Key: Fitting.Raspberry
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945831
+    m_Key: Fitting.Rings
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945832
+    m_Key: Fitting.RoofRack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945833
+    m_Key: Fitting.Rowan
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945834
+    m_Key: Fitting.Sedan
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945835
+    m_Key: Fitting.Speed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945836
+    m_Key: Fitting.Sport
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945837
+    m_Key: Fitting.Steel
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945838
+    m_Key: Fitting.Stock
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945839
+    m_Key: Fitting.Sunset
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945840
+    m_Key: Fitting.Taxi
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945841
+    m_Key: Fitting.Turbine
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945842
+    m_Key: Fitting.Turn
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945843
+    m_Key: Fitting.Ultraviolet
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945844
+    m_Key: Fitting.WhiteLip
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140205
+    m_Key: Parts.BodyKit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140206
+    m_Key: Parts.Headlights
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140207
+    m_Key: Parts.Neon
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140208
+    m_Key: Parts.Paint
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140209
+    m_Key: Parts.Roof
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140210
+    m_Key: Parts.Spoiler
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140211
+    m_Key: Parts.Stripes
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140212
+    m_Key: Parts.Wheels
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140393
+    m_Key: Tuning.AlreadyInstalled
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140394
+    m_Key: Tuning.Buy
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140395
+    m_Key: Tuning.BuyAndInstall
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140396
+    m_Key: Tuning.Car
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140397
+    m_Key: Tuning.Compare
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140398
+    m_Key: Tuning.Comparing
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140399
+    m_Key: Tuning.Equipped
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140400
+    m_Key: Tuning.Install
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140401
+    m_Key: Tuning.Installed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140402
+    m_Key: Tuning.Missing
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140403
+    m_Key: Tuning.Money
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140404
+    m_Key: Tuning.OnCar
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140405
+    m_Key: Tuning.Preview
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140406
+    m_Key: Tuning.Rotate
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140500
+    m_Key: Tuning.RotateHint
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140407
+    m_Key: Tuning.Short
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140408
+    m_Key: Tuning.Stop
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140409
+    m_Key: Tuning.Stored
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140410
+    m_Key: Tuning.ToGarage
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140411
+    m_Key: Tuning.Try
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140412
+    m_Key: Tuning.WaitReturn
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 3467901785896386566
+      type: {class: DistributedUIDGenerator, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CustomEpoch: 1797257368528

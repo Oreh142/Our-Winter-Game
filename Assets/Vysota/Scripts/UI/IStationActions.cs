@@ -20,8 +20,11 @@ namespace Vysota
         bool ShowFlightKeys { get; }
         bool VoiceOn { get; }
         string VoiceStatus { get; }
-        void Begin(Mode mode, bool host, bool resume, string address = "");
+        System.DateTime? SlotDate(int slot);
+        void OpenSlot(Mode mode, int slot);
+        void Join(Mode mode, string address);
         void Click();
+        void CancelJoin();
         void Resume();
         void End(bool save = true);
         void Quit();

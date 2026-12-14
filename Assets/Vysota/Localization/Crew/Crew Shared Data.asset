@@ -1,0 +1,318 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19403, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: Crew Shared Data
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.SharedTableData
+  m_TableCollectionName: Crew
+  m_TableCollectionNameGuid: a2d9f343bdf1a0a46bd9720f374880e5
+  m_KeyGenerator:
+    rid: 3467901785896386560
+  m_Entries:
+  - m_Id: 2543779840
+    m_Key: Action.Finish
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2564751360
+    m_Key: Action.Finished
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2564751361
+    m_Key: Action.MoveCloser
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2564751362
+    m_Key: Action.None
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945664
+    m_Key: Action.Obstructed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945665
+    m_Key: Action.Occupied
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945666
+    m_Key: Action.TargetChanged
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945667
+    m_Key: Action.Unavailable
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945668
+    m_Key: Action.Unknown
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945669
+    m_Key: Bench.Approach
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945670
+    m_Key: Bench.ChooseSide
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945671
+    m_Key: Bench.Edge
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945672
+    m_Key: Bench.Nudge
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945673
+    m_Key: Bench.SelectSeat
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945674
+    m_Key: Bench.Sit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945675
+    m_Key: Bench.Slide
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945676
+    m_Key: Bench.Wait
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945743
+    m_Key: Crew.LevelUp
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945744
+    m_Key: Crew.NoSeats
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945745
+    m_Key: Crew.RemoveFan
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945746
+    m_Key: Crew.SelectLook
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945747
+    m_Key: Crew.SkillsMenu
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945748
+    m_Key: Crew.WaitPilot
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945749
+    m_Key: Crew.WearFan
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140080
+    m_Key: Mic.CheckAccess
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140081
+    m_Key: Mic.Connecting
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140082
+    m_Key: Mic.Denied
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140083
+    m_Key: Mic.Missing
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140084
+    m_Key: Mic.NoSignal
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140085
+    m_Key: Mic.Off
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140086
+    m_Key: Mic.Silence
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140087
+    m_Key: Mic.Voice
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140088
+    m_Key: Mic.Waiting
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140232
+    m_Key: Photo.Failed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140233
+    m_Key: Photo.Saved
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140255
+    m_Key: Rescue.Cast
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140256
+    m_Key: Rescue.CastFromCar
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140257
+    m_Key: Rescue.Controls
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140258
+    m_Key: Rescue.ExitOnGround
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140259
+    m_Key: Rescue.FreeHands
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140260
+    m_Key: Rescue.Hook
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140261
+    m_Key: Rescue.Jump
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140262
+    m_Key: Rescue.NeedCar
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140263
+    m_Key: Rescue.Snapped
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140264
+    m_Key: Rescue.Struggle
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140265
+    m_Key: Rescue.TooFar
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140426
+    m_Key: Worker.BreakFree
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140427
+    m_Key: Worker.FinishFirst
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140428
+    m_Key: Worker.GetOnGround
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140429
+    m_Key: Worker.LandFirst
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140430
+    m_Key: Worker.LeaveBench
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140431
+    m_Key: Worker.LeaveTractor
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140432
+    m_Key: Worker.LeaveTrain
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140433
+    m_Key: Worker.ReelFirst
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140434
+    m_Key: Worker.ReleaseWinch
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140435
+    m_Key: Worker.ReturnIn
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140436
+    m_Key: Worker.WaitLanding
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140437
+    m_Key: Worker.Waiting
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 3467901785896386560
+      type: {class: DistributedUIDGenerator, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CustomEpoch: 1797257363042

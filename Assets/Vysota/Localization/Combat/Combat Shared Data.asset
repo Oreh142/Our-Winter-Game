@@ -1,0 +1,163 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19403, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: Combat Shared Data
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.SharedTableData
+  m_TableCollectionName: Combat
+  m_TableCollectionNameGuid: 918dcf19820cf1142a261f9e1f411155
+  m_KeyGenerator:
+    rid: 3467901785896386562
+  m_Entries:
+  - m_Id: 2568945701
+    m_Key: Combat.BetweenRockets
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945702
+    m_Key: Combat.BetweenRows
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945703
+    m_Key: Combat.Dash
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945704
+    m_Key: Combat.Defeated
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945705
+    m_Key: Combat.FollowGap
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945706
+    m_Key: Combat.GreenDiamonds
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945707
+    m_Key: Combat.Iron
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945708
+    m_Key: Combat.LeaveCircle
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945709
+    m_Key: Combat.Moon
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945710
+    m_Key: Combat.Phase
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945711
+    m_Key: Combat.PhaseShield
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945712
+    m_Key: Combat.Prize
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945713
+    m_Key: Combat.Ring
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945714
+    m_Key: Combat.Shield
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945715
+    m_Key: Combat.StepAside
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945716
+    m_Key: Combat.Stomp
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945717
+    m_Key: Combat.Stopped
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945718
+    m_Key: Combat.Swing
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945719
+    m_Key: Combat.Timer
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945720
+    m_Key: Combat.Vortex
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945721
+    m_Key: Combat.Wall
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945722
+    m_Key: Combat.Windup
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945750
+    m_Key: Enemy.Bell
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945751
+    m_Key: Enemy.Leviathan
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945752
+    m_Key: Enemy.Mite
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945753
+    m_Key: Enemy.Reaper
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945754
+    m_Key: Enemy.Wisp
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 3467901785896386562
+      type: {class: DistributedUIDGenerator, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CustomEpoch: 1797257364365

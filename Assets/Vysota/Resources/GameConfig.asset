@@ -12,7 +12,60 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ca0709f4f7558739ed8aaacc4f9019d, type: 3}
   m_Name: GameConfig
   m_EditorClassIdentifier: 
-  Theme: {fileID: 11400000, guid: 897d564a69629a4419f2c09e13ddd42c, type: 2}
+  TextTables:
+  - {fileID: 11400000, guid: 6afa54bae94e66642b9772ea61358f99, type: 2}
+  - {fileID: 11400000, guid: c0b972c16b71dcb4c9bcb0a2086308f1, type: 2}
+  - {fileID: 11400000, guid: 931cfa5cfe89308458f3612f978c0d30, type: 2}
+  - {fileID: 11400000, guid: 8ba1c312a86e244409eea7a221f5f3a8, type: 2}
+  - {fileID: 11400000, guid: 21d0b721798ccfe44b4f24c5c0fdda58, type: 2}
+  - {fileID: 11400000, guid: 97b57fb40b6791b47b4dc2ffcb1a1307, type: 2}
+  - {fileID: 11400000, guid: e6d875ff1017fd24aa88f0793b82a9d5, type: 2}
+  - {fileID: 11400000, guid: f99eda6df1b633849a5ac1ee90fdf334, type: 2}
+  - {fileID: 11400000, guid: e7afd1882e84fd24bbf5b52c06adf440, type: 2}
+  - {fileID: 11400000, guid: 840d8489ab3f24247a8c56c203b6d483, type: 2}
+  - {fileID: 11400000, guid: fc2ca5c567dc6594195e29d4a6c956ee, type: 2}
+  - {fileID: 11400000, guid: 80759dc15000f5340ab2ca45b9c276ae, type: 2}
+  - {fileID: 11400000, guid: 91aa1e34073435b49a2dd2822a1e1183, type: 2}
+  - {fileID: 11400000, guid: 7f03c9966a603694686e167ab9230f47, type: 2}
+  ItemIcons:
+  - {fileID: 21300000, guid: 9c444403782ecb143b2e61ffeaa15677, type: 3}
+  - {fileID: 21300000, guid: eb44d551fed49b8409309181ce9b6023, type: 3}
+  - {fileID: 21300000, guid: 66a0e201801269542894cb724efae76d, type: 3}
+  - {fileID: 21300000, guid: f1241e5a797d70148a46065b45c76ed3, type: 3}
+  - {fileID: 21300000, guid: 64f2e525384dd3f49b84fef97cea9aaf, type: 3}
+  - {fileID: 21300000, guid: 14815568e0fe71542a7fe6701bfea835, type: 3}
+  - {fileID: 21300000, guid: f75eab255ab8f264bbf873c2e6cd02eb, type: 3}
+  - {fileID: 21300000, guid: 816ccd3d50096e74b8e19f2fd3150ee5, type: 3}
+  - {fileID: 21300000, guid: c9263bb48c1ad864e97de19a765c3cfb, type: 3}
+  - {fileID: 21300000, guid: 505737e1cc307d94885ec53e883512fa, type: 3}
+  - {fileID: 21300000, guid: 5517bccd16ec0fc4f97f3c8373faf48a, type: 3}
+  - {fileID: 21300000, guid: b2a789f5fb594204786756ef9fb27336, type: 3}
+  - {fileID: 21300000, guid: 701e4d64ede2ed742971f835d74bef5d, type: 3}
+  - {fileID: 21300000, guid: 47fbf04ebeef1be40903ed8d60d6fba4, type: 3}
+  - {fileID: 21300000, guid: a6595946a89f73a4dba8ed780b891f26, type: 3}
+  - {fileID: 21300000, guid: 54002421d9dcf2f4fa9d25efc9803ecb, type: 3}
+  - {fileID: 21300000, guid: 96e5d4c0e2b5d844e945d78afb30eab5, type: 3}
+  - {fileID: 21300000, guid: db6ffe19e0821a544986989f06d00280, type: 3}
+  - {fileID: 21300000, guid: ba413c4cb3d682c48b1e91d0f3873668, type: 3}
+  - {fileID: 21300000, guid: aee016c37f88fa84a83578f11b54795f, type: 3}
+  - {fileID: 21300000, guid: f837754dc0aa3ba429a1f31ccbfa0b12, type: 3}
+  - {fileID: 21300000, guid: b93f884279ae2544bb397cad0f3b0826, type: 3}
+  - {fileID: 21300000, guid: 890d94f0dc76e1448b4ebac8831cf119, type: 3}
+  - {fileID: 21300000, guid: 95bc0f688759e5d4eba72c01009d3193, type: 3}
+  - {fileID: 21300000, guid: 82ad31ff74c6ab84395e519cf336b845, type: 3}
+  - {fileID: 21300000, guid: 089027b55d916254cb75df83399c7964, type: 3}
+  - {fileID: 21300000, guid: 624ac64480871b740ba786aa28e2eff6, type: 3}
+  - {fileID: 21300000, guid: ed28b56b449f88542baabe1cfa464da4, type: 3}
+  Menu:
+    Lift: 36
+    Zoom: 1.12
+    Hover: 0.18
+    Release: 0.15
+    Open: 0.45
+    Return: 0.35
+    Launch: 0.22
+    Fade: 0.16
+    Deal: 0.32
   Camera: {fileID: 11400000, guid: 8085e429ddb2bc74d9f9b72342059722, type: 2}
   Audio: {fileID: 11400000, guid: 91c4c5e387d7d1b4bbc44b711b4cb621, type: 2}
   Shaders:

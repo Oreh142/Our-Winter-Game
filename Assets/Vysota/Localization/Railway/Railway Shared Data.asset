@@ -1,0 +1,148 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19403, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: Railway Shared Data
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.SharedTableData
+  m_TableCollectionName: Railway
+  m_TableCollectionNameGuid: e67c8bd12d0864643a3aeaa2294bdfdb
+  m_KeyGenerator:
+    rid: 3467901785896386573
+  m_Entries:
+  - m_Id: 2573140151
+    m_Key: Orders.Blocked
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140152
+    m_Key: Orders.Dispatched
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140153
+    m_Key: Orders.InTransit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140154
+    m_Key: Orders.NeedCrops
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140155
+    m_Key: Orders.NoStation
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140156
+    m_Key: Orders.Number
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140157
+    m_Key: Orders.Sent
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140158
+    m_Key: Orders.Submit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140343
+    m_Key: Train.Arrived
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140344
+    m_Key: Train.Clean
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140345
+    m_Key: Train.Disembark
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140346
+    m_Key: Train.Escort
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140347
+    m_Key: Train.EscortLeft
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140348
+    m_Key: Train.GetOff
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140349
+    m_Key: Train.Grab
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140350
+    m_Key: Train.In
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140351
+    m_Key: Train.Incursion
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140352
+    m_Key: Train.Infected
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140353
+    m_Key: Train.LeaderRetreat
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140354
+    m_Key: Train.PastPlatform
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140355
+    m_Key: Train.PlatformClear
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140356
+    m_Key: Train.RailOccupied
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140357
+    m_Key: Train.RailUnavailable
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140358
+    m_Key: Train.SmallRetreat
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 3467901785896386573
+      type: {class: DistributedUIDGenerator, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CustomEpoch: 1797257375674

@@ -1,0 +1,353 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19403, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: Workshop Shared Data
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.SharedTableData
+  m_TableCollectionName: Workshop
+  m_TableCollectionNameGuid: 3e08ec5c09362294f91e927f2936db1b
+  m_KeyGenerator:
+    rid: 3467901785896386563
+  m_Entries:
+  - m_Id: 2568945723
+    m_Key: Craft.AteBread
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945724
+    m_Key: Craft.Bake
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945725
+    m_Key: Craft.BreadCost
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945726
+    m_Key: Craft.DefaultBreadCost
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945727
+    m_Key: Craft.DefaultFertilizerCost
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945728
+    m_Key: Craft.DefaultSickleCost
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945729
+    m_Key: Craft.Fertilizer
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945730
+    m_Key: Craft.FertilizerCost
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945731
+    m_Key: Craft.FertilizerMade
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945732
+    m_Key: Craft.FullHealth
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945733
+    m_Key: Craft.NeedSickle
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945734
+    m_Key: Craft.NoRecipe
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945735
+    m_Key: Craft.OneSeed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945736
+    m_Key: Craft.PackTiers
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945737
+    m_Key: Craft.Requires
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945738
+    m_Key: Craft.SickleCost
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945739
+    m_Key: Craft.SickleLevel
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945740
+    m_Key: Craft.SickleMax
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945741
+    m_Key: Craft.UpgradeSickle
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945742
+    m_Key: Craft.UseWorkshop
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140438
+    m_Key: Workshop.Aim
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140439
+    m_Key: Workshop.Approach
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140440
+    m_Key: Workshop.Assembly
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140441
+    m_Key: Workshop.AssemblyHelp
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140442
+    m_Key: Workshop.Beacon
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140443
+    m_Key: Workshop.BuildFirst
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140444
+    m_Key: Workshop.Carpentry
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140445
+    m_Key: Workshop.CarpentryHelp
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140446
+    m_Key: Workshop.Craft
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140447
+    m_Key: Workshop.Dismantle
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140448
+    m_Key: Workshop.Dismantled
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140449
+    m_Key: Workshop.Done
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140450
+    m_Key: Workshop.Fee
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140451
+    m_Key: Workshop.GoToTable
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140452
+    m_Key: Workshop.Hold
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140453
+    m_Key: Workshop.Level
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140454
+    m_Key: Workshop.MakeSpace
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140455
+    m_Key: Workshop.MaxLevel
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140456
+    m_Key: Workshop.MaxNetwork
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140457
+    m_Key: Workshop.Metalwork
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140458
+    m_Key: Workshop.MetalworkHelp
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140459
+    m_Key: Workshop.Moved
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140460
+    m_Key: Workshop.Name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140461
+    m_Key: Workshop.NeedGround
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140462
+    m_Key: Workshop.NeedSpace
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140463
+    m_Key: Workshop.NetworkUpgrade
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140464
+    m_Key: Workshop.NoRoom
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140465
+    m_Key: Workshop.Permanent
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140466
+    m_Key: Workshop.PickDevice
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140467
+    m_Key: Workshop.Place
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140468
+    m_Key: Workshop.PlaceTable
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140469
+    m_Key: Workshop.Placed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140470
+    m_Key: Workshop.Radius
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140471
+    m_Key: Workshop.Recipes
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140472
+    m_Key: Workshop.Remove
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140473
+    m_Key: Workshop.Requires
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140474
+    m_Key: Workshop.Rubles
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140475
+    m_Key: Workshop.Select
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140476
+    m_Key: Workshop.Sprinkler
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140477
+    m_Key: Workshop.TableCost
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140478
+    m_Key: Workshop.Title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140479
+    m_Key: Workshop.Unavailable
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140480
+    m_Key: Workshop.UnknownRecipe
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140481
+    m_Key: Workshop.Working
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140482
+    m_Key: Workshop.WrongTable
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 3467901785896386563
+      type: {class: DistributedUIDGenerator, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CustomEpoch: 1797257365118

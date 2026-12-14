@@ -12,7 +12,7 @@ The [island models](../Assets/Vysota/Art/Island) were exported once with Autodes
 | --- | --- | --- |
 | jp.hadashikick.vcontainer | 1.19.0 | Vendor tarball. Injects and disposes the transport for each Session. |
 | com.rlabrecque.steamworks.net | 2025.165.0 | Vendor tarball. SteamTransport uses SteamID and steam_api64.dll with test AppID 480. |
-| com.annulusgames.lit-motion | 2.0.2 | Vendor tarball. Panel and tool animations in StationUI and HudPresenter. |
+| com.annulusgames.lit-motion | 2.0.2 | Vendor tarball. Card motion and menu transitions in PolaroidButton and MenuTransition, panel and tool animations in StationUI and HudPresenter. |
 | com.unity.inputsystem | 6.7.0 | Unity. GameInput and UI events. |
 | com.unity.ugui | 2.7.0 | Unity. Canvas, controls, text and inventory drag events. |
 | com.unity.render-pipelines.universal | 17.7.0 | Unity. Cameras, materials, pixel filtering and frame capture. |
@@ -45,7 +45,7 @@ Names below omit `com.unity.`. The lockfile records the full graph.
 | Use | Packages |
 | --- | --- |
 | Engine modules | modules.* 1.0.0 |
-| Player text | modules.localizationruntime 1.0.0 and modules.smartstrings 1.0.0, built into Unity 6000.7.0f1. [PlayerText](../Assets/Vysota/Localization/PlayerText/PlayerText.asset) uses direct references and ships with the player. |
+| Player text | modules.localizationruntime 1.0.0 and modules.smartstrings 1.0.0, built into Unity 6000.7.0f1. The [text collections](Architecture.md#player-text) ship with the player through direct references. |
 | Runtime and rendering | burst 2.0.0, collections 6.7.0, mathematics 1.4.0 |
 | URP | render-pipelines.core, render-pipelines.universal-config and shadergraph 17.7.0 |
 | Graph editing and profiling | graph-authoring 1.0.0, searcher 4.9.5, profiling.core 1.0.3 |

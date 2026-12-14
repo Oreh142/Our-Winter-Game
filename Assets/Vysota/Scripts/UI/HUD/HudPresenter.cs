@@ -32,10 +32,13 @@ namespace Vysota
         readonly Color[] crops={StationUI.C(0xf3bd51),StationUI.C(0xff7854),StationUI.C(0x95dbd9),StationUI.C(0x86c3e8),StationUI.C(0xf9e8b1)};
         readonly Tool[] tools={Tool.Bread,Tool.Sickle,Tool.Fertilizer,Tool.Sprinkler,Tool.Beacon};
 
+        Sprite activeSlot, emptySlot;
         public void Hud()
         {
-            StationUI.Remove(ref owner.home);StationUI.Remove(ref owner.hud);StationUI.Remove(ref owner.toast);
+            owner.Menus.Reset();StationUI.Remove(ref owner.hud);StationUI.Remove(ref owner.toast);
             owner.hud=owner.Open("HUD");
+            activeSlot=((HUDView)owner.view).ActiveSlot;
+            emptySlot=((HUDView)owner.view).SlotBackground;
             day=((HUDView)owner.view).Day;
             owner.NavigationScreen.NavigationHud();
             vitals=((HUDView)owner.view).Vitals;
@@ -144,7 +147,7 @@ namespace Vysota
                     icons[i].enabled=!cell.Empty;
                     if(!cell.Empty)icons[i].sprite=owner.Stamp(Items.Get(cell.Id).Icon);
                     items[i].text=PackPresenter.CountLabel(cell);
-                    slots[i].sprite=current?GameConfig.Active.Theme.Copper:GameConfig.Active.Theme.Pocket;
+                    slots[i].sprite=current?activeSlot:emptySlot;
                     slots[i].color=current?Color.white:StationUI.C(0xe4ebe5);
                     slots[i].rectTransform.anchoredPosition=new Vector2(i*58,current?7:0);
                 }

@@ -17,15 +17,14 @@ namespace Vysota
 
         public void PressControl(string id, int index = 0)
         {
-            var screen = sheet ? sheet.GetComponent<StationScreen>() : home.GetComponent<StationScreen>();
+            var screen = sheet ? sheet.GetComponent<StationScreen>() : Menus.Current.Screen;
             Button button = id switch
             {
                 nameof(GarageView.Purchase) => ((GarageView)screen).Purchase,
                 nameof(GarageView.SendHome) => ((GarageView)screen).SendHome[index],
                 nameof(GarageView.TuneCar) => ((GarageView)screen).TuneCar[index],
-                nameof(TitleView.Multiplayer) => ((TitleView)screen).Multiplayer,
-                nameof(TitleView.Settings) => ((TitleView)screen).Settings,
-                nameof(TitleView.Help) => ((TitleView)screen).Help,
+                nameof(TitleView.Play) => ((TitleView)screen).Play.Click,
+                nameof(TitleView.Settings) => ((TitleView)screen).Settings.Click,
                 nameof(LedgerView.Upgrades) => ((LedgerView)screen).Upgrades[index],
                 nameof(RecipesView.Choice) => ((RecipesView)screen).Choice[index],
                 nameof(RecipesView.Improve) => ((RecipesView)screen).Improve,

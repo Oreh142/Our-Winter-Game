@@ -14,7 +14,12 @@ namespace Vysota
             Inputs.SetMenuPointer(ui.Blocked);
             ui.UpdatePointer();
             if(session!=null&&!(Mode==Mode.Solo&&ui.Blocked))session.Tick(dt);
-            if(session?.Failure!=null){var msg=session.Failure;End(false);ui.Toast(msg);return;}
+            if(session?.Failure!=null){
+                var msg=session.Failure;
+                if(!session.Host && loaded==null)StopJoin(msg);
+                else {End(false);ui.Toast(msg);}
+                return;
+            }
             if(session!=null&&loaded==null&&session.Me!=null)Ready();
             if(loaded==null){
                 Inputs.SetContext(ControlContext.UI);

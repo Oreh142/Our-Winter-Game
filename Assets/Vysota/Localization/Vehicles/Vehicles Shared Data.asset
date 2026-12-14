@@ -1,0 +1,458 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19403, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: Vehicles Shared Data
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.SharedTableData
+  m_TableCollectionName: Vehicles
+  m_TableCollectionNameGuid: 9f21e74d5dae7bd45b914e2fa4e4c2f2
+  m_KeyGenerator:
+    rid: 3467901785896386561
+  m_Entries:
+  - m_Id: 2568945677
+    m_Key: Car.AlreadyAboard
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945678
+    m_Key: Car.Approach
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945679
+    m_Key: Car.Buy
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945680
+    m_Key: Car.CrewLimit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945681
+    m_Key: Car.Driver
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945682
+    m_Key: Car.Exit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945683
+    m_Key: Car.ExitBlocked
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945684
+    m_Key: Car.FindExit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945685
+    m_Key: Car.LandFlat
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945686
+    m_Key: Car.NotFound
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945687
+    m_Key: Car.Number
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945688
+    m_Key: Car.Occupied
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945689
+    m_Key: Car.OnlyHomestead
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945690
+    m_Key: Car.Parked
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945691
+    m_Key: Car.ParkingFull
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945692
+    m_Key: Car.Passenger
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945693
+    m_Key: Car.Relocate
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945694
+    m_Key: Car.Returning
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945695
+    m_Key: Car.Select
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945696
+    m_Key: Car.TakenSpot
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945697
+    m_Key: Car.TakesControl
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945698
+    m_Key: Car.UnhookTractor
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945699
+    m_Key: Car.WaitAutopilot
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945700
+    m_Key: Car.WaitLanding
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945845
+    m_Key: Flight.AboveField
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945846
+    m_Key: Flight.BelowIsland
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945847
+    m_Key: Flight.ExitAfterLanding
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945848
+    m_Key: Flight.ExitBlocked
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945849
+    m_Key: Flight.FreeLine
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945850
+    m_Key: Flight.LandToExit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945851
+    m_Key: Flight.TakeOff
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945852
+    m_Key: Flight.TameCatch
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945853
+    m_Key: Flight.WaitDriver
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945854
+    m_Key: Garage.Airborne
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945855
+    m_Key: Garage.Autopilot
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945856
+    m_Key: Garage.Buy
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945857
+    m_Key: Garage.Cars
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945858
+    m_Key: Garage.Fan
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945859
+    m_Key: Garage.FanStatus
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945860
+    m_Key: Garage.Full
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945861
+    m_Key: Garage.Hood
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945862
+    m_Key: Garage.HoodOn
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945863
+    m_Key: Garage.Limit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945864
+    m_Key: Garage.MicOff
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945865
+    m_Key: Garage.MicOn
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140488
+    m_Key: Garage.MicrophoneNotice
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945866
+    m_Key: Garage.Money
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945867
+    m_Key: Garage.OnGround
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140487
+    m_Key: Garage.ParkingDestination
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140490
+    m_Key: Garage.ParkingHelp
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945868
+    m_Key: Garage.Persistent
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945869
+    m_Key: Garage.Relocate
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945870
+    m_Key: Garage.Short
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945871
+    m_Key: Garage.Sky
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945872
+    m_Key: Garage.Title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945873
+    m_Key: Garage.Tune
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140489
+    m_Key: Garage.VehicleControls
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945874
+    m_Key: Garage.WaitDriver
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945875
+    m_Key: Garage.Workers
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140323
+    m_Key: Tractor.AlreadyAttached
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140324
+    m_Key: Tractor.Approach
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140325
+    m_Key: Tractor.Attached
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140326
+    m_Key: Tractor.Busy
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140327
+    m_Key: Tractor.CannotBoard
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140328
+    m_Key: Tractor.Controls
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140329
+    m_Key: Tractor.Descend
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140330
+    m_Key: Tractor.Detached
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140331
+    m_Key: Tractor.Drive
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140332
+    m_Key: Tractor.Exit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140333
+    m_Key: Tractor.FindGround
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140334
+    m_Key: Tractor.FlyCloser
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140335
+    m_Key: Tractor.GroundFirst
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140336
+    m_Key: Tractor.Hook
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140337
+    m_Key: Tractor.Lower
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140338
+    m_Key: Tractor.NeedDriver
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140339
+    m_Key: Tractor.Occupied
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140340
+    m_Key: Tractor.SlingBlocked
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140341
+    m_Key: Tractor.Suspended
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140342
+    m_Key: Tractor.TakeHome
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140386
+    m_Key: Trick.DoubleSpin
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140387
+    m_Key: Trick.Drift
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140388
+    m_Key: Trick.Flip
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140389
+    m_Key: Trick.FlipSpin
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140390
+    m_Key: Trick.Jump
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140391
+    m_Key: Trick.Spin
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140392
+    m_Key: Trick.Transition
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 3467901785896386561
+      type: {class: DistributedUIDGenerator, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CustomEpoch: 1797257363772

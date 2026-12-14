@@ -56,10 +56,88 @@ MonoBehaviour:
       type: {class: ReferencedAssetProvider, ns: Unity.Localization.Providers, asm: UnityEngine.LocalizationRuntimeModule}
       data:
         m_ByAddress:
-        - key: 23d86e8e1277c7c47a4ca6b42a8598ab_ru
-          value: {fileID: 11400000, guid: 5b176b5ed7232544ab51b9ece3da452b, type: 2}
-        - key: PlayerText_ru
-          value: {fileID: 11400000, guid: 5b176b5ed7232544ab51b9ece3da452b, type: 2}
+        - key: 183e29b0cb76c1a449ae70983753779c_ru
+          value: {fileID: 11400000, guid: 2e3da8a5e8d8d604083f0fc425c2ad33, type: 2}
+        - key: 258ba285eb21fae499818b0a9c6064f2_ru
+          value: {fileID: 11400000, guid: 64bc4cc588f3e0348aec9b11a0f51717, type: 2}
+        - key: 3b270e135d742414b920b68f02d64135_ru
+          value: {fileID: 11400000, guid: 40fe0d48493695240829aeeb3c617893, type: 2}
+        - key: 3e08ec5c09362294f91e927f2936db1b_ru
+          value: {fileID: 11400000, guid: 4028a7d716cbba1498435236c76b9ee0, type: 2}
+        - key: 4235433d0eb95bf439fd8e0a68b2fe84_ru
+          value: {fileID: 11400000, guid: d8b2a7bf0f39d70479962a91277f000d, type: 2}
+        - key: 51ab1ccdedf4e454a82e978869dfd712_ru
+          value: {fileID: 11400000, guid: 2cf70ddf536a36b41bde5e1f2cc2ad56, type: 2}
+        - key: 878979adff4d4fb4cbcc6c2600b8e5a3_ru
+          value: {fileID: 11400000, guid: 97f7e6d7c552f6e4890913fdb12e556a, type: 2}
+        - key: 918dcf19820cf1142a261f9e1f411155_ru
+          value: {fileID: 11400000, guid: 33be62c4b3b55794c947adf6f36b772e, type: 2}
+        - key: 9cfd9fea5ac3000468104017df60ffce_ru
+          value: {fileID: 11400000, guid: 566bf1f820a8a6e4491ab591475f5e78, type: 2}
+        - key: 9f21e74d5dae7bd45b914e2fa4e4c2f2_ru
+          value: {fileID: 11400000, guid: cf984b6e87fbb6145bcf6438f4b37457, type: 2}
+        - key: Combat_ru
+          value: {fileID: 11400000, guid: 33be62c4b3b55794c947adf6f36b772e, type: 2}
+        - key: Crew_ru
+          value: {fileID: 11400000, guid: f6e60b38e5953274487e916ccd1fb20a, type: 2}
+        - key: Farming_ru
+          value: {fileID: 11400000, guid: 64bc4cc588f3e0348aec9b11a0f51717, type: 2}
+        - key: Fishing_ru
+          value: {fileID: 11400000, guid: 2cf70ddf536a36b41bde5e1f2cc2ad56, type: 2}
+        - key: HUD_ru
+          value: {fileID: 11400000, guid: 2e3da8a5e8d8d604083f0fc425c2ad33, type: 2}
+        - key: Inventory_ru
+          value: {fileID: 11400000, guid: 40fe0d48493695240829aeeb3c617893, type: 2}
+        - key: Menus_ru
+          value: {fileID: 11400000, guid: 566bf1f820a8a6e4491ab591475f5e78, type: 2}
+        - key: Progression_ru
+          value: {fileID: 11400000, guid: 7347b3d2b07dfe04cbe38776c0da3a8d, type: 2}
+        - key: Railway_ru
+          value: {fileID: 11400000, guid: 6cd3b8f964d1a3049bc84e1d71e9e30b, type: 2}
+        - key: Sessions_ru
+          value: {fileID: 11400000, guid: 97f7e6d7c552f6e4890913fdb12e556a, type: 2}
+        - key: Tuning_ru
+          value: {fileID: 11400000, guid: bf094085e5977764c9275378ee5df0d1, type: 2}
+        - key: Vehicles_ru
+          value: {fileID: 11400000, guid: cf984b6e87fbb6145bcf6438f4b37457, type: 2}
+        - key: Workshop_ru
+          value: {fileID: 11400000, guid: 4028a7d716cbba1498435236c76b9ee0, type: 2}
+        - key: World_ru
+          value: {fileID: 11400000, guid: d8b2a7bf0f39d70479962a91277f000d, type: 2}
+        - key: a2d9f343bdf1a0a46bd9720f374880e5_ru
+          value: {fileID: 11400000, guid: f6e60b38e5953274487e916ccd1fb20a, type: 2}
+        - key: acee77ab68dc194409732e85bd6c1c38_ru
+          value: {fileID: 11400000, guid: 7347b3d2b07dfe04cbe38776c0da3a8d, type: 2}
+        - key: d97d17a299e08ad4d9364c2065b33ea7_ru
+          value: {fileID: 11400000, guid: bf094085e5977764c9275378ee5df0d1, type: 2}
+        - key: e67c8bd12d0864643a3aeaa2294bdfdb_ru
+          value: {fileID: 11400000, guid: 6cd3b8f964d1a3049bc84e1d71e9e30b, type: 2}
         m_OwnedAddresses:
-        - 23d86e8e1277c7c47a4ca6b42a8598ab_ru
-        - PlayerText_ru
+        - 183e29b0cb76c1a449ae70983753779c_ru
+        - 258ba285eb21fae499818b0a9c6064f2_ru
+        - 3b270e135d742414b920b68f02d64135_ru
+        - 3e08ec5c09362294f91e927f2936db1b_ru
+        - 4235433d0eb95bf439fd8e0a68b2fe84_ru
+        - 51ab1ccdedf4e454a82e978869dfd712_ru
+        - 878979adff4d4fb4cbcc6c2600b8e5a3_ru
+        - 918dcf19820cf1142a261f9e1f411155_ru
+        - 9cfd9fea5ac3000468104017df60ffce_ru
+        - 9f21e74d5dae7bd45b914e2fa4e4c2f2_ru
+        - Combat_ru
+        - Crew_ru
+        - Farming_ru
+        - Fishing_ru
+        - HUD_ru
+        - Inventory_ru
+        - Menus_ru
+        - Progression_ru
+        - Railway_ru
+        - Sessions_ru
+        - Tuning_ru
+        - Vehicles_ru
+        - Workshop_ru
+        - World_ru
+        - a2d9f343bdf1a0a46bd9720f374880e5_ru
+        - acee77ab68dc194409732e85bd6c1c38_ru
+        - d97d17a299e08ad4d9364c2065b33ea7_ru
+        - e67c8bd12d0864643a3aeaa2294bdfdb_ru

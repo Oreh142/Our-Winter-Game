@@ -11,6 +11,7 @@ namespace Vysota
         static readonly (string Name, Action Run)[] Groups =
         {
             ("Interface", InterfaceChecks.Run),
+            ("Menus", MenuChecks.Run),
             ("Scenery", SceneryChecks.Run),
             ("Interaction", InteractionChecks.Run),
             ("Rules", RulesChecks.Run),

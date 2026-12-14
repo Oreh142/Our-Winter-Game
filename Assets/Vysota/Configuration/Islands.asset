@@ -15,7 +15,7 @@ MonoBehaviour:
   DisplayName:
     m_TableReference:
       m_TableCollectionName: 
-      m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_TableCollectionNameGuid: 4235433d0eb95bf439fd8e0a68b2fe84
     m_LocaleOverride:
       m_Code: 
     m_EnableFallback: 1

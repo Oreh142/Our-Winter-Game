@@ -1,0 +1,393 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19403, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: Inventory Shared Data
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.SharedTableData
+  m_TableCollectionName: Inventory
+  m_TableCollectionNameGuid: 3b270e135d742414b920b68f02d64135
+  m_KeyGenerator:
+    rid: 3467901785896386570
+  m_Entries:
+  - m_Id: 2573140001
+    m_Key: Item.Axe
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140002
+    m_Key: Item.Backpack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140003
+    m_Key: Item.Beacon
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140004
+    m_Key: Item.Beet
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140005
+    m_Key: Item.BeetSeed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140006
+    m_Key: Item.Boards
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140007
+    m_Key: Item.Bread
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140008
+    m_Key: Item.Drive
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140009
+    m_Key: Item.EmptyHand
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140010
+    m_Key: Item.Fertilizer
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140011
+    m_Key: Item.Frame
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140012
+    m_Key: Item.Iron
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140013
+    m_Key: Item.Moon
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140014
+    m_Key: Item.MoonSeed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140015
+    m_Key: Item.Plate
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140016
+    m_Key: Item.Rye
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140017
+    m_Key: Item.RyeSeed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140018
+    m_Key: Item.Sapling
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140019
+    m_Key: Item.Sickle
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140020
+    m_Key: Item.Spark
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140021
+    m_Key: Item.Sprinkler
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140022
+    m_Key: Item.WateringCan
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140023
+    m_Key: Item.Whale
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140024
+    m_Key: Item.Wood
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140159
+    m_Key: Pack.Cancelled
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140160
+    m_Key: Pack.CannotSplitOne
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140161
+    m_Key: Pack.ChooseAnother
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140162
+    m_Key: Pack.ChooseSlot
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140163
+    m_Key: Pack.Chop
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140164
+    m_Key: Pack.Controls
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140165
+    m_Key: Pack.Cost
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140166
+    m_Key: Pack.Cut
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140167
+    m_Key: Pack.Done
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140168
+    m_Key: Pack.Drag
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140169
+    m_Key: Pack.DragAnother
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140170
+    m_Key: Pack.EmptySlotNeeded
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140171
+    m_Key: Pack.ExpandTo
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140172
+    m_Key: Pack.ExpandedTo
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140173
+    m_Key: Pack.Feed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140174
+    m_Key: Pack.FreeSlot
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140175
+    m_Key: Pack.Level
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140176
+    m_Key: Pack.MaxTier
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140177
+    m_Key: Pack.Merge
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140178
+    m_Key: Pack.Missing
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140179
+    m_Key: Pack.Move
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140180
+    m_Key: Pack.MoveToHotbar
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140181
+    m_Key: Pack.NeedSlot
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140182
+    m_Key: Pack.NoSurplus
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140183
+    m_Key: Pack.NotInPack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140184
+    m_Key: Pack.Outside
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140185
+    m_Key: Pack.Overflow
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140186
+    m_Key: Pack.PerStack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140187
+    m_Key: Pack.Place
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140188
+    m_Key: Pack.Places
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140189
+    m_Key: Pack.Plant
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140190
+    m_Key: Pack.Requires
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140191
+    m_Key: Pack.Reselect
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140192
+    m_Key: Pack.SelectHotbar
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140193
+    m_Key: Pack.Sell
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140194
+    m_Key: Pack.SlotChanged
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140195
+    m_Key: Pack.Sold
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140196
+    m_Key: Pack.SoldOverflow
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140197
+    m_Key: Pack.Split
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140198
+    m_Key: Pack.SplitSlot
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140199
+    m_Key: Pack.StackFull
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140200
+    m_Key: Pack.Swap
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140201
+    m_Key: Pack.Thousands
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140202
+    m_Key: Pack.UpTo
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140203
+    m_Key: Pack.Water
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140204
+    m_Key: Pack.Weightless
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140493
+    m_Key: Recipes.DragInstructions
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140494
+    m_Key: Recipes.Equipment
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140492
+    m_Key: Recipes.Items
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 3467901785896386570
+      type: {class: DistributedUIDGenerator, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CustomEpoch: 1797257372675

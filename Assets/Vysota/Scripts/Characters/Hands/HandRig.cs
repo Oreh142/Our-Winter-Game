@@ -179,7 +179,7 @@ namespace Vysota
 
         static void SetSprite(SpriteRenderer renderer,ItemId id,float size)
         {
-            var sprite=GameConfig.Active.Theme.Icons[Items.Get(id).Icon];
+            var sprite=GameConfig.Active.ItemIcons[Items.Get(id).Icon];
             if(renderer.sprite==sprite)return;
             renderer.sprite=sprite;
             renderer.transform.localScale=Vector3.one*(size/Mathf.Max(sprite.bounds.size.x,sprite.bounds.size.y));

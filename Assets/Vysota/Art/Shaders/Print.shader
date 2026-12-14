@@ -41,8 +41,8 @@ Shader "Vysota/Print"
                 c*=1.026-.63*vignette;
                 c=c*float3(1.035,1.016,.964)+float3(.009,.004,.027);
                 c=lerp(c,float3(.9,.128,.042),_Hurt*saturate(vignette*2.9+.055));
-                float title=smoothstep(.08,.6,uv.x);
-                c=lerp(c,lerp(c*float3(.23,.28,.31)+float3(.041,.055,.048),c,title)*(.67+.33*smoothstep(0,.27,uv.y)),_Menu);
+                float title=0.91-.52*smoothstep(.48,.89,uv.y)-.31*(1.0-smoothstep(0,.44,uv.y));
+                c=lerp(c,c*title*float3(.95,.98,1.0),_Menu);
                 float2 px=floor(uv*_MainTex_TexelSize.zw);
                 float2 b=fmod(px,2),d=fmod(floor(px*.5),2);
                 float bayer=((2*b.x+3*b.y-4*b.x*b.y)*4+2*d.x+3*d.y-4*d.x*d.y+.5)/16;

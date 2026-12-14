@@ -10,7 +10,7 @@ namespace Vysota
         public Button CopySteamId;
         public Button Resume;
         public Button Inventory;
-        public Button Help;
+        public override Selectable InitialSelection => Resume;
         public Button Garage;
         public Button Photos;
         public Button Atlas;

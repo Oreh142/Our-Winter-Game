@@ -8,5 +8,8 @@ namespace Vysota
     {
         public Button Create;
         public Button Cancel;
+        public TMP_Text Warning;
+        public RawImage Photo;
+        public override Selectable InitialSelection => Cancel;
     }
 }

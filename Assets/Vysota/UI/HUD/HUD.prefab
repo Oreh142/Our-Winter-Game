@@ -3092,6 +3092,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b59079096ba65518bf7bae2ab99d27e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Vysota.UI::Vysota.HUDView
+  ActiveSlot: {fileID: 21300000, guid: e52b56cc265241fa93cdf03de8fc40c5, type: 3}
+  SlotBackground: {fileID: 21300000, guid: ed4e317ea27642efbe7a4f0aa44b1794, type: 3}
   Panel: {fileID: 0}
   Heading: {fileID: 0}
   Close: {fileID: 0}
@@ -14603,7 +14605,7 @@ MonoBehaviour:
   m_String:
     m_TableReference:
       m_TableCollectionName: 
-      m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_TableCollectionNameGuid: 183e29b0cb76c1a449ae70983753779c
     m_LocaleOverride:
       m_Code: 
     m_EnableFallback: 1

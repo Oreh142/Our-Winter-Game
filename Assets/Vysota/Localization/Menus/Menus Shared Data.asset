@@ -1,0 +1,313 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19403, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: Menus Shared Data
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.SharedTableData
+  m_TableCollectionName: Menus
+  m_TableCollectionNameGuid: 9cfd9fea5ac3000468104017df60ffce
+  m_KeyGenerator:
+    rid: 3467901785896386568
+  m_Entries:
+  - m_Id: 2573140504
+    m_Key: Connect.WaitingForHost
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140508
+    m_Key: Link.AddressPlaceholder
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140506
+    m_Key: Link.Host
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140507
+    m_Key: Link.Join
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140509
+    m_Key: Link.SteamIdHelp
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140049
+    m_Key: Menu.Back
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140050
+    m_Key: Menu.Cancel
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140051
+    m_Key: Menu.Connecting
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140052
+    m_Key: Menu.Continue
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140053
+    m_Key: Menu.Copied
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140054
+    m_Key: Menu.Copy
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140055
+    m_Key: Menu.Create
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140056
+    m_Key: Menu.EnterAddress
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140057
+    m_Key: Menu.FirstFarm
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140058
+    m_Key: Menu.Garage
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140062
+    m_Key: Menu.JoinIp
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140063
+    m_Key: Menu.JoinSteam
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140064
+    m_Key: Menu.Leave
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140065
+    m_Key: Menu.LoadFarm
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140066
+    m_Key: Menu.Multiplayer
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140067
+    m_Key: Menu.Network
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140068
+    m_Key: Menu.New
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140069
+    m_Key: Menu.Pause
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140070
+    m_Key: Menu.Photos
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140071
+    m_Key: Menu.Quit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140072
+    m_Key: Menu.Resume
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140073
+    m_Key: Menu.Running
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140074
+    m_Key: Menu.SaveQuit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140075
+    m_Key: Menu.Settings
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140076
+    m_Key: Menu.Start
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140077
+    m_Key: Menu.Steam
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140078
+    m_Key: Menu.Stopped
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140079
+    m_Key: Menu.Tcp
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140145
+    m_Key: Options.Done
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140146
+    m_Key: Options.Effects
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140147
+    m_Key: Options.Motion
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140148
+    m_Key: Options.Music
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140149
+    m_Key: Options.Sensitivity
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140150
+    m_Key: Options.Window
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140510
+    m_Key: Reset.OverwriteWarning
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140514
+    m_Key: Title.Game
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140513
+    m_Key: Title.OurWinter
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140515
+    m_Key: Title.Station
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3276400201
+    m_Key: Menu.QuitPrompt
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3276400202
+    m_Key: Menu.ExitGame
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3276400203
+    m_Key: Menu.Play
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3276400204
+    m_Key: Menu.Solo
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3276400205
+    m_Key: Menu.Host
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3276400206
+    m_Key: Menu.Join
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3276400207
+    m_Key: Menu.Credits
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3276400208
+    m_Key: Credits.Oleg
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3276400209
+    m_Key: Credits.Maxim
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3276400210
+    m_Key: Menu.Slot
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3276400211
+    m_Key: Menu.ChooseSlot
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3276400212
+    m_Key: Menu.EmptySlot
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3276400213
+    m_Key: Menu.EmptyRoom
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3276400214
+    m_Key: Menu.ResumeRoom
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 3467901785896386568
+      type: {class: DistributedUIDGenerator, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CustomEpoch: 1797257371265

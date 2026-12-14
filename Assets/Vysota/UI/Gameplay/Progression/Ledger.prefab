@@ -1353,7 +1353,7 @@ MonoBehaviour:
   m_String:
     m_TableReference:
       m_TableCollectionName: 
-      m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_TableCollectionNameGuid: acee77ab68dc194409732e85bd6c1c38
     m_LocaleOverride:
       m_Code: 
     m_EnableFallback: 1
@@ -1674,7 +1674,7 @@ MonoBehaviour:
   m_String:
     m_TableReference:
       m_TableCollectionName: 
-      m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_TableCollectionNameGuid: acee77ab68dc194409732e85bd6c1c38
     m_LocaleOverride:
       m_Code: 
     m_EnableFallback: 1
@@ -2881,7 +2881,7 @@ MonoBehaviour:
   m_String:
     m_TableReference:
       m_TableCollectionName: 
-      m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_TableCollectionNameGuid: acee77ab68dc194409732e85bd6c1c38
     m_LocaleOverride:
       m_Code: 
     m_EnableFallback: 1
@@ -3658,7 +3658,7 @@ MonoBehaviour:
   m_String:
     m_TableReference:
       m_TableCollectionName: 
-      m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_TableCollectionNameGuid: acee77ab68dc194409732e85bd6c1c38
     m_LocaleOverride:
       m_Code: 
     m_EnableFallback: 1
@@ -7329,7 +7329,7 @@ MonoBehaviour:
   m_String:
     m_TableReference:
       m_TableCollectionName: 
-      m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_TableCollectionNameGuid: acee77ab68dc194409732e85bd6c1c38
     m_LocaleOverride:
       m_Code: 
     m_EnableFallback: 1

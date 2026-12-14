@@ -17,8 +17,16 @@ namespace Vysota.Net
             [Network(2)] public string[] Profiles;
             [Network(3)] public List<StoredPack> Absent;
         }
-        public static string PathName=>Path.Combine(Application.persistentDataPath,"sovhoz.vys");
-        public static bool Exists=>File.Exists(PathName);
+        public const int SlotCount = 3;
+        public static string PathName => SlotPath(1);
+
+        // Slot one keeps the original farm and its backup in place.
+        public static string SlotPath(int slot, string directory = null)
+        {
+            if (slot < 1 || slot > SlotCount) throw new System.ArgumentOutOfRangeException(nameof(slot));
+            return Path.Combine(directory ?? Application.persistentDataPath,
+                slot == 1 ? "sovhoz.vys" : $"sovhoz-{slot}.vys");
+        }
 
         public static void Save(WorldState world,string file=null)
         {

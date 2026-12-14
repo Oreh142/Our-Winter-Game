@@ -1,0 +1,198 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19403, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: World Shared Data
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.SharedTableData
+  m_TableCollectionName: World
+  m_TableCollectionNameGuid: 4235433d0eb95bf439fd8e0a68b2fe84
+  m_KeyGenerator:
+    rid: 3467901785896386567
+  m_Entries:
+  - m_Id: 2573140503
+    m_Key: Atlas.North
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945876
+    m_Key: Goals.AwaitPlatform
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945877
+    m_Key: Goals.ClearPlatform
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945878
+    m_Key: Goals.Dash
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945879
+    m_Key: Goals.Deliver
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945880
+    m_Key: Goals.Fish
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945881
+    m_Key: Goals.Gather
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945882
+    m_Key: Goals.Harvest
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945883
+    m_Key: Goals.Impact
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945884
+    m_Key: Goals.Plant
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945885
+    m_Key: Goals.ReturnIn
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945886
+    m_Key: Goals.StopMachines
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945887
+    m_Key: Goals.Water
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140025
+    m_Key: Land.Closed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140026
+    m_Key: Land.Select
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140038
+    m_Key: Map.Arrived
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140039
+    m_Key: Map.Forward
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140040
+    m_Key: Map.Funds
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140041
+    m_Key: Map.HeadingHome
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140042
+    m_Key: Map.HomeHint
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140043
+    m_Key: Map.Left
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140044
+    m_Key: Map.Metres
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140045
+    m_Key: Map.Number
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140046
+    m_Key: Map.Right
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140047
+    m_Key: Map.Season
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140048
+    m_Key: Map.Title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140279
+    m_Key: Season.Autumn
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140280
+    m_Key: Season.Spring
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140281
+    m_Key: Season.Summer
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140282
+    m_Key: Season.Winter
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140483
+    m_Key: World.Dawn
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140484
+    m_Key: World.Forecast
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140485
+    m_Key: World.Home
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140486
+    m_Key: World.NightFishing
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 3467901785896386567
+      type: {class: DistributedUIDGenerator, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CustomEpoch: 1797257369973

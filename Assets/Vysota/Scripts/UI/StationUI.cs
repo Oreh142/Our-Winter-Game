@@ -4,8 +4,8 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.EventSystems;
 using LitMotion;
-using Vysota.Net;
 using Object=UnityEngine.Object;
 
 namespace Vysota
@@ -14,25 +14,27 @@ namespace Vysota
     public sealed partial class StationUI
     {
         internal readonly IStationActions game;
-        internal static Color Ink => GameConfig.Active.Theme.Ink;
-        internal static Color Paper => GameConfig.Active.Theme.Paper;
-        internal static Color Rust => GameConfig.Active.Theme.Rust;
-        internal static Color Amber => GameConfig.Active.Theme.Amber;
-        internal static Color Sky => GameConfig.Active.Theme.Sky;
-        internal static Color Muted => GameConfig.Active.Theme.Muted;
+        internal static readonly Color Ink = C(0x172120);
+        internal static readonly Color Paper = C(0xffebc3);
+        internal static readonly Color Rust = C(0xc45430);
+        internal static readonly Color Amber = C(0xf6c069);
+        internal static readonly Color Sky = C(0x79dec7);
+        internal static readonly Color Muted = C(0xc4c6ad);
         internal static readonly Color Soot=C(0x121c20,.89f);
         internal RawImage WorldSurface => rootView.WorldSurface;
         internal static Color C(int hex,float a=1)=>new Color((hex>>16)/255f,((hex>>8)&255)/255f,(hex&255)/255f,a);
         internal static readonly Vector2 TL=new(0,1),TR=new(1,1),Mid=new(.5f,.5f),BL=new(0,0),BC=new(.5f,0),BR=new(1,0),TC=new(.5f,1);
         public RectTransform Canvas{get;}
-        internal RectTransform home,sheet,hud,toast;
+        internal RectTransform sheet,hud,toast;
         Text message;
         readonly Image padPointer;
+        readonly InputSystemUIInputModule inputModule;
         internal string Key(Control control) => game.Inputs.Label(control);
 
         int motion;
-        internal enum Page{Workshop,Tuning,Hatchery,Atlas,Ledger,Garage,None,Title,Link,Options,Help,Pause,Recipes,Connect,Reset}
-        internal Page page;
+        internal enum Page{Workshop,Tuning,Hatchery,Atlas,Ledger,Garage,None,Title,Link,Options,Pause=11,Recipes,Connect,Reset,Play,Slots,Room,Credits}
+        Page gameplayPage;
+        internal Page page => Menus.Current?.Page ?? gameplayPage;
         public bool Blocked=>page!=Page.None;
 
         public readonly CombatHudPresenter CombatHudScreen;
@@ -60,7 +62,8 @@ namespace Vysota
             WellScreen = new WellPresenter(this);
             WorkshopScreen = new WorkshopPresenter(this);
             rootView = Object.Instantiate(prefab);
-            game.Inputs.AttachUI(rootView.GetComponentInChildren<InputSystemUIInputModule>(true));
+            inputModule = rootView.GetComponentInChildren<InputSystemUIInputModule>(true);
+            game.Inputs.AttachUI(inputModule);
             Canvas = rootView.Canvas;
             padPointer = new GameObject("Gamepad Cursor", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             padPointer.transform.SetParent(Canvas, false);
@@ -76,6 +79,11 @@ namespace Vysota
 
         public void UpdatePointer()
         {
+            // A pointer leaving the fan can clear selection. Resume directional
+            // navigation on the next key/stick input without moving the mouse.
+            if (Menus.Current != null && !Menus.Busy && EventSystem.current && !EventSystem.current.currentSelectedGameObject &&
+                (inputModule.move.action.WasPerformedThisFrame() || inputModule.submit.action.WasPressedThisFrame()))
+                Menus.Current.Focus();
             bool show=Blocked&&game.Inputs.CursorActive;
             HudPresenter.Active(padPointer,show);
             if(Blocked)Cursor.visible=!show;
@@ -120,31 +128,17 @@ namespace Vysota
             LMotion.Create(0f,1f,.24f).WithEase(Ease.OutCubic).Bind(x => { if (group) group.alpha=x; });
         }
 
-        public void Home()
+        void ResetTools()
         {
-            if(page==Page.Tuning)TuningScreen.DisposeTuning();
-            Remove(ref sheet);Remove(ref hud);Remove(ref home);Remove(ref toast);
-            page=Page.Title;
-            home=Open("Title");
-
-            bool save=FarmSave.Exists;
-            BindButton(((TitleView)view).Begin,save?Loc.Get("Menu.Continue"):Loc.Get("Menu.Start"),()=>game.Begin(Mode.Solo,true,save));
-            BindButton(((TitleView)view).Multiplayer,Loc.Get("Menu.Multiplayer"),Link);
-            if(save)BindButton(((TitleView)view).NewFarm,Loc.Get("Menu.New"),()=>Confirm(()=>game.Begin(Mode.Solo,true,false)));
-            ((TitleView)view).NewFarm.gameObject.SetActive(save);
-            BindButton(((TitleView)view).Settings,Loc.Get("Menu.Settings"),Options);
-            BindButton(((TitleView)view).Quit,Loc.Get("Menu.Quit"),game.Quit);
-            BindButton(((TitleView)view).Help,Loc.Get("Menu.Guide"),Help);
-
-            Fade(home);
+            game.ResetPenTool(); game.ResetTableTool(); game.ResetSproutTool();
         }
         internal void Sheet(Page next,string title)
         {
-            game.ResetPenTool();game.ResetTableTool();game.ResetSproutTool();
+            ResetTools();
+            Menus.Reset();
             if(page==Page.Tuning)TuningScreen.DisposeTuning();
-            Remove(ref sheet);page=next;
+            Remove(ref sheet);gameplayPage=next;
             if(toast)toast.gameObject.SetActive(false);
-            if(home)home.gameObject.SetActive(false);
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
             sheet=Open(next.ToString());
             var veil=sheet.GetComponent<Image>();veil.color=C(0x0d151a,.58f);
@@ -157,27 +151,17 @@ namespace Vysota
         public void CloseSheet()
         {
             if(page==Page.Tuning)TuningScreen.DisposeTuning();
-            Remove(ref sheet);page=Page.None;
+            Menus.Reset();
+            Remove(ref sheet);gameplayPage=Page.None;
             if(hud)hud.gameObject.SetActive(true);
-        }
-        public void Back()
-        {
-            if(page==Page.Tuning){GarageScreen.Garage();return;}
-            if(page==Page.Connect){game.End(false);return;}
-            if(page==Page.Title)return;
-            if(page==Page.None){Pause();return;}
-            if(game.Play!=null){
-                if(page==Page.Options||page==Page.Help)Pause();else game.Resume();
-            }else{
-                CloseSheet();home.gameObject.SetActive(true);page=Page.Title;
-            }
         }
         public void Toast(string text,float seconds=2.7f)
         {
             if(string.IsNullOrEmpty(text))return;
             if(!toast){
-                toast=Open("Toast");
-                message=((ToastView)view).Message;
+                var notification = (ToastView)rootView.Create("Toast");
+                toast=(RectTransform)notification.transform;
+                message=notification.Message;
                 message.textWrappingMode=TextWrappingModes.Normal;
                 message.enableAutoSizing=true;message.fontSizeMin=12;message.fontSizeMax=17;
             }
@@ -193,7 +177,7 @@ namespace Vysota
             float edge=Canvas.rect.width*.5f-toast.sizeDelta.x-30f;
             bool side=fight&&edge>219f;
             float x=side?edge+toast.sizeDelta.x*.5f:0;
-            float top=inMenu?3f:side?19f:fight?137f:93f;
+            float top=inMenu?3f:Menus.Current!=null?12f:side?19f:fight?137f:93f;
             LMotion.Create(-9f,0f,.18f).WithEase(Ease.OutCubic).Bind(y=>{
                 if(toast&&token==motion)toast.anchoredPosition=new Vector2(x,-top+y);
             });

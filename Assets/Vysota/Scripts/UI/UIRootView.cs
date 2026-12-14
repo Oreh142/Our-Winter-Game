@@ -21,20 +21,25 @@ namespace Vysota
         }
 
         public RectTransform Canvas => (RectTransform)transform;
-        public Sprite Icon(int id) => GameConfig.Active.Theme.Icons[id];
+        public Sprite Icon(int id) => GameConfig.Active.ItemIcons[id];
 
-        public StationScreen Open(string id)
+        internal StationScreen Create(string id)
         {
             foreach (var screen in screens)
                 if (screen.Id == id)
                 {
                     var instance = Instantiate(screen.Prefab, transform, false);
-                    var page = instance.GetComponent<StationScreen>();
-                    if (page.InitialSelection && UnityEngine.EventSystems.EventSystem.current)
-                        UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(page.InitialSelection.gameObject);
-                    return page;
+                    return instance.GetComponent<StationScreen>();
                 }
             throw new InvalidOperationException("Screen not found - " + id);
+        }
+
+        public StationScreen Open(string id)
+        {
+            var page = Create(id);
+            if (page.InitialSelection && UnityEngine.EventSystems.EventSystem.current)
+                UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(page.InitialSelection.gameObject);
+            return page;
         }
     }
 }

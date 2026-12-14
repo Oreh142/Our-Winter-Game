@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using VContainer;
@@ -143,11 +144,25 @@ namespace Vysota
             PlayerPrefs.SetFloat("music",Music);PlayerPrefs.SetFloat("sfx",Effects);PlayerPrefs.SetFloat("look",Sensitivity);
             PlayerPrefs.Save();
         }
-        public void Begin(Mode mode,bool host,bool resume,string address="")
+        string saveDirectory = Application.persistentDataPath;
+        string saveFile;
+        public DateTime? SlotDate(int slot)
+        {
+            var path = FarmSave.SlotPath(slot, saveDirectory);
+            return File.Exists(path) ? File.GetLastWriteTime(path) : null;
+        }
+        public void OpenSlot(Mode mode,int slot)
+        {
+            var file = FarmSave.SlotPath(slot, saveDirectory);
+            Begin(mode, true, File.Exists(file), file: file);
+        }
+        public void Join(Mode mode,string address) => Begin(mode,false,false,address);
+        void Begin(Mode mode,bool host,bool resume,string address="",string file=null)
         {
             if(session!=null)return;
             try{
-                var world=host?(resume?FarmSave.Load(scene:owner.Scenery.Layout):CreateFarm(seed)):null;
+                saveFile=host ? file ?? FarmSave.SlotPath(1, saveDirectory) : null;
+                var world=host?(resume?FarmSave.Load(saveFile,owner.Scenery.Layout):CreateFarm(seed)):null;
                 Mode=mode;
                 if(host&&resume&&LayoutIdentity.Hash(world.Layout)!=LayoutIdentity.Hash(owner.Scenery.Layout))
                     throw new InvalidOperationException(Loc.Get("Save.WrongLayout"));
@@ -155,7 +170,22 @@ namespace Vysota
                 session.Feedback=text=>ui.Toast(text);
                 session.Start(host,address.Trim(),world);
                 if(host)Ready();else ui.Wait();
-            }catch(Exception ex){End(false);ui.Toast(ex.GetBaseException().Message);}
+            }catch(Exception ex){
+                string error=ex.GetBaseException().Message;
+                if(!host && loaded==null)StopJoin(error);
+                else {End(false);ui.Toast(error);}
+            }
+        }
+        public void CancelJoin()
+        {
+            if(session!=null && !session.Host && loaded==null)StopJoin(null);
+        }
+        void StopJoin(string error)
+        {
+            // A guest is still in the lobby until the first snapshot supplies Me.
+            // Keep the lobby and its form intact, release only the pending connection.
+            root?.Dispose();root=null;session=null;
+            ui.JoinStopped(error);
         }
         void Ready()
         {
@@ -184,7 +214,7 @@ namespace Vysota
         public void Save()
         {
             if(session==null||!session.Host||loaded==null)return;
-            try{FarmSave.Save(session.World);}
+            try{FarmSave.Save(session.World,saveFile);}
             catch(Exception e){ui.Toast(Loc.Get("Save.Failed")+e.Message);}
         }
         public void End(bool save=true)

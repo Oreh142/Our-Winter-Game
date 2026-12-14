@@ -1408,7 +1408,7 @@ MonoBehaviour:
   m_String:
     m_TableReference:
       m_TableCollectionName: 
-      m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_TableCollectionNameGuid: 51ab1ccdedf4e454a82e978869dfd712
     m_LocaleOverride:
       m_Code: 
     m_EnableFallback: 1

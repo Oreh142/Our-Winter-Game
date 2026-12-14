@@ -1,19 +1,10 @@
-using TMPro;
-using UnityEngine;
-using UnityEngine.UI;
-
 namespace Vysota
 {
-    public sealed class TitleView : StationScreen
+    public sealed class TitleView : DeckView
     {
-        public RectTransform TitlePanel;
-        public Button Begin;
-        public override Selectable InitialSelection => Begin;
-        public Button Multiplayer;
-        public Button NewFarm;
-        public Button Settings;
-        public Button Quit;
-        public Button Help;
-        public RectTransform StationPlaque;
+        public PolaroidButton Play => Cards[0];
+        public PolaroidButton Settings => Cards[1];
+        public PolaroidButton Credits => Cards[2];
+        public PolaroidButton Quit => Cards[3];
     }
 }

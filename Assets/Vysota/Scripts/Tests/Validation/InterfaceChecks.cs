@@ -14,7 +14,7 @@ namespace Vysota
     {
         public static void Run()
         {
-            string title = Loc.Get("Menu.New");
+            string title = Loc.Get("Menu.Play");
             var root = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Vysota/UI/UIRoot.prefab").GetComponent<UIRootView>();
             Require(root.WorldSurface && root.DisplayCamera && root.GetComponent<Canvas>().worldCamera == root.DisplayCamera,"UIRoot → display");
             var input = root.GetComponentInChildren<UnityEngine.InputSystem.UI.InputSystemUIInputModule>(true);
@@ -30,13 +30,12 @@ namespace Vysota
                 input.submit.action.actionMap == input.point.action.actionMap &&
                 input.cancel.action.actionMap == input.point.action.actionMap, "UIRoot → UI map");
             var config=GameConfig.Active;
-            Require(config && config.Theme && config.Audio && config.Camera,"GameConfig → client");
-            var theme=config.Theme;
-            Require(theme.Icons.Length >= 28 && System.Array.TrueForAll(theme.Icons,sprite=>sprite) &&
-                    theme.Timber && theme.Enamel && theme.Copper && theme.Parchment && theme.Pocket,"UITheme");
-            foreach(var item in Items.All)Require((uint)item.Icon<theme.Icons.Length,"Item icon "+item.Id);
+            Require(config && config.Audio && config.Camera,"GameConfig → client");
+            Require(config.ItemIcons.Length >= 28 && System.Array.TrueForAll(config.ItemIcons,sprite=>sprite),
+                    "GameConfig → ItemIcons");
+            foreach(var item in Items.All)Require((uint)item.Icon<config.ItemIcons.Length,"Item icon "+item.Id);
             var screens = new SerializedObject(root).FindProperty("screens");
-            var expected = new HashSet<string>("Title Link Connect Reset Options Help Pause HUD Recipes Workshop Atlas Ledger Garage Tuning Hatchery Well Toast".Split(' '));
+            var expected = new HashSet<string>("Title Play Slots Room Credits Link Connect Reset Options Pause HUD Recipes Workshop Atlas Ledger Garage Tuning Hatchery Well Toast".Split(' '));
             for (int i = 0; i < screens.arraySize; i++)
             {
                 var entry = screens.GetArrayElementAtIndex(i);
@@ -61,7 +60,7 @@ namespace Vysota
                         if (value is Array list)
                             foreach (var item in list) Require(item is Object obj && obj, path + " → " + field.Name);
                     }
-                    if (id != "Title" && id != "HUD" && id != "Toast" && id != "Well")
+                    if (screen is not DeckView && id != "HUD" && id != "Toast" && id != "Well")
                         Require(screen.Panel && screen.Heading && screen.Close, path + " → window");
                     foreach (var label in page.GetComponentsInChildren<TMP_Text>(true))
                         Require(label.font && title.All(c => char.IsWhiteSpace(c) || label.font.HasCharacter(c)), path + " → " + label.name);

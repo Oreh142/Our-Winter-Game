@@ -1,0 +1,313 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19403, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: HUD Shared Data
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.SharedTableData
+  m_TableCollectionName: HUD
+  m_TableCollectionNameGuid: 183e29b0cb76c1a449ae70983753779c
+  m_KeyGenerator:
+    rid: 3467901785896386569
+  m_Entries:
+  - m_Id: 2573140502
+    m_Key: HUD.PackKey
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945949
+    m_Key: Hud.AssemblyReady
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945950
+    m_Key: Hud.Backpack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945951
+    m_Key: Hud.Car
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945952
+    m_Key: Hud.Controls
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945953
+    m_Key: Hud.Crops
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945954
+    m_Key: Hud.Damage
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945955
+    m_Key: Hud.Dawn
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945956
+    m_Key: Hud.Day
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945957
+    m_Key: Hud.Descend
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945958
+    m_Key: Hud.Dismount
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945959
+    m_Key: Hud.Drive
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945960
+    m_Key: Hud.Exit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945961
+    m_Key: Hud.Fish
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945962
+    m_Key: Hud.Flight
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945963
+    m_Key: Hud.Fly
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945964
+    m_Key: Hud.Full
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945965
+    m_Key: Hud.Heal
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945966
+    m_Key: Hud.Jump
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2568945967
+    m_Key: Hud.LandToExit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139968
+    m_Key: Hud.LeftStick
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139969
+    m_Key: Hud.Mail
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139970
+    m_Key: Hud.MaxCapacity
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139971
+    m_Key: Hud.Mount
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139972
+    m_Key: Hud.Night
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139973
+    m_Key: Hud.Order
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139974
+    m_Key: Hud.Passenger
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139975
+    m_Key: Hud.Pens
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139976
+    m_Key: Hud.Pilot
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139977
+    m_Key: Hud.Radius
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139978
+    m_Key: Hud.Reel
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139979
+    m_Key: Hud.Returning
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139980
+    m_Key: Hud.Score
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139981
+    m_Key: Hud.Select
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139982
+    m_Key: Hud.SellSurplus
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139983
+    m_Key: Hud.Sew
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139984
+    m_Key: Hud.Slots
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139985
+    m_Key: Hud.Spark
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139986
+    m_Key: Hud.Speed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139987
+    m_Key: Hud.Sunset
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139988
+    m_Key: Hud.Tables
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139989
+    m_Key: Hud.Tame
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139990
+    m_Key: Hud.Tractor
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139991
+    m_Key: Hud.Upgrade
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139992
+    m_Key: Hud.Well
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139993
+    m_Key: Hud.Whale
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139994
+    m_Key: Hud.Wheel
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139995
+    m_Key: Input.Finish
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139996
+    m_Key: Input.Hold
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139997
+    m_Key: Input.LeftButton
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139998
+    m_Key: Input.Remove
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573139999
+    m_Key: Input.RightButton
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140000
+    m_Key: Input.Space
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140098
+    m_Key: Money.Need
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140413
+    m_Key: Units.Metres
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140414
+    m_Key: Units.Rubles
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2573140415
+    m_Key: Units.Seconds
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 3467901785896386569
+      type: {class: DistributedUIDGenerator, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CustomEpoch: 1797257372041

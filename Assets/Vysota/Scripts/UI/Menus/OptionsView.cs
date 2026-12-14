@@ -12,5 +12,6 @@ namespace Vysota
         public Button[] Increase;
         public Button Fullscreen;
         public Button Done;
+        public override Selectable InitialSelection => Decrease[0];
     }
 }
