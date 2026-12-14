@@ -2,18 +2,36 @@
 
 В сцене Vysota компонент FarmGame создаёт FarmClient со ссылками на UIRoot и Input Actions. FarmClient открывает сессию, загружает остров, передаёт команды и обновляет представление. При уничтожении объекта FarmGame вызывает FarmClient.Dispose.
 
+## Где искать механику
+
+Весь код и определения сборок находятся в [Scripts](../Assets/Vysota/Scripts). Сетевой обмен и сериализация находятся в [Networking](../Assets/Vysota/Scripts/Networking), проверки в [Tests](../Assets/Vysota/Scripts/Tests), инструменты редактора в [Editor](../Assets/Vysota/Scripts/Editor).
+
+В [Gameplay](../Assets/Vysota/Scripts/Gameplay) каждая механика получает свою папку. Например, в [Tractor](../Assets/Vysota/Scripts/Gameplay/Tractor) лежат правила и расчёт движения, в `Controls` обработка ввода, в `Visuals` модель и анимация. В [Well/UI](../Assets/Vysota/Scripts/Gameplay/Well/UI) находятся View и Presenter колодца. [Префаб колодца](../Assets/Vysota/UI/Gameplay/Well/Well.prefab) лежит вместе с другими ресурсами интерфейса. Общие меню и HUD используют код из [Scripts/UI](../Assets/Vysota/Scripts/UI).
+
+В [Core](../Assets/Vysota/Scripts/Core) находятся запуск игры, цикл симуляции, общие модели и диспетчер команд. Код, который используют разные механики, распределён по папкам World, Characters, Camera, Audio, Rendering и VFX. Настройки меняют в [Configuration](../Assets/Vysota/Configuration), определения профилей лежат в [Scripts/Configuration](../Assets/Vysota/Scripts/Configuration). Путь для Resources.Load отсчитывается от ближайшей папки Resources.
+
+В [Art/Shaders](../Assets/Vysota/Art/Shaders) лежат шейдеры мира и общие файлы HLSL. Материалы, создаваемые в коде, получают шейдеры через `GameConfig.Active.Shaders`. Ссылки хранятся в [GameConfig.asset](../Assets/Vysota/Resources/GameConfig.asset) и не участвуют в расчёте хеша игровых правил.
+
+В [Audio](../Assets/Vysota/Audio) лежат фоновые записи и короткие эффекты. [FarmSound](../Assets/Vysota/Scripts/Audio/FarmSound.cs) берёт клипы из поля `Clips` в [Audio.asset](../Assets/Vysota/Configuration/Audio.asset). Имена клипов должны быть уникальными, порядок в списке произвольный. Параметры импорта задаёт [FarmAudioImport](../Assets/Vysota/Scripts/Editor/Importers/FarmAudioImport.cs).
+
+## Сборки
+
+Папка механики наследует `Vysota.Simulation`. Для подпапок Controls, Visuals и UI добавляйте `.asmref` по образцу соседних механик. Они включают код в Vysota.Application, Vysota.World и Vysota.UI соответственно. Части FarmLevel и FarmArt должны компилироваться вместе в Vysota.World. Библиотека предметов в Gameplay/Inventory/Items имеет собственный `.asmdef`.
+
 | Сборка | Данные и ответственность |
 | --- | --- |
-| Vysota.Configuration | GameConfig в Resources ссылается на профили в Assets/Configuration и тему в Assets/UI/Themes. GameRules проверяет значения, копирует таблицы и рассчитывает SHA-256 по игровым полям в фиксированном порядке. Камера, громкость, текст и оформление локальны. |
+| Vysota.Configuration | GameConfig в Resources ссылается на профили в Assets/Vysota/Configuration и тему в Assets/Vysota/UI/Themes. GameRules проверяет значения, копирует таблицы и рассчитывает SHA-256 по игровым полям в фиксированном порядке. Камера, громкость, текст и оформление локальны. |
 | Vysota.Inventory | Независимая от Unity библиотека предметов и операций над ячейками. Каталог Items, ItemStack, IInventoryView и IInventory. |
 | Vysota.Simulation | WorldState хранит ферму. Farm.Tick делит время на шаги и вызывает выращивание, экономику, транспорт и бой. FarmCommands.Evaluate возвращает доступность команды и текст подсказки. Apply повторно проверяет команду перед расходом предметов исполнителя и денег бригады. |
 | Vysota.Serialization | Wire, Delta и таблица полей DTO задают двоичное представление. Числовые ключи установленных полей, действий и предметов сохраняются. |
 | Vysota.Persistence | FarmSave загружает файл, проверяет контрольную сумму, переносит старые форматы и атомарно заменяет существующее сохранение. |
 | Vysota.Network | Session и RpcBus обрабатывают адресацию, команды и вход через TCP или Steam. WorldReplication хранит полный снимок каждого гостя и строит дельты. PosePacket отделяет управление позой своего работника от авторитетных событий. |
-| Vysota.Input | GameInput переключает карты Character, UI и Vehicle из Assets/InputSystem_Actions.inputactions по состоянию местного работника и открытому экрану. EventSystem использует тот же экземпляр действий и включается вместе с UI. Непрерывные действия считывают удержание клавиши при смене карты. |
-| Vysota.Presentation | FarmArt и FarmLevel отображают процедурный остров, работников и события. RailTrajectory принадлежит симуляции, RailMotion сглаживает клиентские снимки. Visuals рисует мир в текстуру высотой 360 строк. |
-| Vysota.UI | UIRoot содержит отдельную камеру, поверхность вывода мира и ссылки на префабы. Экраны и HUD редактируются в Assets/UI. Типизированные View хранят ссылки на uGUI/TMP, Presenter привязывает команды и отображает результат. |
-| Vysota.Application | FarmClient связывает ввод, сессию и визуализацию. Контроллеры в Client обрабатывают колодец, поезд, полёт, трактор, бой и работу на земле. Автосценарии Client/QA собираются с VYSOTA_QA. |
+| Vysota.Input | GameInput переключает карты Character, UI и Vehicle из Assets/Vysota/Input/InputSystem_Actions.inputactions по состоянию местного работника и открытому экрану. Клавиатура с мышью и геймпад вызывают общие действия. EventSystem использует тот же экземпляр действий. Правый стик управляет обзором в игре и виртуальной мышью в меню. |
+| Vysota.World | FarmArt и FarmLevel отображают процедурный остров, работников и события. RailTrajectory принадлежит симуляции, RailMotion сглаживает клиентские снимки. Visuals рисует мир в текстуру высотой 360 строк. |
+| Vysota.UI | UIRoot содержит отдельную камеру, поверхность вывода мира и ссылки на префабы. Меню и HUD редактируются в Assets/Vysota/UI, префабы механик лежат в Assets/Vysota/UI/Gameplay. Типизированные View хранят ссылки на uGUI/TMP, Presenter привязывает команды и отображает результат. |
+| Vysota.Application | FarmClient связывает ввод, сессию и визуализацию. Контроллеры расположены в Controls соответствующих механик. |
+| Vysota.Tests | Проверки игрового состояния, совместимости сохранений, сети и ресурсов выполняются в редакторе. Точка входа — [NetworkChecks](../Assets/Vysota/Scripts/Tests/Network/NetworkChecks.cs). |
+| Vysota.Editor | Импорт аудио и сборка Windows. Перед сборкой запускается InterfaceChecks из Vysota.Tests. |
 
 ## Предметы и рюкзаки
 
@@ -29,8 +47,8 @@
 
 ## Новый предмет и рецепт
 
-1. В [Items.cs](../Assets/Scripts/Inventory/Items.cs) добавь свободный числовой `ItemId` и запись в `Items` с названием, индексом значка в Station, размером стопки и весом. Для инструмента укажи `limit: 1, tool: true`. Для нового груза задай цену и резерв в `PackEconomy`. Новых полей в `WorldState` и `Wire` для обычного предмета не требуется.
-2. В [Production.asset](../Assets/Configuration/Production.asset) добавь следующий ID рецепта, номер станка, подпись, ингредиенты `Ingredients`, результат `Output` и количество `Quantity`. У каждого ингредиента свой `ItemId` и положительное количество. Для обычного изготовления используй `Product = 0`. Код 7 оставлен для улучшения сети. Стоимость и списание используют одну таблицу. Хеш GameRules учитывает игровые поля каталога и рецептов.
+1. В [Items.cs](../Assets/Vysota/Scripts/Gameplay/Inventory/Items/Items.cs) добавь свободный числовой `ItemId` и запись в `Items` с названием, индексом значка в Station, размером стопки и весом. Для инструмента укажи `limit: 1, tool: true`. Для нового груза задай цену и резерв в `PackEconomy`. Новых полей в `WorldState` и `Wire` для обычного предмета не требуется.
+2. В [Production.asset](../Assets/Vysota/Configuration/Production.asset) добавь следующий ID рецепта, номер станка, подпись, ингредиенты `Ingredients`, результат `Output` и количество `Quantity`. У каждого ингредиента свой `ItemId` и положительное количество. Для обычного изготовления используй `Product = 0`. Код 7 оставлен для улучшения сети. Стоимость и списание используют одну таблицу. Хеш GameRules учитывает игровые поля каталога и рецептов.
 3. Обычный новый предмет отсутствует в старом мире, пока игрок его не получит. Начальное снаряжение задаёт `PackInventory.Starter`. Если существующим игрокам нужна разовая выдача, добавь версионный перенос в FarmSave. Не выдавай предмет при каждом подключении.
 
 ## Сохранение и вход

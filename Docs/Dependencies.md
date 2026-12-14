@@ -1,17 +1,17 @@
 # Dependencies
 
-When adding, updating or removing a library, sync this list with the [UPM manifest](../Packages/manifest.json) and [resolved packages](../Packages/packages-lock.json). Record the package ID, version, purpose, usage and installation method. Check redistribution terms. [BuildVysota.Windows](../Assets/Editor/BuildVysota.cs) copies `*.LICENSE` and `*.OFL.txt` from [Vendor](../Vendor) into the release.
+When adding, updating or removing a library, sync this list with the [UPM manifest](../Packages/manifest.json) and [resolved packages](../Packages/packages-lock.json). Record the package ID, version, purpose, usage and installation method. Check redistribution terms. [BuildVysota.Windows](../Assets/Vysota/Scripts/Editor/Build/BuildVysota.cs) copies `*.LICENSE` and `*.OFL.txt` from [Vendor](../Vendor) into the release.
 
 ## Runtime and editor
 
-[Unity 6000.7.0f1](../ProjectSettings/ProjectVersion.txt) provides UnityEngine, UnityEditor, C# and .NET. Game code in [Assets/Scripts](../Assets/Scripts) uses .NET collections, LINQ, binary I/O, text, reflection, interop, threading, SHA-256 and TCP sockets. Unity handles rendering, physics, audio, input, asset import and builds.
+[Unity 6000.7.0f1](../ProjectSettings/ProjectVersion.txt) provides UnityEngine, UnityEditor, C# and .NET. Game code in [Assets/Vysota/Scripts](../Assets/Vysota/Scripts) uses .NET collections, LINQ, binary I/O, text, reflection, interop, threading, SHA-256 and TCP sockets. Unity handles rendering, physics, audio, input, asset import and builds. The editor-only assemblies Vysota.Editor and Vysota.Tests use the existing packages. See the [assembly map](Architecture.md).
 
 | Direct package | Version | Source and use |
 | --- | --- | --- |
 | jp.hadashikick.vcontainer | 1.19.0 | Vendor tarball. Injects and disposes the transport for each Session. |
 | com.rlabrecque.steamworks.net | 2025.165.0 | Vendor tarball. SteamTransport uses SteamID and steam_api64.dll with test AppID 480. |
 | com.annulusgames.lit-motion | 2.0.2 | Vendor tarball. Panel and tool animations in StationUI and HudPresenter. |
-| com.unity.inputsystem | 6.7.0 | Unity. GameInput, UI events and virtual input for Review. |
+| com.unity.inputsystem | 6.7.0 | Unity. GameInput and UI events. |
 | com.unity.ugui | 2.7.0 | Unity. Canvas, controls, text and inventory drag events. |
 | com.unity.render-pipelines.universal | 17.7.0 | Unity. Cameras, materials, pixel filtering and frame capture. |
 | com.unity.pipeline | 1.1.0 | Unity. Editor and CLI tooling. |

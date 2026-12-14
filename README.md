@@ -37,7 +37,7 @@
    ```
 
 2. Откройте его в [Unity 6000.7.0f1](ProjectSettings/ProjectVersion.txt). При первом импорте Unity может понадобиться доступ к реестру пакетов.
-3. Откройте [Assets/Scenes/Vysota.unity](Assets/Scenes/Vysota.unity) и нажмите **Play**. Острова, постройки и интерфейс создаются при запуске.
+3. Откройте [Assets/Vysota/Scenes/Vysota.unity](Assets/Vysota/Scenes/Vysota.unity) и нажмите **Play**. Острова, постройки и интерфейс создаются при запуске.
 
 Для сборки под Windows выберите **Vysota → Build Windows x64**. В папке `Builds/Windows-0.7.0` появится `Our Winter Game.exe`. Для игры на другом компьютере перенесите папку целиком.
 
@@ -70,7 +70,7 @@
 
 Игра написана на C#. Низкополигональные модели, палитра и дизеринг передают эстетику первой PlayStation. URP рисует мир в 360 строк, а интерфейс сохраняет разрешение экрана.
 
-- [Симуляция](Assets/Scripts/Sim) управляет фермой, транспортом, производством и противниками.
+- [Игровые механики](Assets/Vysota/Scripts/Gameplay) сгруппированы по задачам. Например, в [Tractor](Assets/Vysota/Scripts/Gameplay/Tractor) собраны физика движения, управление и модель трактора. [Карта проекта](Docs/Architecture.md) описывает общие системы и сборки.
 - [Сетевой код](Docs/Network.md) поддерживает RPC, сериализацию, передачу изменений мира и позднее подключение. VContainer подключает транспорт через TCP или Steamworks.NET.
 - [Геометрия и анимация](Docs/ArtNotes.md) создаются в коде. Для анимаций интерфейса используется LitMotion.
 - [Автоматические проверки](Docs/Verification.md) запускаются через **Vysota → Check network, serialization and saves**.
