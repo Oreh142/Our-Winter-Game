@@ -1,0 +1,13 @@
+# Apply Unity exclusions before codebase-context walks the directory tree.
+[mcp_servers.codebase-context]
+command = "npx"
+args = ["-y", "codebase-context@2.2.0"]
+env = { CODEBASE_CONTEXT_CONFIG_PATH = ".codex/codebase-context.json" }
+
+[[hooks.PreToolUse]]
+matcher = "^Bash$"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = '''node -e "const root=require('node:fs').existsSync('.git')?'.':require('node:child_process').execFileSync('git',['rev-parse','--show-toplevel']).toString().trim(); require(root+'/.codex/rtk-hook.cjs')"'''
+timeout = 3

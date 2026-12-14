@@ -24,6 +24,10 @@
 .DS_Store
 Thumbs.db
 
+# Local Codex tools and generated search index
+/.codex/bin/
+/.codebase-context/
+
 # Local game sessions and developer credentials
 *.vys
 *.vys.*

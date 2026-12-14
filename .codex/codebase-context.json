@@ -1,0 +1,11 @@
+{
+  "projects": [
+    {
+      "root": ".",
+      "excludePatterns": [
+        "Library/**", "Build*/**", "Temp/**", "Logs/**",
+        "Artifacts/**", "UserSettings/**", "Obj/**"
+      ]
+    }
+  ]
+}
