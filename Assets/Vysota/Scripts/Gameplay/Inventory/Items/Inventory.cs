@@ -9,7 +9,22 @@ namespace Vysota
     {
         // Indices 0..8 are also the bottom row in the backpack. Selection belongs to the cell.
         public const int Columns = 9, Hotbar = Columns, Size = Columns * 4;
-        public int ActiveSlot { get; private set; }
+        int activeSlot, tier;
+        public ulong ChangedSlots { get; private set; }
+        public bool SelectionChanged { get; private set; }
+        public bool TierChanged { get; private set; }
+        public void ClearChanges() { ChangedSlots = 0; SelectionChanged = TierChanged = false; }
+        void Set(int index, ItemStack value)
+        {
+            if (cells[index] == value) return;
+            cells[index] = value;
+            ChangedSlots |= 1UL << index;
+        }
+        public int ActiveSlot
+        {
+            get => activeSlot;
+            private set { if (activeSlot != value) { activeSlot = value; SelectionChanged = true; } }
+        }
         public ItemStack Held => cells[ActiveSlot];
         public bool TrySelect(int slot)
         {
@@ -21,7 +36,7 @@ namespace Vysota
         public bool TryUseHeld(ItemId id, bool apply)
         {
             if (Held.Empty || Held.Id != id || Items.Get(id).IsTool) return false;
-            if (apply) cells[ActiveSlot] = Held.WithCount(Held.Count - 1);
+            if (apply) Set(ActiveSlot, Held.WithCount(Held.Count - 1));
             return true;
         }
 
@@ -30,11 +45,15 @@ namespace Vysota
         {
             if ((uint)from >= Size || (uint)to >= Size || from == to ||
                 cells[from] != source || cells[to] != destination) return false;
-            if (apply) (cells[from], cells[to]) = (destination, source);
+            if (apply) { Set(from, destination); Set(to, source); }
             return true;
         }
         readonly ItemStack[] cells = new ItemStack[Size];
-        public int Tier { get; set; }
+        public int Tier
+        {
+            get => tier;
+            set { if (tier != value) { tier = value; TierChanged = true; } }
+        }
         public ItemStack this[int slot] => cells[slot];
         public int this[ItemId id]
         {
@@ -68,7 +87,7 @@ namespace Vysota
         {
             int index = Find(id);
             if (index < 0 || !Items.Known(id) || !Items.Get(id).IsTool || level < 0) return false;
-            cells[index] = new ItemStack(id, 1, level);
+            Set(index, new ItemStack(id, 1, level));
             return true;
         }
 
@@ -85,6 +104,7 @@ namespace Vysota
                     throw new InvalidDataException("Повреждена ячейка " + i);
                 pack.cells[i] = cell;
             }
+            pack.ClearChanges();
             return pack;
         }
 
@@ -140,7 +160,7 @@ namespace Vysota
                     left -= add;
                 }
             }
-            if (commit) next.CopyTo(cells);
+            if (commit) for (int i = 0; i < Size; i++) Set(i, next[i]);
             return true;
         }
 
@@ -171,7 +191,7 @@ namespace Vysota
             if (!destination.Empty && destination.Id != source.Id)
             {
                 if (half) return MoveResult.Occupied;
-                if (apply) (cells[from], cells[to]) = (destination, source);
+                if (apply) { Set(from, destination); Set(to, source); }
                 return MoveResult.Swap;
             }
             int take = Math.Min(half ? (source.Count + 1) / 2 : source.Count,
@@ -179,8 +199,8 @@ namespace Vysota
             if (take <= 0) return MoveResult.Full;
             if (apply)
             {
-                cells[from] = source.WithCount(source.Count - take);
-                cells[to] = source.WithCount(destination.Count + take);
+                Set(from, source.WithCount(source.Count - take));
+                Set(to, source.WithCount(destination.Count + take));
             }
             return !destination.Empty ? MoveResult.Merge : half ? MoveResult.Split : MoveResult.Transfer;
         }

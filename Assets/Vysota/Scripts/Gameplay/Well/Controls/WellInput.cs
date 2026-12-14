@@ -50,7 +50,7 @@ namespace Vysota
         {
             WellView();
             if(Time.unscaledTime>=winchLock&&client.Inputs.Pressed(Control.Pause)){
-                client.session.Do(new FarmCommand{Action=Verb.Cancel});return;
+                client.session.Rpc.Cancel();return;
             }
             var axis=WinchPixel(FarmLevel.CrankPin(wellPos));
             var grip=WinchPixel(FarmLevel.Handle(wellPos,client.session.Host?p.Depth:predictedDepth));
@@ -91,7 +91,7 @@ namespace Vysota
             turnRemainder-=degrees;
             predictedDepth=Clamp(predictedDepth+degrees,0,WellWinch.WellTurns);
             predictedWet|=predictedDepth==WellWinch.WellTurns;
-            client.session.Do(new FarmCommand{Action=Verb.Winch,Target=degrees});
+            client.session.Rpc.Winch(degrees);
             creak+=Abs(degrees);
             if(creak>=96){creak-=96;client.sound.Creak();}
         }

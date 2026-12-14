@@ -4,32 +4,48 @@ using UnityEngine;
 namespace Vysota
 {
     [Serializable]
-    public sealed class Worker
+    [ReplicatedEntity]
+    public sealed partial class Worker
     {
-        public ulong Id;
-        public string Name;
-        public Inventory Pack;
+        [EntityId] public ulong Id;
+        [Replicated] private string _Name;
+        [Replicated] private Inventory _Pack;
         [NonSerialized] public string Profile; // host-only reconnect key
-        public Vector3 Pos;
-        public float Yaw, Pitch;
-        public int Hp=GameRules.Current.Workers.Health, Water=WorldQuery.WaterCapacity;
-        public float AttackCd, HurtCd, Respawn;
-        public bool Flying, Reeling;
-        public MountKind Ride;
-        public int Hook, Landed;
-        public float Bite, Pull, Tension;
-        public int Seat, Car, RailSeat;
-        public bool Speaking;
-        public int SlideFrom;
-        public ulong Bumped;
-        public float SlideLeft;
-        public float FallTime;
-        public bool Fan, Passenger, Tractor;
-        public int WellId;
-        public float Depth;
-        public bool FullBucket;
-        public ulong Snag, HookedBy;
-        public int Struggles;
-        public float Grace,LineTime,DropSpeed;
+        [Replicated] private Vector3 _Pos;
+        [Replicated] private float _Yaw;
+        [Replicated] private float _Pitch;
+        [Replicated] private int _Hp=GameRules.Current.Workers.Health;
+        [Replicated] private int _Water=WorldQuery.WaterCapacity;
+        [Replicated] private float _AttackCd;
+        [Replicated] private float _HurtCd;
+        [Replicated] private float _Respawn;
+        [Replicated] private bool _Flying;
+        [Replicated] private bool _Reeling;
+        [Replicated] private MountKind _Ride;
+        [Replicated] private int _Hook;
+        [Replicated] private int _Landed;
+        [Replicated] private float _Bite;
+        [Replicated] private float _Pull;
+        [Replicated] private float _Tension;
+        [Replicated] private int _Seat;
+        [Replicated] private int _Car;
+        [Replicated] private int _RailSeat;
+        [Replicated] private bool _Speaking;
+        [Replicated] private int _SlideFrom;
+        [Replicated] private ulong _Bumped;
+        [Replicated] private float _SlideLeft;
+        [Replicated] private float _FallTime;
+        [Replicated] private bool _Fan;
+        [Replicated] private bool _Passenger;
+        [Replicated] private bool _Tractor;
+        [Replicated] private int _WellId;
+        [Replicated] private float _Depth;
+        [Replicated] private bool _FullBucket;
+        [Replicated] private ulong _Snag;
+        [Replicated] private ulong _HookedBy;
+        [Replicated] private int _Struggles;
+        [Replicated] private float _Grace;
+        [Replicated] private float _LineTime;
+        [Replicated] private float _DropSpeed;
     }
 }

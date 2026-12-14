@@ -18,7 +18,7 @@ namespace Vysota
             var a=Farm.Join(w,88,"Аня");
             var b=Farm.Join(w,89,"Павел");
             var here=Vector3.back*1.5f;
-            var place=new FarmCommand{Tool=Tool.Sprinkler,Point=here};
+            var place=Requests.Use(0, Tool.Sprinkler, here);
             Check(!FarmCommands.Preview(w,a.Id,place),"assembly is required");
             a.Pack.SetStock(ItemId.Sprinkler,2);
             a.HoldItem(ItemId.Sprinkler);
@@ -29,7 +29,7 @@ namespace Vysota
             FarmCommands.Apply(w,a.Id,place);
             var tank=w.Sites.Find(s=>s.Kind==SiteKind.Sprinkler);
             a.HoldItem(ItemId.WateringCan);b.HoldItem(ItemId.WateringCan);
-            var pour=new FarmCommand{Target=tank.Id};
+            var pour=Requests.Use(tank.Id, default, default);
             var dry=w.Sites[2];
             Farm.Tick(w,3);
             Check(!dry.Watered&&tank.Tank==0,"empty");
@@ -53,10 +53,10 @@ namespace Vysota
             Check(a.Water==4&&tank.Tank==12,"partial transfer");
             a.HoldItem(ItemId.Sprinkler);
             var second=new Vector3(1.5f,0,-1.5f);
-            FarmCommands.Apply(w,a.Id,new FarmCommand{Tool=Tool.Sprinkler,Point=second});
+            FarmCommands.Apply(w,a.Id,Requests.Use(0, Tool.Sprinkler, second));
             a.HoldItem(ItemId.WateringCan);
             var other=w.Sites.Last(s=>s.Kind==SiteKind.Sprinkler);
-            FarmCommands.Apply(w,a.Id,new FarmCommand{Target=other.Id});
+            FarmCommands.Apply(w,a.Id,Requests.Use(other.Id, default, default));
             dry.Watered=false;
             Farm.Tick(w,20);
             Check(other!=tank&&tank.Tank+other.Tank==15,"overlap and idle");

@@ -111,57 +111,106 @@ namespace Vysota
                 if(!Farm.CanPlace(w,center+new Vector3(x*WorldQuery.Grid,0,z*WorldQuery.Grid)))return "Нужен свободный участок 6 × 6 м";
             return null;
         }
-        public static string HatcheryAction(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok)
+
+        [ServerRpc]
+        internal static RpcResult Stock(RpcContext ctx, int species)
+        {
+            string message = ResolveStock(ctx.World, ctx.Player, species, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+        static string ResolveStock(WorldState w, Worker p, int species, bool act, out bool ok)
         {
             ok=false;
             var h=w.Nursery;
-            if(p==null||p.Hp<=0||p.Flying||p.Tractor||p.Seat!=0||p.RailSeat!=0||p.WellId!=0)
-                return "Сначала вернитесь на землю";
-            switch(cmd.Action)
-            {
-                case Verb.Stock:
-                    if(cmd.Target!=1&&cmd.Target!=2)return "Выберите вид рыбы";
-                    return StockFish(w,p,(MountKind)cmd.Target,act,out ok);
-                case Verb.BuildPen:
-                    if(cmd.Target!=1&&cmd.Target!=2)return "Выберите вид рыбы";
-                    if(!CrewActions.Grounded(p)||!Farm.Finite(cmd.Point.x)||!Farm.Finite(cmd.Point.z))return "Выберите участок на земле";
-                    if(h.Pens.Count>=PenLimit)return "Все загоны построены";
-                    if(!PenAffordable(w,p.Pack))return "Нужно 100 руб., 6 дерева и 3 железа";
-                    var at=WorldQuery.Snap(cmd.Point);
-                    var issue=PenSite(w,p,at);
-                    if(issue!=null)return issue;
-                    ok=true;
-                    if(!act)return "Поставить загон   ·   "+PetName((MountKind)cmd.Target);
-                    p.Pack.TryRemove(ItemId.Wood,PenWood);p.Pack.TryRemove(ItemId.Iron,PenIron);w.Money-=PenPrice;
-                    h.Pens.Add(new FishPen{Id=++w.NextId,Kind=(MountKind)cmd.Target,Pos=at});
-                    Farm.Announce(w,"Новый загон   ·   "+PetName((MountKind)cmd.Target)+"   +2 места");
-                    return "";
-                case Verb.DismantlePen:
-                    var pen=ClosestPen(w,p);
-                    if(pen==null||pen.Id!=cmd.Target)return "Подойдите к своему загону";
-                    if(PetCapacity(w,pen.Kind)-PenPlaces<CountPets(w,pen.Kind))
-                        return "Загон занят. Рыбам нужно другое место";
-                    ok=true;
-                    if(!act)return "Разобрать загон   ·   +50 руб.";
-                    h.Pens.Remove(pen);w.Money+=PenPrice/2;
-                    return "Загон разобран   ·   +50 руб.";
-                case Verb.SellRoe:
-                    if(h.Roe<1)return "Пока нет икры";
-                    int earned=h.Roe*RoePrice;
-                    ok=true;
-                    if(act){w.Money+=earned;h.Roe=0;}
-                    return (act?"Икра продана":"Продать икру")+"   ·   +"+earned+" руб.";
-                case Verb.FeedRoe:
-                    if(h.Rank>=BroodRanks)return "Питомник полностью улучшен";
-                    int cost=FeedCost(w);
-                    if(h.Roe<cost)return "Нужно икры   ·   "+cost;
-                    ok=true;
-                    if(!act)return "Улучшить питомник   ·   "+cost+" икры";
-                    h.Roe-=cost;h.Rank++;
-                    Farm.Announce(w,"Питомник   ·   уровень "+h.Rank+"   ·   +15% к выходу икры");
-                    return "";
-                default:return "Нет действия";
-            }
+            if(species!=1&&species!=2)return "Выберите вид рыбы";
+            return StockFish(w,p,(MountKind)species,act,out ok);
+        }
+
+        [ServerRpc]
+        internal static RpcResult BuildPen(RpcContext ctx, int species, Vector3 point)
+        {
+            string message = ResolveBuildPen(ctx.World, ctx.Player, species, point, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+        static string ResolveBuildPen(WorldState w, Worker p, int species, Vector3 point, bool act, out bool ok)
+        {
+            ok=false;
+            var h=w.Nursery;
+            if(species!=1&&species!=2)return "Выберите вид рыбы";
+            if(!CrewActions.Grounded(p)||!Farm.Finite(point.x)||!Farm.Finite(point.z))return "Выберите участок на земле";
+            if(h.Pens.Count>=PenLimit)return "Все загоны построены";
+            if(!PenAffordable(w,p.Pack))return "Нужно 100 руб., 6 дерева и 3 железа";
+            var at=WorldQuery.Snap(point);
+            var issue=PenSite(w,p,at);
+            if(issue!=null)return issue;
+            ok=true;
+            if(!act)return "Поставить загон   ·   "+PetName((MountKind)species);
+            p.Pack.TryRemove(ItemId.Wood,PenWood);p.Pack.TryRemove(ItemId.Iron,PenIron);w.Money-=PenPrice;
+            h.Pens.Add(new FishPen{Id=++w.NextId,Kind=(MountKind)species,Pos=at});
+            Farm.Announce(w,"Новый загон   ·   "+PetName((MountKind)species)+"   +2 места");
+            return "";
+        }
+
+        [ServerRpc]
+        internal static RpcResult DismantlePen(RpcContext ctx, int penId)
+        {
+            string message = ResolveDismantlePen(ctx.World, ctx.Player, penId, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+        static string ResolveDismantlePen(WorldState w, Worker p, int penId, bool act, out bool ok)
+        {
+            ok=false;
+            var h=w.Nursery;
+            var pen=ClosestPen(w,p);
+            if(pen==null||pen.Id!=penId)return "Подойдите к своему загону";
+            if(PetCapacity(w,pen.Kind)-PenPlaces<CountPets(w,pen.Kind))
+                return "Загон занят. Рыбам нужно другое место";
+            ok=true;
+            if(!act)return "Разобрать загон   ·   +50 руб.";
+            h.Pens.Remove(pen);w.Money+=PenPrice/2;
+            return "Загон разобран   ·   +50 руб.";
+        }
+
+        [ServerRpc]
+        internal static RpcResult SellRoe(RpcContext ctx)
+        {
+            string message = ResolveSellRoe(ctx.World, ctx.Player, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+        static string ResolveSellRoe(WorldState w, Worker p, bool act, out bool ok)
+        {
+            ok=false;
+            var h=w.Nursery;
+            if(h.Roe<1)return "Пока нет икры";
+            int earned=h.Roe*RoePrice;
+            ok=true;
+            if(act){w.Money+=earned;h.Roe=0;}
+            return (act?"Икра продана":"Продать икру")+"   ·   +"+earned+" руб.";
+        }
+
+        [ServerRpc]
+        internal static RpcResult FeedRoe(RpcContext ctx)
+        {
+            string message = ResolveFeedRoe(ctx.World, ctx.Player, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+        static string ResolveFeedRoe(WorldState w, Worker p, bool act, out bool ok)
+        {
+            ok=false;
+            var h=w.Nursery;
+            if(h.Rank>=BroodRanks)return "Питомник полностью улучшен";
+            int cost=FeedCost(w);
+            if(h.Roe<cost)return "Нужно икры   ·   "+cost;
+            ok=true;
+            if(!act)return "Улучшить питомник   ·   "+cost+" икры";
+            h.Roe-=cost;h.Rank++;
+            Farm.Announce(w,"Питомник   ·   уровень "+h.Rank+"   ·   +15% к выходу икры");
+            return "";
         }
     }
 }

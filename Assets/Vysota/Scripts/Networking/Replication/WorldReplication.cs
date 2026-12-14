@@ -1,58 +1,125 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using UnityEngine;
+
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Vysota.Tests")]
 
 namespace Vysota.Net
 {
     internal sealed class WorldReplication
     {
-        readonly Dictionary<ulong,byte[]> baselines = new();
+        readonly Dictionary<ulong,uint> revisions = new();
         readonly List<ulong> recipients = new();
         readonly Action<ulong,bool,byte[]> publish;
-        byte[] last;
+        readonly EntityDelta changes = new();
+        uint revision;
         float fullAt;
+        WorldState installed;
+        Vector3 position;
+        float yaw, pitch, depth;
+        bool fullBucket;
+        public bool NeedSnapshot { get; private set; }
+        public uint Revision => revision;
         public int FullCount { get; private set; }
         public int DeltaCount { get; private set; }
 
         public WorldReplication(Action<ulong,bool,byte[]> publish) => this.publish = publish;
-        public bool Contains(ulong id) => baselines.ContainsKey(id);
-        public void Remove(ulong id) => baselines.Remove(id);
-        public void Join(ulong id, WorldState world)
+        public bool Contains(ulong id) => revisions.ContainsKey(id);
+        public void Remove(ulong id) => revisions.Remove(id);
+        public void Refresh(ulong id) => revisions[id]=0;
+
+        // A joining peer receives the same end-of-tick revision as existing players.
+        public void Join(ulong id, WorldState world) => revisions.Add(id,0);
+
+        static byte[] Snapshot(WorldState world, uint next)
         {
-            baselines.Add(id,null);
-            Publish(id,Wire.Encode(world),true);
+            using var output=new MemoryStream();
+            using var writer=new BinaryWriter(output);
+            writer.Write(next);
+            Wire.Write(writer,typeof(WorldState),world,0);
+            if (output.Length > Wire.MaxBytes - 13) throw new InvalidDataException("Слишком большой снимок");
+            return output.ToArray();
         }
 
         public void Broadcast(WorldState world, float clock)
         {
-            if (baselines.Count == 0) return;
-            var bytes = Wire.Encode(world);
-            bool force = clock > fullAt;
-            if (force) fullAt = clock + 12;
+            if (revisions.Count == 0) { revision=0; return; }
+            uint basis=revision;
+            uint next=revision==uint.MaxValue ? 1 : revision+1;
+            bool force=basis==0 || next==1 || clock>=fullAt;
+            byte[] delta = force ? null : changes.Capture(world,basis);
+            if (force || delta.Length>Wire.MaxBytes-13)
+            {
+                force=true;
+                changes.Reset(world);
+                fullAt=clock+Math.Max(1f,GameConfig.Active.World.FullSnapshotSeconds);
+            }
+            byte[] snapshot = force || revisions.ContainsValue(0) ? Snapshot(world,next) : null;
+            revision=next;
             recipients.Clear();
-            recipients.AddRange(baselines.Keys);
-            foreach (var id in recipients) Publish(id,bytes,force);
+            recipients.AddRange(revisions.Keys);
+            foreach (var id in recipients)
+            {
+                if (!revisions.TryGetValue(id,out uint previous)) continue;
+                bool patch=!force && previous==basis;
+                revisions[id]=next;
+                publish(id,patch,patch ? delta : (snapshot ??= Snapshot(world,next)));
+            }
         }
+
         public WorldState Install(byte[] bytes, ulong localId, Worker previous, bool delta)
         {
-            if (delta) { DeltaCount++; bytes = Delta.Merge(last,bytes); }
-            else FullCount++;
-            var w=Wire.Decode<WorldState>(bytes);
-            var current=WorldQuery.Player(w,localId)??throw new InvalidDataException("Нет работника в снимке");
-            // Seat transitions are host-owned. A passenger controls only their view.
-            if(previous!=null&&previous.Hp>0&&current.Hp>0&&!RescueLines.Guided(current)&&current.RailSeat==0&&current.Seat==0&&PosePacket.RoleOf(previous)==PosePacket.RoleOf(current)){
-                if(!current.Passenger)current.Pos=previous.Pos;
-                current.Yaw=previous.Yaw;current.Pitch=previous.Pitch;
+            using var input=new MemoryStream(bytes,false);
+            using var reader=new BinaryReader(input);
+            if (delta && (NeedSnapshot || installed == null || EntityDelta.ReadKey(reader)!=revision))
+            {
+                NeedSnapshot=true;
+                return installed;
             }
-            last=bytes;return w;
-        }
-        void Publish(ulong id,byte[] data,bool force)
-        {
-            if(!baselines.TryGetValue(id,out var basis))return;
-            byte[] diff=force||basis==null?null:Delta.Diff(basis,data);
-            if(diff!=null&&diff.Length>=data.Length)diff=null;
-            baselines[id]=data;
-            publish(id,diff!=null,diff??data);
+            uint next=delta ? revision+1 : reader.ReadUInt32();
+            if (next==0) throw new InvalidDataException("Неверная ревизия");
+
+            // Guest motion and crank prediction are overlays. Rebase against the last authoritative pose.
+            Vector3 localPosition=previous?.Pos ?? default;
+            float localYaw=previous?.Yaw ?? 0, localPitch=previous?.Pitch ?? 0;
+            byte role=previous==null ? (byte)0 : PosePacket.RoleOf(previous);
+            bool alive=previous!=null && previous.Hp>0;
+            if (delta)
+            {
+                var player=WorldQuery.Player(installed,localId);
+                float localDepth=player.Depth;
+                bool localBucket=player.FullBucket;
+                player.Pos=position; player.Yaw=yaw; player.Pitch=pitch; player.Depth=depth; player.FullBucket=fullBucket;
+                try { EntityDelta.Apply(reader,installed,localId); }
+                catch
+                {
+                    player.Pos=localPosition; player.Yaw=localYaw; player.Pitch=localPitch;
+                    player.Depth=localDepth; player.FullBucket=localBucket;
+                    throw;
+                }
+                DeltaCount++;
+            }
+            else
+            {
+                var world=(WorldState)Wire.Read(reader,typeof(WorldState),0);
+                if (input.Position!=input.Length) throw new InvalidDataException("Лишние данные снимка");
+                EntityDelta.Validate(world,localId);
+                installed=world;
+                FullCount++;
+                NeedSnapshot=false;
+            }
+            revision=next;
+            var current=WorldQuery.Player(installed,localId);
+            position=current.Pos; yaw=current.Yaw; pitch=current.Pitch;
+            depth=current.Depth; fullBucket=current.FullBucket;
+            if (alive && current.Hp>0 && !RescueLines.Guided(current) && current.RailSeat==0 &&
+                current.Seat==0 && role==PosePacket.RoleOf(current))
+            {
+                if(!current.Passenger)current.Pos=localPosition;
+                current.Yaw=localYaw; current.Pitch=localPitch;
+            }
+            return installed;
         }
     }
 }

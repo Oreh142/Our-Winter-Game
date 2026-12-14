@@ -4,14 +4,15 @@ using UnityEngine;
 namespace Vysota
 {
     [Serializable]
-    public sealed class ParkedCar
+    [ReplicatedEntity]
+    public sealed partial class ParkedCar
     {
-        public bool Auto;
-        public CarStyle Style=new();
-        public int BaseIsland; // Reserved in Wire. Always zero.
-        public int Phase;
-        public Vector3 Goal;
-        public Vector3 Pos;
-        public float Yaw;
+        [Replicated] private bool _Auto;
+        [Replicated] private CarStyle _Style=new();
+        [Replicated] private int _BaseIsland; // Reserved in Wire. Always zero.
+        [Replicated] private int _Phase;
+        [Replicated] private Vector3 _Goal;
+        [Replicated] private Vector3 _Pos;
+        [Replicated] private float _Yaw;
     }
 }

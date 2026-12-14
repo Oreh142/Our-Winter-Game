@@ -26,8 +26,8 @@ namespace Vysota
             var w=Farm.Create(721);
             var a=Farm.Join(w,91,"Водитель");
             var b=Farm.Join(w,92,"Сменщик");
-            var drive=new FarmCommand{Action=Verb.Tractor};
-            var trick=new FarmCommand{Action=Verb.Trick,Target=(int)TractorTrick.Spin};
+            var drive=Requests.Tractor(default);
+            var trick=Requests.Trick((int)TractorTrick.Spin);
             Check(!FarmCommands.Preview(w,a.Id,drive),"out of range");
             a.Pos=b.Pos=TractorActions.TractorHome+Vector3.left*2;
             Check(FarmCommands.Preview(w,a.Id,drive)&&!a.Tractor,"preview changes occupation");
@@ -48,7 +48,7 @@ namespace Vysota
             w.Career.Skills[(int)Discipline.Stunts]=Progression.MaxSkill;
             FarmCommands.Apply(w,a.Id,trick);
             Check(w.Tractor.Combo>first,"mastery bonus");
-            a.Pos.y=1.7f;
+            a.Pos=new UnityEngine.Vector3(a.Pos.x,1.7f,a.Pos.z);
             Check(!FarmCommands.Preview(w,a.Id,drive),"mid-air exit");
             Farm.Leave(w,a.Id);
             Check(w.Tractor.Pos.y==0&&FarmCommands.Preview(w,b.Id,drive),"leave during jump");
@@ -95,11 +95,11 @@ namespace Vysota
             var w=Farm.Create(127);
             var a=Farm.Join(w,41,"Лётчик");
             var b=Farm.Join(w,42,"Пассажир");
-            var tow=new FarmCommand{Action=Verb.Tow};
+            var tow=Requests.Tow(default);
             Check(!FarmCommands.Preview(w,a.Id,tow),"tow on foot");
             a.Pos=b.Pos=SkyFishing.AirPad;
-            FarmCommands.Apply(w,a.Id,new FarmCommand{Action=Verb.Flight,Target=1});
-            FarmCommands.Apply(w,b.Id,new FarmCommand{Action=Verb.Passenger,Target=1});
+            FarmCommands.Apply(w,a.Id,Requests.Flight(1, default));
+            FarmCommands.Apply(w,b.Id,Requests.Passenger(1));
             a.Pos=TractorActions.TractorHome+Vector3.up*6;
             Check(!FarmCommands.Preview(w,b.Id,tow),"passenger attached");
             FarmCommands.Apply(w,a.Id,tow);

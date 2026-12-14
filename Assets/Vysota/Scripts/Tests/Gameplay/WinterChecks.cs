@@ -14,36 +14,35 @@ namespace Vysota
             var a=Farm.Join(w,1,"Ира");
             var b=Farm.Join(w,2,"Женя");
             var c=Farm.Join(w,3,"Пётр");
-            void Do(Worker p,Verb v,int id=0,byte count=0,bool valid=true,ulong peer=0){
-                var cmd=new FarmCommand{Action=v,Target=id,Count=count,Peer=peer};
-                Check(FarmCommands.Preview(w,p.Id,cmd)==valid,v+" / "+id+" "+FarmCommands.Hint(w,p.Id,cmd));
+            void Do(Worker p,IServerCall cmd,bool valid=true){
+                Check(FarmCommands.Preview(w,p.Id,cmd)==valid,cmd+" "+FarmCommands.Hint(w,p.Id,cmd));
                 FarmCommands.Apply(w,p.Id,cmd);
             }
             foreach(int first in new[]{1,3}){
                 a.Pos=b.Pos=c.Pos=CrewActions.Bench((first+1)/2);
-                Do(a,Verb.Sit,first);
-                Do(a,Verb.Slide,-1,valid:false);
-                Do(a,Verb.Slide,1);
+                Do(a,Requests.Sit(first));
+                Do(a,Requests.Slide(-1),false);
+                Do(a,Requests.Slide(1));
                 Farm.Tick(w,.43f);
                 Check(a.Seat==first+1&&Mathf.Abs(a.Pos.x-b.Pos.x)<.12f,"midpoint");
-                Do(b,Verb.Sit,first,valid:false);
+                Do(b,Requests.Sit(first),false);
                 Farm.Tick(w,1);
-                Do(b,Verb.Sit,first);
+                Do(b,Requests.Sit(first));
                 var start=a.Pos;var other=b.Pos;
-                Do(a,Verb.Slide,-1);
+                Do(a,Requests.Slide(-1));
                 Farm.Tick(w,.44f);
                 Check(a.Pos.x<start.x-.27f&&a.Seat==first+1&&b.Pos==other,"nudge");
                 Check(BenchSeats.BumpingNeighbour(w,b)==a&&BenchSeats.BumpingNeighbour(w,c)==null,"right neighbour flinches");
-                Do(b,Verb.Slide,1,valid:false);
+                Do(b,Requests.Slide(1),false);
                 var copy=Wire.Decode<WorldState>(Wire.Encode(w));
                 Check(BenchSeats.BumpingNeighbour(copy,copy.Workers[1])==copy.Workers[0],"bump in late snapshot");
                 Farm.Tick(w,BenchSeats.BumpDuration);
                 Check(a.Pos==start&&b.Pos==other&&BenchSeats.BumpingNeighbour(w,b)==null,"nudge return");
-                Do(a,Verb.Sit);Do(b,Verb.Sit);
+                Do(a,Requests.Sit(0));Do(b,Requests.Sit(0));
             }
-            Do(a,Verb.Skin,1);Do(a,Verb.Voice,1);
+            Do(a,Requests.Skin(1));Do(a,Requests.Voice(true));
             Check(Wire.Decode<WorldState>(Wire.Encode(w)).Workers[0].Speaking,"replicated voice");
-            Do(a,Verb.Skin);Check(!a.Speaking,"stop");
+            Do(a,Requests.Skin(0));Check(!a.Speaking,"stop");
             var gate=new SpeechGate();
             var samples=new float[500];
             for(int i=0;i<8;i++)Check(!gate.Process(samples,1,16000),"quiet");
@@ -55,20 +54,20 @@ namespace Vysota
             for(int i=0;i<8;i++)gate.Process(samples,1,16000);
             Check(!gate.Active,"stop in silence");
             w.Money=2*CrewActions.CarPrice;
-            Do(a,Verb.Recall,1,1,false);Do(a,Verb.BuyIsland,1,valid:false);
-            Do(a,Verb.BuyCar);Do(a,Verb.BuyCar);
-            Do(a,Verb.Recall,1);Do(a,Verb.Recall,2);Do(a,Verb.Recall,3,1,false);
+            Do(a,Requests.Recall(1, 1),false);Do(a,Requests.BuyIsland(1),false);
+            Do(a,Requests.BuyCar());Do(a,Requests.BuyCar());
+            Do(a,Requests.Recall(1, 0));Do(a,Requests.Recall(2, 0));Do(a,Requests.Recall(3, 1),false);
             Check(w.Cars[0].Pos!=w.Cars[1].Pos&&w.Money==0,"parking capacity");
             a.Pos=w.Cars[0].Pos;b.Pos=a.Pos+Vector3.forward*6;
-            Do(a,Verb.Snag,valid:false,peer:b.Id);
-            Do(a,Verb.Flight,1);
-            Do(a,Verb.Snag,peer:b.Id);
-            Do(a,Verb.Cancel);
+            Do(a,Requests.Snag(b.Id),false);
+            Do(a,Requests.Flight(1, default));
+            Do(a,Requests.Snag(b.Id));
+            Do(a,Requests.Cancel());
             a.Pos=new Vector3(-40,10,0);
-            Do(a,Verb.Jump);
+            Do(a,Requests.Jump());
             Farm.Tick(w,10);
             Check(w.Cars[0].Pos==SkyFishing.AirPad&&!w.Cars[0].Auto,"home autopilot");
-            Do(a,Verb.Recall,1);
+            Do(a,Requests.Recall(1, 0));
             Check(w.Cars[0].Pos==SkyFishing.AirPad&&w.Cars[0].BaseIsland==0,"back at home");
             for(int i=0;i<4;i++){
                 w.Day=(i+1)*7;w.Time=WorldQuery.DayLength-.02f;
@@ -78,7 +77,7 @@ namespace Vysota
             var economy=Farm.Create(2006);
             var farmer=Farm.Join(economy,1,"Маша");
             farmer.Pos=WorldQuery.Depot;
-            var cargo=new FarmCommand{Action=Verb.Use,Target=economy.Sites.Find(s=>s.Kind==SiteKind.Depot).Id};
+            var cargo=Requests.Use(economy.Sites.Find(s=>s.Kind==SiteKind.Depot).Id, default, default);
             int startCash=economy.Money,firstCar=0;
             Check(CrewActions.CarPrice==360&&PackEconomy.FirstPackCost+PackEconomy.SecondPackCost==305,"progression budget");
             // One pre-filled train order each day. No fish, surplus, extra materials or combat.

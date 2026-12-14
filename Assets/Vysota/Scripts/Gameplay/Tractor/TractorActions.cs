@@ -131,7 +131,7 @@ namespace Vysota
             p.HurtCd=Max(1.5f,p.HurtCd);
         }
 
-        static string TractorTow(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok)
+        static string TractorTow(WorldState w,Worker p,Vector3 landing,bool act,out bool ok)
         {
             ok=false;
             var t=w.Tractor;
@@ -153,8 +153,8 @@ namespace Vysota
             if(island!=0) return "Доставьте трактор в усадьбу";
             if(p.Pos.y<-.1f || p.Pos.y>8) return "Для разгрузки опуститесь ниже 8 м";
             if(!TractorLanding(w,p.Car,p.Pos,p.Yaw,out var at)) return "Найдите свободную площадку";
-            if(cmd.Point!=Vector3.zero && Farm.Near(cmd.Point,p.Pos,6.5f) && ClearLanding(w,cmd.Point,island,p.Car))
-                at=CrewActions.GroundPoint(cmd.Point);
+            if(landing!=Vector3.zero && Farm.Near(landing,p.Pos,6.5f) && ClearLanding(w,landing,island,p.Car))
+                at=CrewActions.GroundPoint(landing);
             ok=true;
             if(!act) return "Опустить трактор";
             t.TowCar=0;
@@ -162,25 +162,16 @@ namespace Vysota
             return "Трактор отцеплен";
         }
 
-        public static string TractorAction(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok)
+        public static string TractorAction(WorldState w,Worker p,Vector3 landing,bool act,out bool ok)
         {
             ok=false;
             if(p==null || p.Hp<=0 || p.RailSeat!=0 || p.Seat!=0) return "Нельзя сесть сейчас";
-            if(cmd.Action==Verb.Tow) return TractorTow(w,p,cmd,act,out ok);
             var t=w.Tractor;
-            if(cmd.Action==Verb.Trick)
-            {
-                if(!p.Tractor || cmd.Target<1 || cmd.Target>(int)TractorTrick.Bump) return "";
-                ok=true;
-                if(act) AddTrick(w,(TractorTrick)cmd.Target);
-                return "";
-            }
-            if(cmd.Action!=Verb.Tractor) return "Сначала выйдите из трактора";
-            if(p.Flying) return "Сначала выйдите на землю";
+            if(p.Flying)return "Сначала выйдите на землю";
             if(p.Tractor)
             {
                 if(!CrewActions.Grounded(p)) return "Дождитесь приземления";
-                var point=cmd.Point;
+                var point=landing;
                 if(point!=Vector3.zero && (!CrewActions.FlatGround(point) || !Farm.Near(point,p.Pos,3.6f) || Farm.Near(point,p.Pos,1.2f)))
                     return "Мало места для выхода";
                 ok=true;
@@ -220,6 +211,29 @@ namespace Vysota
             if(p==null) return;
             if(p.Hp<=0){ParkTractor(w,p);return;}
             t.Pos=p.Pos;t.Yaw=p.Yaw;
+        }
+
+        [ServerRpc(Access = Access.Mobile | Access.Tractor)]
+        internal static RpcResult Tractor(RpcContext ctx, Vector3 landing)
+        {
+            string message = TractorAction(ctx.World, ctx.Player, landing, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+        [ServerRpc(Access = Access.Mobile | Access.Tractor)]
+        internal static RpcResult Tow(RpcContext ctx, Vector3 landing)
+        {
+            string message = TractorTow(ctx.World, ctx.Player, landing, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+
+        [ServerRpc(Access = Access.Tractor)]
+        internal static RpcResult Trick(RpcContext ctx, int trick)
+        {
+            if (trick < 1 || trick > (int)TractorTrick.Bump) return RpcResult.Reject("");
+            if (!ctx.IsPreview) AddTrick(ctx.World, (TractorTrick)trick);
+            return RpcResult.Success();
         }
     }
 }

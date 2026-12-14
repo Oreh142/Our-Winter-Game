@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace Vysota
 {
-    public sealed class FarmGame : MonoBehaviour
+    public sealed partial class FarmGame : MonoBehaviour
     {
         [SerializeField] InputActionAsset controls;
         [SerializeField] UIRootView uiPrefab;

@@ -40,7 +40,7 @@ namespace Vysota
             var delta=client.LookDelta(180,Time.deltaTime);
             driftYaw+=delta.x;driftPitch=Clamp(driftPitch-delta.y,-67,77);
             if(p.HookedBy!=0&&client.Inputs.Pressed(Control.Jump)){
-                client.session.Do(new FarmCommand{Action=Verb.Struggle});client.sound.Creak();client.visual.Impulse(.34f);
+                client.session.Rpc.Struggle();client.sound.Creak();client.visual.Impulse(.34f);
             }
         }
         internal void GuideView(Worker p){
@@ -78,16 +78,16 @@ namespace Vysota
             if(p.DropSpeed>0)return "";
 
             if(p.Car>0&&!CrewActions.Grounded(p)&&client.Inputs.Performed(Control.BailOut)){
-                client.session.Do(new FarmCommand{Action=Verb.Jump});return "";
+                client.session.Rpc.Jump();return "";
             }
             if(p.Snag!=0){
                 client.art.HidePreview();
                 if(client.Inputs.Pressed(Control.Secondary)){
-                    client.session.Do(new FarmCommand{Action=Verb.Cancel});return "";
+                    client.session.Rpc.Cancel();return "";
                 }
                 bool reel=client.Inputs.Held(Control.Primary);
                 if(reel!=pullingCrew||client.session.Host&&p.Reeling!=reel){
-                    pullingCrew=reel;client.session.Do(new FarmCommand{Action=Verb.Reel,Target=reel?1:0});
+                    pullingCrew=reel;client.session.Rpc.Reel(reel);
                 }
                 return $"{client.Binding(Control.Primary)}   Подтягивать    {client.Binding(Control.Secondary)}   Отпустить     {CeilToInt(8-p.LineTime)} с";
             }
@@ -96,7 +96,7 @@ namespace Vysota
                 var q=CrewTarget(w,p);
                 if(q!=null){
                     if(client.Inputs.Pressed(Control.Primary)){
-                        client.session.Do(new FarmCommand{Action=Verb.Snag,Peer=q.Id});client.sound.Cast();return "";
+                        client.session.Rpc.Snag(q.Id);client.sound.Cast();return "";
                     }
                     if(!client.Inputs.Pressed(Control.Interact)&&!client.Inputs.Pressed(Control.Secondary))
                         return client.Binding(Control.Primary)+"   Закинуть леску    •    "+q.Name;

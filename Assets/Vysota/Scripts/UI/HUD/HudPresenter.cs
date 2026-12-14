@@ -282,10 +282,10 @@ namespace Vysota
             packCost.text=PackEconomy.PackCost(p.Pack);
             improve.GetComponentInChildren<Text>().text=p.Pack.Tier>=PackEconomy.MaxPack?"ОБЪЁМ МАКСИМАЛЕН":
                 "СШИТЬ НА "+(p.Pack.Tier==0?GameRules.Current.Economy.MediumPack:GameRules.Current.Economy.LargePack)+" МЕСТ";
-            EnableRecipe(improve,FarmCommands.Preview(w,p.Id,new FarmCommand{Action=Verb.Craft,Tool=Tool.Pack}));
+            EnableRecipe(improve,FarmCommands.Preview(w,p.Id,Requests.Craft(Tool.Pack)));
             sale.text="ПРОДАТЬ ИЗЛИШКИ\n+"+PackEconomy.PackSale(w,p.Pack)+" руб.";
-            EnableRecipe(trade,FarmCommands.Preview(w,p.Id,new FarmCommand{Action=Verb.Sell}));
-            for(int i=0;i<3;i++)EnableRecipe(recipes[i],FarmCommands.Preview(w,p.Id,new FarmCommand{Action=Verb.Craft,Tool=tools[i]}));
+            EnableRecipe(trade,FarmCommands.Preview(w,p.Id,Requests.Sell()));
+            for(int i=0;i<3;i++)EnableRecipe(recipes[i],FarmCommands.Preview(w,p.Id,Requests.Craft(tools[i])));
             for(int i=0;i<2;i++){
                 int available=Production.MachineStock(p.Pack,tools[i+3]);
                 assembled[i].text="Сборочный стол   ·   Готово  "+available;
@@ -294,9 +294,9 @@ namespace Vysota
             for(int i=0;i<2;i++){
                 var kind=(MountKind)(i+1);
                 bool trained=SkyFishing.Tamed(w,kind);
-                var verb=trained?Verb.Mount:Verb.Tame;
+                IServerCall request=trained?Requests.Mount(i+1):Requests.Tame(i+1);
                 mounts[i].GetComponentInChildren<Text>().text=(i==0?"ИСКРА":"КИТОЛЁТ")+(trained?"   /   ОСЕДЛАТЬ":"   /   ПРИРУЧИТЬ ×1");
-                EnableRecipe(mounts[i],FarmCommands.Preview(w,p.Id,new FarmCommand{Action=verb,Target=i+1}));
+                EnableRecipe(mounts[i],FarmCommands.Preview(w,p.Id,request));
             }
             order.text=$"Рейс {w.Orders+1:00}    {FarmCommands.Order(w,p.Pack)}";
             goal.text=p.Flying?"Приземлитесь и нажмите F для выхода":FarmCommands.Goal(w,p.Pack);

@@ -4,11 +4,19 @@ using UnityEngine;
 namespace Vysota
 {
     [Serializable]
-    public sealed class TractorState
+    [ReplicatedEntity]
+    public sealed partial class TractorState
     {
-        public Vector3 Pos=TractorActions.TractorHome;
-        public float Yaw=180, ComboTime;
-        public int TowCar, Score, Combo, Best, Multiplier=1, Links, Progress;
-        public string Trick="";
+        [Replicated] private Vector3 _Pos=TractorActions.TractorHome;
+        [Replicated] private float _Yaw=180;
+        [Replicated] private float _ComboTime;
+        [Replicated] private int _TowCar;
+        [Replicated] private int _Score;
+        [Replicated] private int _Combo;
+        [Replicated] private int _Best;
+        [Replicated] private int _Multiplier=1;
+        [Replicated] private int _Links;
+        [Replicated] private int _Progress;
+        [Replicated] private string _Trick="";
     }
 }

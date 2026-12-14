@@ -13,30 +13,29 @@ namespace Vysota
             var w=Farm.Create(411);
             var p=Farm.Join(w,1,"А");
             var q=Farm.Join(w,2,"Б");
-            void Act(Worker who,Verb v,int at=0,ulong peer=0){
-                var c=new FarmCommand{Action=v,Target=at,Peer=peer};
-                Check(FarmCommands.Preview(w,who.Id,c),v+" "+FarmCommands.Hint(w,who.Id,c));
+            void Act(Worker who,IServerCall c){
+                Check(FarmCommands.Preview(w,who.Id,c),c+" "+FarmCommands.Hint(w,who.Id,c));
                 FarmCommands.Apply(w,who.Id,c);
             }
             p.Water=q.Water=1;
             p.Pos=q.Pos=WorldQuery.Well;
             p.HoldItem(ItemId.WateringCan);q.HoldItem(ItemId.WateringCan);
-            Act(p,Verb.Use,1);
-            Act(p,Verb.Winch,90);
-            Act(p,Verb.Winch,-90);
-            Check(p.Water==1&&!p.FullBucket&&!FarmCommands.Preview(w,q.Id,new FarmCommand{Target=1}),"half pull and lock");
-            Act(p,Verb.Cancel);
-            Act(q,Verb.Use,1);
-            for(int i=0;i<8;i++)Act(q,Verb.Winch,90);
+            Act(p,Requests.Use(1, default, default));
+            Act(p,Requests.Winch(90));
+            Act(p,Requests.Winch(-90));
+            Check(p.Water==1&&!p.FullBucket&&!FarmCommands.Preview(w,q.Id,Requests.Use(1, default, default)),"half pull and lock");
+            Act(p,Requests.Cancel());
+            Act(q,Requests.Use(1, default, default));
+            for(int i=0;i<8;i++)Act(q,Requests.Winch(90));
             Check(q.Water==1&&q.FullBucket,"at bottom");
-            for(int i=0;i<8;i++)Act(q,Verb.Winch,-90);
+            for(int i=0;i<8;i++)Act(q,Requests.Winch(-90));
             Check(q.Water==6&&q.WellId==0&&p.Water==1,"full turn");
             p.Pos=q.Pos=SkyFishing.AirPad;
-            Act(p,Verb.Flight);
-            Act(q,Verb.Passenger);
+            Act(p,Requests.Flight(0, default));
+            Act(q,Requests.Passenger(0));
             p.Pos=new Vector3(-65,18,12);
             Farm.Tick(w,.02f);
-            Act(p,Verb.Jump);
+            Act(p,Requests.Jump());
             Farm.Tick(w,.5f);
             Check(!p.Flying&&p.DropSpeed>0&&w.Cars[0].Auto&&q.Passenger&&q.Pos==w.Cars[0].Pos,"bail-out");
             var copy=Wire.Decode<WorldState>(Wire.Encode(w));
@@ -44,24 +43,24 @@ namespace Vysota
             Check(!copy.Cars[0].Auto&&copy.Cars[0].Pos==SkyFishing.AirPad,"reload autopilot");
             Farm.Tick(w,12);
             Check(w.Cars[0].Pos==SkyFishing.AirPad&&!w.Cars[0].Auto&&p.DropSpeed==0&&q.Pos==SkyFishing.AirPad,"park");
-            Act(q,Verb.Flight);
+            Act(q,Requests.Flight(0, default));
             p.Pos=new Vector3(0,0,-8);q.Pos=new Vector3(0,0,6);
-            Check(!FarmCommands.Preview(w,p.Id,new FarmCommand{Action=Verb.Snag,Peer=q.Id}),"on-foot cast rejected");
+            Check(!FarmCommands.Preview(w,p.Id,Requests.Snag(q.Id)),"on-foot cast rejected");
             w.Tamed=1;
-            Act(p,Verb.Mount,1);
-            Act(p,Verb.Snag,peer:q.Id);
-            Act(p,Verb.Reel,1);
+            Act(p,Requests.Mount(1));
+            Act(p,Requests.Snag(q.Id));
+            Act(p,Requests.Reel(true));
             Farm.Tick(w,.56f);
             Check(q.Pos.z<3&&q.HookedBy==p.Id,"pull partner");
-            for(int i=0;i<RescueLines.EscapeTaps;i++)Act(q,Verb.Struggle);
+            for(int i=0;i<RescueLines.EscapeTaps;i++)Act(q,Requests.Struggle());
             Check(!RescueLines.Catchable(q)&&q.HookedBy==0&&p.Snag==0,"escape and cooldown");
             Farm.Tick(w,9);
-            Act(p,Verb.Snag,peer:q.Id);
+            Act(p,Requests.Snag(q.Id));
             Farm.Leave(w,p.Id);
             Check(q.HookedBy==0&&q.DropSpeed>0,"disconnected");
             Farm.Tick(w,1);
             Progression.Earn(w,Discipline.Stunts,200);
-            Act(q,Verb.Study,3);
+            Act(q,Requests.Study(3, 0));
             Check(Progression.TractorBoost(w)>1,"training effect");
             for(int i=0;i<5;i++)for(int n=0;n<4000;n++)Progression.Earn(w,(Discipline)i,200);
             Check(w.Career.Level==1000&&Progression.Points(w.Career)==999&&w.Career.XP==3600000,"rank ceiling");
@@ -70,7 +69,7 @@ namespace Vysota
             for(int i=0;i<49;i++)Check(Progression.FreightPay(w,8,true)==8,"credit saved");
             Check(Progression.FreightPay(w,8,false)==9&&Progression.FreightPay(w,8,true)==9&&w.Career.FreightCredit==0,"credit paid once");
             for(int i=0;i<5;i++)for(int j=0;j<20;j++){
-                var choice=new FarmCommand{Action=Verb.Study,Target=i,Count=10};
+                var choice=Requests.Study(i, 10);
                 Check(FarmCommands.Preview(w,q.Id,choice),"train ten");
                 FarmCommands.Apply(w,q.Id,choice);
             }

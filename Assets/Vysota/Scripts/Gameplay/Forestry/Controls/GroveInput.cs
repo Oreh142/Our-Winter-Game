@@ -24,8 +24,7 @@ namespace Vysota
                 client.art.TreeHand(true,false);
                 if(!hit||ray.collider.name!="Ground")
                     return "Саженцы  "+p.Pack.Held.Count+"   •   Наведите на землю   •   Смените слот для отмены";
-                var cmd=new FarmCommand{Action=Verb.PlantTree,Point=ray.point};
-                var decision=FarmCommands.Evaluate(w,p.Id,cmd);
+                var decision=client.session.Preview.PlantTree(ray.point);
                 string hint=decision.Hint;
                 bool valid=decision.Allowed;
                 if(valid&&Physics.CheckCapsule(ray.point+Vector3.up*.53f,ray.point+Vector3.up*2.63f,.451f,
@@ -38,10 +37,10 @@ namespace Vysota
                 {
                     if(valid)
                     {
-                        client.session.Do(cmd);
+                        client.session.Rpc.PlantTree(ray.point);
                         client.level.HideSprout();
                         client.art.TreeHand(true,true);
-                        client.sound.Action(cmd,null,true);
+                        client.sound.Action(Requests.PlantTree(ray.point),null,true);
                         client.uiRefresh=0;
                         return "";
                     }
@@ -61,8 +60,7 @@ namespace Vysota
             client.art.HidePreview();
             var tree=WorldQuery.FindSite(w,id);
             if(tree==null)return "";
-            var cut=new FarmCommand{Action=Verb.ChopTree,Target=id,Point=ray.point};
-            var action=FarmCommands.Evaluate(w,p.Id,cut);
+            var action=client.session.Preview.For(tree).ChopTree();
             string text=action.Hint;
             bool canChop=action.Allowed;
             if(tree.Growth<1||p.Pack.Held.Id!=ItemId.Axe)return text;
@@ -73,11 +71,11 @@ namespace Vysota
             client.art.TreeHand(false,fire,felled);
             if(fire)
             {
-                client.session.Do(cut);
+                client.session.Rpc.For(tree).ChopTree();
                 client.attackLock=Forestry.ChopInterval;
                 chopping=true;
                 client.sound.Cast();
-                client.sound.Action(cut,SiteKind.Stump,true);
+                client.sound.Action(Requests.ChopTree(id),SiteKind.Stump,true);
                 if(felled)client.sound.Creak();
                 client.uiRefresh=0;
             }

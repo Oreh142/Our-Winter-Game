@@ -21,16 +21,16 @@ namespace Vysota
             Check(bag!=b.Pack&&bag[ItemId.Sickle]==1&&bag[ItemId.Axe]==1&&bag[ItemId.Sapling]==4,"starter");
             Check(!bag.TryAdd(ItemId.Axe)&&!bag.TryAdd((ItemId)400)&&!bag.TryRemove(ItemId.Wood,-1),"invalid grant");
             var other=Wire.Encode(b.Pack);
-            void Invoke(FarmCommand cmd,bool allowed=true)
+            void Invoke(IServerCall cmd,bool allowed=true)
             {
                 var before=Wire.Encode(w);
-                Check(FarmCommands.Preview(w,a.Id,cmd)==allowed,"decision "+cmd.Action);
+                Check(FarmCommands.Preview(w,a.Id,cmd)==allowed,"decision "+cmd);
                 Check(before.SequenceEqual(Wire.Encode(w)),"preview changed world");
-                FarmCommands.Apply(w,a.Id,Wire.Decode<FarmCommand>(Wire.Encode(cmd)));
+                FarmCommands.Apply(w,a.Id,Wire.RoundTrip(cmd));
                 if(!allowed)Check(before.SequenceEqual(Wire.Encode(w)),"rejection changed world");
                 Check(other.SequenceEqual(Wire.Encode(b.Pack)),"wrong owner");
             }
-            FarmCommand Move(int from,int to,bool half=false)=>PackInventory.StackMove(bag,from,to,half);
+            IServerCall Move(int from,int to,bool half=false)=>PackInventory.StackMove(bag,from,to,half);
             bag.SetStock(ItemId.Wood,21);
             int wood=bag.Find(ItemId.Wood),iron=bag.Find(ItemId.Iron);
             int partial=Enumerable.Range(0,Inventory.Size).First(i=>bag[i]==new ItemStack(ItemId.Wood,5));
@@ -72,19 +72,19 @@ namespace Vysota
             bag.TryRemove(ItemId.Axe);
             var tree=w.Sites.First(x=>x.Kind==SiteKind.Tree);
             a.Pos=tree.Pos;
-            Invoke(new FarmCommand{Action=Verb.ChopTree,Target=tree.Id},false);
+            Invoke(Requests.ChopTree(tree.Id),false);
             bag.TryAdd(ItemId.Axe);
             bag.TryRemove(ItemId.Sickle);
             var plot=w.Sites.First(x=>x.Kind==SiteKind.Plot);
             plot.Growth=1;a.Pos=plot.Pos;
-            Invoke(new FarmCommand{Target=plot.Id},false);
+            Invoke(Requests.Use(plot.Id, default, default),false);
             var beast=new Beast{Id=++w.NextId,Pos=a.Pos,Hp=10,MaxHp=10};
             w.Beasts.Add(beast);
-            Invoke(new FarmCommand{Action=Verb.Attack,Target=beast.Id},false);
+            Invoke(Requests.Attack(beast.Id, default),false);
             w.Beasts.Remove(beast);
             bag.TryAdd(ItemId.Sickle);
             bag.SetStock(ItemId.Iron,3);bag.SetStock(ItemId.Moon,1);w.Money=20;
-            Invoke(new FarmCommand{Action=Verb.Craft,Tool=Tool.Sickle});
+            Invoke(Requests.Craft(Tool.Sickle));
             Invoke(Move(bag.Find(ItemId.Sickle),19));
             Check(bag[19].Level==1&&Combat.Power(b.Pack)<Combat.Power(bag),"personal upgrade");
             var snapshot=Wire.Decode<WorldState>(Wire.Encode(w));
@@ -111,19 +111,19 @@ namespace Vysota
             var w=Farm.Create(97);
             var p=Farm.Join(w,10,"A");
             var bag=p.Pack;
-            void Run(FarmCommand cmd,bool expected)
+            void Run(IServerCall cmd,bool expected)
             {
                 var before=Wire.Encode(w);
-                Check(FarmCommands.Preview(w,p.Id,cmd)==expected&&before.SequenceEqual(Wire.Encode(w)),"hotbar preview "+cmd.Action);
+                Check(FarmCommands.Preview(w,p.Id,cmd)==expected&&before.SequenceEqual(Wire.Encode(w)),"hotbar preview "+cmd);
                 FarmCommands.Apply(w,p.Id,cmd);
-                if(!expected)Check(before.SequenceEqual(Wire.Encode(w)),"hotbar rejection "+cmd.Action);
+                if(!expected)Check(before.SequenceEqual(Wire.Encode(w)),"hotbar rejection "+cmd);
             }
             Check(bag.Held.Id==ItemId.Sickle&&bag[ItemId.WateringCan]==1,"initial tool");
             Run(PackInventory.Select(Inventory.Hotbar),false);
             Run(PackInventory.Select(-1),false);
             var tree=w.Sites.First(x=>x.Kind==SiteKind.Tree);
             p.Pos=tree.Pos;
-            var chop=new FarmCommand{Action=Verb.ChopTree,Target=tree.Id};
+            var chop=Requests.ChopTree(tree.Id);
             Run(chop,false);
             int axe=bag.Find(ItemId.Axe);
             Run(PackInventory.Select(axe),true);
@@ -135,14 +135,14 @@ namespace Vysota
             Run(chop,true);
             var plot=w.Sites.First(x=>x.Kind==SiteKind.Plot);
             p.Pos=plot.Pos;
-            Run(new FarmCommand{Target=plot.Id},false);
+            Run(Requests.Use(plot.Id, default, default),false);
             plot.Growth=1;
-            Run(new FarmCommand{Target=plot.Id},false);
-            Run(new FarmCommand{Action=Verb.Attack},false);
+            Run(Requests.Use(plot.Id, default, default),false);
+            Run(Requests.Attack(0, default),false);
             p.Pos=new UnityEngine.Vector3(0,0,-3);
             int seed=bag.Find(ItemId.RyeSeed);
             Run(PackInventory.StackMove(bag,seed,34,true),true);
-            var plant=new FarmCommand{Tool=Tool.Rye,Point=new UnityEngine.Vector3(0,0,-1.5f)};
+            var plant=Requests.Use(0, Tool.Rye, new UnityEngine.Vector3(0,0,-1.5f));
             Run(plant,false);
             Run(PackInventory.Select(seed),true);
             int stock=bag[seed].Count;

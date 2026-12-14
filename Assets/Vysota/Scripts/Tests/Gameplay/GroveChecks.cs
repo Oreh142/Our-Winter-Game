@@ -13,8 +13,8 @@ namespace Vysota
             if(!ok)throw new InvalidOperationException("Grove: "+reason);
         }
 
-        static FarmCommand Plant(V pos)=>new FarmCommand{Action=Verb.PlantTree,Point=pos};
-        static FarmCommand Chop(int id)=>new FarmCommand{Action=Verb.ChopTree,Target=id};
+        static IServerCall Plant(V pos)=>Requests.PlantTree(pos);
+        static IServerCall Chop(int id)=>Requests.ChopTree(id);
 
 #if UNITY_EDITOR
         [UnityEditor.MenuItem("Vysota/Check forestry")]
@@ -60,7 +60,7 @@ namespace Vysota
             Require(!FarmCommands.Preview(w,p.Id,Plant(WorldQuery.Well)),"protected well");
             before=Wire.Encode(w);
             Require(FarmCommands.Preview(w,p.Id,sow)&&before.SequenceEqual(Wire.Encode(w)),"preview costs nothing");
-            FarmCommands.Apply(w,p.Id,Wire.Decode<FarmCommand>(Wire.Encode(sow)));
+            FarmCommands.Apply(w,p.Id,Wire.RoundTrip(sow));
             FarmCommands.Apply(w,q.Id,sow);
             var young=w.Sites.Find(s=>s.Kind==SiteKind.Tree&&s.Pos==spot);
             Require(young!=null&&young.Pos!=WorldQuery.Snap(spot)&&p.Pack[ItemId.Sapling]==4,"free placement race");

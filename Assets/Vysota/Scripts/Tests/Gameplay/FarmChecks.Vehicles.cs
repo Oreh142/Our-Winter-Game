@@ -12,24 +12,23 @@ namespace Vysota
             var b=new Beast { Id=++w.NextId, Pos=p.Pos, Kind=BeastKind.Bell, Hp=100, MaxHp=100 };
             w.Beasts.Add(b);
             Farm.Tick(w,.1f);
-            Act(w,p,Verb.Flight);
-            foreach(var action in new[]{Verb.Use,Verb.Attack,Verb.Remove,Verb.Craft,Verb.Sell})
-                Check(!FarmCommands.Preview(w,p.Id,new FarmCommand { Action=action }),"flight lock");
+            Act(w,p,Requests.Flight(0, default));
+            foreach(var action in new IServerCall[]{Requests.Use(0,default,default),Requests.Attack(0,default),Requests.Remove(0,default),Requests.Craft(default),Requests.Sell()})
+                Check(!FarmCommands.Preview(w,p.Id,action),"flight lock");
             Farm.Tick(w,4f);
             Check(p.Hp==100 && b.Intent!=Intent.Windup,"airborne immunity");
             var q=Farm.Join(w,2,"Б");
             q.Pos=new Vector3(-13,0,2);
             Farm.Tick(w,2.1f);
             Check((b.Pos-q.Pos).magnitude<8f,"route to grounded player");
-            Act(w,p,Verb.Flight);
+            Act(w,p,Requests.Flight(0, default));
             Check(!p.Flying && p.Pos.y==0,"landing");
         }
 
-        static void Refuse(WorldState w,Worker p,Verb action,int target=0,Vector3 point=default)
+        static void Refuse(WorldState w,Worker p,IServerCall cmd)
         {
-            var cmd=new FarmCommand{ Action=action, Target=target, Point=point };
-            Check(!FarmCommands.Preview(w,p.Id,cmd),"unexpected permission "+action);
-            Check(!string.IsNullOrEmpty(FarmCommands.Apply(w,p.Id,cmd)),"missing refusal "+action);
+            Check(!FarmCommands.Preview(w,p.Id,cmd),"unexpected permission "+cmd);
+            Check(!string.IsNullOrEmpty(FarmCommands.Apply(w,p.Id,cmd)),"missing refusal "+cmd);
         }
 
         static void CheckBenches()
@@ -37,35 +36,35 @@ namespace Vysota
             var w=Farm.Create(12);
             var p=Farm.Join(w,1,"А");
             var q=Farm.Join(w,2,"Б");
-            Refuse(w,p,Verb.Sit,0);
-            Refuse(w,p,Verb.Sit,5);
-            Refuse(w,p,Verb.Sit,1);
-            Act(w,p,Verb.Skin,target:1);
-            Refuse(w,p,Verb.Skin,2);
+            Refuse(w,p,Requests.Sit(0));
+            Refuse(w,p,Requests.Sit(5));
+            Refuse(w,p,Requests.Sit(1));
+            Act(w,p,Requests.Skin(1));
+            Refuse(w,p,Requests.Skin(2));
             Check(p.Fan&&!q.Fan,"distinct skin");
             for(int i=1;i<=2;i++)
             {
                 p.Pos=q.Pos=CrewActions.Bench(i);
-                Act(w,p,Verb.Sit,target:i*2-1);
-                Refuse(w,q,Verb.Sit,i*2-1);
-                Act(w,q,Verb.Sit,target:i*2);
+                Act(w,p,Requests.Sit(i*2-1));
+                Refuse(w,q,Requests.Sit(i*2-1));
+                Act(w,q,Requests.Sit(i*2));
                 Check(p.Pos.x<q.Pos.x && p.Pos.y==0 && p.Yaw==(i==1?0:180),"two bench seats");
-                Refuse(w,p,Verb.Attack);
-                Refuse(w,p,Verb.Flight);
-                Act(w,p,Verb.Sit);
+                Refuse(w,p,Requests.Attack(0, default));
+                Refuse(w,p,Requests.Flight(0, default));
+                Act(w,p,Requests.Sit(0));
                 Check(p.Seat==0 && (p.Pos-CrewActions.Bench(i)).magnitude>1,"stand clear");
-                Act(w,q,Verb.Sit);
+                Act(w,q,Requests.Sit(0));
             }
-            Act(w,p,Verb.Skin);
+            Act(w,p,Requests.Skin(0));
             Check(!p.Fan,"restore skin");
-            Act(w,p,Verb.Sit,target:3);
+            Act(w,p,Requests.Sit(3));
             p.Hp=1;
             var at=p.Pos;
             w.Beasts.Add(new Beast { Id=++w.NextId, Kind=BeastKind.Mite, Hp=24, MaxHp=24,
                 Pos=at,Aim=at,Timer=.02f,Radius=.5f,Intent=Intent.Windup });
             Farm.Tick(w,.1f);
             Check(p.Hp==0 && p.Seat==0 && p.Pos!=at,"death releases bench");
-            Act(w,q,Verb.Sit,target:3);
+            Act(w,q,Requests.Sit(3));
             Farm.Tick(w,5.25f);
             Check(p.Hp>0 && p.Seat==0 && p.Pos==new Vector3(0,0,-4),"unseated respawn");
         }
@@ -76,48 +75,48 @@ namespace Vysota
             var p=Farm.Join(w,1,"А");
             Check(w.Cars.Count==1 && w.Cars[0].Pos==SkyFishing.AirPad,"initial car");
             w.Money=CrewActions.CarPrice+48;
-            Refuse(w,p,Verb.BuyCar);
+            Refuse(w,p,Requests.BuyCar());
             var q=Farm.Join(w,2,"Б");
             w.Money=CrewActions.CarPrice-1;
-            Refuse(w,p,Verb.BuyCar);
+            Refuse(w,p,Requests.BuyCar());
             w.Money=CrewActions.CarPrice+48;
-            Act(w,p,Verb.BuyCar);
-            Refuse(w,p,Verb.BuyCar);
+            Act(w,p,Requests.BuyCar());
+            Refuse(w,p,Requests.BuyCar());
             Check(w.Cars.Count==2 && w.Money==48 && w.Cars[1].Pos==CrewActions.Parking(2),"shared purchase");
             var r=Farm.Join(w,3,"В");
-            Refuse(w,q,Verb.Passenger,2);
+            Refuse(w,q,Requests.Passenger(2));
             p.Pos=q.Pos=r.Pos=CrewActions.Parking(2);
-            Refuse(w,p,Verb.Flight,3);
-            Refuse(w,r,Verb.Recall,0);
+            Refuse(w,p,Requests.Flight(3, default));
+            Refuse(w,r,Requests.Recall(0, 0));
             q.Yaw=-63; q.Pitch=53;
-            Act(w,q,Verb.Passenger,target:2);
-            Refuse(w,r,Verb.Recall,2);
-            Refuse(w,r,Verb.Passenger,2);
+            Act(w,q,Requests.Passenger(2));
+            Refuse(w,r,Requests.Recall(2, 0));
+            Refuse(w,r,Requests.Passenger(2));
             Check(CrewActions.Passenger(w,2)==q && CrewActions.Driver(w,2)==null && q.Pos.y==0,"passenger boards first");
-            Act(w,p,Verb.Flight,target:2);
-            Refuse(w,r,Verb.Flight,2);
+            Act(w,p,Requests.Flight(2, default));
+            Refuse(w,r,Requests.Flight(2, default));
             Check(CrewActions.Driver(w,2)==p && p.Pos.y==0,"no auto launch");
             p.Pos=Vector3.up*20; p.Yaw=43;
             Farm.Tick(w,.1f);
             Check(q.Pos==p.Pos && q.Yaw==-63 && q.Pitch==53,"independent passenger view");
-            Refuse(w,p,Verb.Flight);
-            Refuse(w,q,Verb.Flight);
+            Refuse(w,p,Requests.Flight(0, default));
+            Refuse(w,q,Requests.Flight(0, default));
             foreach(var invalid in new[]{new Vector3(0,.09f,0),new Vector3(0,-.09f,0),
                 new Vector3(31,0,0),new Vector3(0,0,21),new Vector3(8,0,4)})
             {
                 p.Pos=invalid;
                 Check(!CrewActions.Grounded(p),"unsafe landing");
-                Refuse(w,p,Verb.Flight);
+                Refuse(w,p,Requests.Flight(0, default));
             }
             p.Pos=new Vector3(-9,.05f,6);
             var ground=new Vector3(-9,0,6);
-            Refuse(w,p,Verb.Flight,point:ground+Vector3.right*5);
-            Act(w,p,Verb.Flight,pos:ground+Vector3.left*2);
+            Refuse(w,p,Requests.Flight(0, ground+Vector3.right*5));
+            Act(w,p,Requests.Flight(0, ground+Vector3.left*2));
             Farm.Tick(w,.1f);
             Check(!p.Flying && p.Pos==ground+Vector3.left*2 && w.Cars[1].Pos==ground && w.Cars[1].Yaw==43,"park on landing");
             Check(q.Passenger && q.Pos==ground && CrewActions.Driver(w,2)==null,"normal exit leaves passenger seated");
-            Act(w,q,Verb.Flight,pos:ground+Vector3.right*2);
-            Act(w,p,Verb.Recall,target:2);
+            Act(w,q,Requests.Flight(0, ground+Vector3.right*2));
+            Act(w,p,Requests.Recall(2, 0));
             Check(w.Cars[1].Pos==CrewActions.Parking(2) && w.Cars[1].Yaw==0,"recall empty car");
             Farm.Leave(w,r.Id);Farm.Leave(w,q.Id);
             Check(w.Cars.Count==2 && w.Money==48,"retain after disconnect");
@@ -129,8 +128,8 @@ namespace Vysota
             var p=Farm.Join(w,1,"А");
             var q=Farm.Join(w,2,"Б");
             p.Pos=q.Pos=SkyFishing.AirPad;
-            Act(w,p,Verb.Flight);
-            Act(w,q,Verb.Passenger);
+            Act(w,p,Requests.Flight(0, default));
+            Act(w,q,Requests.Passenger(0));
             p.Pos=new Vector3(-14,0,9);
             Farm.Tick(w,.1f);
             p.Pos=Vector3.up*17;
@@ -142,10 +141,10 @@ namespace Vysota
             p=Farm.Join(w,3,"В");
             q=Farm.Join(w,4,"Г");
             p.Pos=w.Cars[0].Pos;
-            Act(w,p,Verb.Flight);
+            Act(w,p,Requests.Flight(0, default));
             p.Pos=Vector3.up*16; p.Hook=5; p.Fan=true;
             q.Pos=CrewActions.Bench(1);
-            Act(w,q,Verb.Sit,target:2);
+            Act(w,q,Requests.Sit(2));
             CrewActions.ResetCrew(w);
             Check(p.Fan && !p.Flying && p.Car==0 && !p.Passenger && p.Hook==0 && CrewActions.Grounded(p),"reload airborne");
             Check(w.Workers.Count==2 && q.Seat==0 && CrewActions.Grounded(q),"reload seated");
@@ -158,24 +157,24 @@ namespace Vysota
             Farm.Join(w,2,"Б");
             w.Money=CrewActions.CarPrice;
             w.Cars[0].Pos=CrewActions.Parking(2);
-            Act(w,p,Verb.BuyCar);
+            Act(w,p,Requests.BuyCar());
             Check(w.Cars[1].Pos==CrewActions.Parking(3),"free adjacent bay");
-            Act(w,p,Verb.Recall,target:2);
+            Act(w,p,Requests.Recall(2, 0));
             Check(w.Cars[1].Pos!=w.Cars[0].Pos,"no recall overlap");
             p.Pos=w.Cars[1].Pos;
-            Act(w,p,Verb.Flight,target:2);
+            Act(w,p,Requests.Flight(2, default));
             p.Pos=w.Cars[0].Pos;
-            Refuse(w,p,Verb.Flight);
+            Refuse(w,p,Requests.Flight(0, default));
             Check(p.Flying && w.Cars[1].Pos!=w.Cars[0].Pos,"no parking over another car");
             w=Farm.Create(55);
             for(ulong id=1; id<=3; id++) Farm.Join(w,id,"Б");
             w.Money=3*CrewActions.CarPrice;
             for(int slot=2;slot<=3;slot++)
             {
-                Act(w,w.Workers[0],Verb.BuyCar);
+                Act(w,w.Workers[0],Requests.BuyCar());
                 Check(w.Cars[slot-1].Pos==CrewActions.Parking(slot),"ordered parking");
             }
-            Refuse(w,w.Workers[0],Verb.BuyCar);
+            Refuse(w,w.Workers[0],Requests.BuyCar());
             Check(w.Money==CrewActions.CarPrice && w.Cars.Count==3,"crew fleet cap");
         }
 
@@ -188,14 +187,14 @@ namespace Vysota
             w.Money=8*CrewActions.CarPrice;
             for(int slot=2;slot<=8;slot++)
             {
-                Act(w,p,Verb.BuyCar);
+                Act(w,p,Requests.BuyCar());
                 Check(w.Cars[slot-1].Pos==CrewActions.Parking(slot),"ordered parking");
             }
-            Refuse(w,p,Verb.BuyCar);
+            Refuse(w,p,Requests.BuyCar());
             Check(w.Cars.Count==8 && w.Money==CrewActions.CarPrice,"eight car limit");
             w.Cars.RemoveRange(5,3);
             for(int i=1;i<=4;i++) w.Cars[i].Pos=new Vector3(-18+i*8,0,-20);
-            Refuse(w,p,Verb.BuyCar);
+            Refuse(w,p,Requests.BuyCar());
             Check(w.Money==CrewActions.CarPrice && w.Cars.Count==5,"full parking does not charge");
         }
     }

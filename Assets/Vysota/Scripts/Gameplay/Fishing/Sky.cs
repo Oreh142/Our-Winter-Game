@@ -40,19 +40,19 @@ namespace Vysota
             if(FishBreeding.AtHome(w,MountKind.Whale)>0)return MountKind.Whale;
             return Tamed(w,MountKind.Spark)?MountKind.Spark:Tamed(w,MountKind.Whale)?MountKind.Whale:MountKind.Car;
         }
-        static string Bond(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok)
+        static string Bond(WorldState w,Worker p,bool tame,int species,bool act,out bool ok)
         {
             ok=false;
             if(p.Flying)return "Сначала вернитесь на землю";
-            if(cmd.Target!=1&&cmd.Target!=2)return "Выберите рыбу";
-            var kind=(MountKind)cmd.Target;
-            if(cmd.Action==Verb.Tame)return FishBreeding.StockFish(w,p,kind,act,out ok);
+            if(species!=1&&species!=2)return "Выберите рыбу";
+            var kind=(MountKind)species;
+            if(tame)return FishBreeding.StockFish(w,p,kind,act,out ok);
             if(!Tamed(w,kind))return "Приручите рыбу в рюкзаке";
             if(FishBreeding.AtHome(w,kind)<1)return "Все рыбы этого вида в полёте";
             ok=true;
             if(act){
                 ClearLine(p);p.Flying=true;p.Ride=kind;
-                p.Pos.y=0;p.Car=0;p.Passenger=false;p.Pitch=7;
+                p.Pos=new UnityEngine.Vector3(p.Pos.x,0,p.Pos.z);p.Car=0;p.Passenger=false;p.Pitch=7;
             }
             return act?"":"Оседлать   ·   "+FishBreeding.PetName(kind);
         }
@@ -65,27 +65,27 @@ namespace Vysota
             CrewActions.Release(p,AirPad+Vector3.right*2.55f);
             p.Yaw=0;p.Pitch=12;p.HurtCd=Max(p.HurtCd,2);
         }
-        internal static string AirAction(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok)
+        enum FishingInput { Cast, Cancel, Reel }
+        static string AirAction(WorldState w,Worker p,FishingInput input,int fish,bool reel,bool act,out bool ok)
         {
             ok=false;
-            if(cmd.Action==Verb.Tame||cmd.Action==Verb.Mount)return Bond(w,p,cmd,act,out ok);
             if(!p.Flying)return "Сначала сядьте в машину или оседлайте рыбу";
-            if(cmd.Action==Verb.Cancel){
+            if(input==FishingInput.Cancel){
                 ok=p.Hook!=0;if(ok&&act)ClearLine(p);
                 return "Смотать леску";
             }
             if(w.Phase!=Phase.Night)return "Рыба выходит ночью";
-            if(cmd.Action==Verb.Cast){
-                int id=cmd.Target;
+            if(input==FishingInput.Cast){
+                int id=fish;
                 if(p.Hook!=0||!InSky(w,id)||Angler(w,id)!=null)return "Рыба ушла";
                 if((FishAt(w,id)-p.Pos).sqrMagnitude>GameRules.Current.Fishing.CastRange*GameRules.Current.Fishing.CastRange)return "Подлетите ближе";
                 ok=true;
                 if(act){p.Hook=id;p.Bite=Progression.BiteDelay(w,id);p.Reeling=false;p.Tension=p.Pull=0;}
                 return act?"":Species(id);
             }
-            if(cmd.Action!=Verb.Reel||p.Hook==0)return "Нет поклёвки";
+            if(input!=FishingInput.Reel||p.Hook==0)return "Нет поклёвки";
             ok=true;
-            if(act)p.Reeling=cmd.Target!=0;
+            if(act)p.Reeling=reel;
             return "";
         }
         internal static void AirTick(WorldState w,float dt)
@@ -119,6 +119,50 @@ namespace Vysota
                     Farm.Announce(w,p.Name+"  ·  "+PackEconomy.AddCatch(w,p.Pack,giant));
                 }
             }
+        }
+
+        [ServerRpc(Access = Access.Mobile)]
+        internal static RpcResult Tame(RpcContext ctx, int species)
+        {
+            string message = Bond(ctx.World, ctx.Player, true, species, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+        [ServerRpc(Access = Access.Mobile)]
+        internal static RpcResult Mount(RpcContext ctx, int species)
+        {
+            string message = Bond(ctx.World, ctx.Player, false, species, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+        [ServerRpc(Access = Access.Mobile)]
+        internal static RpcResult Cast(RpcContext ctx, int fish)
+        {
+            string message = AirAction(ctx.World, ctx.Player, FishingInput.Cast, fish, false, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+
+        [ServerRpc(Access = Access.Mobile | Access.Well | Access.Line)]
+        internal static RpcResult Cancel(RpcContext ctx)
+        {
+            var w = ctx.World;
+            var p = ctx.Player;
+            bool apply = !ctx.IsPreview, ok;
+            string message = p.WellId != 0 ? WellWinch.Winch(w,p,true,0,apply,out ok) :
+                p.Snag != 0 ? RescueLines.LineAction(w,p,RescueLines.LineInput.Cancel,0,false,apply,out ok) :
+                AirAction(w,p,FishingInput.Cancel,0,false,apply,out ok);
+            return new RpcResult(ok, message);
+        }
+
+        [ServerRpc(Access = Access.Mobile | Access.Line)]
+        internal static RpcResult Reel(RpcContext ctx, bool winding)
+        {
+            bool ok;
+            string message = ctx.Player.Snag != 0
+                ? RescueLines.LineAction(ctx.World,ctx.Player,RescueLines.LineInput.Reel,0,winding,!ctx.IsPreview,out ok)
+                : AirAction(ctx.World,ctx.Player,FishingInput.Reel,0,winding,!ctx.IsPreview,out ok);
+            return new RpcResult(ok, message);
         }
     }
 }

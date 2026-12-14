@@ -2,7 +2,9 @@
   "name": "Vysota.Network",
   "rootNamespace": "Vysota",
   "references": [
+    "Vysota.Network.Contracts",
     "Vysota.Serialization",
+    "Vysota.Inventory",
     "Vysota.Simulation",
     "VContainer",
     "com.rlabrecque.steamworks.net",

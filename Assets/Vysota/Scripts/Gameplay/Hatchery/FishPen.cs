@@ -4,10 +4,11 @@ using UnityEngine;
 namespace Vysota
 {
     [Serializable]
-    public sealed class FishPen
+    [ReplicatedEntity]
+    public sealed partial class FishPen
     {
-        public int Id;
-        public Vector3 Pos;
-        public MountKind Kind;
+        [EntityId] public int Id;
+        [Replicated] private Vector3 _Pos;
+        [Replicated] private MountKind _Kind;
     }
 }

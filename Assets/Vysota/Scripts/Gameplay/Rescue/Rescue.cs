@@ -31,16 +31,17 @@ namespace Vysota
                 LooseWorker(p);
             }
         }
-        internal static string LineAction(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok){
+        internal enum LineInput { Struggle, Jump, Cancel, Reel, Snag }
+        internal static string LineAction(WorldState w,Worker p,LineInput input,ulong peer,bool reel,bool act,out bool ok){
             ok=false;
             if(p.HookedBy!=0){
-                if(cmd.Action!=Verb.Struggle)return "Жмите пробел, чтобы сорваться";
+                if(input!=LineInput.Struggle)return "Жмите пробел, чтобы сорваться";
                 ok=true;
                 if(act&&++p.Struggles>=EscapeTaps){CutLines(w,p);return "Леска оборвалась";}
                 return "";
             }
             if(p.DropSpeed>0)return "Дождитесь приземления";
-            if(cmd.Action==Verb.Jump){
+            if(input==LineInput.Jump){
                 if(p.Car<1||!p.Flying||p.Car>w.Cars.Count)return "Нужны «Жигули»";
                 if(CrewActions.Grounded(p))return "На земле выходите по F";
                 ok=true;
@@ -50,17 +51,17 @@ namespace Vysota
                 return "";
             }
             if(p.Snag!=0){
-                if(cmd.Action!=Verb.Cancel&&cmd.Action!=Verb.Reel)return "Сначала смотайте леску";
+                if(input!=LineInput.Cancel&&input!=LineInput.Reel)return "Сначала смотайте леску";
                 ok=true;
                 if(act){
-                    if(cmd.Action==Verb.Cancel)CutLines(w,p);
-                    else p.Reeling=cmd.Target!=0;
+                    if(input==LineInput.Cancel)CutLines(w,p);
+                    else p.Reeling=reel;
                 }
                 return "";
             }
             if(!p.Flying)return "Закинуть леску можно только из машины или с рыбы";
-            if(cmd.Action!=Verb.Snag||!Unoccupied(p))return "Сначала освободите руки";
-            var victim=WorldQuery.Player(w,cmd.Peer);
+            if(input!=LineInput.Snag||!Unoccupied(p))return "Сначала освободите руки";
+            var victim=WorldQuery.Player(w,peer);
             if(!Catchable(victim)||victim==p||(victim.Pos-p.Pos).sqrMagnitude>GameRules.Current.Workers.RescueReach*GameRules.Current.Workers.RescueReach)return "Напарник вне досягаемости";
             ok=true;
             if(act){
@@ -92,7 +93,7 @@ namespace Vysota
                 if(p.Hp<=0){p.DropSpeed=0;continue;}
                 p.DropSpeed=Min(GameRules.Current.Workers.RescueFallCap,p.DropSpeed+GameRules.Current.Workers.RescueGravity*dt);
                 bool land=p.Pos.y>=-.08f&&IslandPlots.IslandAt(p.Pos)==0;
-                p.Pos.y-=p.DropSpeed*dt;
+                p.Pos=new UnityEngine.Vector3(p.Pos.x,p.Pos.y-(p.DropSpeed*dt),p.Pos.z);
                 if(p.Pos.y<=0&&land||p.Pos.y< -32){
                     if(!land)p.Pos=Farm.Spawn;
                     else if(!CrewActions.FlatGround(p.Pos)){
@@ -100,7 +101,7 @@ namespace Vysota
                         for(int n=0;n<10&&!CrewActions.FlatGround(p.Pos);n++)
                             p.Pos=Vector3.MoveTowards(p.Pos,Vector3.zero,1);
                     }
-                    p.Pos.y=0;p.DropSpeed=0;p.HurtCd=GameRules.Current.Workers.LandingProtection;
+                    p.Pos=new UnityEngine.Vector3(p.Pos.x,0,p.Pos.z);p.DropSpeed=0;p.HurtCd=GameRules.Current.Workers.LandingProtection;
                 }
             }
         }
@@ -154,6 +155,27 @@ namespace Vysota
                 c.Pos=Vector3.MoveTowards(c.Pos,dest,dt*speed);
                 if((c.Pos-dest).sqrMagnitude<.0001f&&++c.Phase>3)FinishAuto(w,i+1);
             }
+        }
+
+        [ServerRpc(Access = Access.Mobile)]
+        internal static RpcResult Snag(RpcContext ctx, ulong partnerId)
+        {
+            string message = LineAction(ctx.World, ctx.Player, LineInput.Snag, partnerId, false, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+        [ServerRpc(Access = Access.Flying | Access.Line)]
+        internal static RpcResult Jump(RpcContext ctx)
+        {
+            string message = LineAction(ctx.World, ctx.Player, LineInput.Jump, 0, false, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+        [ServerRpc(Access = Access.Hooked)]
+        internal static RpcResult Struggle(RpcContext ctx)
+        {
+            string message = LineAction(ctx.World, ctx.Player, LineInput.Struggle, 0, false, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
         }
     }
 }

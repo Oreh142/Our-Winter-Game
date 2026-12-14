@@ -28,7 +28,7 @@ namespace Vysota
         void SendSpeech(Worker p,bool active){
             if(active==sentSpeech)return;
             sentSpeech=active;
-            if(p.Fan&&p.Hp>0)session.Do(new FarmCommand{Action=Verb.Voice,Target=active?1:0});
+            if(p.Fan&&p.Hp>0)session.Rpc.Voice(active);
         }
     }
 }

@@ -29,12 +29,12 @@ namespace Vysota
             return chosen;
         }
 
-        internal static string RideTrain(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok)
+        internal static string RideTrain(WorldState w,Worker p,bool cargo,bool act,out bool ok)
         {
             ok=false;
             if(p.FallTime>0)return "";
-            if(p.RailSeat>0&&cmd.Action==Verb.Use&&w.Dispatch<=0)return FarmCommands.SendCargo(w,p,act,out ok);
-            if(cmd.Action!=Verb.Rail)return "Сначала сойдите с поезда";
+            if(p.RailSeat>0&&cargo&&w.Dispatch<=0)return FarmCommands.SendCargo(w,p,act,out ok);
+            if(cargo)return "Сначала сойдите с поезда";
             if(p.RailSeat>0){
                 if(p.Pos.x>15)return "Платформа позади";
                 ok=true;
@@ -82,6 +82,13 @@ namespace Vysota
                 p.Hp=GameRules.Current.Workers.Health;p.Water=WorldQuery.WaterCapacity;p.HurtCd=GameRules.Current.World.RespawnProtection;p.Respawn=0;
                 p.Yaw=0;p.Pitch=14;p.Pos=Farm.Spawn;
             }
+        }
+
+        [ServerRpc(Access = Access.Crew | Access.Rail)]
+        internal static RpcResult Rail(RpcContext ctx)
+        {
+            string message = RideTrain(ctx.World, ctx.Player, false, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
         }
     }
 }

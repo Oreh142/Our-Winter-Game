@@ -47,15 +47,22 @@ namespace Vysota
 
             var state = Farm.Create(144);
             var worker = Farm.Join(state,1,"А");
-            foreach (Verb verb in Enum.GetValues(typeof(Verb)))
+            foreach (var type in typeof(RpcCatalog).Assembly.GetTypes().Where(t => t.IsValueType && typeof(IServerCall).IsAssignableFrom(t)))
             {
-                var command = new FarmCommand { Action=verb, Target=int.MaxValue, Count=255, Point=worker.Pos+Vector3.right*150 };
+                var command = (IServerCall)Activator.CreateInstance(type);
+                foreach (var field in type.GetFields())
+                {
+                    if (field.FieldType == typeof(int)) field.SetValue(command,int.MaxValue);
+                    if (field.FieldType == typeof(byte)) field.SetValue(command,byte.MaxValue);
+                    if (field.FieldType == typeof(Vector3)) field.SetValue(command,worker.Pos+Vector3.right*150);
+                }
+                command = Wire.RoundTrip(command);
                 byte[] before = Wire.Encode(state);
                 var decision = FarmCommands.Evaluate(state,worker.Id,command);
-                Require(before.SequenceEqual(Wire.Encode(state)),"evaluate "+verb);
+                Require(before.SequenceEqual(Wire.Encode(state)),"evaluate "+type.Name);
                 if (decision.Allowed) continue;
                 FarmCommands.Apply(state,worker.Id,command);
-                Require(before.SequenceEqual(Wire.Encode(state)),"reject "+verb);
+                Require(before.SequenceEqual(Wire.Encode(state)),"reject "+type.Name);
             }
             Debug.Log("Vysota immutable rules, compatibility hash and command purity checks passed");
         }

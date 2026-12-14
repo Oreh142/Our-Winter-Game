@@ -45,9 +45,9 @@ namespace Vysota
             if(Time.unscaledTime<railLock)return;
             if(client.Inputs.Pressed(Control.Secondary)&&p.Pos.x<=15){
                 railLock=Time.unscaledTime+.28f;
-                client.session.Do(new FarmCommand{Action=Verb.Rail});
+                client.session.Rpc.Rail();
             }else if(client.session.World.Dispatch<=0&&client.Inputs.Pressed(Control.Interact)){
-                client.session.Do(new FarmCommand{Action=Verb.Use});
+                client.session.Rpc.Use(0, default, default);
             }
         }
         internal string RailHint(WorldState w,Worker p)
@@ -55,7 +55,7 @@ namespace Vysota
             if(p.Pos.x>15||p.FallTime>0)return "";
             string exit=client.Binding(Control.Secondary)+"   Сойти";
             if(w.Dispatch>0)return exit;
-            var cmd=new FarmCommand{Action=Verb.Use};
+            var cmd=Requests.Use(0, default, default);
             return exit+"     "+(FarmCommands.Ready(w,p.Pack)?client.Binding(Control.Interact)+"   ":"")+FarmCommands.Hint(w,p.Id,cmd);
         }
         internal void RailView(WorldState w,Worker p)

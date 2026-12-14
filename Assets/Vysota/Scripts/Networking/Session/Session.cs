@@ -5,11 +5,17 @@ using VContainer;
 
 namespace Vysota.Net
 {
-    public sealed class Session
+    public sealed class Session : IRpcRegistry
     {
         const uint WorldId=1;
-        const ushort Welcome=2, Move=3, Interact=4, Snapshot=5, Changes=6, Result=7, JoinRequest=8, Rejected=9;
+        // 1, 4–7 are retired. For generated calls the 32-bit header key carries the route hash.
+        const ushort Welcome=2, Move=3, JoinRequest=8, Rejected=9, Request=10, Event=11,
+            Snapshot=12, Changes=13, Resync=14;
+        public ServerCalls Rpc { get; }
+        public ServerCalls Preview { get; }
+        public ClientTargets Clients => Host ? new ClientTargets(LocalId,Publish) : default;
         readonly RpcBus bus=new();
+        readonly List<(ulong peer,IClientCall message)> outbox=new();
         readonly BuildIdentity identity;
         readonly Dictionary<ulong,float> rejected = new();
         readonly ITransport transport;
@@ -25,11 +31,15 @@ namespace Vysota.Net
         public string Label=>transport?.Label??"Одиночная смена";
         public string Failure{get;private set;}
         public Action<string> Feedback;
+        public event Action<object> ClientEvent;
+        ClientContext LocalClient => new(Feedback,ClientEvent);
         public long Sent{get;private set;}
         public int FullCount => replication.FullCount;
         public int DeltaCount => replication.DeltaCount;
         public Session(ITransport transport, BuildIdentity identity)
         {
+            Rpc = new ServerCalls(Dispatch);
+            Preview = new ServerCalls(call => FarmCommands.Evaluate(World,LocalId,call));
             this.transport = transport;
             this.identity = identity;
             replication = new WorldReplication((id,delta,data) => Send(id,RpcBus.Frame(WorldId,delta ? Changes : Snapshot,data)));
@@ -65,6 +75,7 @@ namespace Vysota.Net
                 tcpProfile=profile;
             }
             bus.Register(WorldId,this,host?Side.Host:Side.Client);
+            RpcCatalog.Bind(this);
             if(transport!=null){
                 transport.Connected+=OnConnect;
                 transport.Received+=OnMessage;
@@ -86,7 +97,7 @@ namespace Vysota.Net
         }
         void OnMessage(ulong id,byte[] a)
         {
-            if (Host && rejected.ContainsKey(id)) return;
+            if (Host && rejected.ContainsKey(id) || !Host && id != transport.HostId) return;
             if (Host && a.Length >= 2 && BitConverter.ToUInt16(a,0) != RpcBus.Protocol)
             {
                 Reject(id, "Версии сетевого протокола различаются");
@@ -140,9 +151,10 @@ namespace Vysota.Net
             else profile="steam:"+sender;
             if(World.Workers.Exists(worker=>worker.Profile==profile)){Reject(sender,"Этот профиль уже в смене");return;}
             var p=Farm.Join(World,sender,"Агроном "+World.Workers.Count,profile);
-            p.Pitch=21;p.Pos.x=(World.Workers.Count%2==0?-1:1)*(World.Workers.Count/2)*1.1f;
+            p.Pitch=21;p.Pos=new UnityEngine.Vector3((World.Workers.Count%2==0?-1:1)*(World.Workers.Count/2)*1.1f,p.Pos.y,p.Pos.z);
             Send(sender,RpcBus.Frame(WorldId,Welcome,sender));
             replication.Join(sender,World);
+            sendAt=0;
             Feedback?.Invoke("К смене присоединился "+p.Name);
         }
         [Rpc(Welcome,Side.Client)] void Assign(ulong sender,ulong id)=>LocalId=id;
@@ -153,32 +165,83 @@ namespace Vysota.Net
             if(p.Passenger){p.Yaw=pose.Yaw*.01f;p.Pitch=pose.Pitch*.01f;}
             else pose.Apply(p);
         }
-        [Rpc(Interact,Side.Host)] void Act(ulong sender,FarmCommand command)
+        void IRpcRegistry.Server<T>()
         {
-            if(!replication.Contains(sender))return;
-            string message=FarmCommands.Apply(World,sender,command);
-            if(!string.IsNullOrEmpty(message))Send(sender,RpcBus.Frame(WorldId,Result,message));
-            if(command.Action!=Verb.Winch||!string.IsNullOrEmpty(message))sendAt=0;
+            if (Host) bus.Register<T>(default(T).Route,Request,(peer,call) =>
+            {
+                if (replication.Contains(peer)) Execute(peer,call);
+            });
         }
-        [Rpc(Result,Side.Client)] void Response(ulong sender,string text)=>Feedback?.Invoke(text);
+
+        void IRpcRegistry.Client<T>()
+        {
+            if (!Host) bus.Register<T>(default(T).Route,Event,(_,message) =>
+            {
+                if (Me != null) message.Invoke(LocalClient);
+            });
+        }
+
+        void Publish(ulong peer, IClientCall message)
+        {
+            if (!Host) throw new InvalidOperationException("Только хозяин отправляет события");
+            if (peer == 0 || peer == LocalId) message.Invoke(LocalClient);
+            if (transport == null || peer == LocalId) return;
+            var frame = RpcBus.Frame(message.Route,Event,message);
+            if (peer != 0)
+            {
+                if (replication.Contains(peer)) Send(peer,frame);
+                return;
+            }
+            // Sending can synchronously close a slow connection.
+            var peers = World.Workers.ConvertAll(player => player.Id);
+            foreach (var target in peers)
+                if (replication.Contains(target)) Send(target,frame);
+        }
+
+        void QueueEvent(ulong peer, IClientCall message) => outbox.Add((peer,message));
+
+        RpcResult Execute(ulong sender, IServerCall call)
+        {
+            // Defer one-shot effects until the handler has committed. A rejected request only reports its reason.
+            outbox.Clear();
+            var clients = new ClientTargets(sender,QueueEvent);
+            var result = FarmCommands.Apply(World,sender,call,clients);
+            if (result.Allowed && outbox.Count != 0)
+            {
+                var ready = outbox.ToArray();
+                outbox.Clear();
+                foreach (var item in ready) Publish(item.peer,item.message);
+            }
+            if (!string.IsNullOrEmpty(result.Hint)) Clients.For(sender).ShowMessage(result.Hint);
+            if (!call.Batch || !string.IsNullOrEmpty(result.Hint) || sender == LocalId) sendAt=0;
+            return result;
+        }
+
+        [Rpc(Resync, Side.Host)] void Recover(ulong sender, uint revision)
+        {
+            if (replication.Contains(sender)) replication.Refresh(sender);
+        }
+
         [Rpc(Snapshot,Side.Client)] void Accept(ulong sender,byte[] bytes)
         {
             World = replication.Install(bytes,LocalId,Me,false);
         }
         [Rpc(Changes,Side.Client)] void Patch(ulong sender,byte[] bytes)
         {
+            bool waiting=replication.NeedSnapshot;
             World = replication.Install(bytes,LocalId,Me,true);
+            if (!waiting && replication.NeedSnapshot) Send(transport.HostId,RpcBus.Frame(WorldId,Resync,replication.Revision));
         }
-        public void Do(FarmCommand command)
+        public void Do(IServerCall request) => Dispatch(request);
+
+        RpcResult Dispatch(IServerCall request)
         {
-            if(Host){
-                var message=FarmCommands.Apply(World,LocalId,command);
-                Feedback?.Invoke(message);
-                sendAt=0;
-            }else{
-                SendPose();
-                Send(transport.HostId,RpcBus.Frame(WorldId,Interact,command));
-            }
+            if (Me == null) return RpcResult.Reject("Ожидание работника");
+            if (Host) return Execute(LocalId,request);
+            SendPose();
+            Send(transport.HostId,RpcBus.Frame(request.Route,Request,request));
+            // No authoritative result exists until the host processes this request.
+            return default;
         }
         void SendPose()
         {
@@ -204,7 +267,8 @@ namespace Vysota.Net
             if(Host)Farm.Tick(World,dt);
             else if(clock-lastHeard>22)Failure??="Хозяин не отвечает";
             if(transport==null||clock<sendAt)return;
-            sendAt=clock+(Host?1/12f:1/20f);
+            var tuning=GameConfig.Active.World;
+            sendAt=clock+1f/Math.Max(1,Host?tuning.SnapshotRate:tuning.PoseRate);
             if(!Host){SendPose();return;}
             replication.Broadcast(World,clock);
         }

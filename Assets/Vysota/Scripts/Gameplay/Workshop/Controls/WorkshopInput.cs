@@ -38,7 +38,7 @@ namespace Vysota
                 client.art.HidePreview();return "Наведите на поле    ·    "+client.Binding(Control.Secondary)+"   Отмена";
             }
             var tile=WorldQuery.Snap(eye.position-eye.forward*(eye.position.y/eye.forward.y));
-            var cmd=new FarmCommand{Action=Verb.BuildTable,Target=buildingTable,Point=tile};
+            var cmd=Requests.BuildTable(buildingTable, tile);
             var decision=FarmCommands.Evaluate(w,p.Id,cmd);
             bool valid=decision.Allowed;
             if((tile-p.Pos).sqrMagnitude<42)client.art.PreviewTable(buildingTable,tile,valid);
@@ -51,7 +51,7 @@ namespace Vysota
         }
         internal string TableHint(WorldState w,Worker p,Site table)
         {
-            var use=new FarmCommand{Action=Verb.Use,Target=table.Id};
+            var use=Requests.Use(table.Id, default, default);
             var decision=FarmCommands.Evaluate(w,p.Id,use);
             if(!decision.Allowed)return decision.Hint;
             bool fixedTable=Production.PublicTable(w,table);
@@ -60,7 +60,7 @@ namespace Vysota
                 client.sound.Click();client.ui.WorkshopScreen.OpenTable(table.Id);
             }
             else if(!fixedTable&&client.Inputs.Performed(Control.Remove))
-                client.session.Do(new FarmCommand{Action=Verb.Remove,Target=table.Id});
+                client.session.Rpc.Remove(table.Id, default);
             return client.Binding(Control.Interact)+"    "+Production.TableName(table.Table)+(fixedTable?"":"    ·    Удерж. "+client.Binding(Control.Remove)+" — разобрать");
         }
     }

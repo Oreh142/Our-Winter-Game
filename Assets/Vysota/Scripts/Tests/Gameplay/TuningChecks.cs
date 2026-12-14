@@ -21,13 +21,13 @@ namespace Vysota
             w.Money=219;
             var cab=CarParts.Command(1,CarParts.Roof,2);
             FarmCommands.Apply(w,owner.Id,cab);
-            Test(w.Money==219&&!style.Owns(cab.Count),"insufficient funds");
+            Test(w.Money==219&&!style.Owns(cab.group*8+cab.choice),"insufficient funds");
             w.Money=8200;
             Test(FarmCommands.Preview(w,owner.Id,cab)&&style.Installed==0&&w.Money==8200,"preview must be read-only");
             FarmCommands.Apply(w,owner.Id,cab);
             FarmCommands.Apply(w,friend.Id,cab);
             Test(w.Money==7980&&style.Current(CarParts.Roof)==2,"concurrent selection charged twice");
-            Test(!w.Cars[1].Style.Owns(cab.Count)&&w.Cars[1].Style.Installed==0,"shared unlock across cars");
+            Test(!w.Cars[1].Style.Owns(cab.group*8+cab.choice)&&w.Cars[1].Style.Installed==0,"shared unlock across cars");
             for(int g=0;g<CarParts.Menu.Count;g++)
             {
                 var options=CarParts.Menu[g];
@@ -38,10 +38,10 @@ namespace Vysota
                     int price=options[index].Price;
                     Test(price>=20&&price<=220,"pricing");
                     int before=w.Money;
-                    int cost=style.Owns(command.Count)?0:price;
-                    uint installed=style.TryOn(command.Count);
+                    int cost=style.Owns(command.group*8+command.choice)?0:price;
+                    uint installed=style.TryOn(command.group*8+command.choice);
                     FarmCommands.Apply(w,owner.Id,command);
-                    Test(style.Installed==installed&&style.Current(g)==index&&style.Owns(command.Count),"selection");
+                    Test(style.Installed==installed&&style.Current(g)==index&&style.Owns(command.group*8+command.choice),"selection");
                     Test(before-cost==w.Money,"price");
                     FarmCommands.Apply(w,friend.Id,CarParts.Command(1,g,0));
                     FarmCommands.Apply(w,owner.Id,command);
@@ -50,7 +50,7 @@ namespace Vysota
             }
             int balance=w.Money;
             uint key=style.Installed;
-            foreach(var bad in new[]{new FarmCommand{Action=Verb.Tune,Target=1,Count=255},
+            foreach(var bad in new[]{Requests.Tune(1, 31, 7),
                 CarParts.Command(1,CarParts.Roof,6),CarParts.Command(3,0,1),CarParts.Command(0,1,1)})
             {
                 Test(!FarmCommands.Preview(w,friend.Id,bad),"invalid slot or id");

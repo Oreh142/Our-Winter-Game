@@ -116,7 +116,8 @@ namespace Vysota
             {
                 string script = path.Replace('\\', '/');
                 string extension = Path.GetExtension(script);
-                if (extension == ".meta") continue;
+                if (extension == ".meta" || script.StartsWith(scripts + "Editor/Networking/Generator~/", StringComparison.Ordinal)) continue;
+                if (script == scripts + "Networking/Contracts/Vysota.Generator.dll") continue;
                 bool code = extension == ".cs" || extension == ".asmdef" || extension == ".asmref";
                 Require(code == script.StartsWith(scripts, StringComparison.Ordinal), script);
                 if (extension != ".cs") continue;

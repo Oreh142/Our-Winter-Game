@@ -2,6 +2,7 @@
   "name": "Vysota.Persistence",
   "rootNamespace": "Vysota",
   "references": [
+    "Vysota.Network.Contracts",
     "Vysota.Inventory",
     "Vysota.Serialization",
     "Vysota.Simulation"

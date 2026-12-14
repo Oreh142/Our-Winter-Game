@@ -161,7 +161,7 @@ namespace Vysota
             autoSave=25;
             ui.HudScreen.Hud();Resume();
             bool fan=PlayerPrefs.GetInt("vysota.fan",session.Me.Fan?1:0)!=0;
-            if(fan!=session.Me.Fan)session.Do(new FarmCommand{Action=Verb.Skin,Target=fan?1:0});
+            if(fan!=session.Me.Fan)session.Rpc.Skin(fan?1:0);
         }
         internal void Teleport(Worker p)
         {

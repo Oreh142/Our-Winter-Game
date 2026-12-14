@@ -21,76 +21,86 @@ namespace Vysota
             BeastKind.Bell => "Звонарь", BeastKind.Reaper => "Жнец", BeastKind.Leviathan => "Левиафан", _ => "?"
         };
 
-        // The same decision path produces the contextual tooltip and the applied command.
-        // Reading a hint is side-effect free, including in the presence of a stale target id.
-        public readonly struct Evaluation
+        public static RpcResult Evaluate(WorldState w, ulong id, IServerCall request)
         {
-            public readonly bool Allowed;
-            public readonly string Hint;
-            internal Evaluation(bool allowed, string hint) { Allowed = allowed; Hint = hint; }
-        }
-
-        public static Evaluation Evaluate(WorldState w, ulong id, FarmCommand command)
-        {
-            string hint = Resolve(w, id, command, false, out bool allowed);
-            return new Evaluation(allowed, hint);
-        }
-
-        public static bool Preview(WorldState w, ulong id, FarmCommand command) => Evaluate(w, id, command).Allowed;
-        public static string Hint(WorldState w, ulong id, FarmCommand command) => Evaluate(w, id, command).Hint;
-
-        public static string Apply(WorldState w, ulong id, FarmCommand command)
-        {
-            var decision = Evaluate(w, id, command);
-            if (!decision.Allowed) return decision.Hint;
-            return Resolve(w, id, command, true, out _);
-        }
-
-        static string Resolve(WorldState w,ulong id,FarmCommand cmd,bool act,out bool ok)
-        {
-            ok=false;
-            var p=WorldQuery.Player(w,id);
-            if(p==null) return "Ожидание работника";
-            if(p.Hp<=0) return "Возвращение через "+Mathf.CeilToInt(p.Respawn)+" с";
-            if(cmd.Action==Verb.Voice){
-                if(!p.Fan||cmd.Target is <0 or >1)return "";
-                ok=true;
-                if(act)p.Speaking=cmd.Target==1;
-                return "";
-            }
-            if(p.HookedBy!=0||p.DropSpeed>0||p.Snag!=0||cmd.Action is Verb.Snag or Verb.Struggle or Verb.Jump)
-                return RescueLines.LineAction(w,p,cmd,act,out ok);
-            if(p.WellId!=0||cmd.Action==Verb.Winch)return WellWinch.Winch(w,p,cmd,act,out ok);
-            if(p.RailSeat!=0||cmd.Action==Verb.Rail)return TrainRiders.RideTrain(w,p,cmd,act,out ok);
-            if(cmd.Action is Verb.PlantTree or Verb.ChopTree or Verb.Produce or Verb.BuildTable){
-                if(p.Flying||p.Tractor||p.Seat!=0)return "Сначала встаньте на землю";
-                if(cmd.Action is Verb.PlantTree or Verb.ChopTree)return Forestry.TreeAction(w,p,cmd,act,out ok);
-                return Production.ProductionAction(w,p,cmd,act,out ok);
-            }
-            if(cmd.Action==Verb.Slide)return BenchSeats.Slide(w,p,cmd.Target,act,out ok);
-            if(cmd.Action==Verb.Tune)return VehicleTuning.Tune(w,p,cmd,act,out ok);
-            if(cmd.Action is Verb.BuildPen or Verb.Stock or Verb.SellRoe or Verb.FeedRoe or Verb.DismantlePen)
-                return FishBreeding.HatcheryAction(w,p,cmd,act,out ok);
-            if(cmd.Action is Verb.SelectSlot or Verb.EquipSlot)
-                return PackInventory.SelectSlot(p.Pack,cmd,act,out ok);
-            if(cmd.Action==Verb.PackMove)return PackInventory.MoveStack(p.Pack,cmd,act,out ok);
-            if(cmd.Action==Verb.BuyIsland)return "Продажа участков закрыта"; // Reserved wire value.
-            if(cmd.Action==Verb.Study)return Progression.Study(w,cmd.Target,cmd.Count,act,out ok);
-            if(p.Tractor||cmd.Action is Verb.Tractor or Verb.Tow or Verb.Trick)return TractorActions.TractorAction(w,p,cmd,act,out ok);
-            if(cmd.Action is Verb.Flight or Verb.Sit or Verb.Skin or Verb.BuyCar or Verb.Recall or Verb.Passenger) return CrewActions.CrewAction(w,p,cmd,act,out ok);
-            if(p.Seat>0) return "Сначала встаньте со скамьи";
-            if(cmd.Action is Verb.Cast or Verb.Reel or Verb.Cancel or Verb.Tame or Verb.Mount) return SkyFishing.AirAction(w,p,cmd,act,out ok);
-            if(p.Flying) return "Сначала приземлитесь";
-            if(cmd.Action==Verb.Sell) return PackEconomy.SellSurplus(w,p.Pack,act,out ok);
-            if(cmd.Action==Verb.Craft) return Craft(w,p,cmd.Tool,act,out ok);
-            if(cmd.Action==Verb.Attack) return Combat.Strike(w,p,cmd,act,out ok);
-            if(cmd.Action!=Verb.Use && cmd.Action!=Verb.Remove) return "Нет действия";
-            if(!Farm.Finite(cmd.Point.x)||!Farm.Finite(cmd.Point.z)) return "Укажите участок";
-            Site s=cmd.Target==0?null:WorldQuery.FindSite(w,cmd.Target);
-            if(cmd.Target!=0 && s==null) return "Цель изменилась";
-            if(cmd.Target==0)
+            var p = w == null ? null : WorldQuery.Player(w, id);
+            if (p == null) return RpcResult.Reject("Ожидание работника");
+            if (p.Hp <= 0) return RpcResult.Reject("Возвращение через " + Mathf.CeilToInt(p.Respawn) + " с");
+            var mode = p.HookedBy != 0 ? Access.Hooked : p.DropSpeed > 0 ? Access.Falling :
+                p.Snag != 0 ? Access.Line : p.WellId != 0 ? Access.Well : p.RailSeat != 0 ? Access.Rail :
+                p.Tractor ? Access.Tractor : p.Seat > 0 ? Access.Bench : p.Flying ? Access.Flying : Access.Ground;
+            if ((mode & request.Access) == 0) return RpcResult.Reject(mode switch
             {
-                var tile=WorldQuery.Snap(cmd.Point);
+                Access.Hooked => "Жмите пробел, чтобы сорваться",
+                Access.Falling => "Дождитесь приземления",
+                Access.Line => "Сначала смотайте леску",
+                Access.Well => "Сначала отпустите ворот",
+                Access.Rail => "Сначала сойдите с поезда",
+                Access.Tractor => "Сначала выйдите из трактора",
+                Access.Bench => "Сначала встаньте со скамьи",
+                Access.Flying => "Сначала приземлитесь",
+                _ => "Нет действия"
+            });
+            return request.Invoke(new RpcContext(w, p, true, default));
+        }
+
+        public static bool Preview(WorldState w, ulong id, IServerCall request) => Evaluate(w, id, request).Allowed;
+        public static string Hint(WorldState w, ulong id, IServerCall request) => Evaluate(w, id, request).Hint;
+
+        public static string Apply(WorldState w, ulong id, IServerCall request) =>
+            Apply(w, id, request, default).Hint;
+
+        public static RpcResult Apply(WorldState w, ulong id, IServerCall request, ClientTargets clients)
+        {
+            var decision = Evaluate(w, id, request);
+            if (!decision.Allowed) return decision;
+            return request.Invoke(new RpcContext(w, WorldQuery.Player(w, id), false, clients));
+        }
+
+        [ServerRpc(Access = Access.Ground | Access.Rail)]
+        internal static RpcResult Use(RpcContext ctx, int siteId, Tool tool, Vector3 point)
+        {
+            bool ok;
+            string message = ctx.Player.RailSeat != 0
+                ? TrainRiders.RideTrain(ctx.World, ctx.Player, true, !ctx.IsPreview, out ok)
+                : FieldAction(ctx.World, ctx.Player, siteId, tool, point, false, !ctx.IsPreview, out ok);
+            return new RpcResult(ok, message);
+        }
+
+        [ServerRpc]
+        internal static RpcResult Remove(RpcContext ctx, int siteId, Vector3 point)
+        {
+            string message = FieldAction(ctx.World, ctx.Player, siteId, Tool.Empty, point, true, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+        [ServerRpc]
+        internal static RpcResult Sell(RpcContext ctx)
+        {
+            string message = PackEconomy.SellSurplus(ctx.World, ctx.Player.Pack, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+        [ServerRpc]
+        internal static RpcResult Craft(RpcContext ctx, Tool tool)
+        {
+            string message = Craft(ctx.World, ctx.Player, tool, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+        // Retired purchase is intentionally a rejection, including in old UI tests.
+        [ServerRpc(Access = Access.Free)]
+        internal static RpcResult BuyIsland(RpcContext ctx, int island) => RpcResult.Reject("Продажа участков закрыта");
+
+        static string FieldAction(WorldState w, Worker p, int siteId, Tool tool, Vector3 point, bool remove, bool act, out bool ok)
+        {
+            ok = false;
+            if(!Farm.Finite(point.x)||!Farm.Finite(point.z)) return "Укажите участок";
+            Site s=siteId==0?null:WorldQuery.FindSite(w,siteId);
+            if(siteId!=0 && s==null) return "Цель изменилась";
+            if(siteId==0)
+            {
+                var tile=WorldQuery.Snap(point);
                 foreach(var site in w.Sites)
                 {
                     if(!Farm.Near(site.Pos,tile,.01f)) continue;
@@ -100,14 +110,14 @@ namespace Vysota
             }
             if(s==null)
             {
-                if(cmd.Action==Verb.Remove) return "Укажите грядку или постройку";
-                if(!Farm.Near(p.Pos,WorldQuery.Snap(cmd.Point),WorldQuery.Reach)) return "Подойдите ближе";
-                return Place(w,p.Pack,cmd.Tool,WorldQuery.Snap(cmd.Point),act,out ok);
+                if(remove) return "Укажите грядку или постройку";
+                if(!Farm.Near(p.Pos,WorldQuery.Snap(point),WorldQuery.Reach)) return "Подойдите ближе";
+                return Place(w,p.Pack,tool,WorldQuery.Snap(point),act,out ok);
             }
             if(!Farm.Near(p.Pos,s.Pos,WorldQuery.Reach)) return "Подойдите ближе";
             if(s.Kind==SiteKind.Tree)return "Рубить дерево";
-            if(s.Kind==SiteKind.Workbench)return Production.TableAction(w,p,s,cmd,act,out ok);
-            if(cmd.Action==Verb.Remove)
+            if(s.Kind==SiteKind.Workbench)return Production.TableAction(w,p,s,remove,act,out ok);
+            if(remove)
             {
                 if(s.Kind==SiteKind.Plot)
                 {

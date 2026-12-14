@@ -125,14 +125,14 @@ namespace Vysota
             w=Arena(phase);b=w.Beasts[0];p=w.Workers[0];
             b.Hp=b.MaxHp*(3-phase)/3+2;
             p.Pos=b.Pos+Vector3.right*4;
-            FarmCommands.Apply(w,p.Id,new FarmCommand {Action=Verb.Attack,Target=b.Id});
+            FarmCommands.Apply(w,p.Id,Requests.Attack(b.Id, default));
             Check(StormCombat.StormGuarded(b) && b.Hp==b.MaxHp*(3-phase)/3+1,"shield catches burst");
             Farm.Tick(w,StormCombat.StormOpens(phase)-b.Storm.Clock+.07f);
             Check(!StormCombat.StormGuarded(b) && b.Storm.Open,"release shield");
             if(phase!=3)return;
             p.AttackCd=0;
             b.Hp=1;
-            FarmCommands.Apply(w,p.Id,new FarmCommand {Action=Verb.Attack,Target=b.Id});
+            FarmCommands.Apply(w,p.Id,Requests.Attack(b.Id, default));
             Check(w.Beasts.Count==0 && w.Bosses==1 && w.Money==30,"kill cancels all lanes");
         }
 

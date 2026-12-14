@@ -76,7 +76,7 @@ namespace Vysota
         }
         void Produce(int code)
         {
-            owner.game.Play.Do(new FarmCommand{Action=Verb.Produce,Target=activeTable,Count=(byte)code});
+            owner.game.Play.Do(Requests.Produce(activeTable, (byte)code));
             workRefresh=0;
         }
         static string NextStage(IInventoryView bag)
@@ -94,7 +94,7 @@ namespace Vysota
             var a=w.Workshop;
             IInventoryView bag=p.Pack;
             var table=WorldQuery.FindSite(w,activeTable);
-            bool open=table!=null&&FarmCommands.Preview(w,p.Id,new FarmCommand{Target=activeTable});
+            bool open=table!=null&&FarmCommands.Preview(w,p.Id,Requests.Use(activeTable, default, default));
             workStatus.text=open?"В работе    /    "+Production.TableName(table.Table):
                 activeTable==0?"Рецепты    /    E у нужного стола":"Станок недоступен";
             workWallet.text=w.Money+" руб.";
@@ -103,7 +103,7 @@ namespace Vysota
             for(int code=1;code<makePart.Length;code++)
             {
                 bool here=open&&table.Table==Production.RecipeTable(code);
-                bool craft=here&&FarmCommands.Preview(w,p.Id,new FarmCommand{Action=Verb.Produce,Target=activeTable,Count=(byte)code});
+                bool craft=here&&FarmCommands.Preview(w,p.Id,Requests.Produce(activeTable, (byte)code));
                 HudPresenter.EnableRecipe(makePart[code],craft);
                 workFactors[code].text=Production.WorkCost(w,code);
                 workFactors[code].color=craft?StationUI.Sky:here?StationUI.Amber:StationUI.Muted;

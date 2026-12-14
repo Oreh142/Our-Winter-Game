@@ -79,5 +79,12 @@ namespace Vysota
             if(Tier(c.Skills[branch])>old)return "Новая ступень мастерства   ·   "+c.Skills[branch]+" / "+MaxSkill;
             return "Навык улучшен   ·   "+c.Skills[branch]+" / "+MaxSkill;
         }
+
+        [ServerRpc(Access = Access.Free)]
+        internal static RpcResult Study(RpcContext ctx, int branch, byte count)
+        {
+            string message = Study(ctx.World, branch, count, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
     }
 }

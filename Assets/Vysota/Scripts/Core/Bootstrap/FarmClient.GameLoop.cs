@@ -69,7 +69,7 @@ namespace Vysota
             visual.Seasons(w,p,Mode==Mode.Solo&&ui.Blocked?0:dt);
             visual.Impacts(w,p);
             float elapsed=Mode==Mode.Solo&&ui.Blocked?0:dt;
-            CrewActions.SyncCars(w);
+            CrewActions.SyncCars(w,session.Host);
             level.PumpWells(w,elapsed);
             level.Pens(w,elapsed);
             level.Tick(w.Time,w.Dispatch,w.Orders,elapsed,session.Host,TrainIncursions.Incoming(w)||w.Incursion>0);

@@ -38,3 +38,8 @@ Thumbs.db
 *.key
 *.keystore
 *.jks
+
+# The Roslyn generator is a maintained project, not a Unity-generated IDE file.
+!/Assets/Vysota/Scripts/Editor/Networking/Generator~/Vysota.Generator.csproj
+/Assets/Vysota/Scripts/Editor/Networking/Generator~/bin/
+/Assets/Vysota/Scripts/Editor/Networking/Generator~/obj/

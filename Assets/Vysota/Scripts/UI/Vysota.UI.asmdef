@@ -2,6 +2,7 @@
   "name": "Vysota.UI",
   "rootNamespace": "Vysota",
   "references": [
+    "Vysota.Network.Contracts",
     "Vysota.Inventory",
     "Vysota.Input",
     "Vysota.Configuration",

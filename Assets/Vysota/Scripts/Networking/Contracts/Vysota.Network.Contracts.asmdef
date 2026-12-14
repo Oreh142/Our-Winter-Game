@@ -1,0 +1,5 @@
+{
+  "name": "Vysota.Network.Contracts",
+  "rootNamespace": "Vysota",
+  "noEngineReferences": true
+}

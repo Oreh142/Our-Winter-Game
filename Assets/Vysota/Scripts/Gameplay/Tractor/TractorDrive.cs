@@ -115,7 +115,7 @@ namespace Vysota
                 timer+=dt;
                 float u=Clamp01(timer/duration);
                 float progress=.31f*u+.69f*SmoothStep(0,1,u);
-                p.Pos.y=height*4*u*(1-u);
+                p.Pos=new UnityEngine.Vector3(p.Pos.x,height*4*u*(1-u),p.Pos.z);
                 p.Yaw=Repeat(Heading+turns*360*progress,360);
                 p.Pitch=DeltaAngle(0,flip?-360*progress:-13*Sin(u*PI*2));
                 Steer=MoveTowards(Steer,0,3*dt);

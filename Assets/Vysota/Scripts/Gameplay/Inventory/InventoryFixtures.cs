@@ -11,7 +11,7 @@ namespace Vysota
             int index=bag.Find(item);
             if(index<0)throw new InvalidOperationException("Missing item "+item);
             var cmd=PackInventory.QuickSelect(bag,index);
-            PackInventory.SelectSlot(bag,cmd,true,out bool ok);
+            bool ok=cmd.Invoke(new RpcContext(null,player,false,default)).Allowed;
             if(!ok||bag.Held.Id!=item)throw new InvalidOperationException("Failed to equip "+item);
         }
 

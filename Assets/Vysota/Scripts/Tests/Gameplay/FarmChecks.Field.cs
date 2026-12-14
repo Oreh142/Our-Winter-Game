@@ -12,7 +12,7 @@ namespace Vysota
             Check(a==Farm.Join(w,1,"А"),"duplicate connection");
             var bed=w.Sites.Find(s=>s.Kind==SiteKind.Plot);
             a.HoldItem(ItemId.WateringCan);b.HoldItem(ItemId.WateringCan);
-            var cmd=new FarmCommand {Target=bed.Id};
+            var cmd=Requests.Use(bed.Id, default, default);
             Check(FarmCommands.Hint(w,a.Id,cmd).Contains("Полить"),"first hint");
             Check(FarmCommands.Preview(w,a.Id,cmd)&&a.Water==6&&!bed.Watered,"preview mutation");
             FarmCommands.Apply(w,a.Id,cmd);
@@ -42,39 +42,39 @@ namespace Vysota
                 foreach(byte step in steps){
                     int id=w.Workshop.Home[Production.RecipeTable(step)-1];
                     p.Pos=WorldQuery.FindSite(w,id).Pos+Vector3.back;
-                    var cmd=new FarmCommand{Action=Verb.Produce,Target=id,Count=step};
+                    var cmd=Requests.Produce(id, step);
                     Check(FarmCommands.Preview(w,p.Id,cmd),"manufacture "+step);
                     FarmCommands.Apply(w,p.Id,cmd);
                 }
                 p.Pos=old;
             }
             Fabricate(1,1,1,2,3,4,5);
-            Act(w,p,Verb.Use,Tool.Sprinkler,pos:new Vector3(0,0,-1.5f));
+            Act(w,p,Requests.Use(0, Tool.Sprinkler, new Vector3(0,0,-1.5f)));
             var spr=w.Sites.Find(s=>s.Kind==SiteKind.Sprinkler);
             Check(spr!=null && p.Pack[ItemId.Wood]==0&&p.Pack[ItemId.Iron]==0,"sprinkler cost");
             Farm.Tick(w,2.1f);
             Check(!w.Sites[2].Watered&&spr.Tank==0,"tank starts empty");
-            Act(w,p,Verb.Use,target:spr.Id);
+            Act(w,p,Requests.Use(spr.Id, default, default));
             Farm.Tick(w,2.1f);
             Check(w.Sites.TrueForAll(s=>s.Kind!=SiteKind.Plot || s.Watered),"irrigation");
-            Act(w,p,Verb.Remove,target:spr.Id);
+            Act(w,p,Requests.Remove(spr.Id, default));
             Check(p.Pack[ItemId.Wood]==0&&p.Pack[ItemId.Iron]==0&&p.Pack[ItemId.Sprinkler]==1,"return built item");
             var wood=w.Sites.Find(s=>s.Kind==SiteKind.Stump);
             var iron=w.Sites.Find(s=>s.Kind==SiteKind.Scrap);
             p.Pos=wood.Pos;
-            Act(w,p,Verb.Use,target:wood.Id);
-            FarmCommands.Apply(w,p.Id,new FarmCommand {Target=wood.Id});
+            Act(w,p,Requests.Use(wood.Id, default, default));
+            FarmCommands.Apply(w,p.Id,Requests.Use(wood.Id, default, default));
             Check(p.Pack[ItemId.Wood]==3 && wood.Cooldown>0,"renewal cooldown");
             p.Pos=iron.Pos;
-            Act(w,p,Verb.Use,target:iron.Id);
+            Act(w,p,Requests.Use(iron.Id, default, default));
             var moreWood=w.Sites.Find(s=>s.Kind==SiteKind.Stump&&s!=wood);
             var moreIron=w.Sites.Find(s=>s.Kind==SiteKind.Scrap&&s!=iron);
-            p.Pos=moreWood.Pos;Act(w,p,Verb.Use,target:moreWood.Id);
-            p.Pos=moreIron.Pos;Act(w,p,Verb.Use,target:moreIron.Id);
+            p.Pos=moreWood.Pos;Act(w,p,Requests.Use(moreWood.Id, default, default));
+            p.Pos=moreIron.Pos;Act(w,p,Requests.Use(moreIron.Id, default, default));
             Fabricate(1,1,1,1,2,3,3,3,4,4,6);
             int ironBefore=p.Pack[ItemId.Iron];
             p.Pos=Vector3.zero;
-            Act(w,p,Verb.Use,Tool.Beacon,pos:new Vector3(0,0,-1.5f));
+            Act(w,p,Requests.Use(0, Tool.Beacon, new Vector3(0,0,-1.5f)));
             w.Beasts.Add(new Beast { Id=++w.NextId, Hp=10, MaxHp=10, Pos=p.Pos });
             Farm.Tick(w,.2f);
             Check(w.Kills==1 && p.Pack[ItemId.Iron]==ironBefore+1,"beacon and loot");
@@ -84,16 +84,16 @@ namespace Vysota
             Check(wood.Cooldown==0 && iron.Cooldown==0,"resource renewal");
             w.Money=2;
             p.Pack.SetStock(ItemId.Beet,1);
-            Act(w,p,Verb.Craft,Tool.Fertilizer);
+            Act(w,p,Requests.Craft(Tool.Fertilizer));
             var tile=new Vector3(0,0,1.5f);
-            Act(w,p,Verb.Use,Tool.Moon,pos:tile);
+            Act(w,p,Requests.Use(0, Tool.Moon, tile));
             var bed=w.Sites.Find(s=>s.Pos==tile);
             Check(bed.Growth==0&&p.Pack[ItemId.Fertilizer]==4,"fertilizer remains in storage");
             p.HoldItem(ItemId.Fertilizer);
-            FarmCommands.Apply(w,p.Id,new FarmCommand{Target=bed.Id});
-            FarmCommands.Apply(w,p.Id,new FarmCommand{Target=bed.Id});
+            FarmCommands.Apply(w,p.Id,Requests.Use(bed.Id, default, default));
+            FarmCommands.Apply(w,p.Id,Requests.Use(bed.Id, default, default));
             Check(bed.Growth==.5f&&p.Pack[ItemId.Fertilizer]==3&&p.Pack[ItemId.MoonSeed]==1,"fertilized sowing");
-            Act(w,p,Verb.Remove,target:bed.Id);
+            Act(w,p,Requests.Remove(bed.Id, default));
             Check(p.Pack[ItemId.MoonSeed]==2,"seed return");
         }
 
@@ -109,20 +109,20 @@ namespace Vysota
                     p.Pos=WorldQuery.Well;
                     FillCan(w,p);
                     p.Pos=Vector3.zero;
-                    Act(w,p,Verb.Use,Tool.Rye,pos:new Vector3(-1.5f,0,0));
-                    Act(w,p,Verb.Use,Tool.Beet,pos:new Vector3(1.5f,0,0));
-                    Act(w,p,Verb.Use,Tool.Beet,pos:new Vector3(3,0,0));
-                    Act(w,p,Verb.Use,Tool.Moon,pos:new Vector3(0,0,0));
+                    Act(w,p,Requests.Use(0, Tool.Rye, new Vector3(-1.5f,0,0)));
+                    Act(w,p,Requests.Use(0, Tool.Beet, new Vector3(1.5f,0,0)));
+                    Act(w,p,Requests.Use(0, Tool.Beet, new Vector3(3,0,0)));
+                    Act(w,p,Requests.Use(0, Tool.Moon, new Vector3(0,0,0)));
                 }
                 p.Pos=new Vector3(0,0,-1.5f);
                 foreach(var s in w.Sites)
-                    if(s.Kind==SiteKind.Plot&&!s.Watered) Act(w,p,Verb.Use,target:s.Id);
+                    if(s.Kind==SiteKind.Plot&&!s.Watered) Act(w,p,Requests.Use(s.Id, default, default));
                 Farm.Tick(w,79);
                 foreach(var s in w.Sites.ToArray())
-                    if(s.Kind==SiteKind.Plot) Act(w,p,Verb.Use,target:s.Id);
+                    if(s.Kind==SiteKind.Plot) Act(w,p,Requests.Use(s.Id, default, default));
                 Check(FarmCommands.Ready(w,p.Pack),"contract ready");
                 p.Pos=WorldQuery.Depot;
-                Act(w,p,Verb.Use,target:depot.Id);
+                Act(w,p,Requests.Use(depot.Id, default, default));
                 Check(w.Orders==day+1 && w.Dispatch>0 && !FarmCommands.Ready(w,p.Pack),"delivery");
                 Farm.Tick(w,39.9f);
                 Check(w.Beasts.Count==0 && !TrainIncursions.Incoming(w) && TrainIncursions.Alert(w)=="","no early incursion");
@@ -155,9 +155,9 @@ namespace Vysota
                     p.Pos=Vector3.ClampMagnitude(p.Pos,28f);
                     if(p.AttackCd<=0 && (p.Pos-boss.Pos).magnitude<WorldQuery.AttackReach-.1f)
                     {
-                        Act(w,p,Verb.Attack,target:boss.Id);
+                        Act(w,p,Requests.Attack(boss.Id, default));
                         int hp=boss.Hp;
-                        FarmCommands.Apply(w,p.Id,new FarmCommand {Action=Verb.Attack, Target=boss.Id});
+                        FarmCommands.Apply(w,p.Id,Requests.Attack(boss.Id, default));
                         Check(boss.Hp==hp,"attack cooldown");
                     }
                     Farm.Tick(w,dt);
@@ -165,7 +165,7 @@ namespace Vysota
                 Check(w.Bosses==day+1 && boss.Hp==0 && p.Hp>0,"survive boss fight");
                 if(day==0)
                 {
-                    Act(w,p,Verb.Craft,Tool.Sickle);
+                    Act(w,p,Requests.Craft(Tool.Sickle));
                     Check(Combat.Power(p.Pack)==27,"personal upgrade");
                 }
                 Farm.Tick(w,3.2f);
@@ -174,7 +174,7 @@ namespace Vysota
             Check(FarmCommands.Order(w,p.Pack).Length>0 && w.Money>0&&w.Orders==w.Bosses,"continued play");
             p.Hp=15;
             p.Pack.SetStock(ItemId.Rye,2);
-            Act(w,p,Verb.Craft,Tool.Bread);
+            Act(w,p,Requests.Craft(Tool.Bread));
             Check(p.Hp==60 && p.Pack[ItemId.Rye]==0,"bread");
         }
     }

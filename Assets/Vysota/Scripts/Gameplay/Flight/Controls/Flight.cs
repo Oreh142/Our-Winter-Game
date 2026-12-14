@@ -124,7 +124,7 @@ namespace Vysota
                     if(!p.Passenger){
                         bool wasHigh=p.Pos.y>.08f;
                         FlightSpace.Move(client.session.World,p,fleet.Vehicle(p.Car),ref velocity,dt);
-                        if(p.Car>0&&client.session.World.Tractor.TowCar==p.Car&&p.Pos.y<0){p.Pos.y=0;velocity.y=0;}
+                        if(p.Car>0&&client.session.World.Tractor.TowCar==p.Car&&p.Pos.y<0){p.Pos=new UnityEngine.Vector3(p.Pos.x,0,p.Pos.z);velocity.y=0;}
                         if(wasHigh&&CrewActions.Grounded(p)){client.visual.Impulse(.31f);client.uiRefresh=0;}
                     }
                 }
@@ -132,7 +132,7 @@ namespace Vysota
             bool winding=active&&p.Hook!=0&&client.Inputs.Held(Control.Primary);
             if(winding!=reelHeld){
                 reelHeld=winding;
-                if(p.Hook!=0)client.session.Do(new FarmCommand{Action=Verb.Reel,Target=winding?1:0});
+                if(p.Hook!=0)client.session.Rpc.Reel(winding);
             }
         }
         internal string AirAim(WorldState w,Worker p)
@@ -146,7 +146,7 @@ namespace Vysota
             if(w.Phase!=Phase.Night)return ShowFlightKeys?"Рыба выходит ночью":"";
             if(p.Hook!=0){
                 if(client.Inputs.Pressed(Control.Secondary)){
-                    client.session.Do(new FarmCommand{Action=Verb.Cancel});return "";
+                    client.session.Rpc.Cancel();return "";
                 }
                 if(p.Bite>0)return "Ждите поклёвки";
                 if(p.Tension>.73f)return "Отпустите "+client.Binding(Control.Primary)+"!";
@@ -164,7 +164,7 @@ namespace Vysota
             }
             if(FocusFish==0)return "Наведите на рыбу";
             if(ready&&client.Inputs.Pressed(Control.Primary)){
-                client.session.Do(new FarmCommand{Action=Verb.Cast,Target=FocusFish});
+                client.session.Rpc.Cast(FocusFish);
                 client.sound.Cast();client.visual.Impulse(.26f);flightLock=Time.unscaledTime+.17f;
             }
             return client.Binding(Control.Primary)+"   Забросить   ·   "+SkyFishing.Species(FocusFish);
@@ -181,20 +181,20 @@ namespace Vysota
             }
             float yaw=fleet.Vehicle(p.Car)?.eulerAngles.y??p.Yaw;
             if(!FlightSpace.Dismount(p,yaw,out var at)){client.ui.Toast("Мало места для выхода");return;}
-            client.session.Do(new FarmCommand{Action=Verb.Flight,Point=at});
+            client.session.Rpc.Flight(0, at);
         }
         public void Companion(MountKind kind,bool train)
         {
             if(kind==MountKind.Car){client.ui.Toast("Сначала приручите улов в загонах");return;}
             if(Time.unscaledTime<flightLock)return;
             flightLock=Time.unscaledTime+.28f;
-            client.session.Do(new FarmCommand{Action=train?Verb.Tame:Verb.Mount,Target=(int)kind});
+            client.session.Do(train?Requests.Tame((int)kind):Requests.Mount((int)kind));
             client.uiRefresh=0;
             if(!train&&client.ui.Blocked)client.Resume();
         }
         public void Sell()
         {
-            client.session.Do(new FarmCommand{Action=Verb.Sell});client.uiRefresh=0;
+            client.session.Rpc.Sell();client.uiRefresh=0;
         }
     }
 }

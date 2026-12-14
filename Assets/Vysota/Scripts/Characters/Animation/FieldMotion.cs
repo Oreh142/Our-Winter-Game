@@ -33,17 +33,17 @@ namespace Vysota
         readonly Vector3[] grains=new Vector3[7];
         Vector3 splash;
         readonly Transform[] drops=new Transform[14];
-        public void UseTool(FarmCommand cmd,bool pour,Vector3 point,bool accepted)
+        public void UseTool(IServerCall cmd,bool pour,Vector3 point,bool accepted)
         {
-            attacking=cmd.Action==Verb.Attack;
+            attacking=cmd is AttackRequest;
             // A missed swing keeps its arc but has a lighter impact.
             hand.ImpactStrength=attacking && !accepted ? .12f/.61f : 1f;
             Pouring=pour;
             watered=false;
-            sowing=cmd.Action==Verb.Use && !pour && cmd.Tool<=Tool.Moon && cmd.Target==0;
+            sowing=cmd is UseRequest use && !pour && use.tool<=Tool.Moon && use.siteId==0;
             if(sowing)
             {
-                var center=WorldQuery.Snap(cmd.Point);
+                var center=WorldQuery.Snap(((UseRequest)cmd).point);
                 for(int i=0;i<grains.Length;i++) grains[i]=center+Turn(i*2.4f,.189f+.047f*i,.145f);
             }
             splash=point+Up(.23f);

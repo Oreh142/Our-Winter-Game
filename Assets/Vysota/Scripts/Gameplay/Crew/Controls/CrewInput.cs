@@ -19,9 +19,9 @@ namespace Vysota
         {
             client.art.HidePreview();
             int first=2*bench-1;
-            var sit=new FarmCommand{Action=Verb.Sit,Target=x<CrewActions.Bench(bench).x?first:first+1};
+            var sit=Requests.Sit(x<CrewActions.Bench(bench).x?first:first+1);
             if(!FarmCommands.Preview(w,p.Id,sit)){
-                sit.Target=sit.Target==first?first+1:first;
+                sit.seat=sit.seat==first?first+1:first;
                 var alternate=FarmCommands.Evaluate(w,p.Id,sit);
                 if(!alternate.Allowed)return alternate.Hint;
             }
@@ -65,12 +65,12 @@ namespace Vysota
             if(side!=0&&Time.unscaledTime>=seatLock&&p.SlideLeft<=0){
                 // Follow screen left/right, even if the photo camera orbits behind the bench.
                 if(Cos(photoYaw*Deg2Rad)<0)side=-side;
-                client.session.Do(new FarmCommand{Action=Verb.Slide,Target=side});
+                client.session.Rpc.Slide(side);
                 seatLock=Time.unscaledTime+.18f;
             }
             if(Time.unscaledTime>=seatLock&&client.Inputs.Pressed(Control.Interact)){
                 seatLock=Time.unscaledTime+.32f;
-                client.session.Do(new FarmCommand{Action=Verb.Sit});
+                client.session.Rpc.Sit(0);
             }
         }
         internal void Photograph()
@@ -95,7 +95,7 @@ namespace Vysota
         }
         public void Skin(bool fan)
         {
-            client.session.Do(new FarmCommand{Action=Verb.Skin,Target=fan?1:0});
+            client.session.Rpc.Skin(fan?1:0);
 #if !VYSOTA_QA
             PlayerPrefs.SetInt("vysota.fan",fan?1:0);
             PlayerPrefs.Save();
@@ -113,7 +113,7 @@ namespace Vysota
                 bool second=ride&&(client.Inputs.Pressed(Control.Secondary)||(!drive&&board));
                 if(second||drive&&board){
                     client.FlightControls.flightLock=Time.unscaledTime+.35f;
-                    client.session.Do(new FarmCommand{Action=second?Verb.Passenger:Verb.Flight,Target=slot});
+                    client.session.Do(second?Requests.Passenger(slot):Requests.Flight(slot,default));
                 }
             }
             return (drive?client.Binding(Control.Interact)+"   За руль   ":"")+

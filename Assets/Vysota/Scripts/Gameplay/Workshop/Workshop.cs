@@ -3,9 +3,10 @@ using System;
 namespace Vysota
 {
     [Serializable]
-    public sealed class Workshop
+    [ReplicatedEntity]
+    public sealed partial class Workshop
     {
-        public int Rank;
-        public int[] Home=new int[3];
+        [Replicated] private int _Rank;
+        [Replicated] private TrackedInts _Home=new(3);
     }
 }

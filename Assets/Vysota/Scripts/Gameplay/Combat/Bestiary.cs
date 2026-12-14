@@ -47,18 +47,18 @@ namespace Vysota
 
         public static int Power(IInventoryView bag) => GameRules.Current.Combat.SickleDamage+GameRules.Current.Combat.SickleUpgradeDamage*bag.Level(ItemId.Sickle);
 
-        internal static string Strike(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok)
+        internal static string Strike(WorldState w,Worker p,int beastId,Vector3 point,bool act,out bool ok)
         {
             ok=false;
             if(p.Pack.Held.Id!=ItemId.Sickle)return PackInventory.Need(p.Pack,ItemId.Sickle);
             if(p.AttackCd>0) return "Замах";
-            var target=WorldQuery.FindBeast(w,cmd.Target);
+            var target=WorldQuery.FindBeast(w,beastId);
             if(target==null)
             {
                 // A short frontal arc keeps small moving enemies hittable when the cursor just misses.
-                var forward=cmd.Point-p.Pos;
+                var forward=point-p.Pos;
                 forward.y=0;
-                if(cmd.Point==Vector3.zero || forward.sqrMagnitude<.01f)
+                if(point==Vector3.zero || forward.sqrMagnitude<.01f)
                     forward=new Vector3(Mathf.Sin(p.Yaw*Mathf.Deg2Rad),0,Mathf.Cos(p.Yaw*Mathf.Deg2Rad));
                 forward=forward.normalized;
                 float score=float.MaxValue;
@@ -75,12 +75,12 @@ namespace Vysota
                 }
             }
             bool inReach=target!=null && Farm.Near(target.Pos,p.Pos,WorldQuery.AttackReach);
-            if(target!=null && target.Id==cmd.Target && target.Kind==BeastKind.Leviathan)
+            if(target!=null && target.Id==beastId && target.Kind==BeastKind.Leviathan)
             {
                 // A blade may be six metres out from the body. Trust the player's
                 // picking ray at the point of contact, even on a moving guest rig.
-                bool blade=cmd.Point!=Vector3.zero && Farm.Near(cmd.Point,target.Pos,GameRules.Current.Combat.SicklePointReach) &&
-                    (cmd.Point-p.Pos-Vector3.up*1.5f).sqrMagnitude<=WorldQuery.AttackReach*WorldQuery.AttackReach;
+                bool blade=point!=Vector3.zero && Farm.Near(point,target.Pos,GameRules.Current.Combat.SicklePointReach) &&
+                    (point-p.Pos-Vector3.up*1.5f).sqrMagnitude<=WorldQuery.AttackReach*WorldQuery.AttackReach;
                 inReach=blade || Farm.Near(target.Pos,p.Pos,GameRules.Current.Combat.GiantBodyReach);
             }
             if(!inReach) return target==null?"Взмах серпом":"Подойдите ближе";
@@ -282,6 +282,13 @@ namespace Vysota
             if(p.Hp!=0) return;
             CrewActions.Stand(p);
             p.Respawn=GameRules.Current.Combat.RespawnTime;
+        }
+
+        [ServerRpc]
+        internal static RpcResult Attack(RpcContext ctx, int beastId, UnityEngine.Vector3 point)
+        {
+            string message = Strike(ctx.World, ctx.Player, beastId, point, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
         }
     }
 }

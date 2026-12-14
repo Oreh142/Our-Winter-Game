@@ -5,6 +5,11 @@ namespace Vysota
     [CreateAssetMenu(menuName = "Vysota/Rules/World")]
     public sealed class WorldConfig : ScriptableObject
     {
+        [Header("Network")]
+        [Min(1)] public int SnapshotRate = 12;
+        [Min(1)] public int PoseRate = 20;
+        [Min(1)] public float FullSnapshotSeconds = 12;
+        [Header("Farm")]
         [Min(0.0001f)] public int StartWood = 3;
         [Min(0.0001f)] public int StartIron = 1;
         [Min(0.0001f)] public int StartSaplings = 4;

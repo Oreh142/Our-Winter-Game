@@ -172,9 +172,9 @@ namespace Vysota
         public void Cast()=>Play("Swing",.29f,.73f);
         public void Click() => Play("Click",.24f,RandomRange(.94f,1.08f));
 
-        public void Action(FarmCommand command,SiteKind? site,bool success)
+        public void Action(IServerCall command,SiteKind? site,bool success)
         {
-            if(command.Action==Verb.Attack)
+            if(command is AttackRequest)
             {
                 if(swingWait>0) return;
                 swingWait=.23f;
@@ -189,15 +189,15 @@ namespace Vysota
                 return;
             }
             float pitch=RandomRange(.93f,1.07f);
-            if(command.Action==Verb.Remove) Play("Build",.31f,.76f);
-            else if(command.Action==Verb.Craft) Play("Craft",.41f,pitch);
+            if(command is RemoveRequest) Play("Build",.31f,.76f);
+            else if(command is CraftRequest) Play("Craft",.41f,pitch);
             else if(site==SiteKind.Well) Creak();
             else if(site==SiteKind.Depot) Click(); // The whistle belongs to the shared dispatch.
             else if(site==SiteKind.Sprinkler) Play("Pour",.44f,.91f*pitch);
-            else if(site==SiteKind.Plot) Play(ripe.Contains(command.Target)?"Gather":"Pour",.42f,pitch);
+            else if(site==SiteKind.Plot) Play(command is UseRequest plot && ripe.Contains(plot.siteId)?"Gather":"Pour",.42f,pitch);
             else if(site==SiteKind.Stump) Play("Build",.36f,.88f*pitch);
             else if(site==SiteKind.Scrap) Play("Gather",.43f,.75f*pitch);
-            else if(command.Tool==Tool.Sprinkler || command.Tool==Tool.Beacon) Play("Build",.45f,pitch);
+            else if(command is UseRequest build && build.tool is Tool.Sprinkler or Tool.Beacon) Play("Build",.45f,pitch);
             else Play("Sow",.46f,pitch);
         }
 

@@ -32,9 +32,9 @@ namespace Vysota
                 StationUI.BindText(((GarageView)owner.view).Numbers[i],index.ToString("00"));
                 parking[i]=((GarageView)owner.view).Parking[i];
                 tuneCar[i]=owner.BindButton(((GarageView)owner.view).TuneCar[i],"ТЮНИНГ",()=>owner.TuningScreen.OpenTuning(index));
-                sendHome[i]=owner.BindButton(((GarageView)owner.view).SendHome[i],"ПЕРЕГНАТЬ",()=>owner.game.Play.Do(new FarmCommand{Action=Verb.Recall,Target=index}));
+                sendHome[i]=owner.BindButton(((GarageView)owner.view).SendHome[i],"ПЕРЕГНАТЬ",()=>owner.game.Play.Rpc.Recall(index, 0));
             }
-            purchase=owner.BindButton(((GarageView)owner.view).Purchase,"КУПИТЬ «ЖИГУЛИ»    /    "+CrewActions.CarPrice+" руб.",()=>owner.game.Play.Do(new FarmCommand{Action=Verb.BuyCar}));
+            purchase=owner.BindButton(((GarageView)owner.view).Purchase,"КУПИТЬ «ЖИГУЛИ»    /    "+CrewActions.CarPrice+" руб.",()=>owner.game.Play.Rpc.BuyCar());
             price=((GarageView)owner.view).Price;
             hood=owner.BindButton(((GarageView)owner.view).Hood,"КАПЮШОН",()=>owner.game.Skin(false));
             fan=owner.BindButton(((GarageView)owner.view).Fan,"ВЕНТИЛЯТОР",()=>owner.game.Skin(true));
@@ -67,7 +67,7 @@ namespace Vysota
                 if(empty)HudPresenter.EnableRecipe(sendHome[i],w.Tractor.TowCar!=i+1&&
                     Vector3.Distance(c.Pos,CrewActions.Parking(i+1))>=.25f);
             }
-            HudPresenter.EnableRecipe(purchase,FarmCommands.Preview(w,p.Id,new FarmCommand{Action=Verb.BuyCar}));
+            HudPresenter.EnableRecipe(purchase,FarmCommands.Preview(w,p.Id,Requests.BuyCar()));
             price.text=w.Cars.Count>=w.Workers.Count?"Лимит покупки — по машине на участника.":
                 w.Money<CrewActions.CarPrice?"До покупки не хватает "+(CrewActions.CarPrice-w.Money)+" руб.":"Машина останется у фермы после выхода.";
             HudPresenter.EnableRecipe(hood,p.Fan);HudPresenter.EnableRecipe(fan,!p.Fan);

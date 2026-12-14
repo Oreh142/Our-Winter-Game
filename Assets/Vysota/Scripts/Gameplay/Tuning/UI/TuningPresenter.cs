@@ -180,7 +180,7 @@ namespace Vysota
             }
             var option=options[fittingIndex];
             var command=CarParts.Command(tuningSlot,fittingGroup,fittingIndex);
-            int price=style.Owns(command.Count)?0:option.Price;
+            int price=style.Owns(command.group*8+command.choice)?0:option.Price;
             bool installed=fittingIndex==onCar;
             var decision=FarmCommands.Evaluate(w,owner.game.Play.LocalId,command);
             bool canFit=decision.Allowed;
@@ -193,7 +193,7 @@ namespace Vysota
             fitPrice.text=installed?"УСТАНОВЛЕНО":comparing?"ИДЁТ СРАВНЕНИЕ":
                 !canFit?decision.Hint:
                 price>0?"КУПИТЬ И ПОСТАВИТЬ    "+price+" руб.":"УСТАНОВИТЬ";
-            room.Fit(comparing?style.Installed:style.TryOn(command.Count));
+            room.Fit(comparing?style.Installed:style.TryOn(command.group*8+command.choice));
             previewDirty=false;
         }
 

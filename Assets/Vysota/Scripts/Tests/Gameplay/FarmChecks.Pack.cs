@@ -10,7 +10,7 @@ namespace Vysota
             var p=Farm.Join(w,1,"А");
             var q=Farm.Join(w,2,"Б");
             Check(PackEconomy.PackCapacity(p.Pack)==32 && p.Pack.Load==4,"starter pack");
-            var expand=new FarmCommand { Action=Verb.Craft,Tool=Tool.Pack };
+            var expand=Requests.Craft(Tool.Pack);
             Check(!FarmCommands.Preview(w,p.Id,expand),"insufficient upgrade cost");
             p.Pack.SetStock(ItemId.Wood,4);
             p.Pack.SetStock(ItemId.Iron,3);
@@ -18,20 +18,20 @@ namespace Vysota
             p.Pack.SetStock(ItemId.Spark,2);
             p.Pack.SetStock(ItemId.Whale,1);
             Check(PackEconomy.PackSale(w,p.Pack)==16 && w.Money==0 && p.Pack.Load==19,"sale quote");
-            Check(!FarmCommands.Preview(w,q.Id,new FarmCommand {Action=Verb.Sell}),"guest cannot sell host stock");
-            Act(w,p,Verb.Sell);
+            Check(!FarmCommands.Preview(w,q.Id,Requests.Sell()),"guest cannot sell host stock");
+            Act(w,p,Requests.Sell());
             Check(FarmCommands.Ready(w,p.Pack) && p.Pack.Load==13 && w.Money==16 && PackEconomy.PackSale(w,p.Pack)==0,"protected reserves");
             Check(!FarmCommands.Preview(w,p.Id,expand),"first sale cannot pay for upgrade");
             w.Money=PackEconomy.FirstPackCost+8;
             Check(FarmCommands.Preview(w,p.Id,expand) && p.Pack.Tier==0,"upgrade quote");
-            Act(w,p,Verb.Craft,Tool.Pack);
+            Act(w,p,Requests.Craft(Tool.Pack));
             Check(p.Pack[ItemId.Wood]==1 && p.Pack[ItemId.Iron]==1 && w.Money==8 && PackEconomy.PackCapacity(p.Pack)==48,"first upgrade");
             p.Pack.SetStock(ItemId.Wood,6);
             p.Pack.SetStock(ItemId.Iron,4);
             w.Money=PackEconomy.SecondPackCost;
             Check(PackEconomy.PackSale(w,p.Pack)==0,"keep second upgrade materials");
             Check(!FarmCommands.Preview(w,q.Id,expand),"guest cannot spend host materials");
-            Act(w,p,Verb.Craft,Tool.Pack);
+            Act(w,p,Requests.Craft(Tool.Pack));
             Check(p.Pack[ItemId.Wood]==0 && p.Pack[ItemId.Iron]==0 && w.Money==0 && PackEconomy.PackCapacity(p.Pack)==72,"second upgrade");
             p.Pack.SetStock(ItemId.Wood,12);p.Pack.SetStock(ItemId.Iron,12);
             w.Money=50;
@@ -54,7 +54,7 @@ namespace Vysota
             Check(w.Money==38 && p.Pack[ItemId.Spark]==0 && p.Pack[ItemId.Whale]==1,"auto-sell catch");
             var log=w.Sites.Find(s=>s.Kind==SiteKind.Stump);
             p.Pos=log.Pos;
-            Act(w,p,Verb.Use,target:log.Id);
+            Act(w,p,Requests.Use(log.Id, default, default));
             Check(w.Money==41 && p.Pack[ItemId.Wood]==11 && p.Pack.Load==32,"sell excess wood");
             // A full bag of fish must never block a harvest needed for the train.
             p.Pack.SetStock(ItemId.Wood,4); p.Pack.SetStock(ItemId.Iron,3);
@@ -65,7 +65,7 @@ namespace Vysota
             {
                 if(s.Kind!=SiteKind.Plot || s.Crop==Tool.Moon) continue;
                 s.Growth=1;
-                Act(w,p,Verb.Use,target:s.Id);
+                Act(w,p,Requests.Use(s.Id, default, default));
             }
             Check(p.Pack[ItemId.Whale]==19 && w.Money==77 && p.Pack.Load==32 && FarmCommands.Ready(w,p.Pack),"prioritise contract");
             // Stress each tier and the rolling contract quantities with old over-cap balances.

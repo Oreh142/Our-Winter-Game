@@ -47,58 +47,49 @@ namespace Vysota
                 "Перенесите на панель из рюкзака   ·   "+name;
         }
 
-        public static FarmCommand Select(int slot) => new() { Action=Verb.SelectSlot, Target=slot };
+        public static SelectSlotRequest Select(int slot) => Requests.SelectSlot(slot);
 
-        public static FarmCommand Equip(IInventoryView bag, int from, int slot)
-        {
-            var cmd=StackMove(bag,from,slot);
-            cmd.Action=Verb.EquipSlot;
-            return cmd;
-        }
+        static ItemStack Expected(IInventoryView bag, int index) =>
+            (uint)index < Inventory.Size ? bag[index] : default;
 
-        // A click in storage puts the stack in a free shortcut, or swaps with the current one.
-        public static FarmCommand QuickSelect(IInventoryView bag, int index)
+        public static EquipSlotRequest Equip(IInventoryView bag, int from, int slot) =>
+            Requests.EquipSlot(from, slot, Expected(bag,from), Expected(bag,slot));
+
+        public static IServerCall QuickSelect(IInventoryView bag, int index)
         {
             if ((uint)index < Inventory.Hotbar) return Select(index);
-            int empty=bag.Find(ItemId.None);
+            int empty = bag.Find(ItemId.None);
             return Equip(bag,index,(uint)empty < Inventory.Hotbar ? empty : bag.ActiveSlot);
         }
 
-        internal static string SelectSlot(IInventory bag, FarmCommand cmd, bool act, out bool ok)
+        public static PackMoveRequest StackMove(IInventoryView bag, int from, int to, bool half=false) =>
+            Requests.PackMove(from,to,half,Expected(bag,from),Expected(bag,to));
+
+        [ServerRpc(Access = Access.Free)]
+        internal static RpcResult SelectSlot(RpcContext ctx, int slot)
         {
-            ok=false;
-            int slot=cmd.Target;
-            if(cmd.Action==Verb.EquipSlot)
+            if ((uint)slot >= Inventory.Hotbar) return RpcResult.Reject("Выберите ячейку панели");
+            if (!ctx.IsPreview) ctx.Player.Pack.TrySelect(slot);
+            return RpcResult.Success();
+        }
+
+        [ServerRpc(Access = Access.Free)]
+        internal static RpcResult EquipSlot(RpcContext ctx, int from, int slot, ItemStack source, ItemStack destination)
+        {
+            if ((uint)slot >= Inventory.Hotbar) return RpcResult.Reject("Выберите ячейку панели");
+            if (!ctx.Player.Pack.TrySwap(from,slot,source,destination,!ctx.IsPreview))
+                return RpcResult.Reject("Ячейка изменилась. Повторите перенос");
+            return SelectSlot(ctx,slot);
+        }
+
+        [ServerRpc(Access = Access.Free)]
+        internal static RpcResult PackMove(RpcContext ctx, int from, int to, bool half, ItemStack source, ItemStack destination)
+        {
+            var result = ctx.Player.Pack.Move(from,to,half,source,destination,!ctx.IsPreview);
+            bool ok = result is MoveResult.Swap or MoveResult.Merge or MoveResult.Split or MoveResult.Transfer;
+            if (!ctx.IsPreview && ok) return RpcResult.Success();
+            return new RpcResult(ok, result switch
             {
-                if((uint)cmd.Target>=Inventory.Hotbar*256)return "Выберите ячейку панели";
-                slot=cmd.Target>>8;
-                if(!bag.TrySwap(cmd.Target&255,slot,cmd.Source,cmd.Destination,act))
-                    return "Ячейка изменилась. Повторите перенос";
-            }
-            if((uint)slot>=Inventory.Hotbar)return "Выберите ячейку панели";
-            ok=true;
-            if(act)bag.TrySelect(slot);
-            return "";
-        }
-
-        public static FarmCommand StackMove(IInventoryView bag, int from, int to, bool half=false)
-        {
-            var cmd = new FarmCommand { Action=Verb.PackMove, Target=-1 };
-            if ((uint)from >= Inventory.Size || (uint)to >= Inventory.Size) return cmd;
-            cmd.Target = from | (to << 8) | (half ? 1 << 16 : 0);
-            cmd.Source = bag[from];
-            cmd.Destination = bag[to];
-            return cmd;
-        }
-
-        internal static string MoveStack(IInventory bag, FarmCommand cmd, bool act, out bool ok)
-        {
-            var result = (uint)cmd.Target >= 1 << 17 ? MoveResult.Invalid :
-                bag.Move(cmd.Target & 255, (cmd.Target >> 8) & 255, (cmd.Target & (1 << 16)) != 0,
-                    cmd.Source, cmd.Destination, act);
-            ok = result is MoveResult.Swap or MoveResult.Merge or MoveResult.Split or MoveResult.Transfer;
-            if (act && ok) return "";
-            return result switch {
                 MoveResult.Changed => "Ячейка изменилась. Повторите перенос",
                 MoveResult.Single => "Один предмет не разделить",
                 MoveResult.Occupied => "Для половины нужна свободная ячейка",
@@ -108,7 +99,7 @@ namespace Vysota
                 MoveResult.Split => "Разделить",
                 MoveResult.Transfer => "Переместить",
                 _ => "Выберите другую ячейку"
-            };
+            });
         }
     }
 }

@@ -5,27 +5,35 @@ namespace Vysota
 {
     // Workers use the connection id. The other entities share the farm sequence.
     [Serializable]
-    public sealed class WorldState
+    [ReplicatedEntity]
+    public sealed partial class WorldState
     {
-        public int Seed, NextId, Day=1, Orders, Bosses, Kills;
-        public float Time; // seconds in current day, 0..Farm.DayLength
-        public Phase Phase;
-        public int Money;
+        [Replicated] private int _Seed;
+        [Replicated] private int _NextId;
+        [Replicated] private int _Day=1;
+        [Replicated] private int _Orders;
+        [Replicated] private int _Bosses;
+        [Replicated] private int _Kills;
+        [Replicated] private float _Time; // seconds in current day, 0..Farm.DayLength
+        [Replicated] private Phase _Phase;
+        [Replicated] private int _Money;
         [NonSerialized] public List<StoredPack> Absent = new();
-        public List<Worker> Workers=new List<Worker>();
-        public List<ParkedCar> Cars=new List<ParkedCar> { new ParkedCar { Pos=CrewActions.Parking(1) } };
-        public List<Site> Sites=new List<Site>();
-        public List<Beast> Beasts=new List<Beast>();
-        public int Islands; // Reserved in Wire. Always zero.
-        public TractorState Tractor=new();
-        public Career Career=new();
-        public Hatchery Nursery=new();
-        public Workshop Workshop=new();
-        public byte Tamed;
-        public ulong Caught;
-        public int Wave, BossOrder; // boss sequence advances once on spawning, including after save/load
-        public float Dispatch, Incursion; // seconds until return and time left to clear a breach
-        public string Notice=""; // last global event
-        public int NoticeId;
+        [Replicated] private List<Worker> _Workers=new List<Worker>();
+        [Replicated] private List<ParkedCar> _Cars=new List<ParkedCar> { new ParkedCar { Pos=CrewActions.Parking(1) } };
+        [Replicated] private List<Site> _Sites=new List<Site>();
+        [Replicated] private List<Beast> _Beasts=new List<Beast>();
+        [Replicated] private int _Islands; // Reserved in Wire. Always zero.
+        [Replicated] private TractorState _Tractor=new();
+        [Replicated] private Career _Career=new();
+        [Replicated] private Hatchery _Nursery=new();
+        [Replicated] private Workshop _Workshop=new();
+        [Replicated] private byte _Tamed;
+        [Replicated] private ulong _Caught;
+        [Replicated] private int _Wave;
+        [Replicated] private int _BossOrder; // boss sequence advances once on spawning, including after save/load
+        [Replicated] private float _Dispatch;
+        [Replicated] private float _Incursion; // seconds until return and time left to clear a breach
+        [Replicated] private string _Notice=""; // last global event
+        [Replicated] private int _NoticeId;
     }
 }

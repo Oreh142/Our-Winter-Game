@@ -10,15 +10,15 @@ namespace Vysota
 {
     public sealed partial class StationUI
     {
-        internal Button PenControl(Verb action,int index)
+        internal Button PenControl(IServerCall action,int index)
         {
             if(page!=Page.Hatchery)return null;
             return action switch
             {
-                Verb.BuildPen=>HatcheryScreen.fishCards[index].Build,
-                Verb.Stock=>HatcheryScreen.fishCards[index].Tame,
-                Verb.FeedRoe=>HatcheryScreen.roeFeed,
-                Verb.SellRoe=>HatcheryScreen.roeSale,
+                BuildPenRequest =>HatcheryScreen.fishCards[index].Build,
+                StockRequest =>HatcheryScreen.fishCards[index].Tame,
+                FeedRoeRequest =>HatcheryScreen.roeFeed,
+                SellRoeRequest =>HatcheryScreen.roeSale,
                 _=>HatcheryScreen.yardRemove
             };
         }

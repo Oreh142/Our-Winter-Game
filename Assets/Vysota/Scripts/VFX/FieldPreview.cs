@@ -62,14 +62,14 @@ namespace Vysota
             if(guide && guide.gameObject.activeSelf) guide.gameObject.SetActive(false);
         }
 
-        public void Preview(FarmCommand command,bool allowed)
+        public void Preview(UseRequest command,bool allowed)
         {
             if(!guide) return;
             if(!guide.gameObject.activeSelf) guide.gameObject.SetActive(true);
-            guide.localPosition=WorldQuery.Snap(command.Point);
+            guide.localPosition=WorldQuery.Snap(command.point);
             var frameMesh=meshes[allowed?260:261];
             if(corners.sharedMesh!=frameMesh) corners.sharedMesh=frameMesh;
-            bool beacon=command.Tool==Tool.Beacon, pump=command.Tool==Tool.Sprinkler;
+            bool beacon=command.tool==Tool.Beacon, pump=command.tool==Tool.Sprinkler;
             if(outline.gameObject.activeSelf!=beacon) outline.gameObject.SetActive(beacon);
             if(pumpGuide.activeSelf!=pump) pumpGuide.SetActive(pump);
             var paint=allowed?accepted:refused;

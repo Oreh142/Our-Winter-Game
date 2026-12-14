@@ -34,38 +34,31 @@ namespace Vysota
         static void Network()
         {
             var rng=new System.Random(5);
-            byte[] last=Array.Empty<byte>();
-            for(int i=0;i<100;i++){
-                var data=new byte[rng.Next(70000,170000)];rng.NextBytes(data);
-                if(i%3==0)Array.Copy(last,data,Math.Min(last.Length,data.Length)/2);
-                Check(data.SequenceEqual(Delta.Merge(last,Delta.Diff(last,data))),"patch "+i);
-                last=data;
-            }
             var state=Farm.Create(941);
             const ulong uid=76561198765432101;
             var keeper=Farm.Join(state,uid,"Квант");
             state.Day=22;state.Money=1600;keeper.Pack.SetStock(ItemId.Wood,8);keeper.Pack.SetStock(ItemId.Iron,4);
             state.Tamed=1;keeper.Pack.SetStock(ItemId.Spark,1);
             keeper.Pos=new Vector3(0,0,5);
-            FarmCommands.Apply(state,uid,new FarmCommand{Action=Verb.BuildPen,Target=1,Point=new Vector3(0,0,9)});
-            FarmCommands.Apply(state,uid,new FarmCommand{Action=Verb.Stock,Target=1});
-            FarmCommands.Apply(state,uid,new FarmCommand{Action=Verb.Recall,Target=1});
+            FarmCommands.Apply(state,uid,Requests.BuildPen(1, new Vector3(0,0,9)));
+            FarmCommands.Apply(state,uid,Requests.Stock(1));
+            FarmCommands.Apply(state,uid,Requests.Recall(1, 0));
             FarmCommands.Apply(state,uid,CarParts.Command(1,CarParts.Neon,2));
             FishBreeding.HatcheryTick(state,WorldQuery.DayLength*2);
-            FarmCommands.Apply(state,uid,new FarmCommand{Action=Verb.FeedRoe});
+            FarmCommands.Apply(state,uid,Requests.FeedRoe());
             keeper.Pack.SetStock(ItemId.Sprinkler,1);
             keeper.HoldItem(ItemId.Sprinkler);
             keeper.Pos=new Vector3(0,0,-4);
-            FarmCommands.Apply(state,uid,new FarmCommand{Point=new Vector3(0,0,-1.5f),Tool=Tool.Sprinkler});
+            FarmCommands.Apply(state,uid,Requests.Use(0, Tool.Sprinkler, new Vector3(0,0,-1.5f)));
             keeper.HoldItem(ItemId.WateringCan);
             var pump=state.Sites.First(x=>x.Kind==SiteKind.Sprinkler);
-            FarmCommands.Apply(state,uid,new FarmCommand{Target=pump.Id});
+            FarmCommands.Apply(state,uid,Requests.Use(pump.Id, default, default));
             keeper.Water=WorldQuery.WaterCapacity;
             keeper.Pos=CrewActions.Bench(1);
-            FarmCommands.Apply(state,uid,new FarmCommand{Action=Verb.Sit,Target=1});
-            FarmCommands.Apply(state,uid,new FarmCommand{Action=Verb.Slide,Target=1});
-            FarmCommands.Apply(state,uid,new FarmCommand{Action=Verb.Skin,Target=1});
-            FarmCommands.Apply(state,uid,new FarmCommand{Action=Verb.Voice,Target=1});
+            FarmCommands.Apply(state,uid,Requests.Sit(1));
+            FarmCommands.Apply(state,uid,Requests.Slide(1));
+            FarmCommands.Apply(state,uid,Requests.Skin(1));
+            FarmCommands.Apply(state,uid,Requests.Voice(true));
             Check(keeper.Speaking&&keeper.SlideLeft>0,"temporary pose");
             string path=Path.Combine(Application.temporaryCachePath,Guid.NewGuid()+".test");
             try{
@@ -88,7 +81,7 @@ namespace Vysota
             host.Start(true,address,state);
             // Return from the photo bench to the plot before testing the host's watering command.
             host.Me.Pos=host.World.Sites[2].Pos;
-            host.Do(new FarmCommand{Target=3});
+            host.Do(Requests.Use(3, default, default));
             host.Tick(.02f);
             void Spin(Session client,Session second=null,int n=80) => Advance(host,client,second,n);
             void Reject(BuildIdentity identity,string message)
@@ -108,33 +101,33 @@ namespace Vysota
             Check(a.World.Cars[0].Style.Current(CarParts.Neon)==2&&a.World.Nursery.Roe==3&&
                 a.World.Cars[0].BaseIsland==0&&a.World.Nursery.Rank==1,"late join winter state");
             int balance=host.World.Money;
-            a.Do(new FarmCommand{Action=Verb.BuyIsland,Target=1});
+            a.Do(Requests.BuyIsland(1));
             Spin(a);
             Check(host.World.Islands==0&&a.World.Islands==0&&host.World.Money==balance&&a.World.Money==balance,
                 "retired purchase rejected for guest");
             a.Me.Pos=new Vector3(2.2f,0,-1.35f);
             a.Do(PackInventory.Select(a.Me.Pack.Find(ItemId.WateringCan)));
-            a.Do(new FarmCommand{Target=5});
+            a.Do(Requests.Use(5, default, default));
             Spin(a);
             Check(host.World.Sites[4].Watered&&a.World.Sites[4].Watered,"client command");
             Check(Vector3.Distance(WorldQuery.Player(host.World,a.LocalId).Pos,a.Me.Pos)<.02f,"pose");
             // Drive new verbs over the real TCP transport. Verify the next peer
             // can reconstruct a half-cut tree, planted sapling and an in-flight pattern.
-            void Visit(Vector3 at,FarmCommand action){
+            void Visit(Vector3 at,IServerCall action){
                 a.Me.Pos=at;Spin(a,null,9);
                 a.Do(action);Spin(a,null,15);
             }
             var table=WorldQuery.FindSite(host.World,host.World.Workshop.Home[0]);
-            Visit(table.Pos+Vector3.back,new FarmCommand{Action=Verb.Produce,Target=table.Id,Count=1});
+            Visit(table.Pos+Vector3.back,Requests.Produce(table.Id, 1));
             var birch=host.World.Sites.First(x=>x.Kind==SiteKind.Tree&&x.Pos==Forestry.MeadowBirch);
             a.Do(PackInventory.Select(a.Me.Pack.Find(ItemId.Axe)));
-            Visit(birch.Pos+Vector3.back*2,new FarmCommand{Action=Verb.ChopTree,Target=birch.Id});
+            Visit(birch.Pos+Vector3.back*2,Requests.ChopTree(birch.Id));
             Vector3 plant=new(-7.13f,0,7.38f);
             a.Do(PackInventory.Select(a.Me.Pack.Find(ItemId.Sapling)));
-            Visit(plant+Vector3.back*2,new FarmCommand{Action=Verb.PlantTree,Point=plant});
+            Visit(plant+Vector3.back*2,Requests.PlantTree(plant));
             Check(birch.Cuts==1&&a.Me.Pack[ItemId.Boards]==2&&host.Me.Pack[ItemId.Boards]==0&&a.World.Sites.Any(t=>t.Pos==plant),"guest craft and forestry");
             var split=PackInventory.StackMove(a.Me.Pack,a.Me.Pack.Find(ItemId.Sapling),23,true);
-            split.Peer=host.LocalId; // an unrelated target cannot redirect an inventory command
+            Check(split.GetType().GetFields().All(f=>f.FieldType!=typeof(ulong)),"no caller override in pack request");
             a.Do(split);Spin(a);
             Check(a.Me.Pack[23]==new ItemStack(ItemId.Sapling,2)&&host.Me.Pack[23].Empty,"personal move");
             Check(a.Me.Profile==null&&a.World.Absent.Count==0,"profile leaked in snapshot");
@@ -153,6 +146,15 @@ namespace Vysota
                 var b=c2.Resolve<Session>();b.Start(false,address,profile:profileB);
                 Spin(a,b,120);
                 Check(b.Me!=null&&a.World.Workers.Count==3&&b.World.Sites[4].Watered&&a.LocalId!=b.LocalId,"third player");
+                int hostMessages=0, firstMessages=0, secondMessages=0;
+                host.Feedback=text=>{if(text=="broadcast")hostMessages++;};
+                a.Feedback=text=>{if(text=="broadcast"||text=="private")firstMessages++;};
+                b.Feedback=text=>{if(text=="broadcast"||text=="private")secondMessages++;};
+                host.Clients.For(a.LocalId).ShowMessage("private");
+                host.Clients.All.ShowMessage("broadcast");
+                a.Clients.All.ShowMessage("not authoritative");
+                Spin(a,b,8);
+                Check(hostMessages==1 && firstMessages==2 && secondMessages==1,"direct and broadcast ClientRpc");
                 var storm=WorldQuery.FindBeast(b.World,volley.Id).Storm;
                 Check(storm.Active&&storm.Phase==3&&storm.Serial==5&&Mathf.Abs(storm.Clock-volley.Storm.Clock)<.25f,
                     "storm late join");
@@ -189,7 +191,7 @@ namespace Vysota
                     "TCP profile recovery after restart");
             }
             finally{File.Delete(farmFile);}
-            Debug.Log($"Vysota tests OK | save + reload | 100 delta cases | 3 peers TCP | {a.FullCount} full, {a.DeltaCount} deltas | {host.Sent} B incl. headers");
+            Debug.Log($"Vysota tests OK | save + reload | entity replication | 3 peers TCP | {a.FullCount} full, {a.DeltaCount} deltas | {host.Sent} B incl. headers");
         }
     }
 }

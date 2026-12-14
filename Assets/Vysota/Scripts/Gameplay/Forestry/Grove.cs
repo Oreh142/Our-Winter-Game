@@ -115,25 +115,21 @@ namespace Vysota
             return null;
         }
 
-        public static string TreeAction(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok)
+        [ServerRpc]
+        internal static RpcResult PlantTree(RpcContext ctx, V point)
         {
-            ok=false;
-            if(p==null||p.Hp<=0||p.Flying||p.Tractor||p.WellId!=0||p.RailSeat!=0||p.Seat!=0||RescueLines.Guided(p))
-                return "Сначала встаньте на землю";
-            if(cmd.Action==Verb.PlantTree)
-            {
-                string reason=CheckSapling(w,p,cmd.Point);
-                if(reason!=null)return reason;
-                var at=cmd.Point;
-                at.y=0; // keep the ray's actual x and z, even between field tiles
-                ok=true;
-                if(!act)return "Посадить   •   "+TreeName(at);
-                Farm.Add(w,SiteKind.Tree,at);
-                p.Pack.TryUseHeld(ItemId.Sapling,true);
-                return "Посажено   •   "+TreeName(at)+"   •   В запасе "+p.Pack[ItemId.Sapling];
-            }
-            if(cmd.Action!=Verb.ChopTree)return "Выберите дерево";
-            var tree=WorldQuery.FindSite(w,cmd.Target);
+            string reason = CheckSapling(ctx.World,ctx.Player,point);
+            if (reason != null) return RpcResult.Reject(reason);
+            point.y = 0; // Keep the ray's actual X and Z, even between field tiles.
+            if (ctx.IsPreview) return RpcResult.Allow("Посадить   •   " + TreeName(point));
+            Farm.Add(ctx.World,SiteKind.Tree,point);
+            ctx.Player.Pack.TryUseHeld(ItemId.Sapling,true);
+            return RpcResult.Success("Посажено   •   " + TreeName(point) + "   •   В запасе " + ctx.Player.Pack[ItemId.Sapling]);
+        }
+
+        internal static string Chop(WorldState w, Worker p, Site tree, bool act, out bool ok)
+        {
+            ok = false;
             if(tree==null||tree.Kind!=SiteKind.Tree)return "Дерева уже нет";
             int island=IslandPlots.IslandAt(tree.Pos);
             if(island!=0||island!=IslandPlots.IslandAt(p.Pos)||!Farm.Near(p.Pos,tree.Pos,ChopReach))return "Подойдите к дереву";
@@ -159,6 +155,16 @@ namespace Vysota
             w.Sites.Remove(tree);
             Progression.Earn(w,Discipline.Works,GameRules.Current.Cultivation.TreeExperience,p);
             return "Дерево +"+timber+$"   •   Саженец +{GameRules.Current.Cultivation.FelledSaplings}"+PackEconomy.Overflow(sold);
+        }
+    }
+
+    public sealed partial class Site
+    {
+        [ServerRpc]
+        internal RpcResult ChopTree(RpcContext ctx)
+        {
+            string message = Forestry.Chop(ctx.World, ctx.Player, this, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
         }
     }
 }

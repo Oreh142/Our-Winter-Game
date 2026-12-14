@@ -72,12 +72,12 @@ namespace Vysota
             return false;
         }
 
-        public static string TableAction(WorldState w,Worker p,Site table,FarmCommand cmd,bool act,out bool ok)
+        public static string TableAction(WorldState w,Worker p,Site table,bool remove,bool act,out bool ok)
         {
             ok=false;
             if(!Farm.Near(table.Pos,p.Pos,WorldQuery.Reach))return "Подойдите ближе";
-            if(cmd.Action==Verb.Use){ok=true;return TableName(table.Table);}
-            if(cmd.Action!=Verb.Remove||PublicTable(w,table))return "Общий станок остаётся в мастерской";
+            if(!remove){ok=true;return TableName(table.Table);}
+            if(PublicTable(w,table))return "Общий станок остаётся в мастерской";
             if(p.Pack.Load+GameRules.Current.Production.TableWood+GameRules.Current.Production.TableIron>PackEconomy.PackCapacity(p.Pack))return $"Освободите места в рюкзаке   ·   {GameRules.Current.Production.TableWood+GameRules.Current.Production.TableIron}";
             ReadOnlySpan<ItemStack> refund=stackalloc ItemStack[]{
                 new(ItemId.Wood,GameRules.Current.Production.TableWood),new(ItemId.Iron,GameRules.Current.Production.TableIron)
@@ -88,28 +88,31 @@ namespace Vysota
             w.Sites.Remove(table);
             return "Станок разобран   ·   "+TableCost;
         }
-        public static string ProductionAction(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok)
+
+        [ServerRpc]
+        internal static RpcResult BuildTable(RpcContext ctx, int tableType, V point)
+        {
+            var w=ctx.World;
+            var p=ctx.Player;
+            var cost=GameRules.Current.Production;
+            if (tableType<1 || tableType>3) return RpcResult.Reject("Выберите станок");
+            if (p.Pack[ItemId.Wood]<cost.TableWood || p.Pack[ItemId.Iron]<cost.TableIron)
+                return RpcResult.Reject("Нужно   ·   "+TableCost);
+            V at=WorldQuery.Snap(point);
+            if (!Farm.Finite(at.x) || !Farm.Finite(at.z) || !Farm.Near(at,p.Pos,WorldQuery.Reach))
+                return RpcResult.Reject("Подойдите ближе");
+            if (!Farm.CanPlace(w,at) || !TableSpace(w,at)) return RpcResult.Reject("Выберите свободный участок");
+            if (ctx.IsPreview) return RpcResult.Allow("Поставить   ·   "+TableName(tableType));
+            p.Pack.TryRemove(ItemId.Wood,cost.TableWood);
+            p.Pack.TryRemove(ItemId.Iron,cost.TableIron);
+            CreateTable(w,tableType,at);
+            return RpcResult.Success(TableName(tableType)+" установлен");
+        }
+
+        internal static string ProduceAt(WorldState w, Worker p, Site table, byte recipeCode, bool act, out bool ok)
         {
             ok=false;
-            if(p==null||p.Hp<=0||p.Flying||p.Tractor||p.Seat!=0||p.RailSeat!=0||p.WellId!=0)
-                return "Встаньте у станка";
-            if(cmd.Action==Verb.BuildTable)
-            {
-                if(cmd.Target<1||cmd.Target>3)return "Выберите станок";
-                if(p.Pack[ItemId.Wood]<GameRules.Current.Production.TableWood||p.Pack[ItemId.Iron]<GameRules.Current.Production.TableIron)return "Нужно   ·   "+TableCost;
-                V at=WorldQuery.Snap(cmd.Point);
-                if(!Farm.Finite(at.x)||!Farm.Finite(at.z)||!Farm.Near(at,p.Pos,WorldQuery.Reach))return "Подойдите ближе";
-                if(!Farm.CanPlace(w,at)||!TableSpace(w,at))return "Выберите свободный участок";
-                ok=true;
-                if(!act)return "Поставить   ·   "+TableName(cmd.Target);
-                p.Pack.TryRemove(ItemId.Wood,GameRules.Current.Production.TableWood);
-                p.Pack.TryRemove(ItemId.Iron,GameRules.Current.Production.TableIron);
-                CreateTable(w,cmd.Target,at);
-                return TableName(cmd.Target)+" установлен";
-            }
-            if(cmd.Action!=Verb.Produce)return "Нет действия";
-            var table=WorldQuery.FindSite(w,cmd.Target);
-            int id=cmd.Count;
+            int id=recipeCode;
             if(RecipeTable(id)==0)return "Неизвестный рецепт";
             if(table==null||table.Kind!=SiteKind.Workbench)return "Станок перенесён";
             if(table.Table!=RecipeTable(id))return "Нужен другой станок   ·   "+TableName(RecipeTable(id));
@@ -144,6 +147,16 @@ namespace Vysota
             table.Cooldown=GameRules.Current.Production.WorkPulse;
             Progression.Earn(w,Discipline.Works,recipe.Experience,p);
             return recipe.Product==RecipeProduct.NetworkUpgrade?"":"Готово   ·   "+WorkProduct(id);
+        }
+    }
+
+    public sealed partial class Site
+    {
+        [ServerRpc]
+        internal RpcResult Produce(RpcContext ctx, byte recipe)
+        {
+            string message = Production.ProduceAt(ctx.World, ctx.Player, this, recipe, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
         }
     }
 }

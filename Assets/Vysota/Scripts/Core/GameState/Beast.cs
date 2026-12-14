@@ -4,14 +4,20 @@ using UnityEngine;
 namespace Vysota
 {
     [Serializable]
-    public sealed class Beast
+    [ReplicatedEntity]
+    public sealed partial class Beast
     {
-        public int Id;
-        public BeastKind Kind;
-        public Vector3 Pos, Aim; // center of telegraphed impact
-        public float Yaw, Timer, Radius, Hurt;
-        public int Hp, MaxHp;
-        public Intent Intent;
-        public LeviathanStorm Storm;
+        [EntityId] public int Id;
+        [Replicated] private BeastKind _Kind;
+        [Replicated] private Vector3 _Pos;
+        [Replicated] private Vector3 _Aim; // center of telegraphed impact
+        [Replicated] private float _Yaw;
+        [Replicated] private float _Timer;
+        [Replicated] private float _Radius;
+        [Replicated] private float _Hurt;
+        [Replicated] private int _Hp;
+        [Replicated] private int _MaxHp;
+        [Replicated] private Intent _Intent;
+        [Replicated] private LeviathanStorm _Storm;
     }
 }

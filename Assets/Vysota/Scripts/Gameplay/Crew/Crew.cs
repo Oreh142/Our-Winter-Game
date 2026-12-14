@@ -100,13 +100,13 @@ namespace Vysota
 
         // An unattended car has one persistent ground position. In flight, owner pose
         // is authoritative. Passengers only inherit its position, never the camera.
-        public static void SyncCars(WorldState w)
+        public static void SyncCars(WorldState w, bool remember = true)
         {
             foreach(var p in w.Workers)
             {
                 if(p.Seat>0) p.Pos=BenchSeats.SeatPosition(p,p.SlideLeft);
                 if(!p.Flying || p.Car<1 || p.Car>w.Cars.Count) continue;
-                if(!p.Passenger) RememberCar(w,p);
+                if(!p.Passenger) { if(remember) RememberCar(w,p); }
                 else p.Pos=Driver(w,p.Car)?.Pos ?? w.Cars[p.Car-1].Pos;
             }
         }
@@ -161,7 +161,7 @@ namespace Vysota
                 if(c!=null&&c.Auto){RescueLines.FinishAuto(w,i+1);continue;}
                 if(c==null || !FlatGround(c.Pos) || !Farm.Finite(c.Yaw))
                     w.Cars[i]=new ParkedCar { Pos=Parking(i+1) };
-                else c.Pos.y=0;
+                else c.Pos=new UnityEngine.Vector3(c.Pos.x,0,c.Pos.z);
             }
             SyncCars(w);
             foreach(var p in w.Workers)
@@ -215,55 +215,18 @@ namespace Vysota
             return act?"":"Сесть на скамью";
         }
 
-        internal static string CrewAction(WorldState w,Worker p,FarmCommand cmd,bool act,out bool ok)
+        static string Board(WorldState w,Worker p,bool passenger,int vehicle,Vector3 exit,bool act,out bool ok)
         {
             ok=false;
-            if(cmd.Action==Verb.Sit) return Sit(w,p,cmd.Target,act,out ok);
-            if(cmd.Action==Verb.Skin)
-            {
-                if(cmd.Target!=0 && cmd.Target!=1) return "Выберите облик";
-                ok=true;
-                if(act){p.Fan=cmd.Target==1;if(!p.Fan)p.Speaking=false;}
-                return act?"":cmd.Target==1?"Надеть вентилятор":"Снять вентилятор";
-            }
-            if(cmd.Action==Verb.BuyCar)
-            {
-                if(w.Cars.Count>=Mathf.Min(FleetLimit,w.Workers.Count)) return "В бригаде уже по машине на каждого";
-                if(w.Money<CarPrice) return "Нужно "+CarPrice+" руб.";
-                int next=w.Cars.Count+1;
-                if(!FreeBay(w,next,out var bay)) return "На стоянке нет свободных мест";
-                ok=true;
-                if(!act) return "Купить машину  ·  "+CarPrice+" руб.";
-                w.Money-=CarPrice;
-                w.Cars.Add(new ParkedCar { Pos=bay });
-                Farm.Announce(w,"Машина №"+next+(bay==SkyFishing.AirPad?" у поля":" на южной стоянке"));
-                return w.Notice;
-            }
-            if(cmd.Action==Verb.Recall)
-            {
-                int slot=cmd.Target;
-                if(slot<1 || slot>w.Cars.Count) return "Выберите машину";
-                if(w.Cars[slot-1].Auto)return "Уже летит на стоянку";
-                if(w.Tractor.TowCar==slot)return "Сначала отцепите трактор";
-                if(Driver(w,slot)!=null || Passenger(w,slot)!=null) return "В машине люди";
-                if(cmd.Count!=0)return "Доступна только усадьба";
-                if(!FreeBay(w,slot,out var bay))return "На стоянке нет свободных мест";
-                ok=true;
-                if(!act) return "Перегнать в усадьбу";
-                w.Cars[slot-1].Pos=bay;
-                w.Cars[slot-1].Yaw=0;
-                return "Машина №"+slot+"   ·   "+IslandPlots.Home;
-            }
-            if(cmd.Action!=Verb.Flight && cmd.Action!=Verb.Passenger) return "Нет действия";
             if(p.Seat>0) return "Сначала встаньте со скамьи";
-            if(cmd.Action==Verb.Flight && p.Flying)
+            if(!passenger && p.Flying)
             {
                 var driver=p.Passenger?Driver(w,p.Car):null;
                 var source=driver??p;
                 if(!Grounded(source)||IslandPlots.IslandAt(source.Pos)<0) return "Опуститесь на ровную землю";
                 var at=GroundPoint(source.Pos);
                 if(p.Car>0 && CarConflict(w,p.Car,at)) return "Место занято другой машиной";
-                var point=cmd.Point;
+                var point=exit;
                 float yaw=driver?.Yaw??(p.Passenger && p.Car>0 && p.Car<=w.Cars.Count?w.Cars[p.Car-1].Yaw:p.Yaw);
                 if(point==Vector3.zero) point=SkyFishing.Riding(p)?at:SideExit(at,yaw,p.Passenger);
                 else if(!Farm.Finite(point.y) || !FlatGround(point) || (point-at).sqrMagnitude>16f)
@@ -276,11 +239,11 @@ namespace Vysota
                 return "";
             }
             if(p.Flying) return "Вы уже на борту";
-            int number=cmd.Target==0?1:cmd.Target;
+            int number=vehicle==0?1:vehicle;
             if(number<1 || number>w.Cars.Count) return "Машина не найдена";
             if(w.Cars[number-1].Auto)return "Дождитесь посадки автопилота";
             var pilot=Driver(w,number);
-            bool second=cmd.Action==Verb.Passenger;
+            bool second=passenger;
             if(second?Passenger(w,number)!=null:pilot!=null) return "Место занято";
             if(pilot!=null && !Grounded(pilot)) return "Дождитесь посадки машины";
             var car=w.Cars[number-1];
@@ -296,6 +259,98 @@ namespace Vysota
             p.Pos=GroundPoint(pos);
             if(!second) { p.Yaw=car.Yaw; p.Pitch=7; }
             return "";
+        }
+
+        static string Purchase(WorldState w,Worker p,bool act,out bool ok)
+        {
+            ok=false;
+            if(w.Cars.Count>=Mathf.Min(FleetLimit,w.Workers.Count)) return "В бригаде уже по машине на каждого";
+            if(w.Money<CarPrice) return "Нужно "+CarPrice+" руб.";
+            int next=w.Cars.Count+1;
+            if(!FreeBay(w,next,out var bay)) return "На стоянке нет свободных мест";
+            ok=true;
+            if(!act) return "Купить машину  ·  "+CarPrice+" руб.";
+            w.Money-=CarPrice;
+            w.Cars.Add(new ParkedCar { Pos=bay });
+            Farm.Announce(w,"Машина №"+next+(bay==SkyFishing.AirPad?" у поля":" на южной стоянке"));
+            return w.Notice;
+        }
+
+        static string ReturnCar(WorldState w,int vehicle,byte island,bool act,out bool ok)
+        {
+            ok=false;
+            int slot=vehicle;
+            if(slot<1 || slot>w.Cars.Count) return "Выберите машину";
+            if(w.Cars[slot-1].Auto)return "Уже летит на стоянку";
+            if(w.Tractor.TowCar==slot)return "Сначала отцепите трактор";
+            if(Driver(w,slot)!=null || Passenger(w,slot)!=null) return "В машине люди";
+            if(island!=0)return "Доступна только усадьба";
+            if(!FreeBay(w,slot,out var bay))return "На стоянке нет свободных мест";
+            ok=true;
+            if(!act) return "Перегнать в усадьбу";
+            w.Cars[slot-1].Pos=bay;
+            w.Cars[slot-1].Yaw=0;
+            return "Машина №"+slot+"   ·   "+IslandPlots.Home;
+        }
+
+        [ServerRpc(Access = Access.Crew)]
+        internal static RpcResult Skin(RpcContext ctx, int skin)
+        {
+            if (skin is < 0 or > 1) return RpcResult.Reject("Выберите облик");
+            if (ctx.IsPreview) return RpcResult.Allow(skin == 1 ? "Надеть вентилятор" : "Снять вентилятор");
+            ctx.Player.Fan = skin == 1;
+            if (!ctx.Player.Fan) ctx.Player.Speaking = false;
+            return RpcResult.Success();
+        }
+
+        [ServerRpc(Access = Access.Alive)]
+        internal static RpcResult Voice(RpcContext ctx, bool speaking)
+        {
+            if (!ctx.Player.Fan) return RpcResult.Reject("");
+            if (!ctx.IsPreview) ctx.Player.Speaking = speaking;
+            return RpcResult.Success();
+        }
+
+        [ServerRpc(Access = Access.Crew)]
+        internal static RpcResult BuyCar(RpcContext ctx)
+        {
+            string message = Purchase(ctx.World, ctx.Player, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+        [ServerRpc(Access = Access.Crew)]
+        internal static RpcResult Recall(RpcContext ctx, int vehicle, byte island)
+        {
+            string message = ReturnCar(ctx.World, vehicle, island, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+        [ServerRpc(Access = Access.Crew)]
+        internal static RpcResult Flight(RpcContext ctx, int vehicle, Vector3 exit)
+        {
+            string message = Board(ctx.World, ctx.Player, false, vehicle, exit, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+        [ServerRpc(Access = Access.Crew)]
+        internal static RpcResult Passenger(RpcContext ctx, int vehicle)
+        {
+            string message = Board(ctx.World, ctx.Player, true, vehicle, default, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+        [ServerRpc(Access = Access.Crew)]
+        internal static RpcResult Sit(RpcContext ctx, int seat)
+        {
+            string message = Sit(ctx.World, ctx.Player, seat, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
+        }
+
+        [ServerRpc(Access = Access.Free)]
+        internal static RpcResult Slide(RpcContext ctx, int direction)
+        {
+            string message = BenchSeats.Slide(ctx.World, ctx.Player, direction, !ctx.IsPreview, out bool ok);
+            return new RpcResult(ok, message);
         }
     }
 }

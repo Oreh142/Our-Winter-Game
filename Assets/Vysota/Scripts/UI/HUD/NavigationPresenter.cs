@@ -96,7 +96,7 @@ namespace Vysota
                 taskFill[i]=((LedgerView)owner.view).TaskFill[i];
                 upgrades[i]=owner.BindButton(((LedgerView)owner.view).Upgrades[i],"УЛУЧШИТЬ   +1",()=>{
                         bool ten=owner.game.Inputs?.Held(Control.Sprint)==true;
-                        owner.game.Play.Do(new FarmCommand{Action=Verb.Study,Target=branch,Count=(byte)(ten?10:1)});ledgerAt=0;
+                        owner.game.Play.Rpc.Study(branch, (byte)(ten?10:1));ledgerAt=0;
                     });
             }
             points=((LedgerView)owner.view).Points;

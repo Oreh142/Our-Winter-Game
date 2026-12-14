@@ -7,7 +7,8 @@ namespace Vysota.Net
 {
     public static class FarmSave
     {
-        public const int CurrentFormat = 0x5659530C;
+        const int LegacyFormat = 0x5659530C;
+        public const int CurrentFormat = 0x5659530D;
 
         // Offline bags and reconnect keys never enter the replicated world.
         sealed class SaveData
@@ -37,13 +38,15 @@ namespace Vysota.Net
             using var b=new BinaryReader(File.OpenRead(file??PathName));
             const string incompatible="Сохранение несовместимо. Начните новую смену.";
             if(b.BaseStream.Length<sizeof(int)+32)throw new InvalidDataException("Повреждено сохранение");
-            if(b.ReadInt32()!=CurrentFormat)throw new InvalidDataException(incompatible);
+            int format = b.ReadInt32();
+            if(format != CurrentFormat && format != LegacyFormat)throw new InvalidDataException(incompatible);
             var check=b.ReadBytes(32);
             var data=b.ReadBytes(Wire.MaxBytes+1);
             using var hash=SHA256.Create();
             if(!System.Linq.Enumerable.SequenceEqual(hash.ComputeHash(data),check))throw new InvalidDataException("Ошибка контрольной суммы");
 
-            var saved=Wire.Decode<SaveData>(data);
+            // V0C has the same ordered fields. Backing fields and change masks are implementation details.
+            var saved=(SaveData)Wire.Decode(typeof(SaveData),data,0,format==LegacyFormat);
             var w=saved?.World;
             if(w?.Workers==null||saved.Profiles?.Length!=w.Workers.Count||saved.Absent==null)
                 throw new InvalidDataException("Ошибка списка игроков");

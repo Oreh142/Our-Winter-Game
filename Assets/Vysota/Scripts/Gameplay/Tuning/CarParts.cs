@@ -11,7 +11,6 @@ namespace Vysota
             int value=(int)(bits>>(group*3))&7;
             return value<Menu[group].Count?value:0;
         }
-        public static FarmCommand Command(int slot,int group,int choice)=>
-            new(){Action=Verb.Tune,Target=slot,Count=(byte)(group*8+choice)};
+        public static TuneRequest Command(int slot,int group,int choice) => Requests.Tune(slot,group,choice);
     }
 }

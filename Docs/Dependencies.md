@@ -22,6 +22,22 @@ The [island models](../Assets/Vysota/Art/Island) were exported once with Autodes
 | com.unity.ide.rider | 3.0.40 | Unity Rider integration. |
 | com.unity.ide.visualstudio | 2.0.29 | Unity Visual Studio integration. |
 
+## RPC source generator
+
+Unity loads the checked-in [Vysota.Generator.dll](../Assets/Vysota/Scripts/Networking/Contracts/Vysota.Generator.dll) through the RoslynAnalyzer label during compilation. The generator emits code only in Vysota.Simulation. The player contains the generated types and Vysota.Network.Contracts. The generator assembly and its build-time dependencies stay out of the player. There is no new runtime package or UPM dependency.
+
+[Generator source and project](../Assets/Vysota/Scripts/Editor/Networking/Generator~) target .NET Standard 2.0 with Microsoft.CodeAnalysis.CSharp 4.3.1 (NuGet, private development dependency). See [Unity 6.7 source generator setup](https://docs.unity3d.com/6000.7/Documentation/Manual/create-source-generator.html). For changes to the generator itself, build from the repository root in PowerShell.
+
+```powershell
+$project = "Assets/Vysota/Scripts/Editor/Networking/Generator~"
+dotnet build "$project/Vysota.Generator.csproj" --configuration Release
+if ($LASTEXITCODE) { throw "Generator build failed" }
+Copy-Item -LiteralPath "$project/bin/Release/netstandard2.0/Vysota.Generator.dll" -Destination "Assets/Vysota/Scripts/Networking/Contracts/Vysota.Generator.dll" -Force
+unity recompile --project-path .
+```
+
+Keep the existing DLL metadata and commit the rebuilt DLL alongside the source. Normal gameplay changes only need the Unity compile. The project layout check allows this exact analyzer asset and the separate compiler project under `Generator~`.
+
 ## Unity modules and transitive packages
 
 Names below omit `com.unity.`. The lockfile records the full graph.

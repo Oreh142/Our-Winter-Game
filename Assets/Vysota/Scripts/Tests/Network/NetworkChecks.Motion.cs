@@ -12,7 +12,7 @@ namespace Vysota
             var a=Farm.Join(w,1,"A");
             var b=Farm.Join(w,2,"B");
             var c=Farm.Join(w,3,"C");
-            var grab=new FarmCommand{Action=Verb.Rail};
+            var grab=Requests.Rail();
             Check(!FarmCommands.Preview(w,a.Id,grab),"can't hitch from base");
             foreach(var p in w.Workers){
                 p.Pos=TrainRiders.Footboard(RailTrajectory.Platform,(int)p.Id)+new Vector3(0,-.74f,-2.61f);
@@ -27,7 +27,7 @@ namespace Vysota
             FarmCommands.Apply(w,b.Id,grab);
             b.Pos=TrainRiders.Footboard(RailTrajectory.Platform,2)+new Vector3(0,-.74f,-2.61f);
             FarmCommands.Apply(w,b.Id,grab);
-            var send=new FarmCommand{Action=Verb.Use};
+            var send=Requests.Use(0, default, default);
             Check(!FarmCommands.Preview(w,b.Id,send),"missing crops");
             a.Pack.SetStock(ItemId.Rye,4);a.Pack.SetStock(ItemId.Beet,2);
             FarmCommands.Apply(w,a.Id,send);
@@ -92,18 +92,18 @@ namespace Vysota
             var p=Farm.Join(world,1,"Хозяин");p.Pos=SkyFishing.AirPad;
             var q=Farm.Join(world,2,"Гость");q.Pos=SkyFishing.AirPad;
             Farm.Tick(world,WorldQuery.NightAt+.01f);
-            FarmCommands.Apply(world,1,new FarmCommand{Action=Verb.Flight});
-            FarmCommands.Apply(world,2,new FarmCommand{Action=Verb.Passenger});
+            FarmCommands.Apply(world,1,Requests.Flight(0, default));
+            FarmCommands.Apply(world,2,Requests.Passenger(0));
             Check(q.Passenger && p.Flying,"two seats");
             p.Pos=q.Pos=Vector3.up*17;
-            FarmCommands.Apply(world,2,new FarmCommand{Action=Verb.Cast,Target=1});
-            FarmCommands.Apply(world,2,new FarmCommand{Action=Verb.Reel,Target=1});
+            FarmCommands.Apply(world,2,Requests.Cast(1));
+            FarmCommands.Apply(world,2,Requests.Reel(true));
             Farm.Tick(world,3.75f);
             Check(q.Hook==0&&q.Landed==0&&SkyFishing.InSky(world,1),"giant snaps line without consuming fish");
-            FarmCommands.Apply(world,2,new FarmCommand{Action=Verb.Cast,Target=1});
+            FarmCommands.Apply(world,2,Requests.Cast(1));
             Farm.Leave(world,2);
             Check(SkyFishing.Angler(world,1)==null,"disconnected line");
-            FarmCommands.Apply(world,1,new FarmCommand{Action=Verb.Cast,Target=1});
+            FarmCommands.Apply(world,1,Requests.Cast(1));
             Check(p.Hook==1,"rebind line");
             p.Pack.Tier=2;p.Pack.SetStock(ItemId.Spark,4);world.Tamed=3;
             var copy=Wire.Decode<WorldState>(Wire.Encode(world));

@@ -45,7 +45,7 @@ namespace Vysota
                 return "Наведите на землю   ·   "+client.Binding(Control.Secondary)+"   Отмена";
             }
             var point=WorldQuery.Snap(t.position-t.forward*(t.position.y/t.forward.y));
-            var cmd=new FarmCommand{Action=Verb.BuildPen,Target=(int)plannedPen,Point=point};
+            var cmd=Requests.BuildPen((int)plannedPen, point);
             var decision=FarmCommands.Evaluate(w,p.Id,cmd);
             bool valid=decision.Allowed;
             if((p.Pos-point).sqrMagnitude<=144)client.level.PreviewPen(point,valid);

@@ -12,6 +12,7 @@ namespace Vysota
         {
             ("Interface", InterfaceChecks.Run),
             ("Rules", RulesChecks.Run),
+            ("Contracts", ContractChecks.Run),
             ("Farm", FarmChecks.Run),
             ("Tractor", TractorChecks.Run),
             ("Pack", PackChecks.Run),

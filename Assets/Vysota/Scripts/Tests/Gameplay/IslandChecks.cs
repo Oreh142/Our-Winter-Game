@@ -26,7 +26,7 @@ namespace Vysota
             {
                 var pos=retired[i];
                 Require(IslandPlots.IslandAt(pos)<0&&!Farm.CanPlace(w,pos)&&!CrewActions.FlatGround(pos),"sky");
-                var cmd=new FarmCommand{Action=Verb.BuyIsland,Target=i+1};
+                var cmd=Requests.BuyIsland(i+1);
                 Require(!FarmCommands.Preview(w,p.Id,cmd),"retired deed");
                 FarmCommands.Apply(w,p.Id,cmd);
                 Require(before.SequenceEqual(Wire.Encode(w)),"rejected purchase changed state");

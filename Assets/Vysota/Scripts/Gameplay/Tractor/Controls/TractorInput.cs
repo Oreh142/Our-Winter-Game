@@ -65,7 +65,7 @@ namespace Vysota
                 tractorLock=Time.unscaledTime+.32f;
                 if(gearbox.Flying) client.ui.Toast("Дождитесь приземления");
                 else if(!FlightSpace.Dismount(p,p.Yaw,out var at)) client.ui.Toast("Мало места для выхода");
-                else {client.session.Do(new FarmCommand {Action=Verb.Tractor,Point=at});return;}
+                else {client.session.Rpc.Tractor(at);return;}
             }
             if(active)
             {
@@ -88,7 +88,7 @@ namespace Vysota
             if(gearbox.Impact>0) client.visual.Impulse(gearbox.Impact*.72f);
             if(aloft!=gearbox.Flying) client.visual.Impulse(aloft?.51f:.18f);
             if(stunt==TractorTrick.None) return;
-            client.session.Do(new FarmCommand{Action=Verb.Trick,Target=(int)stunt});
+            client.session.Rpc.Trick((int)stunt);
             client.uiRefresh=0;
         }
 
@@ -132,8 +132,8 @@ namespace Vysota
             {
                 if(p.Car<=0 || p.Passenger || p.Hook!=0 || t.TowCar!=0&&t.TowCar!=p.Car) return "";
                 if(t.TowCar==0 && (p.Pos-t.Pos).sqrMagnitude>122f) return "";
-                var cmd=new FarmCommand{Action=Verb.Tow};
-                var text=TractorActions.TractorAction(w,p,cmd,false,out bool ok);
+                var cmd=Requests.Tow(default);
+                var (ok,text)=FarmCommands.Evaluate(w,p.Id,cmd);
                 if(!ok && t.TowCar==0) return "";
                 if(client.Inputs.Pressed(Control.Secondary) && Time.unscaledTime>=tractorLock)
                 {
@@ -147,7 +147,7 @@ namespace Vysota
                             client.ui.Toast("Под стропами тесно. Сместитесь над свободным местом");
                             return text;
                         }
-                        cmd.Point=at;
+                        cmd.landing=at;
                     }
                     client.session.Do(cmd);
                     client.visual.Impulse(.31f);
@@ -161,8 +161,8 @@ namespace Vysota
             if(!Physics.Raycast(view.position,view.forward,out var hit,5,Physics.DefaultRaycastLayers,
                 QueryTriggerInteraction.Collide)||hit.transform!=tractor.Root) return "";
             client.art.HidePreview();
-            var ride=new FarmCommand{Action=Verb.Tractor};
-            var hint=TractorActions.TractorAction(w,p,ride,false,out bool free);
+            var ride=Requests.Tractor(default);
+            var (free,hint)=FarmCommands.Evaluate(w,p.Id,ride);
             if(free&&Time.unscaledTime>=tractorLock&&client.Inputs.Pressed(Control.Interact))
             {
                 tractorLock=Time.unscaledTime+.31f;
