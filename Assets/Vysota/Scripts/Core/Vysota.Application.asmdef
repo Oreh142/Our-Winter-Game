@@ -1,0 +1,18 @@
+{
+  "name": "Vysota.Application",
+  "rootNamespace": "Vysota",
+  "references": [
+    "Vysota.Inventory",
+    "Vysota.Simulation",
+    "Vysota.Network",
+    "Vysota.Persistence",
+    "VContainer",
+    "Unity.InputSystem",
+    "UnityEngine.UI",
+    "Unity.TextMeshPro",
+    "Vysota.Configuration",
+    "Vysota.Input",
+    "Vysota.World",
+    "Vysota.UI"
+  ]
+}

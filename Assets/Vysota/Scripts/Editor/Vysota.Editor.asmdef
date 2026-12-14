@@ -1,0 +1,10 @@
+{
+  "name": "Vysota.Editor",
+  "rootNamespace": "Vysota",
+  "references": [
+    "Vysota.Tests"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

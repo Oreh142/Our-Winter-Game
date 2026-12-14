@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d76421b21c8a8814987ecd14f87f80c8, type: 3}
+  m_Name: Audio
+  m_EditorClassIdentifier: Vysota.Configuration::Vysota.AudioConfig
+  Music: 0.65
+  Effects: 0.8
+  FieldMusic: 0.39
+  MenuMusic: 0.46
+  BossMusic: 0.1
+  BossPulse: 0.42
+  Clips:
+  - {fileID: 8300000, guid: 40d2fbf0c73383940be407c442afa981, type: 3}
+  - {fileID: 8300000, guid: cde01e27d441d1f4bbbfba4f8203f577, type: 3}
+  - {fileID: 8300000, guid: ada5c6de0b8bba64ea31ad4f88ec7072, type: 3}
+  - {fileID: 8300000, guid: 206a4170fc074a445b3239304e233a14, type: 3}
+  - {fileID: 8300000, guid: c40a645844f85ee4488aa53eb9b52239, type: 3}
+  - {fileID: 8300000, guid: 866bcaf558e903d42974baad256a126f, type: 3}
+  - {fileID: 8300000, guid: 23ddb95c7005a694e9affbc3776ffad0, type: 3}
+  - {fileID: 8300000, guid: fc525a09883d7f74b89e226d64c70595, type: 3}
+  - {fileID: 8300000, guid: b3e1b5b641f945342b3d5a644818e264, type: 3}
+  - {fileID: 8300000, guid: cc27e015edbb5df4189511adfefc37f7, type: 3}
+  - {fileID: 8300000, guid: 3197d402b10a282408a2e8e17b9b84fa, type: 3}
+  - {fileID: 8300000, guid: 63e016710c670aa4f98fc18a78fdb157, type: 3}
+  - {fileID: 8300000, guid: f01253f638311b943b5713d16a857db2, type: 3}
+  - {fileID: 8300000, guid: 6a462211f788f3044a47903b01c86f82, type: 3}
+  - {fileID: 8300000, guid: cac8de712472d4b4ebdd94ada75e1caa, type: 3}
+  - {fileID: 8300000, guid: 0be67c0b02bd93147b99f19f734dc0d5, type: 3}
+  - {fileID: 8300000, guid: 2abb41912d336e144b24a03c690fa314, type: 3}
+  - {fileID: 8300000, guid: 146e2350e3ec87c4c88860c5cebc5387, type: 3}
+  - {fileID: 8300000, guid: ea610d166b9519d4dbb213758129ba1d, type: 3}
+  - {fileID: 8300000, guid: 78dbc7832c0ecc94aae7790b7dc10b59, type: 3}
+  - {fileID: 8300000, guid: 781cef9f62cb32a4f8913c989495ee5e, type: 3}

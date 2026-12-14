@@ -1,0 +1,23 @@
+{
+  "name": "Vysota.Tests",
+  "rootNamespace": "Vysota",
+  "references": [
+    "Vysota.Application",
+    "Vysota.Configuration",
+    "Vysota.Input",
+    "Vysota.Inventory",
+    "Vysota.Network",
+    "Vysota.Persistence",
+    "Vysota.Serialization",
+    "Vysota.Simulation",
+    "Vysota.UI",
+    "Vysota.World",
+    "Unity.InputSystem",
+    "UnityEngine.UI",
+    "Unity.TextMeshPro",
+    "VContainer"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

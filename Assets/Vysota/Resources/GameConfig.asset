@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ca0709f4f7558739ed8aaacc4f9019d, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: 
+  Theme: {fileID: 11400000, guid: 897d564a69629a4419f2c09e13ddd42c, type: 2}
+  Camera: {fileID: 11400000, guid: 8085e429ddb2bc74d9f9b72342059722, type: 2}
+  Audio: {fileID: 11400000, guid: 91c4c5e387d7d1b4bbc44b711b4cb621, type: 2}
+  Shaders:
+    Backrooms: {fileID: 4800000, guid: 872b7d676e18bc14ab5fa91e1ecf3d86, type: 3}
+    Country: {fileID: 4800000, guid: 03299a3f99422114ca95e4ee20accb82, type: 3}
+    FarmWeave: {fileID: 4800000, guid: 01b1b1c88d8fb874a94bf74b183a56c3, type: 3}
+    Filament: {fileID: 4800000, guid: b619e7b22050d8c4cb6ddd522b508eaf, type: 3}
+    Print: {fileID: 4800000, guid: 6ce6539dad63c704694ddf92e78b8035, type: 3}
+    SeasonAir: {fileID: 4800000, guid: 24f410e2761ba3441b2c17bef6b55fdf, type: 3}
+    SeasonCover: {fileID: 4800000, guid: 6e7bdf1b1b454a647a31ea92c44df6bc, type: 3}
+    Strata: {fileID: 4800000, guid: 792f55b60cf99464c8b73cca1bc117c6, type: 3}
+  World: {fileID: 11400000, guid: 132bdc75e928532697c9d7c131afe3ba, type: 2}
+  Cultivation: {fileID: 11400000, guid: 2605c237e9eb5b1d85d497c74b0de513, type: 2}
+  Water: {fileID: 11400000, guid: 05076a1affbf55b098ae343a08ece824, type: 2}
+  Economy: {fileID: 11400000, guid: bd4e5dc220095c08906d5c0f1c501c0b, type: 2}
+  Transport: {fileID: 11400000, guid: ece7bed91c3b510495ff344981753f90, type: 2}
+  Workers: {fileID: 11400000, guid: c7cdf721fe765e248352ceed214d6fc1, type: 2}
+  Fishing: {fileID: 11400000, guid: b2fcacc65790507d88bd3c7cc7f02f4d, type: 2}
+  Combat: {fileID: 11400000, guid: 4c10eb1387dc5bf9a4f8a782718d9ac4, type: 2}
+  Production: {fileID: 11400000, guid: 8f4f276b3bde5f0eac813a3907dd7843, type: 2}
+  Islands: {fileID: 11400000, guid: afe1ed13df2e5ee18886a7b8de6ce074, type: 2}
+  Progression: {fileID: 11400000, guid: adbdd58e785a54e992e8d31d042f7d89, type: 2}
+  Fittings: {fileID: 11400000, guid: 2866601510ef599986bb3b0c09b5b858, type: 2}
