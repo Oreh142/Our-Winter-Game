@@ -9,6 +9,7 @@ namespace Vysota
     sealed partial class SkyFleet : IDisposable
     {
         readonly Transform parent;
+        readonly FarmLevel level;
         readonly Material filament;
         readonly SkyFish[] fish=new SkyFish[SkyFishing.SchoolSize+1];
         readonly Dictionary<ulong,Car> mounts=new();
@@ -33,15 +34,10 @@ namespace Vysota
                 Hull?.Dispose();Mount?.Dispose();
             }
         }
-        public SkyFleet(Transform root)
+        public SkyFleet(FarmLevel level)
         {
-            parent=root;
+            this.level=level;parent=level.Root;
             filament=new Material(GameConfig.Active.Shaders.Filament);
-        }
-        public int Bay(Collider collider)
-        {
-            if(collider)for(int i=0;i<garage.Count;i++)if(collider==garage[i].Bay)return i+1;
-            return 0;
         }
         public Transform Vehicle(int slot)=>slot>0&&slot<=garage.Count?garage[slot-1].Root:null;
         public float Speed(int slot)=>slot>0&&slot<=garage.Count?garage[slot-1].Speed:0;
@@ -50,6 +46,7 @@ namespace Vysota
             var c=MakeCar(saved);
             c.Root.SetPositionAndRotation(saved.Pos,Quaternion.Euler(0,saved.Yaw,0));
             garage.Add(c);
+            level.Register<ParkedCar>(c.Bay,garage.Count,nearby:true);
             return c;
         }
         Car MakeCar(ParkedCar saved)
@@ -83,6 +80,8 @@ namespace Vysota
                     replacement.Speed=c.Speed;replacement.Bank=c.Bank;
                     replacement.Roll=c.Roll;replacement.Steer=c.Steer;
                     replacement.Left=c.Left;replacement.Right=c.Right;
+                    level.Unregister(c.Bay);
+                    level.Register<ParkedCar>(replacement.Bay,i+1,nearby:true);
                     c.Hull.Dispose();
                     garage[i]=c=replacement;
                 }
@@ -170,7 +169,7 @@ namespace Vysota
             foreach(var line in handLines.Values)line.Remove();handLines.Clear();
             foreach(var f in fish)f?.Dispose();
             foreach(var c in mounts.Values)c.Remove();
-            foreach(var c in garage)c.Remove();
+            foreach(var c in garage){level.Unregister(c.Bay);c.Remove();}
             Object.Destroy(filament);
         }
     }

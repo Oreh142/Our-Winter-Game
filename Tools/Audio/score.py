@@ -1,4 +1,4 @@
-"""Позывные облаков / 48 measures in D minor. Original composition for Совхоз «Высота»."""
+"""Cloud Call Signs / 48 measures in D minor. Original composition for Vysota State Farm."""
 from dsp import *
 
 # Bass, shell voicing (low to high). The lead floats over the held 7ths and 9ths.

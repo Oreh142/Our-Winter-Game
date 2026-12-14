@@ -11,8 +11,12 @@ namespace Vysota
         internal FarmScenery Scenery => scenery;
         FarmClient client;
 
-        void Awake() => client = new FarmClient(this, controls, uiPrefab);
-        void Update() => client.Tick();
+        void Awake()
+        {
+            scenery.Prepare();
+            client = new FarmClient(this, controls, uiPrefab);
+        }
+        void Update() => client?.Tick();
         void OnApplicationQuit() => client?.Close();
         void OnDestroy() => client?.Dispose();
     }

@@ -62,7 +62,7 @@ namespace Vysota
             rootView = Object.Instantiate(prefab);
             game.Inputs.AttachUI(rootView.GetComponentInChildren<InputSystemUIInputModule>(true));
             Canvas = rootView.Canvas;
-            padPointer = new GameObject("Курсор геймпада", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            padPointer = new GameObject("Gamepad Cursor", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             padPointer.transform.SetParent(Canvas, false);
             padPointer.rectTransform.sizeDelta = new Vector2(13,13);
             padPointer.rectTransform.localRotation = Quaternion.Euler(0,0,45);
@@ -128,13 +128,13 @@ namespace Vysota
             home=Open("Title");
 
             bool save=FarmSave.Exists;
-            BindButton(((TitleView)view).Begin,save?"ПРОДОЛЖИТЬ":"НАЧАТЬ СМЕНУ",()=>game.Begin(Mode.Solo,true,save));
-            BindButton(((TitleView)view).Multiplayer,"СЕТЕВАЯ ИГРА",Link);
-            if(save)BindButton(((TitleView)view).NewFarm,"НОВАЯ СМЕНА",()=>Confirm(()=>game.Begin(Mode.Solo,true,false)));
+            BindButton(((TitleView)view).Begin,save?Loc.Get("Menu.Continue"):Loc.Get("Menu.Start"),()=>game.Begin(Mode.Solo,true,save));
+            BindButton(((TitleView)view).Multiplayer,Loc.Get("Menu.Multiplayer"),Link);
+            if(save)BindButton(((TitleView)view).NewFarm,Loc.Get("Menu.New"),()=>Confirm(()=>game.Begin(Mode.Solo,true,false)));
             ((TitleView)view).NewFarm.gameObject.SetActive(save);
-            BindButton(((TitleView)view).Settings,"НАСТРОЙКИ",Options);
-            BindButton(((TitleView)view).Quit,"ВЫХОД",game.Quit);
-            BindButton(((TitleView)view).Help,"ПАМЯТКА РАБОТНИКА",Help);
+            BindButton(((TitleView)view).Settings,Loc.Get("Menu.Settings"),Options);
+            BindButton(((TitleView)view).Quit,Loc.Get("Menu.Quit"),game.Quit);
+            BindButton(((TitleView)view).Help,Loc.Get("Menu.Guide"),Help);
 
             Fade(home);
         }

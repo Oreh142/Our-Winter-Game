@@ -12,27 +12,27 @@ namespace Vysota
         static Items()
         {
             void Add(ItemDefinition item) => definitions.Add(item.Id, item);
-            Add(new(ItemId.Rye, "Рожь", 0, 16, 1));
-            Add(new(ItemId.Beet, "Свёкла", 1, 16, 1));
-            Add(new(ItemId.Moon, "Лунник", 2, 16, 1));
-            Add(new(ItemId.Wood, "Дерево", 9, 16, 1));
-            Add(new(ItemId.Iron, "Железо", 10, 16, 1));
-            Add(new(ItemId.Spark, "Искра", 11, 16, 1));
-            Add(new(ItemId.Whale, "Китолёт", 12, 16, 1));
-            Add(new(ItemId.Fertilizer, "Подкормка", 7));
-            Add(new(ItemId.RyeSeed, "Семена ржи", 17));
-            Add(new(ItemId.BeetSeed, "Семена свёклы", 18));
-            Add(new(ItemId.MoonSeed, "Семена лунника", 19));
-            Add(new(ItemId.Boards, "Доски", 21));
-            Add(new(ItemId.Frame, "Рама", 22));
-            Add(new(ItemId.Plate, "Пластины", 23));
-            Add(new(ItemId.Drive, "Привод", 24));
-            Add(new(ItemId.Sapling, "Саженец", 26));
-            Add(new(ItemId.Sickle, "Серп", 6, 1, tool:true));
-            Add(new(ItemId.Axe, "Топор", 25, 1, tool:true));
-            Add(new(ItemId.WateringCan, "Лейка", 27, 1, tool:true));
-            Add(new(ItemId.Sprinkler, "Поливалка", 3));
-            Add(new(ItemId.Beacon, "Маяк", 4));
+            Add(new(ItemId.Rye, 0, 16, 1));
+            Add(new(ItemId.Beet, 1, 16, 1));
+            Add(new(ItemId.Moon, 2, 16, 1));
+            Add(new(ItemId.Wood, 9, 16, 1));
+            Add(new(ItemId.Iron, 10, 16, 1));
+            Add(new(ItemId.Spark, 11, 16, 1));
+            Add(new(ItemId.Whale, 12, 16, 1));
+            Add(new(ItemId.Fertilizer, 7));
+            Add(new(ItemId.RyeSeed, 17));
+            Add(new(ItemId.BeetSeed, 18));
+            Add(new(ItemId.MoonSeed, 19));
+            Add(new(ItemId.Boards, 21));
+            Add(new(ItemId.Frame, 22));
+            Add(new(ItemId.Plate, 23));
+            Add(new(ItemId.Drive, 24));
+            Add(new(ItemId.Sapling, 26));
+            Add(new(ItemId.Sickle, 6, 1, tool:true));
+            Add(new(ItemId.Axe, 25, 1, tool:true));
+            Add(new(ItemId.WateringCan, 27, 1, tool:true));
+            Add(new(ItemId.Sprinkler, 3));
+            Add(new(ItemId.Beacon, 4));
         }
     }
 }

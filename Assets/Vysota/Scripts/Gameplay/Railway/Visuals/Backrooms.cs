@@ -28,7 +28,7 @@ namespace Vysota
 
         public Backrooms(Transform parent)
         {
-            stage=new GameObject("Отдел возврата • нижний этаж");
+            stage=new GameObject("Returns Lower Floor");
             stage.transform.SetParent(parent,false);
             stage.transform.position=Origin;
             geometry=new CountryMesh();
@@ -37,10 +37,10 @@ namespace Vysota
             Outlets();
             corners=BakeCorners();
             lamps=Fluorescents();
-            mesh=geometry.Bake("Комнаты за полотном");
+            mesh=geometry.Bake("Backrooms");
             geometry=null;
             walls.Clear();
-            material=new Material(GameConfig.Active.Shaders.Backrooms) {name="Жёлтый свет"};
+            material=new Material(GameConfig.Active.Shaders.Backrooms) {name="Yellow Light"};
             material.SetTexture("_Corners",corners);
             material.SetTexture("_Lamplights",lamps);
             stage.AddComponent<MeshFilter>().sharedMesh=mesh;
@@ -211,7 +211,7 @@ namespace Vysota
                 }
             }
             var texture=new Texture2D(n,n,TextureFormat.RGBA32,false,true)
-                {name="Мягкие углы",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear};
+                {name="Soft Corners",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear};
             texture.SetPixels32(pixels);
             texture.Apply(false,true);
             return texture;
@@ -221,7 +221,7 @@ namespace Vysota
         Texture2D Fluorescents()
         {
             var map=new Texture2D(9,15,TextureFormat.RGBA32,false,true)
-                {name="План освещения",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
+                {name="Light Map",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
             var cells=new Color32[9*15];
             for(int j=0;j<15;j++) for(int i=0;i<9;i++)
             {

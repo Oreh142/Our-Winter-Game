@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Vysota.Net
 {
-    // Bounded value trees. No type names from the wire, no polymorphic object materialization.
+    // Bounded value trees. A mechanic tag can select only a factory compiled into this build.
     public static class Wire
     {
         public const int MaxBytes=384*1024;
@@ -31,7 +31,7 @@ namespace Vysota.Net
                 result=tagged.OrderBy(f=>f.GetCustomAttribute<NetworkAttribute>().Order).ToArray();
             }
             else result=fields.Where(f=>f.IsPublic&&!f.IsNotSerialized).OrderBy(f=>f.Name,StringComparer.Ordinal).ToArray();
-            if ((result.Length == 0 && !typeof(IRpcMessage).IsAssignableFrom(t)) || t.IsAbstract || t.IsInterface)
+            if ((result.Length == 0 && !typeof(IRpcMessage).IsAssignableFrom(t) && !typeof(FarmMechanic).IsAssignableFrom(t)) || t.IsAbstract || t.IsInterface)
                 throw new NotSupportedException(t.FullName);
             return Cache[t]=result;
         }
@@ -41,19 +41,20 @@ namespace Vysota.Net
             using var s=new MemoryStream(256);
             using var b=new BinaryWriter(s);
             Write(b,type,value,0);
-            if(s.Length>MaxBytes) throw new InvalidDataException("Слишком большой пакет");
+            if(s.Length>MaxBytes) throw new InvalidDataException(Loc.Get("Net.PacketTooLarge"));
             return s.ToArray();
         }
         public static IServerCall RoundTrip(IServerCall call) =>
             (IServerCall)Decode(call.GetType(), Encode(call.GetType(),call), 0);
         public static T Decode<T>(byte[] data) => (T)Decode(typeof(T),data,0);
-        public static object Decode(Type t,byte[] data,int start,bool legacy=false)
+        public static T DecodeLegacy<T>(byte[] data,int version) => (T)Decode(typeof(T),data,0,version);
+        public static object Decode(Type t,byte[] data,int start,int legacy=0)
         {
             if(data.Length>MaxBytes) throw new InvalidDataException();
             using var s=new MemoryStream(data,start,data.Length-start,false);
             using var b=new BinaryReader(s);
             object o=Read(b,t,0,legacy);
-            if(s.Position!=s.Length) throw new InvalidDataException("Лишние данные");
+            if(s.Position!=s.Length) throw new InvalidDataException(Loc.Get("Net.ExtraData"));
             return o;
         }
         internal static void Write(BinaryWriter b,Type t,object o,int d)
@@ -73,6 +74,13 @@ namespace Vysota.Net
             if(t==typeof(Vector3)){var v=(Vector3)o;b.Write(v.x);b.Write(v.y);b.Write(v.z);return;}
             if(t.IsEnum){var u=Enum.GetUnderlyingType(t); Write(b,u,Convert.ChangeType(o,u),d+1);return;}
             if(!t.IsValueType){b.Write(o!=null); if(o==null)return;}
+            if(t==typeof(FarmMechanic))
+            {
+                var state=(FarmMechanic)o;
+                b.Write(state.Kind);
+                b.Write(state.StateSchema);
+                t=state.GetType();
+            }
             if(t==typeof(Inventory))
             {
                 var bag=(Inventory)o;
@@ -113,7 +121,48 @@ namespace Vysota.Net
             return id==ItemId.None ? default : new ItemStack(id,b.ReadInt32(),b.ReadInt32());
         }
 
-        internal static object Read(BinaryReader b,Type t,int d,bool legacy=false)
+        static FarmLayout ReadLayout(BinaryReader b,int d,int version)
+        {
+            List<T> List<T>() => (List<T>)Read(b,typeof(List<T>),d+1,version);
+            var bays=List<FarmAnchor>();
+            var benches=List<BenchSpot>();
+            var objects=version==14?new List<MechanicPlacement>():List<MechanicPlacement>();
+            var stations=List<FarmAnchor>();
+            var wells=List<FarmAnchor>();
+            var yards=List<HomeYard>();
+            var layout=new FarmLayout();
+            layout.Objects.AddRange(benches.Where(v=>v.Lookout).Select(Bench.Place));
+            layout.Objects.AddRange(bays.Select(ParkingBay.Place));
+            layout.Objects.AddRange(wells.Select(Well.Place));
+            layout.Objects.AddRange(stations.Select(RailwayStation.Place));
+            layout.Objects.AddRange(benches.Where(v=>!v.Lookout).Select(Bench.Place));
+            layout.Objects.AddRange(yards.Select(FishYard.Place));
+            layout.Objects.AddRange(objects);
+            return layout;
+        }
+
+        static Worker ReadWorker(BinaryReader b,int d,int version)
+        {
+            var worker=new Worker();
+            var fields=Fields(typeof(Worker)).Where(f=>!Name(f).StartsWith("Activity",StringComparison.Ordinal)
+                &&Name(f)!="OwnerId").ToDictionary(Name);
+            var retired=new Dictionary<string,Type> {
+                {"Flying",typeof(bool)},{"Tractor",typeof(bool)},{"Seat",typeof(int)},
+                {"RailSeat",typeof(int)},{"RailDepot",typeof(int)},{"WellId",typeof(int)}
+            };
+            foreach(string key in fields.Keys.Concat(retired.Keys).OrderBy(n=>n,StringComparer.Ordinal))
+            {
+                if(fields.TryGetValue(key,out var field))field.SetValue(worker,Read(b,field.FieldType,d+1,version));
+                else Read(b,retired[key],d+1,version);
+            }
+            // A previous shift never keeps a player attached to furniture or a moving vehicle.
+            worker.Depth=worker.FallTime=worker.SlideLeft=0;
+            worker.SlideFrom=0;worker.FullBucket=worker.Passenger=false;worker.Car=0;
+            if(Mathf.Abs(worker.Pos.y)>.08f)worker.Pos=Farm.Spawn;
+            return worker;
+        }
+
+        internal static object Read(BinaryReader b,Type t,int d,int legacy=0)
         {
             if(d>32) throw new InvalidDataException();
             if(t==typeof(int))return b.ReadInt32();
@@ -128,12 +177,12 @@ namespace Vysota.Net
             if(t==typeof(long))return b.ReadInt64();
             if(t==typeof(ItemStack))return ReadStack(b);
             if(t==typeof(Vector3))return new Vector3(b.ReadSingle(),b.ReadSingle(),b.ReadSingle());
-            if(t.IsEnum)return Enum.ToObject(t,Read(b,Enum.GetUnderlyingType(t),d+1,legacy));
+            if(t.IsEnum)return Enum.ToObject(t,Read(b,Enum.GetUnderlyingType(t),d+1));
             if(!t.IsValueType&&!b.ReadBoolean())return null;
             if(t==typeof(Inventory))
             {
                 int tier=b.ReadInt32();
-                if(b.ReadByte()!=Inventory.Size)throw new InvalidDataException("Неверный размер рюкзака");
+                if(b.ReadByte()!=Inventory.Size)throw new InvalidDataException(Loc.Get("Net.PackSize"));
                 Span<ItemStack> slots=stackalloc ItemStack[Inventory.Size];
                 for(int i=0;i<slots.Length;i++)slots[i]=ReadStack(b);
                 return Inventory.Restore(tier,slots,b.ReadByte());
@@ -163,9 +212,31 @@ namespace Vysota.Net
                 }
                 return list;
             }
-            object result=Activator.CreateInstance(t);
-            var fields=legacy && result is ReplicaNode ? LegacyFields.For(t) : Fields(t);
-            foreach(var f in fields)f.SetValue(result,Read(b,f.FieldType,d+1,legacy));
+            object result;
+            if(t==typeof(FarmMechanic))
+            {
+                var state=MechanicCatalog.Create(b.ReadUInt32());
+                if(state.StateSchema!=b.ReadUInt32())throw new InvalidDataException(Loc.Get("Net.SchemaChanged"));
+                result=state;
+                t=state.GetType();
+            }
+            else result=Activator.CreateInstance(t);
+            if(legacy!=0)
+            {
+                if(t==typeof(FarmLayout))return ReadLayout(b,d,legacy);
+                if(t==typeof(Worker))return ReadWorker(b,d,legacy);
+            }
+            foreach(var f in Fields(t))
+            {
+                if(legacy==14&&t==typeof(WorldState)&&Name(f)=="Objects")continue;
+                if(legacy!=0&&t==typeof(MechanicPlacement)&&Name(f) is "Settings" or "Bindings" or "Points")continue;
+                f.SetValue(result,Read(b,f.FieldType,d+1,legacy));
+            }
+            if(legacy!=0&&result is MechanicPlacement placement)
+            {
+                placement.Settings=MechanicCatalog.Create(placement.Kind);
+                placement.Settings.DefaultBindings(placement.Bindings);
+            }
             return result;
         }
     }

@@ -7,7 +7,7 @@ using Object=UnityEngine.Object;
 
 namespace Vysota
 {
-    public sealed partial class FarmLevel
+    internal sealed class GroveSession
     {
         sealed class TimberStand
         {
@@ -21,16 +21,17 @@ namespace Vysota
         }
 
         readonly Dictionary<int,TimberStand> living=new();
-        readonly Dictionary<Collider,int> trunks=new();
-        readonly Dictionary<V,MeshFilter> planted=new();
+        readonly FarmLevel level;
 
-        void BindGrove()
+        readonly GroveView view;
+        readonly Transform root;
+        internal GroveSession(GroveView view,FarmLevel level)
         {
+            this.view=view;
+            this.level=level;root=level.Root;
             // The authored trees are templates. A cut, a fall or a guest snapshot
             // may remove a stand without touching the next session's layout.
-            view.Grove.gameObject.SetActive(false);
-            foreach(Transform tree in view.Grove)
-                if(tree.gameObject.activeSelf)planted[tree.position]=tree.GetComponent<MeshFilter>();
+            view.transform.gameObject.SetActive(false);
         }
 
         readonly List<int> cutList=new();
@@ -38,15 +39,6 @@ namespace Vysota
         int groveFrame;
         Transform seedPreview;
         MeshFilter previewRing,previewTree;
-        public int TreeTarget(Collider c)=>c&&trunks.TryGetValue(c,out int id)?id:0;
-
-        void DisposeGrove()
-        {
-            living.Clear();trunks.Clear();planted.Clear();
-            cutList.Clear();falling.Clear();
-            seedPreview=null;previewTree=previewRing=null;
-            groveFrame=0;
-        }
 
         const float TimberHeight=6.61f;
         MeshFilter TreePrefab(V p)
@@ -70,10 +62,10 @@ namespace Vysota
         {
             if(!seedPreview)
             {
-                seedPreview=new GameObject("Место для дерева").transform;
+                seedPreview=new GameObject("Tree Preview").transform;
                 seedPreview.SetParent(root,false);
-                previewRing=GrovePart(seedPreview,"Свободная посадка",view.SproutOK);
-                previewTree=GrovePart(seedPreview,"Саженец",TreePrefab(at));
+                previewRing=GrovePart(seedPreview,"Free Planting",view.SproutOK);
+                previewTree=GrovePart(seedPreview,"Sapling",TreePrefab(at));
             }
             seedPreview.gameObject.SetActive(true);
             seedPreview.localPosition=at+V.up*.038f;
@@ -87,19 +79,19 @@ namespace Vysota
         {
             V pos=site.Pos;
             int hash=Forestry.TreeHash(pos);
-            bool authored=planted.TryGetValue(pos,out var source);
+            bool authored=view.Template(pos,out var source);
             float scale=authored?source.transform.localScale.x:.78f+.49f*((hash>>8&255)/255f);
             float h=TimberHeight*scale;
             var tree=new TimberStand
             {
-                root=new GameObject(Forestry.TreeName(pos)+" #"+site.Id).transform,
+                root=new GameObject((Forestry.TreeStyle(pos)==1?"Spruce":"Birch")+" #"+site.Id).transform,
                 facing=authored?source.transform.rotation:Quaternion.Euler(0,hash%360,0),
                 scale=scale,height=h,radius=h*.031f,
                 cuts=site.Cuts,age=groveFrame==1||site.Growth>.025f?1:0
             };
             tree.root.SetParent(root,false);
             tree.root.localPosition=pos;
-            tree.body=GrovePart(tree.root,"Крона",authored?source:TreePrefab(pos)).transform;
+            tree.body=GrovePart(tree.root,"Canopy",authored?source:TreePrefab(pos)).transform;
             tree.body.localPosition=V.zero;
             tree.body.localRotation=tree.facing;
             var radial=pos;
@@ -107,7 +99,7 @@ namespace Vysota
             tree.outwards=Quaternion.Euler(0,(hash%37)-18,0)*tree.outwards;
             tree.shadow=art.TreeShade(tree.root);
             tree.hit=tree.root.gameObject.AddComponent<BoxCollider>();
-            trunks.Add(tree.hit,site.Id);
+            level.Register<GroveSession>(tree.hit,site.Id,type:typeof(Site));
             if(tree.age==0)art.ForestBurst(pos,0);
             return tree;
         }
@@ -128,7 +120,7 @@ namespace Vysota
             }
             if(t.cuts>0&&!t.bite)
             {
-                t.bite=GrovePart(t.root,"Зарубка",view.Cut).transform;
+                t.bite=GrovePart(t.root,"Notch",view.Cut).transform;
                 t.bite.localPosition=V.up*.88f;
             }
             if(t.bite)t.bite.localScale=At(t.radius,.131f+.068f*t.cuts,t.radius);
@@ -191,7 +183,7 @@ namespace Vysota
             {
                 var t=living[id];
                 living.Remove(id);
-                trunks.Remove(t.hit);
+                level.Unregister(t.hit);
                 t.hit.enabled=false;
                 art.ForestBurst(t.root.localPosition+V.up*.88f,2);
                 falling.Add(t);

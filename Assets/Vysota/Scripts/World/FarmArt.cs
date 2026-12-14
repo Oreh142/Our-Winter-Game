@@ -39,7 +39,7 @@ namespace Vysota
 
         readonly Dictionary<int,Puppet> things=new Dictionary<int,Puppet>();
         readonly Dictionary<ulong,Puppet> farmers=new Dictionary<ulong,Puppet>();
-        readonly Dictionary<Collider,int> targets=new Dictionary<Collider,int>();
+        FarmLevel level;
         readonly Dictionary<int,Mesh> meshes=new Dictionary<int,Mesh>();
         readonly List<int> retired=new List<int>();
         readonly List<ulong> disconnected=new List<ulong>();
@@ -51,35 +51,36 @@ namespace Vysota
         int frame;
         float stride, walking, clock;
 
-        public void Build(Transform parent, Camera camera)
+        public void Build(Transform parent, Camera camera,FarmLevel level)
         {
+            this.level=level;
             var shader=GameConfig.Active.Shaders.FarmWeave;
             if(shader==null) throw new InvalidOperationException("GameConfig.Shaders.FarmWeave is not assigned");
-            fabric=new Material(shader) {name="Окрашенный холст"};
-            patina=new Material(fabric) {name="Старый металл"};
+            fabric=new Material(shader) {name="Painted Canvas"};
+            patina=new Material(fabric) {name="Aged Metal"};
             patina.SetFloat("_Patina",1);
-            skin=new Material(fabric) {name="Рукавица",renderQueue=2480};
+            skin=new Material(fabric) {name="Mitten",renderQueue=2480};
             skin.SetFloat("_Hands",1);
-            hitFlash=new Material(fabric) {name="Отдача"};
+            hitFlash=new Material(fabric) {name="Recoil"};
             hitFlash.SetFloat("_Flash",.81f);
-            mist=new Material(fabric) {name="Странники",renderQueue=3000};
+            mist=new Material(fabric) {name="Wanderers",renderQueue=3000};
             mist.SetFloat("_Sail",1);
             mist.SetFloat("_Opacity",.78f);
             mist.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
             mist.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
-            contact=new Material(mist) {name="Полутень",renderQueue=2460};
+            contact=new Material(mist) {name="Penumbra",renderQueue=2460};
             contact.SetFloat("_Sail",0);
             contact.SetFloat("_Opacity",.37f);
-            stage=Node("Полевые работы",parent);
+            stage=Node("Field Work",parent);
             pumpModel=Resources.Load<GameObject>("Field/Sprinkler");
             workerModel=Resources.Load<GameObject>("Field/Worker");
             railCamera=camera;
-            wrist=Node("Рукавица",camera.transform);
+            wrist=Node("Mitten",camera.transform);
             hand=new HandRig(wrist);
-            var air=Shape(250,"Семенная оболочка",AirShepherd);
+            var air=Shape(250,"Seed Coat",AirShepherd);
             for(int i=0;i<giants.Length;i++)
             {
-                var giant=giants[i]=Part("Странник",stage,air,default,mist);
+                var giant=giants[i]=Part("Wanderer",stage,air,default,mist);
                 giant.localScale=Vector3.one*(i==0?6.7f:i==1?3.91f:4.8f);
                 giant.localRotation=Quaternion.Euler(-4,i==0?208:i==1?228:39,8-i*7);
             }
@@ -88,9 +89,6 @@ namespace Vysota
             PrepareEffects();
             UpdateSky();
         }
-
-        public int Target(Collider collider) =>
-            collider && targets.TryGetValue(collider,out int id)?id:0;
 
         public void Tick(WorldState w, ulong local, float walking01, float swing01)
         {
@@ -103,7 +101,7 @@ namespace Vysota
             AnimateHand(walking01,swing01,worker);
             foreach(var s in w.Sites)
             {
-                if(s.Kind is SiteKind.Well or SiteKind.Depot or SiteKind.Tree) continue;
+                if(s.Kind==SiteKind.Tree) continue;
                 if(!things.TryGetValue(s.Id,out var v))
                 {
                     v=MakeSite(s);
@@ -139,7 +137,7 @@ namespace Vysota
                         v.root.gameObject.SetActive(false);
                         Object.Destroy(v.root.gameObject);
                     }
-                    v=MakeWorker(p);
+                    v=MakeWorker(p,w);
                     farmers[p.Id]=v;
                 }
                 v.seen=frame;
@@ -151,7 +149,7 @@ namespace Vysota
             foreach(var id in retired)
             {
                 var v=things[id];
-                targets.Remove(v.hit);
+                level.Unregister(v.hit);
                 if(v.storm!=null) v.storm.root.gameObject.SetActive(false);
                 // Killing the last machine also clears Incursion in this snapshot.
                 if(v.walker!=null) RetireLeviathan(v,w.Incursion<=0 && v.walker.sawBreach && w.Bosses==v.walker.bossCount);
@@ -184,7 +182,7 @@ namespace Vysota
             railCamera=null;
             foreach(var shape in meshes.Values) Object.Destroy(shape);
             wrecks.Clear();
-            meshes.Clear(); things.Clear(); farmers.Clear(); targets.Clear();
+            meshes.Clear(); things.Clear(); farmers.Clear();
             Object.Destroy(accepted); Object.Destroy(refused);
             Object.Destroy(streak); Object.Destroy(contact); Object.Destroy(patina); Object.Destroy(fabric); Object.Destroy(skin); Object.Destroy(mist); Object.Destroy(hitFlash);
             frame=0;
@@ -222,8 +220,8 @@ namespace Vysota
 
         void Footprint(Transform owner,float radius)
         {
-            var mesh=Shape(242,"Тень",Disc);
-            var item=Part("Тень",owner,mesh,V(.07f,.016f,-.08f),contact);
+            var mesh=Shape(242,"Shadow",Disc);
+            var item=Part("Shadow",owner,mesh,V(.07f,.016f,-.08f),contact);
             item.localScale=V(radius,1,radius*.81f);
         }
 
@@ -240,7 +238,7 @@ namespace Vysota
             box.isTrigger=true;
             box.center=Up(bottom+size.y*.5f);
             box.size=size;
-            targets.Add(box,id);
+            level.Register<FarmArt>(box,id,type:typeof(Site));
             return v;
         }
 

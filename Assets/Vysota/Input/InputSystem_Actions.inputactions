@@ -1229,7 +1229,7 @@
                     "isPartOfComposite": false
                 },
                 {
-                    "name": "Колодец",
+                    "name": "Well",
                     "id": "c8bbc2cf-2786-47c2-ab9d-d1d396633f85",
                     "path": "2DVector(mode=1)",
                     "interactions": "",

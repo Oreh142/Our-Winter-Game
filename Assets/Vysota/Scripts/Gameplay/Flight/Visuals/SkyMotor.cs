@@ -39,7 +39,7 @@ namespace Vysota
             BodyLight=paint==0?0x7abeb0:Blend(Body,0xfff2d9,.21f);
             BodyShade=paint==0?0x337971:Blend(Body,Black,.36f);
             Cool=neon==0?0x7affeb:CarParts.Menu[CarParts.Neon][neon].Color;
-            kit=new SkyMotorParts(parent,"Воздушная «Копейка»");
+            kit=new SkyMotorParts(parent,"Flying Sedan");
             Coachwork();
             var panes=Cabin();
             Interior();
@@ -47,17 +47,17 @@ namespace Vysota
             Rear();
             Turbines();
             CustomBody();
-            body=kit.Part("Кузов",Root,V.zero);
+            body=kit.Part("Body",Root,V.zero);
             kit.Windows(body,panes);
             if(roof==0)
             {
                 BuildRoofRack();
-                rack=kit.Part("Рыбацкий груз",body,At(0,1.488f,-.18f));
+                rack=kit.Part("Fishing Weight",body,At(0,1.488f,-.18f));
                 Flag();
-                pennant=kit.Part("Вымпел",rack,At(-.53f,.29f,-.41f));
+                pennant=kit.Part("Pennant",rack,At(-.53f,.29f,-.41f));
             }
             HangingBumper();
-            bumper=kit.Part("Бампер на проволоке",body,At(.63f,.43f,-2.093f));
+            bumper=kit.Part("Suspended Bumper",body,At(.63f,.43f,-2.093f));
             RunningGear();
             if(neon!=0) NeonPool();
             Tick(0,0,false);

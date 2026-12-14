@@ -7,7 +7,7 @@ namespace Vysota
         static void CheckNight()
         {
             var w=Farm.Create(0);
-            var p=Farm.Join(w,1,"А");
+            var p=Farm.Join(w,1,"A");
             Farm.Tick(w,WorldQuery.SunsetAt+.1f);
             Check(w.Phase==Phase.Sunset && TrainIncursions.Alert(w)=="","first sunset");
             Farm.Tick(w,WorldQuery.NightAt-WorldQuery.SunsetAt);
@@ -39,12 +39,12 @@ namespace Vysota
             foreach(var k in new[]{ BeastKind.Bell,BeastKind.Reaper,BeastKind.Leviathan })
             {
                 var w=Farm.Create(571);
-                var p=Farm.Join(w,1,"А");
+                var p=Farm.Join(w,1,"A");
                 var b=new Beast { Id=++w.NextId, Kind=k, Pos=new Vector3(0,0,-2), Hp=100, MaxHp=100 };
                 w.Beasts.Add(b);
                 Farm.Tick(w,.1f);
                 Check(b.Intent==Intent.Windup&&b.Timer>0,"windup");
-                var safe=Farm.Join(w,2,"Б");
+                var safe=Farm.Join(w,2,"B");
                 safe.Pos=Vector3.right*8;
                 Farm.Tick(w,b.Timer+.1f);
                 Check(p.Hp<100&&safe.Hp==100&&b.Intent==Intent.Recover,"dodge window");
@@ -58,7 +58,7 @@ namespace Vysota
             foreach(var goal in new[]{new Vector3(12,0,-18),new Vector3(5.2f,0,-.8f),new Vector3(8.5f,0,7.4f)})
             {
                 var w=Farm.Create(3);
-                var p=Farm.Join(w,1,"А");
+                var p=Farm.Join(w,1,"A");
                 p.Pos=goal;
                 var b=new Beast { Id=++w.NextId, Kind=kind, Hp=100, MaxHp=100,
                     Pos=WorldQuery.Boss(kind)?new Vector3(-7,0,11):new Vector3(14,0,-2) };

@@ -1,4 +1,5 @@
 using System;
+using Unity.Localization;
 
 namespace Vysota
 {
@@ -7,7 +8,8 @@ namespace Vysota
     {
         public int Id;
         public int Station;
-        public string Label;
+        public LocalizedString DisplayName;
+        public readonly string Label => DisplayName.GetLocalizedString();
         public int RankPrice;
         public RecipeProduct Product;
         public int Quantity;

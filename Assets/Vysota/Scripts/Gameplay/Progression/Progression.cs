@@ -7,11 +7,11 @@ namespace Vysota
     {
         public static int MaxRank => GameRules.Current.Progression.MaxRank;
         public static int MaxSkill => GameRules.Current.Progression.MaxSkill;
-        static readonly string[] Badges={"Новосёлы","Прицепщики","Полеводы","Артель","Бригадиры","Мастера",
-            "Механики неба","Хозяева рощи","Воздухоплаватели","Облаковеды","Первая смена","Железная дорога",
-            "Сад над морем","Дальняя станция","Ночная почта","Ловцы сияния","За горизонтом","Директора",
-            "Архипелаг","Звезда над полем","Легенда Высоты"};
-        public static string RankTitle(int level)=>Badges[Mathf.Clamp(level/50,0,20)];
+        static readonly string[] BadgeKeys={"Rank.Settlers","Rank.Couplers","Rank.Growers","Rank.Cooperative","Rank.Foremen","Rank.Masters",
+            "Rank.SkyMechanics","Rank.GroveKeepers","Rank.Aeronauts","Rank.CloudExperts","Rank.FirstShift","Rank.Railway",
+            "Rank.SkyGarden","Rank.DistantStation","Rank.NightMail","Rank.LightCatchers","Rank.Horizon","Rank.Directors",
+            "Rank.Archipelago","Rank.FieldStar","Rank.Legend"};
+        public static string RankTitle(int level)=>Loc.Get(BadgeKeys[Mathf.Clamp(level/50,0,20)]);
         // Cumulative cost, 123 XP for the first promotion and 3.6M at the summit.
         public static int RankCost(int level)=>(int)((long)GameRules.Current.Progression.RankBase*level+(long)GameRules.Current.Progression.RankCurve*level*level/100L);
         public static int Points(Career c){
@@ -68,16 +68,16 @@ namespace Vysota
         }
         internal static string Study(WorldState w,int branch,int count,bool act,out bool ok){
             ok=false;
-            if(branch<0||branch>=5)return "Выберите направление";
+            if(branch<0||branch>=5)return Loc.Get("Skills.Select");
             var c=w.Career;
-            if(c.Skills[branch]>=MaxSkill)return "Ветка изучена";
-            if(Points(c)<1)return "Нужен следующий уровень бригады";
+            if(c.Skills[branch]>=MaxSkill)return Loc.Get("Skills.Completed");
+            if(Points(c)<1)return Loc.Get("Skills.LevelRequired");
             ok=true;
-            if(!act)return "Вложить одно очко";
+            if(!act)return Loc.Get("Skills.Invest");
             int old=Tier(c.Skills[branch]);
             c.Skills[branch]+=Math.Min(count==10?10:1,Math.Min(Points(c),MaxSkill-c.Skills[branch]));
-            if(Tier(c.Skills[branch])>old)return "Новая ступень мастерства   ·   "+c.Skills[branch]+" / "+MaxSkill;
-            return "Навык улучшен   ·   "+c.Skills[branch]+" / "+MaxSkill;
+            if(Tier(c.Skills[branch])>old)return Loc.Get("Skills.Mastery")+c.Skills[branch]+" / "+MaxSkill;
+            return Loc.Get("Skills.Upgraded")+c.Skills[branch]+" / "+MaxSkill;
         }
 
         [ServerRpc(Access = Access.Free)]

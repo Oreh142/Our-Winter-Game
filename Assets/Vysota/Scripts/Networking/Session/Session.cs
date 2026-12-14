@@ -28,7 +28,7 @@ namespace Vysota.Net
         public WorldState World {get;private set;}
         public ulong LocalId {get;private set;}
         public Worker Me=>World==null?null:WorldQuery.Player(World,LocalId);
-        public string Label=>transport?.Label??"Одиночная смена";
+        public string Label=>transport?.Label??Loc.Get("Net.Solo");
         public string Failure{get;private set;}
         public Action<string> Feedback;
         public event Action<object> ClientEvent;
@@ -91,8 +91,8 @@ namespace Vysota.Net
                 // Saved guests may reconnect in any order and with different transport IDs.
                 for(int i=World.Workers.Count-1;i>0;i--)Farm.Leave(World,World.Workers[i].Id);
                 World.Workers.Clear();
-                if(saved!=null){saved.Id=LocalId;saved.Profile="host";saved.Name="Бригадир";World.Workers.Add(saved);}
-                else Farm.Join(World,LocalId,"Бригадир","host").Pitch=21;
+                if(saved!=null){saved.Id=LocalId;saved.Profile="host";saved.Name=Loc.Get("Net.Foreman");World.Workers.Add(saved);}
+                else Farm.Join(World,LocalId,Loc.Get("Net.Foreman"),"host").Pitch=21;
             }
         }
         void OnMessage(ulong id,byte[] a)
@@ -100,7 +100,7 @@ namespace Vysota.Net
             if (Host && rejected.ContainsKey(id) || !Host && id != transport.HostId) return;
             if (Host && a.Length >= 2 && BitConverter.ToUInt16(a,0) != RpcBus.Protocol)
             {
-                Reject(id, "Версии сетевого протокола различаются");
+                Reject(id, Loc.Get("Net.ProtocolMismatch"));
                 return;
             }
             try{bus.Receive(id,a);lastHeard=clock;}
@@ -119,7 +119,7 @@ namespace Vysota.Net
                 rejected.Remove(id);
                 replication.Remove(id);
                 if(WorldQuery.Player(World,id)!=null){
-                    Farm.Leave(World,id);Feedback?.Invoke("Работник покинул остров");
+                    Farm.Leave(World,id);Feedback?.Invoke(Loc.Get("Net.Left"));
                 }
             }else Failure ??= why;
         }
@@ -141,35 +141,36 @@ namespace Vysota.Net
         {
             var failure = identity.Compare(guest);
             if (failure != null) { Reject(sender, failure); return; }
-            if(replication.Contains(sender)||World.Workers.Count>=8){transport.Drop(sender,"Смена заполнена");return;}
+            if(replication.Contains(sender)||World.Workers.Count>=8){transport.Drop(sender,Loc.Get("Net.Full"));return;}
             string profile;
             if(transport is SocketTransport)
             {
-                if(!Guid.TryParseExact(guest.Profile,"N",out var key)){Reject(sender,"Неизвестный профиль");return;}
+                if(!Guid.TryParseExact(guest.Profile,"N",out var key)){Reject(sender,Loc.Get("Net.UnknownProfile"));return;}
                 profile="tcp:"+key.ToString("N");
             }
             else profile="steam:"+sender;
-            if(World.Workers.Exists(worker=>worker.Profile==profile)){Reject(sender,"Этот профиль уже в смене");return;}
-            var p=Farm.Join(World,sender,"Агроном "+World.Workers.Count,profile);
+            if(World.Workers.Exists(worker=>worker.Profile==profile)){Reject(sender,Loc.Get("Net.ProfileOnline"));return;}
+            var p=Farm.Join(World,sender,Loc.Get("Net.Worker")+World.Workers.Count,profile);
             p.Pitch=21;p.Pos=new UnityEngine.Vector3((World.Workers.Count%2==0?-1:1)*(World.Workers.Count/2)*1.1f,p.Pos.y,p.Pos.z);
             Send(sender,RpcBus.Frame(WorldId,Welcome,sender));
             replication.Join(sender,World);
             sendAt=0;
-            Feedback?.Invoke("К смене присоединился "+p.Name);
+            Feedback?.Invoke(Loc.Get("Net.Joined")+p.Name);
         }
         [Rpc(Welcome,Side.Client)] void Assign(ulong sender,ulong id)=>LocalId=id;
         [Rpc(Move,Side.Host)] void MoveWorker(ulong sender,PosePacket pose)
         {
             var p=WorldQuery.Player(World,sender);
-            if(p==null||p.Hp<=0||RescueLines.Guided(p)||p.RailSeat!=0||p.Flying!=pose.Flying||p.Seat>0||pose.Role!=PosePacket.RoleOf(p))return;
+            if(p==null||p.Hp<=0||RescueLines.Guided(p)||p.RailSeat!=0||p.Flying!=pose.Flying||p.Seat>0||p.Activity==Access.Interacting||pose.ActivityRevision!=p.ActivityRevision||pose.Role!=PosePacket.RoleOf(p))return;
             if(p.Passenger){p.Yaw=pose.Yaw*.01f;p.Pitch=pose.Pitch*.01f;}
             else pose.Apply(p);
         }
+        // Keep the command tied to the exact entry into a seat, vehicle or other mode.
         void IRpcRegistry.Server<T>()
         {
-            if (Host) bus.Register<T>(default(T).Route,Request,(peer,call) =>
+            if (Host) bus.RegisterCommand<T>(default(T).Route,Request,(peer,revision,call) =>
             {
-                if (replication.Contains(peer)) Execute(peer,call);
+                if (replication.Contains(peer)&&WorldQuery.Player(World,peer)?.ActivityRevision==revision) Execute(peer,call);
             });
         }
 
@@ -183,7 +184,7 @@ namespace Vysota.Net
 
         void Publish(ulong peer, IClientCall message)
         {
-            if (!Host) throw new InvalidOperationException("Только хозяин отправляет события");
+            if (!Host) throw new InvalidOperationException(Loc.Get("Net.HostOnly"));
             if (peer == 0 || peer == LocalId) message.Invoke(LocalClient);
             if (transport == null || peer == LocalId) return;
             var frame = RpcBus.Frame(message.Route,Event,message);
@@ -236,10 +237,10 @@ namespace Vysota.Net
 
         RpcResult Dispatch(IServerCall request)
         {
-            if (Me == null) return RpcResult.Reject("Ожидание работника");
+            if (Me == null) return RpcResult.Reject(Loc.Get("Worker.Waiting"));
             if (Host) return Execute(LocalId,request);
             SendPose();
-            Send(transport.HostId,RpcBus.Frame(request.Route,Request,request));
+            Send(transport.HostId,RpcBus.CommandFrame(request,Request,Me.ActivityRevision));
             // No authoritative result exists until the host processes this request.
             return default;
         }
@@ -262,10 +263,10 @@ namespace Vysota.Net
                 recipients.Clear();
                 foreach (var peer in rejected)
                     if (clock >= peer.Value) recipients.Add(peer.Key);
-                foreach (var id in recipients) transport.Drop(id, "Вход отклонён");
+                foreach (var id in recipients) transport.Drop(id, Loc.Get("Net.Rejected"));
             }
             if(Host)Farm.Tick(World,dt);
-            else if(clock-lastHeard>22)Failure??="Хозяин не отвечает";
+            else if(clock-lastHeard>22)Failure??=Loc.Get("Net.NoResponse");
             if(transport==null||clock<sendAt)return;
             var tuning=GameConfig.Active.World;
             sendAt=clock+1f/Math.Max(1,Host?tuning.SnapshotRate:tuning.PoseRate);

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 2674105804636037361}
   - component: {fileID: 1711713696275910961}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -88,7 +88,7 @@ GameObject:
   - component: {fileID: 3497522908672971918}
   - component: {fileID: 7877779454215242062}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -164,7 +164,7 @@ GameObject:
   - component: {fileID: 7206211200275587811}
   - component: {fileID: 1697309081992547608}
   m_Layer: 5
-  m_Name: "\u041E\u0434\u0438\u043D\u043E\u0447\u043D\u0430\u044F \u0441\u043C\u0435\u043D\u0430"
+  m_Name: Solo Shift
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -218,7 +218,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u041E\u0434\u0438\u043D\u043E\u0447\u043D\u0430\u044F \u0441\u043C\u0435\u043D\u0430"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
   m_sharedMaterial: {fileID: -4408973785811565499, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
@@ -303,7 +303,7 @@ GameObject:
   - component: {fileID: 8860534820071883009}
   - component: {fileID: 8717522606383369908}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -379,7 +379,7 @@ GameObject:
   - component: {fileID: 1001333912986500872}
   - component: {fileID: 5797733921762987424}
   m_Layer: 5
-  m_Name: "\u0412\u0440\u0435\u043C\u044F \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u043E"
+  m_Name: Time Paused
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -433,7 +433,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0412\u0440\u0435\u043C\u044F \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u043E"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
   m_sharedMaterial: {fileID: -4408973785811565499, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
@@ -518,7 +518,7 @@ GameObject:
   - component: {fileID: 201921103309179872}
   - component: {fileID: 3306935188815372529}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -594,7 +594,7 @@ GameObject:
   - component: {fileID: 7103143912343108828}
   - component: {fileID: 332661172804420164}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -670,7 +670,7 @@ GameObject:
   - component: {fileID: 3836807440053229169}
   - component: {fileID: 8123945572194837112}
   m_Layer: 5
-  m_Name: "\u041F\u0415\u0420\u0415\u0420\u042B\u0412"
+  m_Name: Pause
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -724,7 +724,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u041F\u0415\u0420\u0415\u0420\u042B\u0412"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -927,7 +927,7 @@ GameObject:
   - component: {fileID: 2500011698367825936}
   - component: {fileID: 1863362883875493137}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1003,7 +1003,7 @@ GameObject:
   - component: {fileID: 538542531652729675}
   - component: {fileID: 5585584568370577362}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1097,11 +1097,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "\u0424\u041E\u0422\u041E\u0413\u0420\u0410\u0424\u0418\u0418"
+      value: Photos
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "\u0424\u041E\u0422\u041E\u0413\u0420\u0410\u0424\u0418\u0418"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize
@@ -1334,11 +1334,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "P    \u0411\u0420\u0418\u0413\u0410\u0414\u0410"
+      value: Open Crew
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "P    \u0411\u0420\u0418\u0413\u0410\u0414\u0410"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize
@@ -1571,11 +1571,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "\u0420\u042E\u041A\u0417\u0410\u041A"
+      value: Backpack
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "\u0420\u042E\u041A\u0417\u0410\u041A"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize
@@ -1808,11 +1808,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "\u041D\u0410\u0421\u0422\u0420\u041E\u0419\u041A\u0418"
+      value: Settings
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "\u041D\u0410\u0421\u0422\u0420\u041E\u0419\u041A\u0418"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize
@@ -2045,11 +2045,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "\u0421\u041E\u0425\u0420\u0410\u041D\u0418\u0422\u042C \u0418 \u0412\u042B\u0419\u0422\u0418 \u0412 \u041C\u0415\u041D\u042E"
+      value: Save and Quit
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "\u0421\u041E\u0425\u0420\u0410\u041D\u0418\u0422\u042C \u0418 \u0412\u042B\u0419\u0422\u0418 \u0412 \u041C\u0415\u041D\u042E"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize
@@ -2282,11 +2282,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "\u0412\u0415\u0420\u041D\u0423\u0422\u042C\u0421\u042F"
+      value: Resume
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "\u0412\u0415\u0420\u041D\u0423\u0422\u042C\u0421\u042F"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize
@@ -2519,7 +2519,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "\u041A\u041E\u041F\u0418\u0420\u041E\u0412\u0410\u0422\u042C"
+      value: Copy
       objectReference: {fileID: 0}
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_IsActive
@@ -2527,7 +2527,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "\u041A\u041E\u041F\u0418\u0420\u041E\u0412\u0410\u0422\u042C"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize
@@ -2760,11 +2760,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "\u0413\u0410\u0420\u0410\u0416 \u0418 \u041E\u0411\u041B\u0418\u041A"
+      value: Garage and Appearance
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "\u0413\u0410\u0420\u0410\u0416 \u0418 \u041E\u0411\u041B\u0418\u041A"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize
@@ -2997,11 +2997,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "\u041F\u0410\u041C\u042F\u0422\u041A\u0410"
+      value: Help
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "\u041F\u0410\u041C\u042F\u0422\u041A\u0410"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize
@@ -3487,11 +3487,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "\u041A\u0410\u0420\u0422\u0410"
+      value: Map
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "\u041A\u0410\u0420\u0422\u0410"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize

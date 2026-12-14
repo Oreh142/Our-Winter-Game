@@ -32,8 +32,8 @@ namespace Vysota
             if(enabled==fan) return;
             if(!cage)
             {
-                cage=attach(hood,"Ветерок • эмаль",Vector3.zero,Guard);
-                rotor=attach(cage,"Лопасти",Axis,Rotor);
+                cage=attach(hood,"Fan Enamel",Vector3.zero,Guard);
+                rotor=attach(cage,"Blades",Axis,Rotor);
             }
             cloth.enabled=!enabled;
             cage.gameObject.SetActive(enabled);

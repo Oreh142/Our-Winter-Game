@@ -34,9 +34,16 @@ namespace Vysota
         static void Network()
         {
             var rng=new System.Random(5);
-            var state=Farm.Create(941);
+            var layout=FarmLayout.Standard();
+            layout.Objects.Add(Well.Place(FarmAnchor.At(new Vector3(-10,0,4),90)));
+            layout.Objects.Add(RailwayStation.Place(FarmAnchor.At(new Vector3(0,0,-17),180)));
+            layout.Objects.RemoveAll(p=>p.Settings is ParkingBay&&p.Frame.Pos!=CrewActions.Parking(1));
+            var mill=MechanicPlacement.For<Windmill>(FarmAnchor.At(new Vector3(-10,0,10)),1.865f);
+            layout.Objects.Add(mill);
+            var state=Farm.Create(941,layout:layout);
+            var build=LayoutIdentity.For(layout);
             const ulong uid=76561198765432101;
-            var keeper=Farm.Join(state,uid,"Квант");
+            var keeper=Farm.Join(state,uid,"Quantum");
             state.Day=22;state.Money=1600;keeper.Pack.SetStock(ItemId.Wood,8);keeper.Pack.SetStock(ItemId.Iron,4);
             state.Tamed=1;keeper.Pack.SetStock(ItemId.Spark,1);
             keeper.Pos=new Vector3(0,0,5);
@@ -55,8 +62,8 @@ namespace Vysota
             FarmCommands.Apply(state,uid,Requests.Use(pump.Id, default, default));
             keeper.Water=WorldQuery.WaterCapacity;
             keeper.Pos=CrewActions.Bench(1);
-            FarmCommands.Apply(state,uid,Requests.Sit(1));
-            FarmCommands.Apply(state,uid,Requests.Slide(1));
+            FarmCommands.Apply(state,uid,InteractionChecks.Seat(state,keeper,1));
+            FarmCommands.Apply(state,uid,FarmObject.Input(keeper,Bench.Slide,1));
             FarmCommands.Apply(state,uid,Requests.Skin(1));
             FarmCommands.Apply(state,uid,Requests.Voice(true));
             Check(keeper.Speaking&&keeper.SlideLeft>0,"temporary pose");
@@ -76,12 +83,14 @@ namespace Vysota
             CheckRailMotion();
             CheckFootboards();
             string address="127.0.0.1:"+rng.Next(31001,42111);
-            using var server=Session.Build(Mode.Socket);
+            using var server=Session.Build(Mode.Socket,build);
             var host=server.Resolve<Session>();
             host.Start(true,address,state);
             // Return from the photo bench to the plot before testing the host's watering command.
-            host.Me.Pos=host.World.Sites[2].Pos;
-            host.Do(Requests.Use(3, default, default));
+            var rye=WorldQuery.Nearest(host.World,SiteKind.Plot,Vector3.zero);
+            var beet=host.World.Sites.First(s=>s.Kind==SiteKind.Plot&&s.Crop==Tool.Beet);
+            host.Me.Pos=rye.Pos;
+            host.Do(Requests.Use(rye.Id, default, default));
             host.Tick(.02f);
             void Spin(Session client,Session second=null,int n=80) => Advance(host,client,second,n);
             void Reject(BuildIdentity identity,string message)
@@ -92,12 +101,14 @@ namespace Vysota
                 Spin(guest);
                 Check(guest.Failure?.Contains(message)==true && guest.Me==null && host.World.Workers.Count==count,"join rejection "+message);
             }
-            Reject(new BuildIdentity(Application.version+"-other",GameRules.Current.Hash),"Версии игры");
-            Reject(new BuildIdentity(Application.version,new string('0',64)),"правила");
+            Reject(new BuildIdentity(Application.version+"-other",GameRules.Current.Hash),Loc.Format("Net.VersionMismatch", Application.version, Application.version+"-other"));
+            Reject(new BuildIdentity(Application.version,new string('0',64)),Loc.Get("Net.RulesMismatch"));
+            Reject(LayoutIdentity.For(FarmLayout.Standard()),Loc.Get("Net.LayoutMismatch"));
             string profileA=Guid.NewGuid().ToString("N"),profileB=Guid.NewGuid().ToString("N");
-            using var c1=Session.Build(Mode.Socket);
+            using var c1=Session.Build(Mode.Socket,build);
             var a=c1.Resolve<Session>();a.Start(false,address,profile:profileA);Spin(a);
-            Check(a.Me!=null&&a.World.Workers.Count==2&&a.World.Sites[2].Watered,"late join");
+            Check(a.Me!=null&&a.World.Workers.Count==2&&WorldQuery.FindSite(a.World,rye.Id).Watered,"late join");
+            Check(a.World.Layout.Wells.Count==2&&a.World.Layout.Stations.Count==2&&a.World.Layout.Bays.Count==1,"late join layout");
             Check(a.World.Cars[0].Style.Current(CarParts.Neon)==2&&a.World.Nursery.Roe==3&&
                 a.World.Cars[0].BaseIsland==0&&a.World.Nursery.Rank==1,"late join winter state");
             int balance=host.World.Money;
@@ -107,9 +118,9 @@ namespace Vysota
                 "retired purchase rejected for guest");
             a.Me.Pos=new Vector3(2.2f,0,-1.35f);
             a.Do(PackInventory.Select(a.Me.Pack.Find(ItemId.WateringCan)));
-            a.Do(Requests.Use(5, default, default));
+            a.Do(Requests.Use(beet.Id, default, default));
             Spin(a);
-            Check(host.World.Sites[4].Watered&&a.World.Sites[4].Watered,"client command");
+            Check(WorldQuery.FindSite(host.World,beet.Id).Watered&&WorldQuery.FindSite(a.World,beet.Id).Watered,"client command");
             Check(Vector3.Distance(WorldQuery.Player(host.World,a.LocalId).Pos,a.Me.Pos)<.02f,"pose");
             // Drive new verbs over the real TCP transport. Verify the next peer
             // can reconstruct a half-cut tree, planted sapling and an in-flight pattern.
@@ -117,6 +128,14 @@ namespace Vysota
                 a.Me.Pos=at;Spin(a,null,9);
                 a.Do(action);Spin(a,null,15);
             }
+            var well=FarmObject.Nearest<Well>(a.World,layout.Wells[1].Pos);
+            Visit(layout.Wells[1].Pos+Vector3.back*2,Requests.Interact(well.Id,1,Well.Use,0));
+            Check(a.Me.WellId==well.Id&&WorldQuery.Player(host.World,a.LocalId).WellId==well.Id,"guest uses second well");
+            a.Do(FarmObject.Input(a.Me));Spin(a,null,15);
+            Check(a.Me.WellId==0,"guest releases second well");
+            Visit(mill.Frame.Pos+Vector3.back*3,Requests.Interact(a.World.Objects.Single(o=>o.State is Windmill).Id,1,Windmill.Start,0));
+            Check(host.World.Objects.Single(o=>o.State is Windmill).State is Windmill {Turning:true,Angle:>0}&&
+                a.World.Objects.Single(o=>o.State is Windmill).State is Windmill {Turning:true,Angle:>0},"guest starts mill");
             var table=WorldQuery.FindSite(host.World,host.World.Workshop.Home[0]);
             Visit(table.Pos+Vector3.back,Requests.Produce(table.Id, 1));
             var birch=host.World.Sites.First(x=>x.Kind==SiteKind.Tree&&x.Pos==Forestry.MeadowBirch);
@@ -131,21 +150,22 @@ namespace Vysota
             a.Do(split);Spin(a);
             Check(a.Me.Pack[23]==new ItemStack(ItemId.Sapling,2)&&host.Me.Pack[23].Empty,"personal move");
             Check(a.Me.Profile==null&&a.World.Absent.Count==0,"profile leaked in snapshot");
-            using(var duplicate=Session.Build(Mode.Socket))
+            using(var duplicate=Session.Build(Mode.Socket,build))
             {
                 var same=duplicate.Resolve<Session>();same.Start(false,address,profile:profileA);
                 Spin(a,same);
-                Check(same.Me==null&&same.Failure?.Contains("профиль")==true,"profile already online");
+                Check(same.Me==null&&same.Failure?.Contains(Loc.Get("Net.ProfileOnline"))==true,"profile already online");
             }
             var volley=new Beast{Id=++host.World.NextId,Kind=BeastKind.Leviathan,Intent=Intent.Recover,
                 Pos=new Vector3(0,0,12),Hp=122,MaxHp=470,
                 Storm=new LeviathanStorm{Phase=3,Active=true,Clock=.95f,Serial=5}};
             host.World.Beasts.Add(volley);
             host.World.Incursion=50;
-            using(var c2=Session.Build(Mode.Socket)){
+            using(var c2=Session.Build(Mode.Socket,build)){
                 var b=c2.Resolve<Session>();b.Start(false,address,profile:profileB);
                 Spin(a,b,120);
-                Check(b.Me!=null&&a.World.Workers.Count==3&&b.World.Sites[4].Watered&&a.LocalId!=b.LocalId,"third player");
+                Check(b.Me!=null&&a.World.Workers.Count==3&&WorldQuery.FindSite(b.World,beet.Id).Watered&&a.LocalId!=b.LocalId,"third player");
+                Check(b.World.Objects.Single(o=>o.State is Windmill).State is Windmill {Turning:true,Angle:>0},"late guest sees mill");
                 int hostMessages=0, firstMessages=0, secondMessages=0;
                 host.Feedback=text=>{if(text=="broadcast")hostMessages++;};
                 a.Feedback=text=>{if(text=="broadcast"||text=="private")firstMessages++;};
@@ -173,18 +193,21 @@ namespace Vysota
             try
             {
                 FarmSave.Save(host.World,farmFile); // A is connected, B is offline
-                using var restoredScope=Session.Build(Mode.Socket);
+                using var restoredScope=Session.Build(Mode.Socket,build);
                 var restored=restoredScope.Resolve<Session>();
                 var next="127.0.0.1:"+rng.Next(42112,48000);
                 restored.Start(true,next,FarmSave.Load(farmFile));
-                using var first=Session.Build(Mode.Socket);
-                using var second=Session.Build(Mode.Socket);
+                using var first=Session.Build(Mode.Socket,build);
+                using var second=Session.Build(Mode.Socket,build);
                 var returnB=first.Resolve<Session>();
                 var returnA=second.Resolve<Session>();
                 returnB.Start(false,next,profile:profileB);
                 Advance(restored,returnB,dt:.02f);
                 returnA.Start(false,next,profile:profileA);
                 Advance(restored,returnB,returnA,dt:.02f);
+                Check(restored.World.Objects.Single(o=>o.State is Windmill).Id==host.World.Objects.Single(o=>o.State is Windmill).Id&&
+                    returnA.World.Objects.Single(o=>o.State is Windmill).State is Windmill {Turning:true}&&
+                    returnB.World.Objects.Single(o=>o.State is Windmill).State is Windmill {Turning:true},"mill preserved on restart");
                 Check(returnA.Me!=null&&returnB.Me!=null&&returnA.LocalId!=a.LocalId&&
                     returnA.Me.Pack.Held.Id==ItemId.Sapling&&returnA.Me.Pack[23]==new ItemStack(ItemId.Sapling,2)&&returnA.Me.Pack[ItemId.Boards]==2&&
                     returnB.Me.Pack[22].Id==ItemId.Axe&&returnB.Me.Pack[23].Empty&&restored.World.Absent.Count==0,

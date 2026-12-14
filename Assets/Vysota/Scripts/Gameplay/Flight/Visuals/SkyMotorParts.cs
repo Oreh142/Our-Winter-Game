@@ -31,7 +31,7 @@ namespace Vysota
             if(!enamel)
             {
                 grain=new Texture2D(128,64,TextureFormat.RGBA32,false,true)
-                    { name="Иней и эмаль", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Repeat };
+                    { name="Frost and Enamel", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Repeat };
                 var pixels=new Color32[128*64];
                 var rng=new System.Random(137);
                 for(int y=0;y<64;y++) for(int x=0;x<128;x++)
@@ -47,7 +47,7 @@ namespace Vysota
                 }
                 grain.SetPixels32(pixels);
                 grain.Apply(false,true);
-                enamel=new Material(GameConfig.Active.Shaders.Country) { name="Воздушные суда" };
+                enamel=new Material(GameConfig.Active.Shaders.Country) { name="Aircraft" };
                 enamel.SetTexture("_Loom",grain);
                 updated=-1;
             }
@@ -67,7 +67,7 @@ namespace Vysota
 
         public Transform CrewPart(Transform parent,string name,V pos,Action<Weave> build)
         {
-            if(!cloth) cloth=new Material(GameConfig.Active.Shaders.FarmWeave) { name="Пассажиры" };
+            if(!cloth) cloth=new Material(GameConfig.Active.Shaders.FarmWeave) { name="Passengers" };
             var shape=new Weave();
             build(shape);
             var mesh=shape.Finish(name);
@@ -79,12 +79,12 @@ namespace Vysota
         {
             if(!glass)
             {
-                glass=new Material(GameConfig.Active.Shaders.FarmWeave) { name="Лобовое стекло",renderQueue=2980 };
+                glass=new Material(GameConfig.Active.Shaders.FarmWeave) { name="Windshield",renderQueue=2980 };
                 glass.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
                 glass.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
                 glass.SetFloat("_Opacity",.23f);
             }
-            var mesh=shape.Finish("Остекление");
+            var mesh=shape.Finish("Windows");
             meshes.Add(mesh);
             Part(mesh.name,parent,V.zero,mesh,glass);
         }

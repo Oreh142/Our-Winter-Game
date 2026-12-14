@@ -22,6 +22,13 @@ namespace Vysota
         RectTransform crosshair,selectionPlate;
         RectTransform strip,prompt,bossPanel,wipe,vitals,manifest,flying,meters;
         float showName;
+        RectTransform hold;
+        public void HoldProgress(float progress)
+        {
+            if(!hold)return;
+            Active(hold,progress>0);
+            hold.anchorMax=new Vector2(Mathf.Clamp01(progress),0);
+        }
         readonly Color[] crops={StationUI.C(0xf3bd51),StationUI.C(0xff7854),StationUI.C(0x95dbd9),StationUI.C(0x86c3e8),StationUI.C(0xf9e8b1)};
         readonly Tool[] tools={Tool.Bread,Tool.Sickle,Tool.Fertilizer,Tool.Sprinkler,Tool.Beacon};
 
@@ -74,6 +81,17 @@ namespace Vysota
             focus=((HUDView)owner.view).Focus;
             prompt=((HUDView)owner.view).Prompt.rectTransform;
             command=((HUDView)owner.view).Command;
+            var bar=new GameObject("Hold Progress",typeof(RectTransform),typeof(Image));
+            hold=(RectTransform)bar.transform;
+            hold.SetParent(prompt,false);
+            hold.anchorMin=hold.anchorMax=Vector2.zero;
+            hold.pivot=Vector2.zero;
+            hold.anchoredPosition=Vector2.zero;
+            hold.sizeDelta=new Vector2(0,3);
+            var fill=bar.GetComponent<Image>();
+            fill.raycastTarget=false;
+            fill.color=StationUI.C(0xf3bd51);
+            HoldProgress(0);
             location=((HUDView)owner.view).Location;
             for(int i=0;i<tags.Length;i++)
                 tags[i]=((HUDView)owner.view).Tags[i];
@@ -93,14 +111,14 @@ namespace Vysota
         internal static void Active(Component c,bool show){if(c.gameObject.activeSelf!=show)c.gameObject.SetActive(show);}
         public void Refresh(WorldState w,Worker p,string hint)
         {
-            string time=w.Time<65?"РАССВЕТ":w.Phase==Phase.Day?"ДЕНЬ":w.Phase==Phase.Sunset?"ЗАКАТ":"НОЧЬ";
+            string time=w.Time<65?Loc.Get("Hud.Dawn"):w.Phase==Phase.Day?Loc.Get("Hud.Day"):w.Phase==Phase.Sunset?Loc.Get("Hud.Sunset"):Loc.Get("Hud.Night");
             day.text=$"{WorldSeasons.SeasonName(w)} {WorldSeasons.SeasonDay(w)}   {time}  {w.Day:00}   {Mathf.FloorToInt(w.Time/60):00}:{Mathf.FloorToInt(w.Time%60):00}";
             bool sitting=p.Seat!=0,rail=p.RailSeat!=0,foot=!p.Flying&&!sitting&&!rail&&!p.Tractor&&!RescueLines.Guided(p);
             Active(photoKeys,sitting);Active(day,!sitting&&!rail);Active(crosshair,!sitting&&!rail&&!p.Tractor&&!RescueLines.Guided(p));
             if(sitting)
             {
-                string zoom=owner.game.Inputs.UsingGamepad?"← →":"Колесо";
-                photoKeys.text=$"{owner.Key(Control.Primary)}  Фото     {zoom}  Зум     {owner.Key(Control.Interact)}  Встать";
+                string zoom=owner.game.Inputs.UsingGamepad?"← →":Loc.Get("Hud.Wheel");
+                photoKeys.text=Loc.Format("Hud.Controls", owner.Key(Control.Primary), zoom, owner.Key(Control.Interact));
             }
             string signal=TrainIncursions.Alert(w);
             alert.text=rail?"":signal;
@@ -131,29 +149,29 @@ namespace Vysota
                     slots[i].rectTransform.anchoredPosition=new Vector2(i*58,current?7:0);
                 }
                 selection.text=Time.unscaledTime<showName?
-                    (bag.Held.Empty?"Пустая рука":Items.Get(bag.Held.Id).Name):"";
+                    (bag.Held.Empty?Loc.Get("Item.EmptyHand"):Loc.Item(bag.Held.Id)):"";
                 Active(selectionPlate,selection.text.Length>0);
                 if(selectionPlate.gameObject.activeSelf)
                     selectionPlate.sizeDelta=new Vector2(selection.preferredWidth+26,26);
-                overage.text=p.Pack.Load>=PackEconomy.PackCapacity(p.Pack)?"Полон":"";
+                overage.text=p.Pack.Load>=PackEconomy.PackCapacity(p.Pack)?Loc.Get("Hud.Full"):"";
             }else if(p.Tractor){
                 var t=w.Tractor;
-                flightMeter.text="Трактор    "+Mathf.RoundToInt(owner.game.TractorSpeed*3.6f)+" км/ч";
-                flightKeys.text=$"Очки   {t.Score}      Рекорд   {t.Best}      {owner.Key(Control.Jump)} + поворот   Винт      {owner.Key(Control.Jump)} + {owner.Key(Control.Sprint)}   Сальто";
+                flightMeter.text=Loc.Get("Hud.Tractor")+Mathf.RoundToInt(owner.game.TractorSpeed*3.6f)+Loc.Get("Hud.Speed");
+                flightKeys.text=Loc.Format("Hud.Score", t.Score, t.Best, owner.Key(Control.Jump), owner.Key(Control.Jump), owner.Key(Control.Sprint));
                 Active(meters,false);
             }else if(p.Flying){
-                bool landed=CrewActions.Grounded(p);
+                bool landed=CrewActions.Grounded(w,p);
                 bool riding=SkyFishing.Riding(p);
-                string role=riding?(p.Ride==MountKind.Whale?"Китолёт":"Искра"):
-                    (p.Passenger?"Пассажир":"Пилот")+"  №"+p.Car;
-                flightMeter.text=$"{p.Pos.y:0} м   {owner.game.AirSpeed*3.6f:0} км/ч   {role}";
+                string role=riding?(p.Ride==MountKind.Whale?Loc.Get("Item.Whale"):Loc.Get("Item.Spark")):
+                    (p.Passenger?Loc.Get("Hud.Passenger"):Loc.Get("Hud.Pilot"))+"  №"+p.Car;
+                flightMeter.text=Loc.Format("Hud.Flight", p.Pos.y, owner.game.AirSpeed*3.6f, role);
                 string interact=owner.Key(Control.Interact), rise=owner.Key(Control.Jump), descend=owner.Key(Control.Descend);
-                string exit=landed?interact+(riding?"   Слезть":"   Выйти"):riding?"":"Удерж. "+interact+" — выпрыгнуть";
-                string move=owner.game.Inputs.UsingGamepad?"Левый стик":"WASD";
-                flightKeys.text=p.Hook!=0?owner.Key(Control.Secondary)+"   Смотать леску":
-                    p.Passenger?owner.Key(Control.Primary)+"   Рыбалка     "+exit:
-                    landed&&!riding?$"{move}   Руль и ход     {descend}   Тормоз     {rise}   Взлёт     {exit}":
-                    (owner.game.ShowFlightKeys||landed?$"{move}   Полёт     {owner.Key(Control.Sprint)}   Газ     {rise} / {descend}   Высота     {exit}":descend+"   Снизиться     "+exit);
+                string exit=landed?interact+(riding?Loc.Get("Hud.Dismount"):Loc.Get("Hud.Exit")):riding?"":Loc.Get("Input.Hold")+interact+Loc.Get("Hud.Jump");
+                string move=owner.game.Inputs.UsingGamepad?Loc.Get("Hud.LeftStick"):"WASD";
+                flightKeys.text=p.Hook!=0?owner.Key(Control.Secondary)+Loc.Get("Hud.Reel"):
+                    p.Passenger?owner.Key(Control.Primary)+Loc.Get("Hud.Fish")+exit:
+                    landed&&!riding?Loc.Format("Hud.Drive", move, descend, rise, exit):
+                    (owner.game.ShowFlightKeys||landed?Loc.Format("Hud.Fly", move, owner.Key(Control.Sprint), rise, descend, exit):descend+Loc.Get("Hud.Descend")+exit);
                 Active(meters,p.Hook!=0&&p.Bite<=0);
                 pull.rectTransform.sizeDelta=new Vector2(256*p.Pull,11);
                 tension.rectTransform.sizeDelta=new Vector2(256*p.Tension,9);
@@ -177,7 +195,7 @@ namespace Vysota
                 owner.CombatHudScreen.StormHud(boss);
             }
             Active(wipe,p.Hp<=0);
-            if(p.Hp<=0)death.text="ВОЗВРАЩЕНИЕ НА ПОЛЕ     "+Mathf.CeilToInt(p.Respawn);
+            if(p.Hp<=0)death.text=Loc.Get("Hud.Returning")+Mathf.CeilToInt(p.Respawn);
         }
         void Pin(Text tag,Vector3 world,string text)
         {
@@ -200,9 +218,9 @@ namespace Vysota
             bool depot=TrainIncursions.CanDispatch(w,p.Pack);
             int slot=!p.Flying&&w.Phase!=Phase.Day?CrewActions.NearbyCar(w,p,1000):0;
             if(!p.Flying&&(depot||p.Water==0)&&owner.game.Destination<0)
-                Pin(location,(depot?WorldQuery.Depot:WorldQuery.Well)+Vector3.up*(depot?2.35f:2.93f),depot?"ПОЧТА":"КОЛОДЕЦ");
+                Pin(location,(depot?FarmObject.Nearest<RailwayStation>(w,p.Pos):FarmObject.Nearest<Well>(w,p.Pos)).Place(w).Frame.Pos+Vector3.up*(depot?2.35f:2.93f),depot?Loc.Get("Hud.Mail"):Loc.Get("Hud.Well"));
             else if(slot!=0&&owner.game.Destination<0&&Vector3.Distance(p.Pos,w.Cars[slot-1].Pos)>4.35f)
-                Pin(location,w.Cars[slot-1].Pos+Vector3.up*2.5f,"ЖИГУЛИ №"+slot);
+                Pin(location,w.Cars[slot-1].Pos+Vector3.up*2.5f,Loc.Get("Hud.Car")+slot);
             else Active(location,false);
             if(p.Flying&&p.Hook==0&&owner.game.FocusFish>0)Pin(focus,SkyFishing.FishAt(w,owner.game.FocusFish),"[     ]");
             else Active(focus,false);
@@ -224,11 +242,11 @@ namespace Vysota
         }
         internal void Recipes()
         {
-            owner.Sheet(StationUI.Page.Recipes,"РЮКЗАК");
+            owner.Sheet(StationUI.Page.Recipes,Loc.Get("Hud.Backpack"));
             capacity=((RecipesView)owner.view).Capacity;
             used=((RecipesView)owner.view).Used;
-            owner.BindButton(((RecipesView)owner.view).Garage,"ГАРАЖ",owner.GarageScreen.Garage);
-            owner.BindButton(((RecipesView)owner.view).Hatchery,"ЗАГОНЫ",owner.HatcheryScreen.ToggleHatchery);
+            owner.BindButton(((RecipesView)owner.view).Garage,Loc.Get("Garage.Title"),owner.GarageScreen.Garage);
+            owner.BindButton(((RecipesView)owner.view).Hatchery,Loc.Get("Hud.Pens"),owner.HatcheryScreen.ToggleHatchery);
             balance=((RecipesView)owner.view).Balance;
 
             owner.PackScreen.BuildPack();
@@ -238,9 +256,9 @@ namespace Vysota
             trade=owner.BindButton(((RecipesView)owner.view).Trade,"",owner.game.Sell);
             sale=trade.GetComponentInChildren<Text>();
 
-            owner.BindButton(((RecipesView)owner.view).Workshop,"СТАНКИ",owner.WorkshopScreen.ToggleWorkshop);
+            owner.BindButton(((RecipesView)owner.view).Workshop,Loc.Get("Hud.Tables"),owner.WorkshopScreen.ToggleWorkshop);
             var rules = GameRules.Current;
-            string[] desc={$"+{rules.Economy.BreadHeal} ОЗ",$"+{rules.Combat.SickleUpgradeDamage} урона",$"{rules.Economy.FertilizerYield} посева",$"Радиус {Progression.Irrigation(owner.game.Play.World):0.#} м",$"Радиус {Progression.BeaconRange(owner.game.Play.World):0.#} м"};
+            string[] desc={Loc.Format("Hud.Heal", rules.Economy.BreadHeal),Loc.Format("Hud.Damage", rules.Combat.SickleUpgradeDamage),Loc.Format("Hud.Crops", rules.Economy.FertilizerYield),Loc.Format("Hud.Radius", Progression.Irrigation(owner.game.Play.World)),Loc.Format("Hud.Radius", Progression.BeaconRange(owner.game.Play.World))};
             for(int i=0;i<5;i++){
                 Tool t=tools[i];
 
@@ -248,7 +266,7 @@ namespace Vysota
                 StationUI.BindText(((RecipesView)owner.view).Descriptions[i],desc[i]);
                 var need=StationUI.BindText(((RecipesView)owner.view).Need[i],FarmCommands.Cost(t));
                 if(i>=3)assembled[i-3]=need;
-                recipes[i]=owner.BindButton(((RecipesView)owner.view).Recipes[i],t==Tool.Sickle?"УЛУЧШИТЬ":i<3?"СОЗДАТЬ":"ВЫБРАТЬ",()=>{
+                recipes[i]=owner.BindButton(((RecipesView)owner.view).Recipes[i],t==Tool.Sickle?Loc.Get("Hud.Upgrade"):i<3?Loc.Get("Workshop.Craft"):Loc.Get("Hud.Select"),()=>{
                     if(t>=Tool.Bread)owner.game.Craft(t);else{owner.game.Select(t);owner.game.Resume();}
                 });
             }
@@ -277,29 +295,29 @@ namespace Vysota
             capacity.text=load+" / "+space;
             used.rectTransform.sizeDelta=new Vector2(184f*Mathf.Clamp01((float)load/space),10);
             used.color=load>=space?StationUI.Rust:StationUI.Sky;
-            balance.text=w.Money+" руб.";
+            balance.text=w.Money+Loc.Get("Units.Rubles");
             owner.PackScreen.DrawPack(p.Pack);
             packCost.text=PackEconomy.PackCost(p.Pack);
-            improve.GetComponentInChildren<Text>().text=p.Pack.Tier>=PackEconomy.MaxPack?"ОБЪЁМ МАКСИМАЛЕН":
-                "СШИТЬ НА "+(p.Pack.Tier==0?GameRules.Current.Economy.MediumPack:GameRules.Current.Economy.LargePack)+" МЕСТ";
+            improve.GetComponentInChildren<Text>().text=p.Pack.Tier>=PackEconomy.MaxPack?Loc.Get("Hud.MaxCapacity"):
+                Loc.Get("Hud.Sew")+(p.Pack.Tier==0?GameRules.Current.Economy.MediumPack:GameRules.Current.Economy.LargePack)+Loc.Get("Hud.Slots");
             EnableRecipe(improve,FarmCommands.Preview(w,p.Id,Requests.Craft(Tool.Pack)));
-            sale.text="ПРОДАТЬ ИЗЛИШКИ\n+"+PackEconomy.PackSale(w,p.Pack)+" руб.";
+            sale.text=Loc.Get("Hud.SellSurplus")+PackEconomy.PackSale(w,p.Pack)+Loc.Get("Units.Rubles");
             EnableRecipe(trade,FarmCommands.Preview(w,p.Id,Requests.Sell()));
             for(int i=0;i<3;i++)EnableRecipe(recipes[i],FarmCommands.Preview(w,p.Id,Requests.Craft(tools[i])));
             for(int i=0;i<2;i++){
                 int available=Production.MachineStock(p.Pack,tools[i+3]);
-                assembled[i].text="Сборочный стол   ·   Готово  "+available;
+                assembled[i].text=Loc.Get("Hud.AssemblyReady")+available;
                 EnableRecipe(recipes[i+3],available>0&&!p.Flying);
             }
             for(int i=0;i<2;i++){
                 var kind=(MountKind)(i+1);
                 bool trained=SkyFishing.Tamed(w,kind);
                 IServerCall request=trained?Requests.Mount(i+1):Requests.Tame(i+1);
-                mounts[i].GetComponentInChildren<Text>().text=(i==0?"ИСКРА":"КИТОЛЁТ")+(trained?"   /   ОСЕДЛАТЬ":"   /   ПРИРУЧИТЬ ×1");
+                mounts[i].GetComponentInChildren<Text>().text=(i==0?Loc.Get("Hud.Spark"):Loc.Get("Hud.Whale"))+(trained?Loc.Get("Hud.Mount"):Loc.Get("Hud.Tame"));
                 EnableRecipe(mounts[i],FarmCommands.Preview(w,p.Id,request));
             }
-            order.text=$"Рейс {w.Orders+1:00}    {FarmCommands.Order(w,p.Pack)}";
-            goal.text=p.Flying?"Приземлитесь и нажмите F для выхода":FarmCommands.Goal(w,p.Pack);
+            order.text=Loc.Format("Hud.Order", w.Orders+1, FarmCommands.Order(w,p.Pack));
+            goal.text=p.Flying?Loc.Get("Hud.LandToExit"):FarmCommands.Goal(w,p.Pack);
         }
     }
 }

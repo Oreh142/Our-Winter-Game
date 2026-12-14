@@ -33,14 +33,14 @@ namespace Vysota
         public void Build(GameObject root)
         {
             Dispose();
-            group=new GameObject("Радиоточка");
+            group=new GameObject("Radio");
             group.transform.SetParent(root.transform,false);
             foreach(var clip in GameConfig.Active.Audio.Clips)
                 if(clip) clips.Add(clip.name,clip);
-            for(int i=0;i<voices.Length;i++) voices[i]=Bus("Канал "+i);
+            for(int i=0;i<voices.Length;i++) voices[i]=Bus("Channel "+i);
             // Signals and Pressure share a tempo and a common downbeat. Their lengths
             // divide evenly, so intensity can change at any time without restarting the music.
-            engine=Bus("Карбюратор");
+            engine=Bus("Carburetor");
             const int rate=24000;
             float[] motorPcm=new float[rate*2];
             var random=new System.Random(1948);
@@ -51,9 +51,9 @@ namespace Vysota
                 float rust=(float)(random.NextDouble()-.5)*(.1f+.35f*Mathf.Pow(Mathf.Abs(Mathf.Sin(14*cycle)),16));
                 motorPcm[i]=.51f*beat*tone+rust;
             }
-            motor=AudioClip.Create("Роторы",motorPcm.Length,1,rate,false);
+            motor=AudioClip.Create("Rotors",motorPcm.Length,1,rate,false);
             motor.SetData(motorPcm,0);engine.clip=motor;engine.loop=true;engine.Play();
-            rail=Bus("Грузовая ветка");
+            rail=Bus("Freight Line");
             var rumble=new float[rate*2];
             for(int i=0;i<rumble.Length;i++){
                 float t=i/(float)rate, tau=t*6.2831853f;
@@ -63,9 +63,9 @@ namespace Vysota
                 float axle=Mathf.Sin(tau*51)+.33f*Mathf.Sin(tau*103)+.23f*Mathf.Sin(tau*153);
                 rumble[i]=.19f*axle+.061f*rustle+rattle*(.45f*rustle+.36f*Mathf.Sin(tau*193));
             }
-            wheels=AudioClip.Create("Стыки",rumble.Length,1,rate,false);
+            wheels=AudioClip.Create("Rail Joints",rumble.Length,1,rate,false);
             wheels.SetData(rumble,0);rail.clip=wheels;rail.loop=true;rail.Play();
-            ballast=Bus("Дроссель");
+            ballast=Bus("Throttle");
             var hum=new float[rate*2];
             for(int i=0;i<hum.Length;i++){
                 float cycle=2*Mathf.PI*i/rate;
@@ -74,7 +74,7 @@ namespace Vysota
                 hum[i]=flutter*(.12f*Mathf.Sin(cycle*50)+.29f*Mathf.Sin(cycle*100)+
                     .14f*Mathf.Sin(cycle*201)+.046f*Mathf.Cos(cycle*401)+hiss);
             }
-            buzz=AudioClip.Create("Лампы",hum.Length,1,rate,false);
+            buzz=AudioClip.Create("Lamps",hum.Length,1,rate,false);
             buzz.SetData(hum,0);ballast.clip=buzz;ballast.loop=true;ballast.volume=0;ballast.Play();
             song=Loop("Signals");
             day=Loop("FieldAir");
@@ -101,7 +101,7 @@ namespace Vysota
         {
             var source=Bus(name);
             if(clips.TryGetValue(name,out var clip)) source.clip=clip;
-            else Debug.LogWarning("Не найден звук в AudioConfig: "+name);
+            else Debug.LogWarning("Missing sound in AudioConfig - "+name);
             source.loop=true;
             source.priority=48;
             return source;
@@ -153,10 +153,10 @@ namespace Vysota
             engine.volume=Mathf.MoveTowards(engine.volume,active?sound*(.136f+.004f*speed):0,Time.deltaTime*.44f);
             engine.pitch=Mathf.Lerp(engine.pitch,.83f+speed*.036f+(winding?.14f:0),Time.deltaTime*6);
         }
-        public void Train(Vector3 locomotive,float speed,Worker p,WorldState w)
+        public void Train(Vector3 locomotive,float speed,Worker p,Quaternion rotation)
         {
-            float x=Mathf.Clamp(p.Pos.x,locomotive.x-34,locomotive.x+6);
-            Vector3 nearest=new Vector3(x,1,locomotive.z)-p.Pos;
+            float x=Mathf.Clamp((Quaternion.Inverse(rotation)*(p.Pos-locomotive)).x,-34,6);
+            Vector3 nearest=locomotive+rotation*new Vector3(x,1,0)-p.Pos;
             float distance=nearest.magnitude;
             float closeness=Mathf.Clamp01(1-distance/68);
             float velocity=Mathf.Clamp01(speed/18);
@@ -191,8 +191,6 @@ namespace Vysota
             float pitch=RandomRange(.93f,1.07f);
             if(command is RemoveRequest) Play("Build",.31f,.76f);
             else if(command is CraftRequest) Play("Craft",.41f,pitch);
-            else if(site==SiteKind.Well) Creak();
-            else if(site==SiteKind.Depot) Click(); // The whistle belongs to the shared dispatch.
             else if(site==SiteKind.Sprinkler) Play("Pour",.44f,.91f*pitch);
             else if(site==SiteKind.Plot) Play(command is UseRequest plot && ripe.Contains(plot.siteId)?"Gather":"Pour",.42f,pitch);
             else if(site==SiteKind.Stump) Play("Build",.36f,.88f*pitch);

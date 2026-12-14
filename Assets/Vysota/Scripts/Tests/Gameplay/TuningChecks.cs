@@ -13,8 +13,8 @@ namespace Vysota
         public static void Run()
         {
             var w=Farm.Create(1034);
-            var owner=Farm.Join(w,881,"Лада");
-            var friend=Farm.Join(w,882,"Гость");
+            var owner=Farm.Join(w,881,"Lada");
+            var friend=Farm.Join(w,882,"Guest");
             w.Cars.Add(new ParkedCar{Pos=CrewActions.Parking(2)});
             var style=w.Cars[0].Style;
             Test(style!=null&&style.Installed==0&&style.Collection==0,"default");

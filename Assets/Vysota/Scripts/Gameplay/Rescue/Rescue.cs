@@ -7,7 +7,7 @@ namespace Vysota
     {
         public static int EscapeTaps => GameRules.Current.Workers.EscapeTaps;
         public static bool Guided(Worker p)=>p.WellId>0||p.HookedBy!=0||p.DropSpeed>0;
-        static bool Unoccupied(Worker p)=>p!=null&&p.Hp>0&&!p.Tractor&&p.RailSeat==0&&p.WellId==0&&
+        static bool Unoccupied(Worker p)=>p!=null&&p.Hp>0&&p.Activity!=Access.Interacting&&!p.Tractor&&p.RailSeat==0&&p.WellId==0&&
             p.Seat==0&&p.HookedBy==0&&p.Snag==0&&p.Hook==0;
 
         public static bool Catchable(Worker q)=>Unoccupied(q)&&!q.Flying&&q.Grace<=0;
@@ -35,23 +35,23 @@ namespace Vysota
         internal static string LineAction(WorldState w,Worker p,LineInput input,ulong peer,bool reel,bool act,out bool ok){
             ok=false;
             if(p.HookedBy!=0){
-                if(input!=LineInput.Struggle)return "Жмите пробел, чтобы сорваться";
+                if(input!=LineInput.Struggle)return Loc.Get("Worker.BreakFree");
                 ok=true;
-                if(act&&++p.Struggles>=EscapeTaps){CutLines(w,p);return "Леска оборвалась";}
+                if(act&&++p.Struggles>=EscapeTaps){CutLines(w,p);return Loc.Get("Rescue.Snapped");}
                 return "";
             }
-            if(p.DropSpeed>0)return "Дождитесь приземления";
+            if(p.DropSpeed>0)return Loc.Get("Worker.WaitLanding");
             if(input==LineInput.Jump){
-                if(p.Car<1||!p.Flying||p.Car>w.Cars.Count)return "Нужны «Жигули»";
-                if(CrewActions.Grounded(p))return "На земле выходите по F";
+                if(p.Car<1||!p.Flying||p.Car>w.Cars.Count)return Loc.Get("Rescue.NeedCar");
+                if(CrewActions.Grounded(w,p))return Loc.Get("Rescue.ExitOnGround");
                 ok=true;
-                if(!act)return "Выпрыгнуть";
+                if(!act)return Loc.Get("Rescue.Jump");
                 CutLines(w,p);
                 JumpCar(w,p);
                 return "";
             }
             if(p.Snag!=0){
-                if(input!=LineInput.Cancel&&input!=LineInput.Reel)return "Сначала смотайте леску";
+                if(input!=LineInput.Cancel&&input!=LineInput.Reel)return Loc.Get("Worker.ReelFirst");
                 ok=true;
                 if(act){
                     if(input==LineInput.Cancel)CutLines(w,p);
@@ -59,17 +59,17 @@ namespace Vysota
                 }
                 return "";
             }
-            if(!p.Flying)return "Закинуть леску можно только из машины или с рыбы";
-            if(input!=LineInput.Snag||!Unoccupied(p))return "Сначала освободите руки";
+            if(!p.Flying)return Loc.Get("Rescue.CastFromCar");
+            if(input!=LineInput.Snag||!Unoccupied(p))return Loc.Get("Rescue.FreeHands");
             var victim=WorldQuery.Player(w,peer);
-            if(!Catchable(victim)||victim==p||(victim.Pos-p.Pos).sqrMagnitude>GameRules.Current.Workers.RescueReach*GameRules.Current.Workers.RescueReach)return "Напарник вне досягаемости";
+            if(!Catchable(victim)||victim==p||(victim.Pos-p.Pos).sqrMagnitude>GameRules.Current.Workers.RescueReach*GameRules.Current.Workers.RescueReach)return Loc.Get("Rescue.TooFar");
             ok=true;
             if(act){
                 p.Snag=victim.Id;victim.HookedBy=p.Id;victim.Struggles=0;
                 p.Reeling=false;p.LineTime=0;
                 victim.DropSpeed=0;
             }
-            return act?"":"Подцепить напарника";
+            return act?"":Loc.Get("Rescue.Hook");
         }
         internal static void LineTick(WorldState w,float dt){
             foreach(var p in w.Workers){
@@ -96,9 +96,9 @@ namespace Vysota
                 p.Pos=new UnityEngine.Vector3(p.Pos.x,p.Pos.y-(p.DropSpeed*dt),p.Pos.z);
                 if(p.Pos.y<=0&&land||p.Pos.y< -32){
                     if(!land)p.Pos=Farm.Spawn;
-                    else if(!CrewActions.FlatGround(p.Pos)){
+                    else if(!CrewActions.FlatGround(w,p.Pos)){
                         // Move clear of the station, house or rim before handing back control.
-                        for(int n=0;n<10&&!CrewActions.FlatGround(p.Pos);n++)
+                        for(int n=0;n<10&&!CrewActions.FlatGround(w,p.Pos);n++)
                             p.Pos=Vector3.MoveTowards(p.Pos,Vector3.zero,1);
                     }
                     p.Pos=new UnityEngine.Vector3(p.Pos.x,0,p.Pos.z);p.DropSpeed=0;p.HurtCd=GameRules.Current.Workers.LandingProtection;
@@ -114,7 +114,7 @@ namespace Vysota
             Vector3 here=p.Pos;
             if(pilot){
                 c.Auto=true;c.Yaw=heading;
-                c.Goal=IslandGarages.ReturnBay(w,slot);
+                c.Goal=IslandGarages.ReturnBay(w,slot).Pos;
                 c.Pos=here;
                 c.Phase=here.y<0?0:1;
             }
@@ -125,7 +125,7 @@ namespace Vysota
         internal static void FinishAuto(WorldState w,int slot){
             var c=w.Cars[slot-1];
             var pad=IslandGarages.ReturnBay(w,slot);
-            c.Pos=pad;c.Yaw=0;c.Auto=false;c.Phase=0;c.Goal=Vector3.zero;
+            c.Pos=pad.Pos;c.Yaw=pad.Yaw;c.Auto=false;c.Phase=0;c.Goal=Vector3.zero;
             if(w.Tractor.TowCar==slot)TractorActions.UnloadTractor(w,slot);
         }
         // Rise clear of roofs before crossing, then descend vertically into the bay.
@@ -134,6 +134,7 @@ namespace Vysota
             for(int i=0;i<w.Cars.Count;i++){
                 var c=w.Cars[i];if(!c.Auto)continue;
                 var dest=c.Pos;
+                float yaw=c.Yaw;
                 float speed=GameRules.Current.Transport.ReturnDepartureSpeed;
                 switch(c.Phase){
                     case 0:
@@ -146,11 +147,12 @@ namespace Vysota
                     case 1:dest.y=Max(GameRules.Current.Transport.ReturnAltitude,c.Pos.y);speed=GameRules.Current.Transport.ReturnClimb;break;
                     case 2:dest=c.Goal+Vector3.up*GameRules.Current.Transport.ReturnAltitude;speed=GameRules.Current.Transport.ReturnCruise;break;
                     default:
-                        c.Goal=IslandGarages.ReturnBay(w,i+1);
+                        var bay=IslandGarages.ReturnBay(w,i+1);
+                        c.Goal=bay.Pos;yaw=bay.Yaw;
                         dest=c.Goal;speed=Max(GameRules.Current.Transport.ReturnApproachMin,Min(GameRules.Current.Transport.ReturnApproachMax,c.Pos.y*GameRules.Current.Transport.ReturnDescentFactor));break;
                 }
                 var to=dest-c.Pos;
-                float yaw=to.x*to.x+to.z*to.z>.02f?Atan2(to.x,to.z)*Rad2Deg:c.Phase==3?0:c.Yaw;
+                if(to.x*to.x+to.z*to.z>.02f)yaw=Atan2(to.x,to.z)*Rad2Deg;
                 c.Yaw=MoveTowardsAngle(c.Yaw,yaw,dt*GameRules.Current.Transport.ReturnTurnRate);
                 c.Pos=Vector3.MoveTowards(c.Pos,dest,dt*speed);
                 if((c.Pos-dest).sqrMagnitude<.0001f&&++c.Phase>3)FinishAuto(w,i+1);

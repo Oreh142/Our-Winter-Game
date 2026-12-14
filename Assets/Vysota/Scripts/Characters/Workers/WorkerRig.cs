@@ -57,7 +57,7 @@ namespace Vysota
                 footL=new Joint(model,pelvis.Find("Thigh.L/Shin.L/Foot.L"));
                 footR=new Joint(model,pelvis.Find("Thigh.R/Shin.R/Foot.R"));
                 coat=model.Find("Oilskin").GetComponent<Renderer>();
-                var socket=Node("Ветерок",model,Up(1.325f));
+                var socket=Node("Fan",model,Up(1.325f));
                 socket.SetParent(neck,true);
                 v.headgear=new CrewHead(socket,art.HeadPart,model.Find("Hood").GetComponent<Renderer>());
                 var grip=right.Find("Forearm.R/Hand.R/Grip.R");

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 6339090196098911325}
   - component: {fileID: 3884060003955325154}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66,7 +66,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
   m_sharedMaterial: {fileID: -4408973785811565499, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}

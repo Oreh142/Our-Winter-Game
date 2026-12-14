@@ -21,7 +21,7 @@ namespace Vysota
         }
         internal void Garage()
         {
-            owner.Sheet(StationUI.Page.Garage,"ГАРАЖ");
+            owner.Sheet(StationUI.Page.Garage,Loc.Get("Garage.Title"));
             identity=((GarageView)owner.view).Identity;
             count=((GarageView)owner.view).Count;
             locationName=((GarageView)owner.view).LocationName;
@@ -31,13 +31,13 @@ namespace Vysota
 
                 StationUI.BindText(((GarageView)owner.view).Numbers[i],index.ToString("00"));
                 parking[i]=((GarageView)owner.view).Parking[i];
-                tuneCar[i]=owner.BindButton(((GarageView)owner.view).TuneCar[i],"ТЮНИНГ",()=>owner.TuningScreen.OpenTuning(index));
-                sendHome[i]=owner.BindButton(((GarageView)owner.view).SendHome[i],"ПЕРЕГНАТЬ",()=>owner.game.Play.Rpc.Recall(index, 0));
+                tuneCar[i]=owner.BindButton(((GarageView)owner.view).TuneCar[i],Loc.Get("Garage.Tune"),()=>owner.TuningScreen.OpenTuning(index));
+                sendHome[i]=owner.BindButton(((GarageView)owner.view).SendHome[i],Loc.Get("Garage.Relocate"),()=>owner.game.Play.Rpc.Recall(index, 0));
             }
-            purchase=owner.BindButton(((GarageView)owner.view).Purchase,"КУПИТЬ «ЖИГУЛИ»    /    "+CrewActions.CarPrice+" руб.",()=>owner.game.Play.Rpc.BuyCar());
+            purchase=owner.BindButton(((GarageView)owner.view).Purchase,Loc.Get("Garage.Buy")+CrewActions.CarPrice+Loc.Get("Units.Rubles"),()=>owner.game.Play.Rpc.BuyCar());
             price=((GarageView)owner.view).Price;
-            hood=owner.BindButton(((GarageView)owner.view).Hood,"КАПЮШОН",()=>owner.game.Skin(false));
-            fan=owner.BindButton(((GarageView)owner.view).Fan,"ВЕНТИЛЯТОР",()=>owner.game.Skin(true));
+            hood=owner.BindButton(((GarageView)owner.view).Hood,Loc.Get("Garage.Hood"),()=>owner.game.Skin(false));
+            fan=owner.BindButton(((GarageView)owner.view).Fan,Loc.Get("Garage.Fan"),()=>owner.game.Skin(true));
             account=((GarageView)owner.view).Account;
             voiceToggle=owner.BindButton(((GarageView)owner.view).VoiceToggle,"",owner.game.ToggleVoice);
             micName=voiceToggle.GetComponentInChildren<Text>();
@@ -46,8 +46,8 @@ namespace Vysota
         }
         internal void GarageStatus(WorldState w,Worker p)
         {
-            count.text="Машин "+w.Cars.Count+"    Работников "+w.Workers.Count;
-            identity.text="Касса бригады    "+w.Money+" руб.";
+            count.text=Loc.Get("Garage.Cars")+w.Cars.Count+" / "+w.Layout.Bays.Count+Loc.Get("Garage.Workers")+w.Workers.Count;
+            identity.text=Loc.Get("Garage.Money")+w.Money+Loc.Get("Units.Rubles");
             locationName.text=IslandPlots.Home;
             for(int i=0;i<8;i++){
                 var pilot=CrewActions.Driver(w,i+1);
@@ -59,20 +59,20 @@ namespace Vysota
                 var label=parking[i];
                 label.color=owned?StationUI.Paper:StationUI.C(0x889792);
                 string address=owned?IslandPlots.Home:"";
-                label.text=!owned?"—":auto?"Автопилот  ·  "+address:
-                    empty?(IslandPlots.IslandAt(c.Pos)==0?IslandPlots.Home:"Небо")+"   "+Mathf.RoundToInt(Vector3.Distance(c.Pos,p.Pos))+" м":
-                    pilot==null?"Ждёт водителя":(CrewActions.Grounded(pilot)?"На земле":"В полёте")+(guest==null?"   1/2":"   2/2");
+                label.text=!owned?"—":auto?Loc.Get("Garage.Autopilot")+address:
+                    empty?(IslandPlots.IslandAt(c.Pos)==0?IslandPlots.Home:Loc.Get("Garage.Sky"))+"   "+Mathf.RoundToInt(Vector3.Distance(c.Pos,p.Pos))+Loc.Get("Units.Metres"):
+                    pilot==null?Loc.Get("Garage.WaitDriver"):(CrewActions.Grounded(w,pilot)?Loc.Get("Garage.OnGround"):Loc.Get("Garage.Airborne"))+(guest==null?"   1/2":"   2/2");
                 HudPresenter.Active(tuneCar[i],owned);
                 HudPresenter.Active(sendHome[i],empty);
                 if(empty)HudPresenter.EnableRecipe(sendHome[i],w.Tractor.TowCar!=i+1&&
-                    Vector3.Distance(c.Pos,CrewActions.Parking(i+1))>=.25f);
+                    Vector3.Distance(c.Pos,w.Layout.Bays[i].Pos)>=.25f);
             }
             HudPresenter.EnableRecipe(purchase,FarmCommands.Preview(w,p.Id,Requests.BuyCar()));
-            price.text=w.Cars.Count>=w.Workers.Count?"Лимит покупки — по машине на участника.":
-                w.Money<CrewActions.CarPrice?"До покупки не хватает "+(CrewActions.CarPrice-w.Money)+" руб.":"Машина останется у фермы после выхода.";
+            price.text=w.Cars.Count>=w.Layout.Bays.Count?Loc.Get("Garage.Full"):w.Cars.Count>=w.Workers.Count?Loc.Get("Garage.Limit"):
+                w.Money<CrewActions.CarPrice?Loc.Get("Garage.Short")+(CrewActions.CarPrice-w.Money)+Loc.Get("Units.Rubles"):Loc.Get("Garage.Persistent");
             HudPresenter.EnableRecipe(hood,p.Fan);HudPresenter.EnableRecipe(fan,!p.Fan);
-            account.text=p.Fan?"Вентилятор   ·   "+owner.game.VoiceStatus:"Надет капюшон";
-            micName.text=owner.game.VoiceOn?"МИКРОФОН    ВКЛ":"МИКРОФОН    ВЫКЛ";
+            account.text=p.Fan?Loc.Get("Garage.FanStatus")+owner.game.VoiceStatus:Loc.Get("Garage.HoodOn");
+            micName.text=owner.game.VoiceOn?Loc.Get("Garage.MicOn"):Loc.Get("Garage.MicOff");
             micName.color=owner.game.VoiceOn?StationUI.Sky:StationUI.Muted;
         }
     }

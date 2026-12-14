@@ -4,42 +4,42 @@ namespace Vysota
 {
     public static partial class FarmCommands
     {
-        static readonly string[] Names={"Рожь","Свёкла","Лунник","Поливалка","Маяк","Хлеб","Серп","Подкормка","Рюкзак","Топор","Лейка","Саженец","Пустая рука"};
-        static readonly string[] Costs={
-            "1 семя", "1 семя", "1 семя", "Изготовить на станках", "Изготовить на станках",
-            "2 ржи", "2 железа, 1 лунник, 4 руб.", "1 свёкла, 1 руб.", "Два уровня расширения"
+        static readonly string[] NameKeys={"Item.Rye","Item.Beet","Item.Moon","Item.Sprinkler","Item.Beacon","Item.Bread","Item.Sickle","Item.Fertilizer","Item.Backpack","Item.Axe","Item.WateringCan","Item.Sapling","Item.EmptyHand"};
+        static readonly string[] CostKeys={
+            "Craft.OneSeed", "Craft.OneSeed", "Craft.OneSeed", "Craft.UseWorkshop", "Craft.UseWorkshop",
+            "Craft.DefaultBreadCost", "Craft.DefaultSickleCost", "Craft.DefaultFertilizerCost", "Craft.PackTiers"
         };
-        public static string Name(Tool t) => (int)t<Names.Length ? Names[(int)t]:"?";
+        public static string Name(Tool t) => (int)t<NameKeys.Length ? Loc.Get(NameKeys[(int)t]):"?";
         public static string Cost(Tool t) => t switch {
-            Tool.Bread => $"{GameRules.Current.Economy.BreadRye} ржи",
-            Tool.Sickle => $"{GameRules.Current.Economy.SickleIron} железа, {GameRules.Current.Economy.SickleMoon} лунник, {GameRules.Current.Economy.SicklePrice} руб.",
-            Tool.Fertilizer => $"{GameRules.Current.Economy.FertilizerBeet} свёкла, {GameRules.Current.Economy.FertilizerPrice} руб.",
-            _ => (int)t < Costs.Length ? Costs[(int)t] : "?"
+            Tool.Bread => Loc.Format("Craft.BreadCost", GameRules.Current.Economy.BreadRye),
+            Tool.Sickle => Loc.Format("Craft.SickleCost", GameRules.Current.Economy.SickleIron, GameRules.Current.Economy.SickleMoon, GameRules.Current.Economy.SicklePrice),
+            Tool.Fertilizer => Loc.Format("Craft.FertilizerCost", GameRules.Current.Economy.FertilizerBeet, GameRules.Current.Economy.FertilizerPrice),
+            _ => (int)t < CostKeys.Length ? Loc.Get(CostKeys[(int)t]) : "?"
         };
         public static string Name(BeastKind k) => k switch {
-            BeastKind.Mite => "Клещевик", BeastKind.Wisp => "Катушка",
-            BeastKind.Bell => "Звонарь", BeastKind.Reaper => "Жнец", BeastKind.Leviathan => "Левиафан", _ => "?"
+            BeastKind.Mite => Loc.Get("Enemy.Mite"), BeastKind.Wisp => Loc.Get("Enemy.Wisp"),
+            BeastKind.Bell => Loc.Get("Enemy.Bell"), BeastKind.Reaper => Loc.Get("Enemy.Reaper"), BeastKind.Leviathan => Loc.Get("Enemy.Leviathan"), _ => "?"
         };
 
         public static RpcResult Evaluate(WorldState w, ulong id, IServerCall request)
         {
             var p = w == null ? null : WorldQuery.Player(w, id);
-            if (p == null) return RpcResult.Reject("Ожидание работника");
-            if (p.Hp <= 0) return RpcResult.Reject("Возвращение через " + Mathf.CeilToInt(p.Respawn) + " с");
+            if (p == null) return RpcResult.Reject(Loc.Get("Worker.Waiting"));
+            if (p.Hp <= 0) return RpcResult.Reject(Loc.Get("Worker.ReturnIn") + Mathf.CeilToInt(p.Respawn) + Loc.Get("Units.Seconds"));
             var mode = p.HookedBy != 0 ? Access.Hooked : p.DropSpeed > 0 ? Access.Falling :
-                p.Snag != 0 ? Access.Line : p.WellId != 0 ? Access.Well : p.RailSeat != 0 ? Access.Rail :
-                p.Tractor ? Access.Tractor : p.Seat > 0 ? Access.Bench : p.Flying ? Access.Flying : Access.Ground;
+                p.Snag != 0 ? Access.Line : p.Activity!=0 ? p.Activity : Access.Ground;
             if ((mode & request.Access) == 0) return RpcResult.Reject(mode switch
             {
-                Access.Hooked => "Жмите пробел, чтобы сорваться",
-                Access.Falling => "Дождитесь приземления",
-                Access.Line => "Сначала смотайте леску",
-                Access.Well => "Сначала отпустите ворот",
-                Access.Rail => "Сначала сойдите с поезда",
-                Access.Tractor => "Сначала выйдите из трактора",
-                Access.Bench => "Сначала встаньте со скамьи",
-                Access.Flying => "Сначала приземлитесь",
-                _ => "Нет действия"
+                Access.Interacting => Loc.Get("Worker.FinishFirst"),
+                Access.Hooked => Loc.Get("Worker.BreakFree"),
+                Access.Falling => Loc.Get("Worker.WaitLanding"),
+                Access.Line => Loc.Get("Worker.ReelFirst"),
+                Access.Well => Loc.Get("Worker.ReleaseWinch"),
+                Access.Rail => Loc.Get("Worker.LeaveTrain"),
+                Access.Tractor => Loc.Get("Worker.LeaveTractor"),
+                Access.Bench => Loc.Get("Worker.LeaveBench"),
+                Access.Flying => Loc.Get("Worker.LandFirst"),
+                _ => Loc.Get("Action.None")
             });
             return request.Invoke(new RpcContext(w, p, true, default));
         }
@@ -57,13 +57,11 @@ namespace Vysota
             return request.Invoke(new RpcContext(w, WorldQuery.Player(w, id), false, clients));
         }
 
-        [ServerRpc(Access = Access.Ground | Access.Rail)]
+        [ServerRpc]
         internal static RpcResult Use(RpcContext ctx, int siteId, Tool tool, Vector3 point)
         {
             bool ok;
-            string message = ctx.Player.RailSeat != 0
-                ? TrainRiders.RideTrain(ctx.World, ctx.Player, true, !ctx.IsPreview, out ok)
-                : FieldAction(ctx.World, ctx.Player, siteId, tool, point, false, !ctx.IsPreview, out ok);
+            string message = FieldAction(ctx.World, ctx.Player, siteId, tool, point, false, !ctx.IsPreview, out ok);
             return new RpcResult(ok, message);
         }
 
@@ -90,14 +88,14 @@ namespace Vysota
 
         // Retired purchase is intentionally a rejection, including in old UI tests.
         [ServerRpc(Access = Access.Free)]
-        internal static RpcResult BuyIsland(RpcContext ctx, int island) => RpcResult.Reject("Продажа участков закрыта");
+        internal static RpcResult BuyIsland(RpcContext ctx, int island) => RpcResult.Reject(Loc.Get("Land.Closed"));
 
         static string FieldAction(WorldState w, Worker p, int siteId, Tool tool, Vector3 point, bool remove, bool act, out bool ok)
         {
             ok = false;
-            if(!Farm.Finite(point.x)||!Farm.Finite(point.z)) return "Укажите участок";
+            if(!Farm.Finite(point.x)||!Farm.Finite(point.z)) return Loc.Get("Land.Select");
             Site s=siteId==0?null:WorldQuery.FindSite(w,siteId);
-            if(siteId!=0 && s==null) return "Цель изменилась";
+            if(siteId!=0 && s==null) return Loc.Get("Action.TargetChanged");
             if(siteId==0)
             {
                 var tile=WorldQuery.Snap(point);
@@ -110,33 +108,34 @@ namespace Vysota
             }
             if(s==null)
             {
-                if(remove) return "Укажите грядку или постройку";
-                if(!Farm.Near(p.Pos,WorldQuery.Snap(point),WorldQuery.Reach)) return "Подойдите ближе";
+                if(remove) return Loc.Get("Field.SelectSite");
+                if(!Farm.Near(p.Pos,WorldQuery.Snap(point),WorldQuery.Reach)) return Loc.Get("Action.MoveCloser");
                 return Place(w,p.Pack,tool,WorldQuery.Snap(point),act,out ok);
             }
-            if(!Farm.Near(p.Pos,s.Pos,WorldQuery.Reach)) return "Подойдите ближе";
-            if(s.Kind==SiteKind.Tree)return "Рубить дерево";
+            if(!Farm.Near(p.Pos,s.Pos,WorldQuery.Reach)) return Loc.Get("Action.MoveCloser");
+            if(w.Visibility?.Invoke(p,typeof(Site),s.Id,0,s.Pos+Vector3.up*.35f)==false)return Loc.Get("Action.Obstructed");
+            if(s.Kind==SiteKind.Tree)return Loc.Get("Tree.Chop");
             if(s.Kind==SiteKind.Workbench)return Production.TableAction(w,p,s,remove,act,out ok);
             if(remove)
             {
                 if(s.Kind==SiteKind.Plot)
                 {
                     var refund=PackInventory.Seed((int)s.Crop);
-                    if(!p.Pack.CanExchange(default,stackalloc ItemStack[]{new(refund)}))return "Освободите ячейку";
+                    if(!p.Pack.CanExchange(default,stackalloc ItemStack[]{new(refund)}))return Loc.Get("Pack.NeedSlot");
                     ok=true;
-                    if(!act) return "Убрать посев. Вернётся семя";
+                    if(!act) return Loc.Get("Field.RemoveCrop");
                     p.Pack.TryAdd(refund);
                     w.Sites.Remove(s);
-                    return "Семя возвращено";
+                    return Loc.Get("Field.SeedReturned");
                 }
-                if(s.Kind!=SiteKind.Beacon && s.Kind!=SiteKind.Sprinkler) return "Нельзя разобрать";
+                if(s.Kind!=SiteKind.Beacon && s.Kind!=SiteKind.Sprinkler) return Loc.Get("Field.CannotDismantle");
                 var machine=s.Kind==SiteKind.Beacon?ItemId.Beacon:ItemId.Sprinkler;
-                if(!p.Pack.CanExchange(default,stackalloc ItemStack[]{new(machine)}))return "Освободите ячейку";
+                if(!p.Pack.CanExchange(default,stackalloc ItemStack[]{new(machine)}))return Loc.Get("Pack.NeedSlot");
                 ok=true;
-                if(!act) return "Вернуть установку в рюкзак";
+                if(!act) return Loc.Get("Field.ReturnDevice");
                 p.Pack.TryAdd(machine);
                 w.Sites.Remove(s);
-                return "Установка в рюкзаке";
+                return Loc.Get("Field.DeviceReturned");
             }
             switch(s.Kind)
             {
@@ -149,79 +148,76 @@ namespace Vysota
                         var rules=GameRules.Current.Cultivation;
                         if(!PackEconomy.Receive(w,p.Pack,stackalloc ItemStack[]{
                             new(PackInventory.Crop(i),rules.HarvestYield),new(PackInventory.Seed(i),rules.SeedYield)
-                        },act,out int sale))return "Освободите ячейку в рюкзаке";
+                        },act,out int sale))return Loc.Get("Pack.FreeSlot");
                         ok=true;
-                        if(!act) return "Собрать  ·  "+crop;
+                        if(!act) return Loc.Get("Field.Harvest")+crop;
                         Progression.Earn(w,Discipline.Field,GameRules.Current.Cultivation.CropExperience+i,p);
                         w.Sites.Remove(s);
-                        return $"{crop} +{GameRules.Current.Cultivation.HarvestYield}  ·  Семена +{GameRules.Current.Cultivation.SeedYield}"+PackEconomy.Overflow(sale);
+                        return Loc.Format("Field.Yield", crop, GameRules.Current.Cultivation.HarvestYield, GameRules.Current.Cultivation.SeedYield)+PackEconomy.Overflow(sale);
                     }
                     if(p.Pack.Held.Id==ItemId.Fertilizer)
                     {
                         float growth=GameRules.Current.Cultivation.FertilizedGrowth;
-                        if(s.Growth>=growth)return "Подкормка уже не ускорит рост";
+                        if(s.Growth>=growth)return Loc.Get("Field.TooLateToFeed");
                         ok=p.Pack.TryUseHeld(ItemId.Fertilizer,act);
                         if(act&&ok)s.Growth=growth;
-                        return act?"Грядка подкормлена":"Подкормить  ·  "+crop;
+                        return act?Loc.Get("Field.Fertilized"):Loc.Get("Field.Fertilize")+crop;
                     }
-                    if(s.Watered) return crop+"  ·  "+(int)(s.Growth*100)+"%  ·  Полито";
+                    if(s.Watered) return crop+"  ·  "+(int)(s.Growth*100)+Loc.Get("Field.WateredPercent");
                     if(p.Pack.Held.Id!=ItemId.WateringCan)return PackInventory.Need(p.Pack,ItemId.WateringCan);
-                    if(p.Water<1) return "Наберите воду в колодце";
+                    if(p.Water<1) return Loc.Get("Field.GetWater");
                     ok=true;
-                    if(!act) return "Полить  ·  "+crop;
+                    if(!act) return Loc.Get("Field.Water")+crop;
                     p.Water--;
                     s.Watered=true;
-                    return "Грядка полита";
-                case SiteKind.Well:
-                    if(p.Pack.Held.Id!=ItemId.WateringCan)return PackInventory.Need(p.Pack,ItemId.WateringCan);
-                    return WellWinch.StartWell(w,p,s,act,out ok);
+                    return Loc.Get("Field.Watered");
                 case SiteKind.Beacon:
-                    return $"Маяк  ·  Радиус {Progression.BeaconRange(w):0.#} м";
+                    return Loc.Format("Field.BeaconRadius", Progression.BeaconRange(w));
                 case SiteKind.Sprinkler:
                     if(p.Pack.Held.Id!=ItemId.WateringCan)return PackInventory.Need(p.Pack,ItemId.WateringCan);
                     return IrrigationTanks.FillTank(p,s,act,out ok);
                 case SiteKind.Scrap:
                 case SiteKind.Stump:
-                    if(s.Cooldown>0) return "Восстановится через "+Mathf.CeilToInt(s.Cooldown)+" с";
+                    if(s.Cooldown>0) return Loc.Get("Field.RespawnIn")+Mathf.CeilToInt(s.Cooldown)+Loc.Get("Units.Seconds");
                     bool wood=s.Kind==SiteKind.Stump;
                     if(wood&&p.Pack.Held.Id!=ItemId.Axe)return PackInventory.Need(p.Pack,ItemId.Axe);
                     int yieldCount=Progression.Yield(w,wood);
                     if(!PackEconomy.Receive(w,p.Pack,stackalloc ItemStack[]{
                         new(wood?ItemId.Wood:ItemId.Iron,yieldCount)
-                    },act,out int extra))return "Освободите ячейку в рюкзаке";
+                    },act,out int extra))return Loc.Get("Pack.FreeSlot");
                     ok=true;
-                    if(!act) return wood?"Собрать древесину":"Собрать лом";
+                    if(!act) return wood?Loc.Get("Field.GatherWood"):Loc.Get("Field.GatherScrap");
                     s.Cooldown=(wood?GameRules.Current.Cultivation.StumpRegrowth:GameRules.Current.Cultivation.ScrapRegrowth)/(1+GameRules.Current.Progression.RegrowthBonus*Progression.Mastery(w,Discipline.Works));
                     Progression.Earn(w,Discipline.Works,GameRules.Current.Cultivation.CollectExperience,p);
-                    return (wood?"Дерево +":"Железо +")+yieldCount+PackEconomy.Overflow(extra);
-                case SiteKind.Depot: return SendCargo(w,p,act,out ok);
-                default: return "Нет действия";
+                    return (wood?Loc.Get("Field.WoodGain"):Loc.Get("Field.IronGain"))+yieldCount+PackEconomy.Overflow(extra);
+
+                default: return Loc.Get("Action.None");
             }
         }
 
         static string Place(WorldState w,IInventory bag,Tool tool,Vector3 tile,bool act,out bool ok)
         {
             ok=false;
-            if(!Farm.CanPlace(w,tile)) return "Нужна свободная земля в поле";
+            if(!Farm.CanPlace(w,tile)) return Loc.Get("Field.NeedOpenLand");
             if(tool<=Tool.Moon)
             {
                 int i=(int)tool;
                 var seed=PackInventory.Seed(i);
                 if(!bag.TryUseHeld(seed,act))return PackInventory.Need(bag,seed);
                 ok=true;
-                if(!act) return "Посадить  ·  "+Name(tool);
+                if(!act) return Loc.Get("Field.Plant")+Name(tool);
                 var s=Farm.Add(w,SiteKind.Plot,tile);
                 s.Crop=tool;
-                return "Посев  ·  "+Name(tool);
+                return Loc.Get("Field.Planted")+Name(tool);
             }
-            if(tool!=Tool.Beacon && tool!=Tool.Sprinkler) return "Выберите семена или постройку";
+            if(tool!=Tool.Beacon && tool!=Tool.Sprinkler) return Loc.Get("Field.SelectTool");
             bool beacon=tool==Tool.Beacon;
-            foreach(var p in w.Workers) if(!p.Flying && Farm.Near(tile,p.Pos,1f)) return "Участок занят";
+            foreach(var p in w.Workers) if(!p.Flying && Farm.Near(tile,p.Pos,1f)) return Loc.Get("Field.Occupied");
             if(!Production.TakeMachine(bag,tool,act,out string reason))return reason;
             ok=true;
-            if(!act) return "Поставить  ·  "+Name(tool);
+            if(!act) return Loc.Get("Field.Place")+Name(tool);
             Farm.Add(w,beacon?SiteKind.Beacon:SiteKind.Sprinkler,tile);
-            return beacon?"Постройка  ·  "+Name(tool):"Бак пуст   ·   Наполните его лейкой";
+            return beacon?Loc.Get("Field.Built")+Name(tool):Loc.Get("Field.EmptyTank");
         }
     }
 }

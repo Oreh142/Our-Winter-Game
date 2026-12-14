@@ -64,13 +64,89 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6200377508317074127, guid: e6097ff5c857185418f5e6c49ff7937f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8634100594899812495}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8973553117831440609, guid: e6097ff5c857185418f5e6c49ff7937f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6920580193935405937}
+    - targetCorrespondingSourceObject: {fileID: 8973553117831440609, guid: e6097ff5c857185418f5e6c49ff7937f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 265041101598714765}
+    - targetCorrespondingSourceObject: {fileID: 2650120231538937199, guid: e6097ff5c857185418f5e6c49ff7937f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5625881866230119839}
   m_SourcePrefab: {fileID: 100100000, guid: e6097ff5c857185418f5e6c49ff7937f, type: 3}
+--- !u!1 &2788272446691735098 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2650120231538937199, guid: e6097ff5c857185418f5e6c49ff7937f, type: 3}
+  m_PrefabInstance: {fileID: 177594540673579861}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5625881866230119839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2788272446691735098}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 071ee23ef39750d4b9205cd94447f195, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.InteractionZone
+  Key: 1
+  Slot: 0
+  Hits:
+  - {fileID: 6999730585829565903}
+  Actions:
+  - Key: 1
+    Button: 1
+    Gesture: 0
+  Nearby: 0
+  Range: 0
+  Priority: 0
 --- !u!4 &6087418867534670234 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6200377508317074127, guid: e6097ff5c857185418f5e6c49ff7937f, type: 3}
   m_PrefabInstance: {fileID: 177594540673579861}
   m_PrefabAsset: {fileID: 0}
+--- !u!65 &6999730585829565903 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 7157056169107480218, guid: e6097ff5c857185418f5e6c49ff7937f, type: 3}
+  m_PrefabInstance: {fileID: 177594540673579861}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &9150899168864408500 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8973553117831440609, guid: e6097ff5c857185418f5e6c49ff7937f, type: 3}
+  m_PrefabInstance: {fileID: 177594540673579861}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6920580193935405937
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9150899168864408500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 094b0c9f03a019048b3dd652fef75a95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.WellRigView
+  Radius: 0
+  Crank: {fileID: 4228907009644654487}
+  Cord: {fileID: 4636079791127369500}
+  Pail: {fileID: 8634100594899812495}
+  Water: {fileID: 3962445796750823876}
+--- !u!114 &265041101598714765
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9150899168864408500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c02f1edc28b7f514ca17d361dc761174, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.Application::Vysota.WellMode
 --- !u!1001 &1410306110751087433
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -128,6 +204,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 69e3f1ebc9d4cf344812bc95d6da9664, type: 3}
+--- !u!4 &3962445796750823876 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2697381963784981133, guid: 69e3f1ebc9d4cf344812bc95d6da9664, type: 3}
+  m_PrefabInstance: {fileID: 1410306110751087433}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8634100594899812495 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7223797241585048518, guid: 69e3f1ebc9d4cf344812bc95d6da9664, type: 3}

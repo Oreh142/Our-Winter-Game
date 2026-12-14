@@ -5,7 +5,7 @@ namespace Vysota
 {
     public static class Farm
     {
-        internal static readonly Vector3 Spawn = new Vector3(0,0,-4);
+        public static readonly Vector3 Spawn = new Vector3(0,0,-4);
         internal static float SprayRadius => GameRules.Current.Cultivation.SprayRadius;
         internal static float BeaconRadius => GameRules.Current.Cultivation.BeaconRadius;
 
@@ -37,11 +37,12 @@ namespace Vysota
             foreach (var record in world.Absent) PackEconomy.NormalizePack(world,record.Pack);
         }
 
-        public static WorldState Create(int seed,System.Collections.Generic.IEnumerable<Vector3> grove=null)
+        public static WorldState Create(int seed,System.Collections.Generic.IEnumerable<Vector3> grove=null,FarmLayout layout=null)
         {
-            var w=new WorldState { Seed=seed };
-            Add(w, SiteKind.Well, WorldQuery.Well);
-            Add(w, SiteKind.Depot, WorldQuery.Depot);
+            layout??=FarmLayout.Standard();
+            layout.Validate();
+            var w=new WorldState { Seed=seed,Layout=layout };
+            w.Cars.Add(new ParkedCar {Pos=layout.Bays[0].Pos,Yaw=layout.Bays[0].Yaw});
             // A complete first order, partly grown. Put an unwatered bed straight ahead.
             Add(w, SiteKind.Plot, Vector3.zero).Crop=Tool.Rye;
             var starter=Add(w, SiteKind.Plot,new Vector3(-WorldQuery.Grid,0,0));
@@ -63,11 +64,15 @@ namespace Vysota
                     int x=(2+i*3+rnd.Next(2))*side;
                     int z=-(13+rnd.Next(3)+((i&1)==1 ? 2 : 0));
                     if(x*x+z*z>400) z=-15;
-                    Add(w,(i%2==0)==(side<0)?SiteKind.Stump:SiteKind.Scrap,new Vector3(x,0,z));
+                    var point=new Vector3(x,0,z);
+                    if(!layout.Reserved(point,0))
+                        Add(w,(i%2==0)==(side<0)?SiteKind.Stump:SiteKind.Scrap,point);
                 }
             }
             Production.CreateHomeTables(w);
             Forestry.SeedGrove(w,grove);
+            FarmObject.Spawn(w);
+            w.DispatchDepot=w.Objects[layout.Slots<RailwayStation>()[0]].Id;
             return w;
         }
 
@@ -84,7 +89,7 @@ namespace Vysota
             if(p!=null) return p;
             profile ??= "local:" + id;
             if (w.Workers.Exists(worker => worker.Profile == profile))
-                throw new InvalidOperationException("Этот игрок уже в смене");
+                throw new InvalidOperationException("Player already in session");
             var saved = w.Absent.Find(entry => entry.Profile == profile);
             p=new Worker { Id=id, Name=name??"", Pos=Spawn, Profile=profile, Pack=saved?.Pack ?? PackInventory.Starter() };
             if (saved != null) w.Absent.Remove(saved);
@@ -97,6 +102,7 @@ namespace Vysota
         {
             var p=WorldQuery.Player(w,id);
             if(p==null) return;
+            FarmObject.Release(w,p);
             RescueLines.CutLines(w,p);
             if(p.Tractor)TractorActions.ParkTractor(w,p);
             CrewActions.HandOver(w,p);
@@ -130,9 +136,8 @@ namespace Vysota
             if(Near(a,TractorActions.TractorHome,2.6f))return false;
             if(Mathf.Abs(a.x)>12f||a.z< -10||a.z>13) return false;
             if(a.x>=4.5f && a.z>=0f && a.z<=7.5f) return false; // house and porch
-            if(Near(a,SkyFishing.AirPad,3.1f)) return false;
-            if(Near(a,WorldQuery.Well,2f)||Near(a,Spawn,.9f)) return false;
-            foreach(var s in w.Sites) if(Near(s.Pos,a,1.35f)) return false;
+            if(w.Layout.Reserved(a,.7f)||Near(a,Spawn,.9f))return false;
+            foreach(var s in w.Sites)if(Near(s.Pos,a,1.35f))return false;
             return true;
         }
 
@@ -195,7 +200,7 @@ namespace Vysota
                     p.AttackCd=Mathf.Max(0,p.AttackCd-step);
                     if(p.Hp>0) continue;
                     p.Speaking=false;
-                    WellWinch.Stow(p);RescueLines.CutLines(w,p);CrewActions.Stand(p);
+                    FarmObject.Release(w,p);RescueLines.CutLines(w,p);
                     p.Respawn=Mathf.Max(0,p.Respawn-step);
                     if(p.Respawn>0) continue;
                     p.Hp=GameRules.Current.Workers.Health;
@@ -203,6 +208,7 @@ namespace Vysota
                     p.HurtCd=GameRules.Current.World.RespawnProtection;
                     p.Water=WorldQuery.WaterCapacity;
                 }
+                FarmObject.Tick(w,step);
                 Grow(w,step);
                 foreach(var enemy in w.Beasts) Combat.Behave(w,enemy,step);
             }
@@ -217,18 +223,18 @@ namespace Vysota
                 w.Day++;
                 w.Wave=0;
                 foreach(var p in w.Workers) if(p.Hp>0) p.Hp=Mathf.Min(GameRules.Current.Workers.Health,p.Hp+GameRules.Current.World.DawnHealing);
-                if(!TrainIncursions.TrainBusy(w)) Announce(w,$"Рассвет. Здоровье +{GameRules.Current.World.DawnHealing}");
+                if(!TrainIncursions.TrainBusy(w)) Announce(w,Loc.Format("World.Dawn", GameRules.Current.World.DawnHealing));
             }
             w.Phase=w.Time<WorldQuery.NightAt?(w.Time<WorldQuery.SunsetAt?Phase.Day:Phase.Sunset):Phase.Night;
             if(w.Wave==0 && w.Time>=WorldQuery.SunsetAt)
             {
-                if(!TrainIncursions.TrainBusy(w)) Announce(w,"Сводка с вышки. Ночью ожидается хороший клёв");
+                if(!TrainIncursions.TrainBusy(w)) Announce(w,Loc.Get("World.Forecast"));
                 w.Wave=1;
             }
             if(w.Wave==1 && w.Time>=WorldQuery.NightAt)
             {
                 w.Wave=2;
-                if(!TrainIncursions.TrainBusy(w)) Announce(w,"Ночная рыбалка   ·   С машины или верхом на рыбе");
+                if(!TrainIncursions.TrainBusy(w)) Announce(w,Loc.Get("World.NightFishing"));
             }
         }
     }

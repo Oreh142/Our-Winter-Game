@@ -26,7 +26,7 @@ namespace Vysota
 
         public TuningRoom()
         {
-            stage=new SkyMotorParts(null,"Бокс № 54");
+            stage=new SkyMotorParts(null,"Bay 54");
             stage.Root.position=new V(700,0,700);
             var m=stage.Draw;
             m.Box(At(0,-.244f,0),At(16,.29f,15),0x35403e,Rough);
@@ -59,7 +59,7 @@ namespace Vysota
             }
             m.Box(At(0,2.531f,3.403f),At(3.968f,.139f,.151f),0x1b2c32);
             m.Box(At(0,2.497f,3.312f),At(3.679f,.069f,.089f),0xffdb92,Grain,.85f);
-            stage.Part("Стеллажи",stage.Root,V.zero);
+            stage.Part("Shelves",stage.Root,V.zero);
             stage.Round(V.down*.112f,V.down*.014f,2.982f,2.953f,0x465456,48);
             stage.Round(V.down*.019f,V.down*.005f,2.587f,2.588f,0x263336,48);
             for(int i=0;i<48;i++)
@@ -71,13 +71,13 @@ namespace Vysota
             for(int i=0;i<32;i++)
                 m.Triangle(V.zero,Ellipse(i),Ellipse(i+1),0x151e24);
             static V Ellipse(int i)=>V.Scale(Circle(i*PI/16),At(1.257f,1,2.145f));
-            disk=stage.Part("Поворотный круг",stage.Root,V.zero);
+            disk=stage.Part("Turntable",stage.Root,V.zero);
 
             Photo=new RenderTexture(552,344,24,RenderTextureFormat.ARGB32)
-                {filterMode=FilterMode.Point,name="Примерка"};
+                {filterMode=FilterMode.Point,name="Preview"};
             Photo.Create();
             request=new UniversalRenderPipeline.SingleCameraRequest{destination=Photo};
-            camera=new GameObject("Камера мастерской").AddComponent<Camera>();
+            camera=new GameObject("Workshop Camera").AddComponent<Camera>();
             camera.enabled=false;
             camera.transform.SetParent(stage.Root,false);
             camera.backgroundColor=new Color(.082f,.144f,.147f);

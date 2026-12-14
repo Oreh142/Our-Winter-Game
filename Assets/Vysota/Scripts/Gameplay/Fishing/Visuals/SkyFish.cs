@@ -55,22 +55,22 @@ namespace Vysota
             {
                 dark=0x3f3259; flank=0x6c5589; pale=0xcba498; light=0xff9e8b; accent=0x69bbcc;
             }
-            kit=new SkyMotorParts(parent,big?"Кит-звездочёт":"Воздушный окунь");
+            kit=new SkyMotorParts(parent,big?"Stargazer Whale":"Sky Perch");
             Hull();
             Face();
             Ridge(ridden);
-            body=kit.Part("Чешуя",Root,V.zero);
+            body=kit.Part("Scales",Root,V.zero);
             body.localScale=V.one*(big?5.5f:1);
             TailStock();
-            tail=kit.Part("Стебель хвоста",body,At(0,lift[9],z[9]));
+            tail=kit.Part("Tail Base",body,At(0,lift[9],z[9]));
             Caudal();
-            fan=kit.Part("Лопасти",tail,At(0,0,-.168f));
+            fan=kit.Part("Blades",tail,At(0,0,-.168f));
             Fin(-1);
-            port=kit.Part("Левый плавник",body,At(-W(4)*.88f,-.051f,z[4]));
+            port=kit.Part("Left Fin",body,At(-W(4)*.88f,-.051f,z[4]));
             Fin(1);
-            starboard=kit.Part("Правый плавник",body,At(W(4)*.88f,-.051f,z[4]));
+            starboard=kit.Part("Right Fin",body,At(W(4)*.88f,-.051f,z[4]));
             Beacon();
-            glow=kit.Part("Маяк",body,At(0,H(3)+lift[3]-.032f,z[3]));
+            glow=kit.Part("Beacon",body,At(0,H(3)+lift[3]-.032f,z[3]));
             Tick(0,false);
         }
 

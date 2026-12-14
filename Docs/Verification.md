@@ -1,5 +1,46 @@
 # Проверка Our Winter Game 0.7.0
 
+## Unity Localization Runtime · 14 December 2026
+
+Unity 6000.7.0f1 loaded the Russian `PlayerText` collection through direct references. All 827 original values matched after saving the assets. The additional 30 entries cover static UI labels, including shared text for title layers. The table check returned `COMPLETE: 857 entries checked, no gaps`. All 50 Smart String templates matched the expected Russian formatting with sample numeric arguments.
+
+In Play Mode, all 57 configured display names resolved. All 32 TMP bindings had one persistent setter, displayed the expected value on activation, responded to `RefreshString()` and restored their text after reactivation. No overflow was reported for these labels at the tested layout. The title menu also displayed its presenter-provided Continue caption.
+
+After removing the JSON resource, `Vysota.NetworkChecks.Run()` passed. A second full run passed all 20 groups. `Vysota.BuildVysota.Review` succeeded with zero errors and the existing pre-baked collision warning for the Walkable mesh. The Windows client passed `-reviewScenery` across two sessions. The TCP host and guest passed `-reviewRpc` on loopback. All three processes exited with code 0. See `Logs/localization-scenery.log`, `Logs/localization-host.log` and `Logs/localization-guest.log` on the test machine.
+
+Russian is the only configured locale. This run did not test fallback to another locale or mixed-language multiplayer.
+
+## Взаимодействия усадьбы · 14 декабря 2026
+
+В основном проекте Unity 6000.7.0f1 прошли все 20 групп `Vysota.NetworkChecks.Run()`. Повторный запуск `RunSelected("Full")` занял 1824 мс. Группа Interaction проверяет занятость места, освобождение при смерти и отключении, отказ устаревшей команде после повторного входа и запрет размещения колодца на стартовой грядке. Проверены восстановление состояния из снимка у позднего гостя и загрузка сохранений 0E и 0F с прежней расстановкой. Текущие версии протокола и сохранения — `0x5610` и `0x56595310`.
+
+`Vysota.BuildVysota.Review` собрал клиент Windows без ошибок. Unity предупредила об отключённой предварительной подготовке коллизий для одной сетки Mesh Collider. Запуски с Direct3D 11 в разрешении 1280 × 720 завершились с кодом 0.
+
+- В `-reviewScenery` за две смены проверены прицел, преграда перед целью, подсказки, прогресс удержания, отмена при смене цели и запрет переноса удержания до отпускания кнопки. Проверены запуск и остановка лопастей, ручное вращение и выход из режима, выбор поручня поезда рядом с подножкой, посадка за руль машины и трактора, выбор стороны скамьи и сброс после смены. В журнале `Logs/interaction-scenery.log` есть `SCENERY REVIEW PASS`.
+- В `-reviewRpc` хост и гость в отдельных процессах соединились по TCP на 127.0.0.1. Проверены повторное управление колодцем, отмена, анимация рук и воды, выход гостя. В обоих журналах `Logs/interaction-host.log` и `Logs/interaction-guest.log` есть `RPC REVIEW PASS`.
+
+Ввод клавиатуры и геймпада воспроизводился через Unity Input System. Ручной визуальный проход, физический геймпад и соединение через Steam на двух компьютерах в этом прогоне не проверялись.
+
+## Регистрация механик · 14 декабря 2026
+
+В основном проекте Unity 6000.7.0f1 прошли все 19 групп `Vysota.NetworkChecks.Run()`. Генератор собран из исходника в Release. С параметрами компиляции Unity отдельно проверены временные классы ProbeClock и ProbeClockView. Фабрика содержала и ProbeClock, и Windmill. Повторный ключ Windmill вызвал VYS001. Временные классы не входят в проект.
+
+Группа Scenery загружает два экземпляра [WorkingMill](../Assets/Vysota/Art/Island/Homestead/WorkingMill.prefab) во временную сцену. Проверены независимые ID, запрет строительства на занятой точке, отказ при большой дистанции, неверной цели и повторной команде, неизменность состояния при предпросмотре, вращение за длинный кадр, остановка, анимация из снимка гостя, полная и разностная передача, сохранение, загрузка и сброс между сменами. Неизвестный тип и повреждённая сигнатура отвергнуты. В группе Network гость TCP запустил мельницу, хост и второй гость получили её состояние. После перезапуска хоста сохранились ID мельницы и состояние вращения у обоих вернувшихся гостей. В группе Save настоящий временный файл 0E прочитан с пустыми списками объектов, обновлён до 0F и проверен вместе с резервной копией.
+
+Сборка `Vysota.BuildVysota.Review` прошла. В режиме `-reviewScenery` клиент добавляет тестовую мельницу из геометрии сцены до регистрации. Две смены проверяют попадание луча в коллайдер, смену подсказки, запуск, остановку и возврат лопастей при выходе в меню. Основная Vysota.unity не содержит тестовых экземпляров. В отдельном запуске Review с хостом и гостем по TCP оба процесса завершились с кодом 0. В конце прогона редактор показывал 0 ошибок и два предупреждения UAL0010 и UAL0013 в NetworkChecks. Проверки вызывают команды игры напрямую. Ручной ввод, визуальная оценка движения и Steam с двумя аккаунтами в этом прогоне не проверялись.
+
+## Префабы усадьбы · 14 декабря 2026
+
+В Unity 6000.7.0f1 прошли все 19 групп `Vysota.NetworkChecks.Run()`. В Vysota.unity остались один колодец, одна станция, две скамьи, два стартовых загона, восемь парковочных мест и 23 дерева. Проверены ссылки и позиции деревьев.
+
+[SceneryChecks](../Assets/Vysota/Scripts/Tests/Validation/SceneryChecks.cs) создаёт пустую сцену предпросмотра, расставляет настоящие префабы и закрывает сцену после проверки. Два работника крутили разные вороты, третий не смог занять уже занятый колодец. Проверены пересадка на третьей скамье, заполнение трёх мест для искр, отказ при переполнении, две машины на трёх работников и возврат автопилота с поворотом по месту. На разных поездах можно занять поручень одного номера. Уехал только поезд выбранной станции. Второй остался у своей платформы. Вторжение началось у выбранной станции. Проверены снимок в пути, дельты при отмене и отправке, запись и загрузка временного файла.
+
+В группе Network хост отклонил гостя с другой расстановкой до добавления работника. Совместимый гость получил две станции и два колодца, занял второй колодец и освободил его. В группе Save версии 0C и 0D отклонены без изменения файла. Текущий формат 0E.
+
+В сборке `Vysota.BuildVysota.Review` сценарий `-reviewScenery` дважды открыл одиночную смену и вернулся в меню. Проверены цель по коллайдеру, подсказка, движение ведра, отмена, сброс предпросмотра дерева и загона, движение аэростата и мельницы, огни загона и удаление объектов смены. В отдельных процессах `-reviewRpc host` и `-reviewRpc guest` по локальному TCP проверены полив, колодец, отмена и выход гостя. Все три процесса завершились с кодом 0. Сценарии вызывают игровой код напрямую. Ручной ввод, визуальная оценка анимаций и Steam с двумя аккаунтами в этом прогоне не проверялись.
+
+После сборки редактор вновь зарегистрировал ошибку освобождения `UnityEditor.TextureImporter` из `UnityEditor.ObjectPreview.Finalize()`. Такое же сообщение было в консоли до начала работы. В логах трёх процессов Review ошибок не обнаружено.
+
 ## RPC и репликация сущностей · 14 декабря 2026
 
 **Сборки.** Unity 6000.7.0f1. До изменений прошли 17 групп на ревизии `f7371df`. После переноса прошли все 18 групп `Vysota.NetworkChecks.RunSelected("Full")` и отдельный вызов `Vysota.NetworkChecks.Run()`. Оба метода сборки, `Vysota.BuildVysota.Review` и `Vysota.BuildVysota.Windows`, завершились успешно. В конце проверки консоль редактора показывала 0 ошибок. В Windows-сборке проверены наличие лицензий и совпадение SHA-256 файла «Играть.txt» с исходным.

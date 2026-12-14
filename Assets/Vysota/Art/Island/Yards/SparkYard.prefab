@@ -110,7 +110,7 @@ GameObject:
   - component: {fileID: 91466934121071029}
   - component: {fileID: 7323417076648549451}
   m_Layer: 0
-  m_Name: "\u041E\u0433\u0440\u0430\u0434\u0430 \u2022 Spark 2"
+  m_Name: "Spark Fence 2"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -163,7 +163,7 @@ GameObject:
   - component: {fileID: 874445152443102744}
   - component: {fileID: 6061839536625552177}
   m_Layer: 0
-  m_Name: "\u041E\u0433\u0440\u0430\u0434\u0430 \u2022 Spark 4"
+  m_Name: "Spark Fence 4"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -216,7 +216,7 @@ GameObject:
   - component: {fileID: 7069147109308927270}
   - component: {fileID: 7510225410934875416}
   m_Layer: 0
-  m_Name: "\u041E\u0433\u0440\u0430\u0434\u0430 \u2022 Spark 5"
+  m_Name: "Spark Fence 5"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -269,7 +269,7 @@ GameObject:
   - component: {fileID: 2033591081707723608}
   - component: {fileID: 484287965990675977}
   m_Layer: 0
-  m_Name: "\u041E\u0433\u0440\u0430\u0434\u0430 \u2022 Spark 3"
+  m_Name: "Spark Fence 3"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -322,7 +322,7 @@ GameObject:
   - component: {fileID: 2272210105097590943}
   - component: {fileID: 7283398385995927317}
   m_Layer: 0
-  m_Name: "\u041A\u0430\u043B\u0438\u0442\u043A\u0430 \u2022 Spark 8"
+  m_Name: "Spark Gate 8"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -375,7 +375,7 @@ GameObject:
   - component: {fileID: 1493628552665993420}
   - component: {fileID: 5497045660691669824}
   m_Layer: 0
-  m_Name: "\u041E\u0433\u0440\u0430\u0434\u0430 \u2022 Spark 7"
+  m_Name: "Spark Fence 7"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -428,7 +428,7 @@ GameObject:
   - component: {fileID: 7853412793192023261}
   - component: {fileID: 7207322220088289235}
   m_Layer: 0
-  m_Name: "\u041E\u0433\u0440\u0430\u0434\u0430 \u2022 Spark 1"
+  m_Name: "Spark Fence 1"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -481,7 +481,7 @@ GameObject:
   - component: {fileID: 4907851302512002879}
   - component: {fileID: 7644452678484588044}
   m_Layer: 0
-  m_Name: "\u041E\u0433\u0440\u0430\u0434\u0430 \u2022 Spark 6"
+  m_Name: "Spark Fence 6"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -534,7 +534,7 @@ GameObject:
   - component: {fileID: 8300813546049931492}
   - component: {fileID: 8292503994938405043}
   m_Layer: 0
-  m_Name: "\u041A\u0430\u043B\u0438\u0442\u043A\u0430 \u2022 Spark 9"
+  m_Name: "Spark Gate 9"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7364372712315453173}
   - component: {fileID: 2137662856358451548}
   m_Layer: 0
-  m_Name: "\u041F\u043B\u0435\u0442\u0435\u043D\u044C"
+  m_Name: "Wattle Fence"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

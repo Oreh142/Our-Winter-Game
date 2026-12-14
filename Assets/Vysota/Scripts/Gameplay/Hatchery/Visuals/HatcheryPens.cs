@@ -7,7 +7,7 @@ using Object=UnityEngine.Object;
 
 namespace Vysota
 {
-    public sealed partial class FarmLevel
+    internal sealed partial class FishPens
     {
         sealed class PenView
         {
@@ -33,7 +33,7 @@ namespace Vysota
         {
             if(!root)return;
             var prefab=valid?view.PenOK:view.PenBlocked;
-            if(!previewPen)previewPen=PenPart(root,"Проект изгороди",prefab,center);
+            if(!previewPen)previewPen=PenPart(root,"Fence Preview",prefab,center);
             var filter=previewPen.GetComponent<MeshFilter>();
             if(filter.sharedMesh!=prefab.sharedMesh)filter.sharedMesh=prefab.sharedMesh;
             previewPen.localPosition=center;
@@ -46,12 +46,12 @@ namespace Vysota
 
         PenView MakePen(FishPen pen)
         {
-            var view=new PenView{Id=pen.Id,Root=PenPart(root,"Загон № "+pen.Id,pen.Kind==MountKind.Whale?this.view.WhalePen:this.view.SparkPen,pen.Pos)};
+            var view=new PenView{Id=pen.Id,Root=PenPart(root,"Pen #"+pen.Id,pen.Kind==MountKind.Whale?this.view.WhalePen:this.view.SparkPen,pen.Pos)};
             void Wall(V center,V size,bool trigger=false)
             {
                 var c=view.Root.gameObject.AddComponent<BoxCollider>();
                 c.center=center;c.size=size;c.isTrigger=trigger;
-                penHits.Add(c,pen.Kind);view.Hits.Add(c);
+                level.Register<FishPen>(c,pen.Id,(int)pen.Kind);view.Hits.Add(c);
             }
             Wall(At(0,.51f,Half),At(2*Half+.13f,1.02f,.16f));
             for(int i=0;i<2;i++)
@@ -60,7 +60,7 @@ namespace Vysota
                 Wall(At(side*Half,.51f,0),At(.16f,1.02f,2*Half+.13f));
                 Wall(At(side*(Half+Gate)*.5f,.52f,-Half),At(Half-Gate,1.04f,.16f));
                 Wall(At(side*Gate,1.45f,-Half),At(.21f,2.9f,.21f));
-                view.Lamps[i]=PenPart(view.Root,"Седло",this.view.PenLamp,At(side*.92f,3.02f,-Half));
+                view.Lamps[i]=PenPart(view.Root,"Saddle",this.view.PenLamp,At(side*.92f,3.02f,-Half));
             }
             Wall(At(0,1.44f,-Half),At(2.4f,2.85f,.26f),true);
             Wall(At(0,.01f,0),At(Half*2,.05f,Half*2),true);
@@ -69,7 +69,7 @@ namespace Vysota
         void RemovePenView(int index)
         {
             var view=builtPens[index];
-            foreach(var hit in view.Hits)penHits.Remove(hit);
+            foreach(var hit in view.Hits)level.Unregister(hit);
             foreach(var fish in view.Fish)fish?.Dispose();
             if(view.Root){view.Root.gameObject.SetActive(false);Object.Destroy(view.Root.gameObject);}
             builtPens.RemoveAt(index);
@@ -108,7 +108,7 @@ namespace Vysota
                         var body=fish.Root.gameObject.AddComponent<BoxCollider>();
                         body.isTrigger=true;
                         body.size=big?At(3.33f,3.02f,8.77f):At(.59f,.58f,1.758f);
-                        penHits[body]=pen.Kind;
+                        level.Register<FishPen>(body,pen.Id,(int)pen.Kind);
                         view.Hits.Add(body);
                     }
                     var tr=fish.Root;

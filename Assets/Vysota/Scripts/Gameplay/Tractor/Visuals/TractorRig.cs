@@ -21,37 +21,41 @@ namespace Vysota
         bool first=true, attached, planted;
         V priorCar, lag;
 
-        public TractorRig(Transform parent)
+        readonly FarmLevel level;
+        public TractorRig(FarmLevel level)
         {
-            kit=new SkyMotorParts(parent,"Трактор • 54");
+            this.level=level;
+            var parent=level.Root;
+            kit=new SkyMotorParts(parent,"Tractor 54");
             collider=Root.gameObject.AddComponent<BoxCollider>();
+            level.Register<TractorState>(collider,1);
             collider.center=At(0,1.106f,0);
             collider.size=At(2.014f,2.171f,3.34f);
-            hinge=new GameObject("Центр тяжести").transform;
+            hinge=new GameObject("Center of Mass").transform;
             hinge.SetParent(Root,false);
             hinge.localPosition=V.up*1.1f;
-            chassis=new GameObject("Ходовая часть").transform;
+            chassis=new GameObject("Chassis").transform;
             chassis.SetParent(hinge,false);
             chassis.localPosition=V.down*1.1f;
             Bonnet();
             Cab();
-            cabin=kit.Part("Капот и кабина",chassis,V.zero);
+            cabin=kit.Part("Hood and Cab",chassis,V.zero);
             for(int i=0;i<4;i++)
             {
                 Wheel(i<2,i%2==0?-1:1);
-                wheels[i]=kit.Part("Колесо",chassis,WheelPoint(i));
+                wheels[i]=kit.Part("Wheel",chassis,WheelPoint(i));
             }
-            driver=kit.CrewPart(cabin,"Механизатор",At(0,1.199f,-.803f),Rider);
-            hood=kit.CrewPart(driver,"Капюшон",V.up*.569f,FarmArt.FlightHood);
+            driver=kit.CrewPart(cabin,"Operator",At(0,1.199f,-.803f),Rider);
+            hood=kit.CrewPart(driver,"Hood",V.up*.569f,FarmArt.FlightHood);
             head=new CrewHead(hood,kit.CrewPart);
             driver.gameObject.SetActive(false);
             kit.Round(V.zero,V.up*.172f,.099f,.086f,Orange,10,.53f);
             kit.Round(V.up*.172f,V.up*.19f,.086f,.073f,Hot,10,.79f);
             m.Box(At(0,.09f,.082f),At(.086f,.131f,.049f),Lamp,Grain,1);
             m.Box(At(0,.09f,-.083f),At(.086f,.131f,.046f),Oxide);
-            light=kit.Part("Мигалка",cabin,LightPos);
+            light=kit.Part("Beacon Light",cabin,LightPos);
             m.Box(V.forward*.047f,At(.114f,.016f,.138f),Steel);
-            exhaust=kit.Part("Крышка глушителя",cabin,Stack+At(0,.012f,-.049f));
+            exhaust=kit.Part("Exhaust Cap",cabin,Stack+At(0,.012f,-.049f));
             // One unit of braided strap along local +Y, shared by all four corners.
             m.Box(V.up*.5f,At(.041f,1,.041f),Rubber);
             for(int j=0;j<8;j++)
@@ -59,7 +63,7 @@ namespace Vysota
             Mesh webbing=null;
             for(int i=0;i<4;i++)
             {
-                straps[i]=kit.Part("Стропа",Root,V.zero,webbing);
+                straps[i]=kit.Part("Sling",Root,V.zero,webbing);
                 webbing=straps[i].GetComponent<MeshFilter>().sharedMesh;
                 straps[i].gameObject.SetActive(false);
             }
@@ -144,7 +148,7 @@ namespace Vysota
                     Quaternion.AngleAxis(i<2?rear:front,V.right);
             }
             if(carrying) Bind(tow);
-            Effects(dt,ground,worker!=null,landing,own?input.Impact:0,own?input.Sliding:Abs(slip)>19);
+            Effects(w,dt,ground,worker!=null,landing,own?input.Impact:0,own?input.Sliding:Abs(slip)>19);
             first=false;
         }
 
@@ -173,6 +177,7 @@ namespace Vysota
             if(effects) Object.Destroy(effects.gameObject);
             if(marks) Object.Destroy(marks);
             if(shade) Object.Destroy(shade);
+            level.Unregister(collider);
             kit.Dispose();
         }
     }

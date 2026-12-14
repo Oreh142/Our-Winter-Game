@@ -10,17 +10,17 @@ namespace Vysota
         internal static string FillTank(Worker p,Site machine,bool act,out bool ok)
         {
             ok=false;
-            string gauge=$"Бак   {machine.Tank} / {TankCapacity}";
-            if(machine.Tank>=TankCapacity)return gauge+"   ·   Заполнен";
-            if(p.Water<1)return gauge+(machine.Tank==0?"   ·   За водой к колодцу":"   ·   Воды в лейке нет");
+            string gauge=Loc.Format("Tank.Gauge", machine.Tank, TankCapacity);
+            if(machine.Tank>=TankCapacity)return gauge+Loc.Get("Tank.Full");
+            if(p.Water<1)return gauge+(machine.Tank==0?Loc.Get("Tank.GoToWell"):Loc.Get("Tank.EmptyCan"));
             int amount=Math.Min(TankCapacity-machine.Tank,p.Water);
             ok=true;
-            if(!act)return gauge+"   ·   Долить из лейки   +"+amount;
+            if(!act)return gauge+Loc.Get("Tank.TopUp")+amount;
             // A refill never cancels an active spray or consumes more than fits.
             p.Water-=amount;
             if(machine.Tank==0&&machine.Cooldown<=0)machine.Cooldown=GameRules.Current.Water.InitialPulseDelay;
             machine.Tank+=amount;
-            return $"В бак перелито   +{amount}";
+            return Loc.Format("Tank.Filled", amount);
         }
 
         internal static void Irrigate(WorldState w,Site machine,float radius)

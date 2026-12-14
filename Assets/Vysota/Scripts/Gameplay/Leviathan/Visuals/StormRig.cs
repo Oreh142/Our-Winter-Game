@@ -130,18 +130,18 @@ namespace Vysota
 
         StormRig CreateStorm(Puppet v)
         {
-            var r=new StormRig {root=Node("Полярная буря",v.root)};
-            r.field=Node("Разрывы",r.root);
-            r.halo=Part("Венец",r.root,null);
-            r.shield=Part("Ледяной щит",r.root,Shape(464,"Щит",ArcShield));
+            var r=new StormRig {root=Node("Polar Storm",v.root)};
+            r.field=Node("Gaps",r.root);
+            r.halo=Part("Crown",r.root,null);
+            r.shield=Part("Ice Shield",r.root,Shape(464,"Shield",ArcShield));
             r.shield.gameObject.SetActive(false);
             r.crown=r.halo.GetComponent<MeshFilter>();
-            r.cue=Shape(450,"Сигнальные стрелы",m=>FlightMark(m,false));
-            r.gap=Shape(451,"Просвет",m=>FlightMark(m,true));
-            r.pass=Shape(452,"Окно",OpenGate);
+            r.cue=Shape(450,"Signal Arrows",m=>FlightMark(m,false));
+            r.gap=Shape(451,"Opening",m=>FlightMark(m,true));
+            r.pass=Shape(452,"Window",OpenGate);
             for(int i=0;i<r.cells.Length;i++)
             {
-                var t=Part("Полярная ракета",r.field,null);
+                var t=Part("Polar Rocket",r.field,null);
                 r.cells[i]=t.GetComponent<MeshFilter>();
                 t.gameObject.SetActive(false);
             }
@@ -151,8 +151,8 @@ namespace Vysota
         void StormPalette(StormRig r,int phase)
         {
             r.phase=phase;
-            r.crown.sharedMesh=Shape(455+phase,"Венец",m=>StormCrown(m,phase));
-            r.rocket=Shape(460+phase,"Комета",m=>Comet(m,phase));
+            r.crown.sharedMesh=Shape(455+phase,"Crown",m=>StormCrown(m,phase));
+            r.rocket=Shape(460+phase,"Comet",m=>Comet(m,phase));
         }
 
         static void ResetPattern(StormRig r,Beast b)

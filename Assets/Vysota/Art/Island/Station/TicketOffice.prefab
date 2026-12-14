@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8971526942651796525}
   - component: {fileID: 8992333623571616223}
   m_Layer: 0
-  m_Name: "\u041A\u0430\u0441\u0441\u0430"
+  m_Name: "Ticket Office"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7582938400982786094}
   - component: {fileID: 7429638288012379610}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -56,7 +56,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.99215686, g: 0.9098039, b: 0.7254902, a: 0.12}
@@ -88,7 +88,7 @@ GameObject:
   - component: {fileID: 6510134775342569870}
   - component: {fileID: 5385313988831841375}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -164,7 +164,7 @@ GameObject:
   - component: {fileID: 1191605155381422451}
   - component: {fileID: 2510990989896654762}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -208,7 +208,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.99215686, g: 0.9098039, b: 0.7254902, a: 0.12}
@@ -240,7 +240,7 @@ GameObject:
   - component: {fileID: 4338268489879856932}
   - component: {fileID: 4172175018932482294}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -316,7 +316,7 @@ GameObject:
   - component: {fileID: 4500846398391272225}
   - component: {fileID: 3090207897033372362}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -455,7 +455,7 @@ GameObject:
   - component: {fileID: 5237108479900433552}
   - component: {fileID: 4415770145594602871}
   m_Layer: 5
-  m_Name: "\u042F\u0447\u0435\u0439\u043A\u0430 8"
+  m_Name: Slot 8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -507,7 +507,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -539,7 +539,7 @@ GameObject:
   - component: {fileID: 7711228937578911948}
   - component: {fileID: 2956302743194111835}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -615,7 +615,7 @@ GameObject:
   - component: {fileID: 5838831330613260104}
   - component: {fileID: 2067929571489539054}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -761,7 +761,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -916,7 +916,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -1002,7 +1002,7 @@ GameObject:
   - component: {fileID: 6079279181475051313}
   - component: {fileID: 1662181613237536385}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1156,7 +1156,7 @@ GameObject:
   - component: {fileID: 5872649229327349869}
   - component: {fileID: 1390777702946160999}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1200,7 +1200,7 @@ MonoBehaviour:
   m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1233,7 +1233,7 @@ GameObject:
   - component: {fileID: 2452936365373061233}
   - component: {fileID: 812653907398317178}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1277,7 +1277,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
   m_EffectColor: {r: 0.050980393, g: 0.06666667, b: 0.07450981, a: 0.98}
   m_EffectDistance: {x: 1, y: -2}
@@ -1292,7 +1292,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1302,7 +1302,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -1387,7 +1387,7 @@ GameObject:
   - component: {fileID: 1405371958750456576}
   - component: {fileID: 4892315776017866658}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1464,7 +1464,7 @@ GameObject:
   - component: {fileID: 7708317208893741506}
   - component: {fileID: 6822597869067504607}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1508,7 +1508,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
   m_EffectColor: {r: 0.050980393, g: 0.06666667, b: 0.07450981, a: 0.98}
   m_EffectDistance: {x: 1, y: -2}
@@ -1523,7 +1523,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1533,7 +1533,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -1618,7 +1618,7 @@ GameObject:
   - component: {fileID: 3960746964600782382}
   - component: {fileID: 5077663158089533531}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1662,7 +1662,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.02745098, g: 0.047058824, b: 0.078431375, a: 0.52}
@@ -1695,7 +1695,7 @@ GameObject:
   - component: {fileID: 8330046613650487965}
   - component: {fileID: 2952732924857209937}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1850,7 +1850,7 @@ GameObject:
   - component: {fileID: 3117564161957009396}
   - component: {fileID: 8265809856521296946}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1909,7 +1909,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1919,7 +1919,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -2004,7 +2004,7 @@ GameObject:
   - component: {fileID: 4802147904458733281}
   - component: {fileID: 2323674365530545709}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2081,7 +2081,7 @@ GameObject:
   - component: {fileID: 4622501737632107929}
   - component: {fileID: 3925571244439526066}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2140,7 +2140,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2150,7 +2150,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -2236,7 +2236,7 @@ GameObject:
   - component: {fileID: 8221497362763993360}
   - component: {fileID: 1463266490947365489}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2390,7 +2390,7 @@ GameObject:
   - component: {fileID: 9074911827481640727}
   - component: {fileID: 6820269061856740736}
   m_Layer: 5
-  m_Name: "\u042F\u0447\u0435\u0439\u043A\u0430 6"
+  m_Name: Slot 6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2474,7 +2474,7 @@ GameObject:
   - component: {fileID: 144338156907296106}
   - component: {fileID: 1224886013250364487}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2550,7 +2550,7 @@ GameObject:
   - component: {fileID: 2599611413601945657}
   - component: {fileID: 250181261828702626}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2626,7 +2626,7 @@ GameObject:
   - component: {fileID: 3721130183691209462}
   - component: {fileID: 2330446095592231622}
   m_Layer: 5
-  m_Name: "\u042F\u0447\u0435\u0439\u043A\u0430 5"
+  m_Name: Slot 5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2710,7 +2710,7 @@ GameObject:
   - component: {fileID: 6455608906919982919}
   - component: {fileID: 7912431995310152623}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2787,7 +2787,7 @@ GameObject:
   - component: {fileID: 2470775844209195606}
   - component: {fileID: 2429985098628765697}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2941,7 +2941,7 @@ GameObject:
   - component: {fileID: 1872266543695764940}
   - component: {fileID: 6952391369936761324}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3090,7 +3090,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b59079096ba65518bf7bae2ab99d27e6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Vysota.UI::Vysota.HUDView
   Panel: {fileID: 0}
   Heading: {fileID: 0}
@@ -3188,7 +3188,7 @@ GameObject:
   - component: {fileID: 2825293013794186461}
   - component: {fileID: 2805504509987432433}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3232,7 +3232,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.02745098, g: 0.047058824, b: 0.078431375, a: 0.29}
@@ -3265,7 +3265,7 @@ GameObject:
   - component: {fileID: 6219138858807715259}
   - component: {fileID: 3422111383024696712}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3309,7 +3309,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
   m_EffectColor: {r: 0.050980393, g: 0.06666667, b: 0.07450981, a: 0.98}
   m_EffectDistance: {x: 1, y: -2}
@@ -3324,7 +3324,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3334,7 +3334,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -3419,7 +3419,7 @@ GameObject:
   - component: {fileID: 7497024556517650159}
   - component: {fileID: 8652726347750320173}
   m_Layer: 5
-  m_Name: "\u041F\u043E\u044F\u0441"
+  m_Name: Hotbar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3478,7 +3478,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3511,7 +3511,7 @@ GameObject:
   - component: {fileID: 138194936112537043}
   - component: {fileID: 3484280501025961501}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3555,7 +3555,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
   m_EffectColor: {r: 0.050980393, g: 0.06666667, b: 0.07450981, a: 0.98}
   m_EffectDistance: {x: 1, y: -2}
@@ -3570,7 +3570,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3580,7 +3580,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -3665,7 +3665,7 @@ GameObject:
   - component: {fileID: 2330110766141933328}
   - component: {fileID: 279879282644101846}
   m_Layer: 5
-  m_Name: "\u042F\u0447\u0435\u0439\u043A\u0430 7"
+  m_Name: Slot 7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3717,7 +3717,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3794,7 +3794,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
   m_EffectColor: {r: 0.050980393, g: 0.06666667, b: 0.07450981, a: 0.98}
   m_EffectDistance: {x: 1, y: -2}
@@ -3809,7 +3809,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3819,7 +3819,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -3904,7 +3904,7 @@ GameObject:
   - component: {fileID: 2252727681957946}
   - component: {fileID: 5328040356530068633}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3948,7 +3948,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.9411765, b: 0.80784315, a: 0.27}
@@ -3980,7 +3980,7 @@ GameObject:
   - component: {fileID: 3918882002144945622}
   - component: {fileID: 2155417233980340975}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4024,7 +4024,7 @@ MonoBehaviour:
   m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -4057,7 +4057,7 @@ GameObject:
   - component: {fileID: 1383617511743367740}
   - component: {fileID: 8032498239570569586}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4101,7 +4101,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
   m_EffectColor: {r: 0.050980393, g: 0.06666667, b: 0.07450981, a: 0.98}
   m_EffectDistance: {x: 1, y: -2}
@@ -4116,7 +4116,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -4126,7 +4126,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -4211,7 +4211,7 @@ GameObject:
   - component: {fileID: 1287017967161279270}
   - component: {fileID: 2279523782736098166}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4255,7 +4255,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.99215686, g: 0.9098039, b: 0.7254902, a: 0.12}
@@ -4287,7 +4287,7 @@ GameObject:
   - component: {fileID: 1355491427154585194}
   - component: {fileID: 5099856205397016087}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4363,7 +4363,7 @@ GameObject:
   - component: {fileID: 1828777625450808974}
   - component: {fileID: 4534435577746151753}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4407,7 +4407,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.7411765, b: 0.32156864, a: 1}
@@ -4439,7 +4439,7 @@ GameObject:
   - component: {fileID: 267672973053609440}
   - component: {fileID: 2008155069892147830}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4483,7 +4483,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -4493,7 +4493,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -4579,7 +4579,7 @@ GameObject:
   - component: {fileID: 9108863035798131000}
   - component: {fileID: 6691515477648008143}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4734,7 +4734,7 @@ GameObject:
   - component: {fileID: 8578527748756836522}
   - component: {fileID: 3317291840292387940}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4793,7 +4793,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -4803,7 +4803,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -4888,7 +4888,7 @@ GameObject:
   - component: {fileID: 1119278410537251547}
   - component: {fileID: 7719732414148100946}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4965,7 +4965,7 @@ GameObject:
   - component: {fileID: 4974770789750563965}
   - component: {fileID: 4979090680019846157}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5009,7 +5009,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
   m_EffectColor: {r: 0.050980393, g: 0.06666667, b: 0.07450981, a: 0.98}
   m_EffectDistance: {x: 1, y: -2}
@@ -5117,7 +5117,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1078481144662263955}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u0438\u0446\u0435\u043B"
+  m_Name: Crosshair
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5157,7 +5157,7 @@ GameObject:
   - component: {fileID: 5415593584526967213}
   - component: {fileID: 1194736419632746034}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5201,7 +5201,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.5254902, g: 0.7647059, b: 0.9098039, a: 1}
@@ -5234,7 +5234,7 @@ GameObject:
   - component: {fileID: 5032307265449799294}
   - component: {fileID: 9072800703540001374}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5389,7 +5389,7 @@ GameObject:
   - component: {fileID: 8318355669432790439}
   - component: {fileID: 3326995672570903743}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5458,7 +5458,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -5543,7 +5543,7 @@ GameObject:
   - component: {fileID: 6336235672275813936}
   - component: {fileID: 3592959538313602219}
   m_Layer: 5
-  m_Name: "\u042F\u0447\u0435\u0439\u043A\u0430 4"
+  m_Name: Slot 4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5627,7 +5627,7 @@ GameObject:
   - component: {fileID: 8566469300278677309}
   - component: {fileID: 5079738891520800904}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5680,7 +5680,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.07058824, g: 0.10980392, b: 0.1254902, a: 0.89}
@@ -5712,7 +5712,7 @@ GameObject:
   - component: {fileID: 3342400698910279400}
   - component: {fileID: 4251809862599780182}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5756,7 +5756,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.99215686, g: 0.9098039, b: 0.7254902, a: 0.12}
@@ -5789,7 +5789,7 @@ GameObject:
   - component: {fileID: 9134085002803184211}
   - component: {fileID: 8028498452661573967}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5943,7 +5943,7 @@ GameObject:
   - component: {fileID: 8459266258996091849}
   - component: {fileID: 2142301423848513434}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5987,7 +5987,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.02745098, g: 0.047058824, b: 0.078431375, a: 0.29}
@@ -6019,7 +6019,7 @@ GameObject:
   - component: {fileID: 7703694557803015394}
   - component: {fileID: 5304769549746130753}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6095,7 +6095,7 @@ GameObject:
   - component: {fileID: 986245062478002930}
   - component: {fileID: 6410929670976247110}
   m_Layer: 5
-  m_Name: "\u042F\u0447\u0435\u0439\u043A\u0430 1"
+  m_Name: Slot 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6180,7 +6180,7 @@ GameObject:
   - component: {fileID: 6508949099959267161}
   - component: {fileID: 8470217062071962281}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6249,7 +6249,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -6334,7 +6334,7 @@ GameObject:
   - component: {fileID: 8464201047627621089}
   - component: {fileID: 3379403112084160090}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6381,7 +6381,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.08235294, g: 0.08235294, b: 0.14117648, a: 0.91}
@@ -6413,7 +6413,7 @@ GameObject:
   - component: {fileID: 7592911979533792480}
   - component: {fileID: 6899364209276424791}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6457,7 +6457,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.08627451, g: 0.11764706, b: 0.1254902, a: 1}
@@ -6489,7 +6489,7 @@ GameObject:
   - component: {fileID: 3404192670745959206}
   - component: {fileID: 1373517983044311630}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6533,7 +6533,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.9529412, g: 0.7411765, b: 0.31764707, a: 1}
@@ -6565,7 +6565,7 @@ GameObject:
   - component: {fileID: 2075113822853446884}
   - component: {fileID: 3430023511209169537}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6641,7 +6641,7 @@ GameObject:
   - component: {fileID: 6470603347180687248}
   - component: {fileID: 3529162167823674719}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6685,7 +6685,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.02745098, g: 0.047058824, b: 0.078431375, a: 0.52}
@@ -6718,7 +6718,7 @@ GameObject:
   - component: {fileID: 6743141245688052579}
   - component: {fileID: 2532490548760281760}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6762,7 +6762,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
   m_EffectColor: {r: 0.050980393, g: 0.06666667, b: 0.07450981, a: 0.98}
   m_EffectDistance: {x: 1, y: -2}
@@ -6777,7 +6777,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -6787,7 +6787,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -6872,7 +6872,7 @@ GameObject:
   - component: {fileID: 4391174497063880754}
   - component: {fileID: 9023121582545406328}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6916,7 +6916,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.02745098, g: 0.047058824, b: 0.078431375, a: 0.52}
@@ -6949,7 +6949,7 @@ GameObject:
   - component: {fileID: 3639803784926004167}
   - component: {fileID: 3977122035986024312}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6993,7 +6993,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
   m_EffectColor: {r: 0.050980393, g: 0.06666667, b: 0.07450981, a: 0.98}
   m_EffectDistance: {x: 1, y: -2}
@@ -7008,7 +7008,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -7018,7 +7018,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -7103,7 +7103,7 @@ GameObject:
   - component: {fileID: 7915392379725806855}
   - component: {fileID: 1324072035803278941}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7147,7 +7147,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.9529412, g: 0.7411765, b: 0.31764707, a: 1}
@@ -7179,7 +7179,7 @@ GameObject:
   - component: {fileID: 839858347231682059}
   - component: {fileID: 1679427589102760056}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7223,7 +7223,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.02745098, g: 0.047058824, b: 0.078431375, a: 0.52}
@@ -7255,7 +7255,7 @@ GameObject:
   - component: {fileID: 8067970598936618037}
   - component: {fileID: 7047385369424078935}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7299,7 +7299,7 @@ MonoBehaviour:
   m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -7376,7 +7376,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
   m_EffectColor: {r: 0.050980393, g: 0.06666667, b: 0.07450981, a: 0.98}
   m_EffectDistance: {x: 1, y: -2}
@@ -7391,7 +7391,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -7401,7 +7401,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -7486,7 +7486,7 @@ GameObject:
   - component: {fileID: 8235924761412559645}
   - component: {fileID: 7570141131722260077}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7530,7 +7530,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.50980395, g: 0.80784315, b: 0.8235294, a: 1}
@@ -7563,7 +7563,7 @@ GameObject:
   - component: {fileID: 7393344425068538021}
   - component: {fileID: 299353760181594293}
   m_Layer: 5
-  m_Name: "A / D   \u041F\u043E\u0434\u0432\u0438\u043D\u0443\u0442\u044C\u0441\u044F     \u041C\u044B\u0448\u044C   \u0420\u0430\u043A\u0443\u0440\u0441     \u041A\u043E\u043B\u0435\u0441\u043E   \u0417\u0443\u043C     F3   \u0421\u043D\u0438\u043C\u043E\u043A     F2   \u0421\u043A\u0440\u044B\u0442\u044C     E   \u0412\u0441\u0442\u0430\u0442\u044C"
+  m_Name: Bench Controls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7607,7 +7607,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
   m_EffectColor: {r: 0.050980393, g: 0.06666667, b: 0.07450981, a: 0.98}
   m_EffectDistance: {x: 1, y: -2}
@@ -7622,7 +7622,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -7632,7 +7632,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -7717,7 +7717,7 @@ GameObject:
   - component: {fileID: 5631297198083657916}
   - component: {fileID: 485827792174445419}
   m_Layer: 0
-  m_Name: "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430"
+  m_Name: Item Name
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7761,7 +7761,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.05490196, g: 0.1254902, b: 0.12156863, a: 0.84705883}
@@ -7793,7 +7793,7 @@ GameObject:
   - component: {fileID: 3763929075542962366}
   - component: {fileID: 6292517237656044515}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7837,7 +7837,7 @@ MonoBehaviour:
   m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -7869,7 +7869,7 @@ GameObject:
   - component: {fileID: 6304872193143979091}
   - component: {fileID: 3852212011099381452}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7913,7 +7913,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.92941177, b: 0.7647059, a: 1}
@@ -7945,7 +7945,7 @@ GameObject:
   - component: {fileID: 8911793457874726499}
   - component: {fileID: 6206686695359153105}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7989,7 +7989,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.02745098, g: 0.047058824, b: 0.078431375, a: 0.52}
@@ -8021,7 +8021,7 @@ GameObject:
   - component: {fileID: 7397664069649725651}
   - component: {fileID: 8499326842616058687}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8065,7 +8065,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.02745098, g: 0.047058824, b: 0.078431375, a: 0.29}
@@ -8097,7 +8097,7 @@ GameObject:
   - component: {fileID: 8877369286158149348}
   - component: {fileID: 5483563484569507128}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8141,7 +8141,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -8151,7 +8151,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -8237,7 +8237,7 @@ GameObject:
   - component: {fileID: 4947197171768729406}
   - component: {fileID: 220997487446934020}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8281,7 +8281,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
   m_EffectColor: {r: 0.050980393, g: 0.06666667, b: 0.07450981, a: 0.98}
   m_EffectDistance: {x: 1, y: -2}
@@ -8296,7 +8296,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -8306,7 +8306,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -8392,7 +8392,7 @@ GameObject:
   - component: {fileID: 3679464568390328075}
   - component: {fileID: 8124581370873831694}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8436,7 +8436,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
   m_EffectColor: {r: 0.050980393, g: 0.06666667, b: 0.07450981, a: 0.98}
   m_EffectDistance: {x: 1, y: -2}
@@ -8451,7 +8451,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -8461,7 +8461,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -8546,7 +8546,7 @@ GameObject:
   - component: {fileID: 3508884725522214087}
   - component: {fileID: 8636742471927888349}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8590,7 +8590,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -8623,7 +8623,7 @@ GameObject:
   - component: {fileID: 2059209003063980902}
   - component: {fileID: 8843284384800404118}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8667,7 +8667,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
   m_EffectColor: {r: 0.050980393, g: 0.06666667, b: 0.07450981, a: 0.98}
   m_EffectDistance: {x: 1, y: -2}
@@ -8682,7 +8682,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -8692,7 +8692,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -8777,7 +8777,7 @@ GameObject:
   - component: {fileID: 4878695537086907421}
   - component: {fileID: 1370655105841997028}
   m_Layer: 5
-  m_Name: "\u042F\u0447\u0435\u0439\u043A\u0430 3"
+  m_Name: Slot 3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8829,7 +8829,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -8861,7 +8861,7 @@ GameObject:
   - component: {fileID: 982529629506652800}
   - component: {fileID: 4249570802087177013}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8905,7 +8905,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.9411765, b: 0.80784315, a: 0.27}
@@ -8937,7 +8937,7 @@ GameObject:
   - component: {fileID: 2488068111471405182}
   - component: {fileID: 3146791557768013859}
   m_Layer: 5
-  m_Name: "\u0417\u0434\u043E\u0440\u043E\u0432\u044C\u0435 \u0438 \u0432\u043E\u0434\u0430"
+  m_Name: Health and Water
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8989,7 +8989,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -9021,7 +9021,7 @@ GameObject:
   - component: {fileID: 1007944796506122026}
   - component: {fileID: 6454107633805482829}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9097,7 +9097,7 @@ GameObject:
   - component: {fileID: 8505405559211893756}
   - component: {fileID: 4498996347519845726}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9174,7 +9174,7 @@ GameObject:
   - component: {fileID: 6187809927316943903}
   - component: {fileID: 783021120986885595}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9328,7 +9328,7 @@ GameObject:
   - component: {fileID: 6548102116791725493}
   - component: {fileID: 5534479035738265307}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9372,7 +9372,7 @@ MonoBehaviour:
   m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -9404,7 +9404,7 @@ GameObject:
   - component: {fileID: 5282316192438316865}
   - component: {fileID: 9212383030497705487}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9480,7 +9480,7 @@ GameObject:
   - component: {fileID: 7546670339720577114}
   - component: {fileID: 8645835092633796764}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9556,7 +9556,7 @@ GameObject:
   - component: {fileID: 6383859766863119867}
   - component: {fileID: 4420772342740899547}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9632,7 +9632,7 @@ GameObject:
   - component: {fileID: 7468813415614630492}
   - component: {fileID: 8028018396853222276}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9778,7 +9778,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -9863,7 +9863,7 @@ GameObject:
   - component: {fileID: 1109682014430431849}
   - component: {fileID: 267392105841221596}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9907,7 +9907,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.9411765, b: 0.80784315, a: 0.27}
@@ -9939,7 +9939,7 @@ GameObject:
   - component: {fileID: 1976301319490434639}
   - component: {fileID: 4082869173303360413}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10015,7 +10015,7 @@ GameObject:
   - component: {fileID: 2942253371118421582}
   - component: {fileID: 4562593986889811401}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10091,7 +10091,7 @@ GameObject:
   - component: {fileID: 593316956611992162}
   - component: {fileID: 6238890893248729795}
   m_Layer: 5
-  m_Name: "\u042F\u0447\u0435\u0439\u043A\u0430 9"
+  m_Name: Slot 9
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10175,7 +10175,7 @@ GameObject:
   - component: {fileID: 7863780796326593759}
   - component: {fileID: 6829016427552003749}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10252,7 +10252,7 @@ GameObject:
   - component: {fileID: 2006953046089202147}
   - component: {fileID: 7249817215893390341}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10321,7 +10321,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -10406,7 +10406,7 @@ GameObject:
   - component: {fileID: 5714275465959200717}
   - component: {fileID: 3987527950518700466}
   m_Layer: 5
-  m_Name: "\u0417\u0430\u043A\u0430\u0437"
+  m_Name: Order
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10489,7 +10489,7 @@ GameObject:
   - component: {fileID: 3083860374224664173}
   - component: {fileID: 674415495979224783}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10565,7 +10565,7 @@ GameObject:
   - component: {fileID: 573840337475275265}
   - component: {fileID: 2497923521506407748}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10639,7 +10639,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5069098208797422726}
   m_Layer: 5
-  m_Name: "\u041F\u043E\u043B\u0451\u0442"
+  m_Name: Flight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10680,7 +10680,7 @@ GameObject:
   - component: {fileID: 8250628447441726269}
   - component: {fileID: 4915196072618648482}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10834,7 +10834,7 @@ GameObject:
   - component: {fileID: 1634559871228426714}
   - component: {fileID: 5935323468912577841}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10910,7 +10910,7 @@ GameObject:
   - component: {fileID: 3802862262365813647}
   - component: {fileID: 1739097267116844826}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10987,7 +10987,7 @@ GameObject:
   - component: {fileID: 3893671920677644549}
   - component: {fileID: 2225420328318859810}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11141,7 +11141,7 @@ GameObject:
   - component: {fileID: 5956456702219903147}
   - component: {fileID: 5083868295868474276}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11218,7 +11218,7 @@ GameObject:
   - component: {fileID: 6392533525771436996}
   - component: {fileID: 6495546541849810071}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11372,7 +11372,7 @@ GameObject:
   - component: {fileID: 3315776434815215852}
   - component: {fileID: 2983120416498945309}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11449,7 +11449,7 @@ GameObject:
   - component: {fileID: 6166319690312149081}
   - component: {fileID: 7810866458061116470}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11603,7 +11603,7 @@ GameObject:
   - component: {fileID: 3411731270198116393}
   - component: {fileID: 511862162916126901}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11679,7 +11679,7 @@ GameObject:
   - component: {fileID: 8694536994179621074}
   - component: {fileID: 3252006451143048208}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11755,7 +11755,7 @@ GameObject:
   - component: {fileID: 4043337135911129356}
   - component: {fileID: 5172308770749858232}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11831,7 +11831,7 @@ GameObject:
   - component: {fileID: 2707357655348808473}
   - component: {fileID: 8600131036635063222}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11908,7 +11908,7 @@ GameObject:
   - component: {fileID: 3159714362527158569}
   - component: {fileID: 3156882419814465060}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11952,7 +11952,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
   m_EffectColor: {r: 0.050980393, g: 0.06666667, b: 0.07450981, a: 0.98}
   m_EffectDistance: {x: 1, y: -2}
@@ -11967,7 +11967,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -11977,7 +11977,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -12063,7 +12063,7 @@ GameObject:
   - component: {fileID: 2640334263793870830}
   - component: {fileID: 8963564673601858434}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12287,7 +12287,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -12372,7 +12372,7 @@ GameObject:
   - component: {fileID: 2119024290282046773}
   - component: {fileID: 7543717172366794578}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12448,7 +12448,7 @@ GameObject:
   - component: {fileID: 3700242990305234101}
   - component: {fileID: 7720174761018600998}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12492,7 +12492,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.99215686, g: 0.9098039, b: 0.7254902, a: 0.12}
@@ -12522,7 +12522,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6235945371716723068}
   m_Layer: 5
-  m_Name: "\u0424\u0430\u0437\u044B"
+  m_Name: Phases
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12563,7 +12563,7 @@ GameObject:
   - component: {fileID: 4929777968311252266}
   - component: {fileID: 7755953091247233044}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12639,7 +12639,7 @@ GameObject:
   - component: {fileID: 6522192002584646637}
   - component: {fileID: 1133948666920700181}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12715,7 +12715,7 @@ GameObject:
   - component: {fileID: 1697624455686377749}
   - component: {fileID: 2112063986005003072}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12792,7 +12792,7 @@ GameObject:
   - component: {fileID: 2008813102367178194}
   - component: {fileID: 5552999057230270029}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12946,7 +12946,7 @@ GameObject:
   - component: {fileID: 9113671311047374847}
   - component: {fileID: 8822607264709489968}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12991,7 +12991,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -13023,7 +13023,7 @@ GameObject:
   - component: {fileID: 8670846642480045291}
   - component: {fileID: 3610817842277166323}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13067,7 +13067,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.02745098, g: 0.047058824, b: 0.078431375, a: 0.52}
@@ -13099,7 +13099,7 @@ GameObject:
   - component: {fileID: 2072242505651020488}
   - component: {fileID: 1010234305660900866}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13175,7 +13175,7 @@ GameObject:
   - component: {fileID: 6202163417195013734}
   - component: {fileID: 6969060502710231627}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13251,7 +13251,7 @@ GameObject:
   - component: {fileID: 2397528105454878322}
   - component: {fileID: 4677760474820361943}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13372,7 +13372,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
   m_EffectColor: {r: 0.050980393, g: 0.06666667, b: 0.07450981, a: 0.98}
   m_EffectDistance: {x: 1, y: -2}
@@ -13387,7 +13387,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -13397,7 +13397,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -13482,7 +13482,7 @@ GameObject:
   - component: {fileID: 611589220722767019}
   - component: {fileID: 6303582301971566134}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13556,7 +13556,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1168930208930995152}
   m_Layer: 5
-  m_Name: "\u0426\u0435\u043B\u044C"
+  m_Name: Target
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13668,7 +13668,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -13753,7 +13753,7 @@ GameObject:
   - component: {fileID: 7727127048916288924}
   - component: {fileID: 5272198749608074816}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13797,7 +13797,7 @@ MonoBehaviour:
   m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -13829,7 +13829,7 @@ GameObject:
   - component: {fileID: 2192613750618901686}
   - component: {fileID: 1949179220450111315}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13905,7 +13905,7 @@ GameObject:
   - component: {fileID: 8998906273058172430}
   - component: {fileID: 2702050700605820952}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13982,7 +13982,7 @@ GameObject:
   - component: {fileID: 4880130178729783064}
   - component: {fileID: 709597832047148886}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14181,7 +14181,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
   m_EffectColor: {r: 0.050980393, g: 0.06666667, b: 0.07450981, a: 0.98}
   m_EffectDistance: {x: 1, y: -2}
@@ -14196,7 +14196,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -14206,7 +14206,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -14291,7 +14291,7 @@ GameObject:
   - component: {fileID: 6346223929114965607}
   - component: {fileID: 9078333887852530768}
   m_Layer: 5
-  m_Name: "\u041E\u0431\u043C\u043E\u0440\u043E\u043A"
+  m_Name: Faint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14368,7 +14368,7 @@ GameObject:
   - component: {fileID: 5871306901164422406}
   - component: {fileID: 4854467123690094766}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14444,6 +14444,7 @@ GameObject:
   - component: {fileID: 614100582534865161}
   - component: {fileID: 1972920035567367486}
   - component: {fileID: 7482537478603121771}
+  - component: {fileID: 1334068029249767970}
   m_Layer: 5
   m_Name: TAB
   m_TagString: Untagged
@@ -14514,7 +14515,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: TAB
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -14587,6 +14588,48 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &1334068029249767970
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8601948406063834075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19404, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.Components.LocalizeStringEvent
+  m_String:
+    m_TableReference:
+      m_TableCollectionName: 
+      m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+    m_LocaleOverride:
+      m_Code: 
+    m_EnableFallback: 1
+    m_TableEntryReference:
+      m_KeyId: 2573140502
+      m_Key: 
+    m_LocalVariables:
+      m_Variables: []
+  m_OnUpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 7482537478603121771}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &8703991908771199235
 GameObject:
   m_ObjectHideFlags: 0
@@ -14600,7 +14643,7 @@ GameObject:
   - component: {fileID: 8544789622413810650}
   - component: {fileID: 6573448596941088201}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14754,7 +14797,7 @@ GameObject:
   - component: {fileID: 3020196552612441318}
   - component: {fileID: 8446596860258527936}
   m_Layer: 5
-  m_Name: "\u042F\u0447\u0435\u0439\u043A\u0430 2"
+  m_Name: Slot 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14838,7 +14881,7 @@ GameObject:
   - component: {fileID: 4393538921669835273}
   - component: {fileID: 6661471081289125686}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14914,7 +14957,7 @@ GameObject:
   - component: {fileID: 5000256415460994044}
   - component: {fileID: 2105689512665883587}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14990,7 +15033,7 @@ GameObject:
   - component: {fileID: 5309697360464107890}
   - component: {fileID: 535401507814233661}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15066,7 +15109,7 @@ GameObject:
   - component: {fileID: 5556609492673819578}
   - component: {fileID: 1368210942881367135}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15110,7 +15153,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.02745098, g: 0.047058824, b: 0.078431375, a: 0.29}
@@ -15142,7 +15185,7 @@ GameObject:
   - component: {fileID: 7447612760976318247}
   - component: {fileID: 6116756923374583675}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15218,7 +15261,7 @@ GameObject:
   - component: {fileID: 2175955395744059010}
   - component: {fileID: 4504544489617212005}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15295,7 +15338,7 @@ GameObject:
   - component: {fileID: 4040464747016356570}
   - component: {fileID: 5822553981192847}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15449,7 +15492,7 @@ GameObject:
   - component: {fileID: 5470410645996415327}
   - component: {fileID: 7933018423906685701}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -1,4 +1,5 @@
 using System;
+using Unity.Localization;
 
 namespace Vysota
 {
@@ -6,7 +7,8 @@ namespace Vysota
     public struct TrickReward
     {
         public int Id;
-        public string Label;
+        public LocalizedString DisplayName;
+        public readonly string Label => DisplayName == null || DisplayName.IsEmpty ? "" : DisplayName.GetLocalizedString();
         public int Points, Progress;
     }
 }

@@ -10,8 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 4297279674906652224}
   - component: {fileID: 517277686224723532}
+  - component: {fileID: 5759050733531365279}
   m_Layer: 0
-  m_Name: "\u0421\u043A\u0430\u043C\u044C\u044F"
+  m_Name: "Bench"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -51,8 +52,29 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.63, y: 0.97, z: 0.54}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 1.315, y: 0.97, z: 0.54}
+  m_Center: {x: -0.6575, y: 0, z: 0}
+--- !u!65 &5759050733531365279
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 136716214833336808}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.315, y: 0.97, z: 0.54}
+  m_Center: {x: 0.6575, y: 0, z: 0}
 --- !u!1 &2122243031254401298
 GameObject:
   m_ObjectHideFlags: 0
@@ -64,6 +86,8 @@ GameObject:
   - component: {fileID: 466601459557273917}
   - component: {fileID: 2927983031687164442}
   - component: {fileID: 3115233469059656438}
+  - component: {fileID: 2329035432159814652}
+  - component: {fileID: 3814190258640709906}
   m_Layer: 0
   m_Name: LookoutBench
   m_TagString: Untagged
@@ -85,6 +109,8 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4297279674906652224}
+  - {fileID: 6733540584704229357}
+  - {fileID: 3409228815836501595}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2927983031687164442
@@ -144,3 +170,141 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &2329035432159814652
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2122243031254401298}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59bf5a4c6f316f8488c82387454e9777, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.BenchView
+  Radius: 0
+  Left: {fileID: 6733540584704229357}
+  Right: {fileID: 3409228815836501595}
+  Lookout: 1
+--- !u!114 &3814190258640709906
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2122243031254401298}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45691e606f756394c9527b14f2678591, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.Application::Vysota.BenchMode
+--- !u!1 &3098481527650539196
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6733540584704229357}
+  - component: {fileID: 6807126654549288709}
+  m_Layer: 0
+  m_Name: "Left Seat"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6733540584704229357
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3098481527650539196}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.59, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 466601459557273917}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6807126654549288709
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3098481527650539196}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 071ee23ef39750d4b9205cd94447f195, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.InteractionZone
+  Key: 1
+  Slot: 1
+  Hits:
+  - {fileID: 517277686224723532}
+  Actions:
+  - Key: 1
+    Button: 0
+    Gesture: 0
+  Nearby: 0
+  Range: 0
+  Priority: 0
+--- !u!1 &5510105621171958106
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3409228815836501595}
+  - component: {fileID: 4958565849856354396}
+  m_Layer: 0
+  m_Name: "Right Seat"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3409228815836501595
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5510105621171958106}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.59, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 466601459557273917}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4958565849856354396
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5510105621171958106}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 071ee23ef39750d4b9205cd94447f195, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.InteractionZone
+  Key: 2
+  Slot: 2
+  Hits:
+  - {fileID: 5759050733531365279}
+  Actions:
+  - Key: 1
+    Button: 0
+    Gesture: 0
+  Nearby: 0
+  Range: 0
+  Priority: 0

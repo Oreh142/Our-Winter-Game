@@ -14,166 +14,620 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Parts:
   - Id: 0
-    Name: "Патина"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945825
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 0
     Color: 5155489
   - Id: 1
-    Name: "Рябина"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945833
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 45
     Color: 13185317
   - Id: 2
-    Name: "Янтарь"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945804
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 45
     Color: 15899431
   - Id: 3
-    Name: "Василёк"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945811
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 55
     Color: 3893699
   - Id: 4
-    Name: "Чёрный лак"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945807
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 70
     Color: 2565685
   - Id: 5
-    Name: "Пломбир"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945818
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 60
     Color: 15984831
   - Id: 6
-    Name: "Фуксия"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945814
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 95
     Color: 15750301
   - Id: 7
-    Name: "Хвоя"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945826
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 55
     Color: 3704412
   - Id: 8
-    Name: "Багажник"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945832
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 0
     Color: 0
   - Id: 9
-    Name: "Седан"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945834
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 20
     Color: 0
   - Id: 10
-    Name: "Кабриолет"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945809
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 220
     Color: 0
   - Id: 16
-    Name: "Заводской"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945812
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 0
     Color: 0
   - Id: 17
-    Name: "Картон"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945808
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 25
     Color: 13536589
   - Id: 18
-    Name: "Спорт"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945836
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 95
     Color: 12502970
   - Id: 19
-    Name: "Полярник"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945827
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 135
     Color: 15048488
   - Id: 24
-    Name: "Без неона"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945822
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 0
     Color: 0
   - Id: 25
-    Name: "Лёд"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945817
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 75
     Color: 3337215
   - Id: 26
-    Name: "Малина"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945830
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 80
     Color: 16724102
   - Id: 27
-    Name: "Лайм"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945821
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 80
     Color: 10485554
   - Id: 28
-    Name: "Лава"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945819
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 90
     Color: 16730392
   - Id: 29
-    Name: "Ультрафиолет"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945843
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 105
     Color: 10311423
   - Id: 30
-    Name: "Золото"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945815
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 110
     Color: 16763940
   - Id: 32
-    Name: "Без крыла"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945824
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 0
     Color: 0
   - Id: 33
-    Name: "Плавник"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945813
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 55
     Color: 0
   - Id: 34
-    Name: "Вираж"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945842
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 105
     Color: 0
   - Id: 35
-    Name: "Биплан"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945806
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 165
     Color: 0
   - Id: 40
-    Name: "Штатные"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945838
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 0
     Color: 16770715
   - Id: 41
-    Name: "Галоген"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945816
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 35
     Color: 12054015
   - Id: 42
-    Name: "Ралли"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945829
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 85
     Color: 16757542
   - Id: 43
-    Name: "Квадро"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945828
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 100
     Color: 16737141
   - Id: 44
-    Name: "Кольца"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945831
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 115
     Color: 6553565
   - Id: 48
-    Name: "Стальные"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945837
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 0
     Color: 0
   - Id: 49
-    Name: "Белая полка"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945844
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 45
     Color: 16777198
   - Id: 50
-    Name: "Луч"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945805
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 90
     Color: 16759878
   - Id: 51
-    Name: "Турбина"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945841
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 115
     Color: 10932699
   - Id: 52
-    Name: "Медные"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945810
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 120
     Color: 15829847
   - Id: 56
-    Name: "Без полос"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945823
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 0
     Color: 0
   - Id: 57
-    Name: "Молния"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945820
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 25
     Color: 16770446
   - Id: 58
-    Name: "Такси"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945840
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 40
     Color: 16758307
   - Id: 59
-    Name: "Скорость"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945835
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 65
     Color: 16117468
   - Id: 60
-    Name: "Закат"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945839
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     Price: 90
     Color: 16675898
+  references:
+    version: 2
+    RefIds: []

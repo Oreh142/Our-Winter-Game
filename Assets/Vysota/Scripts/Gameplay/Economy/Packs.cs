@@ -23,9 +23,9 @@ namespace Vysota
 
         public static string PackCost(IInventoryView bag)
         {
-            if (bag.Tier >= MaxPack) return "Рюкзак улучшен до предела";
+            if (bag.Tier >= MaxPack) return Loc.Get("Pack.MaxTier");
             var part = Expansion(bag);
-            return $"Дерево {part.wood}  ·  Железо {part.iron}  ·  {part.price} руб.";
+            return Loc.Format("Pack.Cost", part.wood, part.iron, part.price);
         }
 
         internal static string ExpandPack(WorldState w, Inventory bag, bool act, out bool ok)
@@ -34,14 +34,14 @@ namespace Vysota
             if (bag.Tier >= MaxPack) return PackCost(bag);
             var part = Expansion(bag);
             if (bag[ItemId.Wood] < part.wood || bag[ItemId.Iron] < part.iron || w.Money < part.price)
-                return "Для расширения нужно  ·  " + PackCost(bag);
+                return Loc.Get("Pack.Requires") + PackCost(bag);
             ok = true;
-            if (!act) return "Расширить рюкзак до " + part.capacity + " мест";
+            if (!act) return Loc.Get("Pack.ExpandTo") + part.capacity + Loc.Get("Pack.Places");
             bag.TryRemove(ItemId.Wood,part.wood);
             bag.TryRemove(ItemId.Iron,part.iron);
             w.Money -= part.price;
             bag.Tier++;
-            return "Рюкзак расширен до " + PackCapacity(bag) + " мест";
+            return Loc.Get("Pack.ExpandedTo") + PackCapacity(bag) + Loc.Get("Pack.Places");
         }
 
         // Sell only the owner's surplus. Include incoming goods before choosing what to
@@ -121,32 +121,32 @@ namespace Vysota
         internal static string SellSurplus(WorldState w, IInventory bag, bool act, out bool ok)
         {
             ok = Settle(w,bag,default,true,act,out int value) && value > 0;
-            if (!ok) return "Лишнего нет. Запасы на заказ и стройку отложены";
-            return (act ? "Излишки проданы  ·  +" : "Продать излишки за ") + value + " руб.";
+            if (!ok) return Loc.Get("Pack.NoSurplus");
+            return (act ? Loc.Get("Pack.Sold") : Loc.Get("Pack.Sell")) + value + Loc.Get("Units.Rubles");
         }
 
         public static bool Receive(WorldState w, IInventory bag, ReadOnlySpan<ItemStack> items, bool act, out int sold) =>
             Settle(w,bag,items,false,act,out sold);
 
-        internal static string Overflow(int rubles) => rubles > 0 ? "  ·  Излишки проданы за " + rubles + " руб." : "";
+        internal static string Overflow(int rubles) => rubles > 0 ? Loc.Get("Pack.Overflow") + rubles + Loc.Get("Units.Rubles") : "";
 
         public static void NormalizePack(WorldState w, Inventory bag)
         {
             bag.Tier = Math.Clamp(bag.Tier,0,MaxPack);
             if (bag.Level(ItemId.Sickle) > WorldQuery.MaxSickle) bag.SetToolLevel(ItemId.Sickle,WorldQuery.MaxSickle);
             if (bag.Load <= PackCapacity(bag)) return;
-            if (!Receive(w,bag,default,true,out int paid)) throw new System.IO.InvalidDataException("Груз не помещается в рюкзак");
-            if (paid > 0) Farm.Announce(w,"Излишки из рюкзака проданы за " + paid + " руб.");
+            if (!Receive(w,bag,default,true,out int paid)) throw new System.IO.InvalidDataException("Cargo exceeds pack capacity");
+            if (paid > 0) Farm.Announce(w,Loc.Get("Pack.SoldOverflow") + paid + Loc.Get("Units.Rubles"));
         }
 
         public static string AddCatch(WorldState w, IInventory bag, bool big)
         {
             var id = big ? ItemId.Whale : ItemId.Spark;
-            string name = Items.Get(id).Name;
-            if (bag.Load < PackCapacity(bag) && bag.TryAdd(id)) return name + "  ·  Улов в рюкзаке";
+            string name = Loc.Item(id);
+            if (bag.Load < PackCapacity(bag) && bag.TryAdd(id)) return name + Loc.Get("Fishing.Stored");
             int value = Quote(w,bag,id).price;
             w.Money += value;
-            return name + "  ·  Рюкзак полон, улов продан за " + value + " руб.";
+            return name + Loc.Get("Fishing.AutoSold") + value + Loc.Get("Units.Rubles");
         }
     }
 }

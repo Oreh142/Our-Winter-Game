@@ -24,8 +24,8 @@ namespace Vysota
         static void OccupancyAndScore()
         {
             var w=Farm.Create(721);
-            var a=Farm.Join(w,91,"Водитель");
-            var b=Farm.Join(w,92,"Сменщик");
+            var a=Farm.Join(w,91,"Driver");
+            var b=Farm.Join(w,92,"Relief");
             var drive=Requests.Tractor(default);
             var trick=Requests.Trick((int)TractorTrick.Spin);
             Check(!FarmCommands.Preview(w,a.Id,drive),"out of range");
@@ -93,8 +93,8 @@ namespace Vysota
         static void Freight()
         {
             var w=Farm.Create(127);
-            var a=Farm.Join(w,41,"Лётчик");
-            var b=Farm.Join(w,42,"Пассажир");
+            var a=Farm.Join(w,41,"Aviator");
+            var b=Farm.Join(w,42,"Passenger");
             var tow=Requests.Tow(default);
             Check(!FarmCommands.Preview(w,a.Id,tow),"tow on foot");
             a.Pos=b.Pos=SkyFishing.AirPad;
@@ -114,7 +114,7 @@ namespace Vysota
             Check(w.Tractor.TowCar==0&&w.Tractor.Pos.y==0,"delivery home");
             FarmCommands.Apply(w,a.Id,tow);
             Check(w.Tractor.TowCar==1,"reattach at home");
-            a.Flying=false;
+            a.Exit();
             w.Cars[0].Auto=true;
             w.Cars[0].Pos=Vector3.up*15;
             TractorActions.TractorTick(w,.1f);

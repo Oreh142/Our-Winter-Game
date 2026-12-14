@@ -4,7 +4,7 @@ When adding, updating or removing a library, sync this list with the [UPM manife
 
 ## Runtime and editor
 
-[Unity 6000.7.0f1](../ProjectSettings/ProjectVersion.txt) provides UnityEngine, UnityEditor, C# and .NET. Game code in [Assets/Vysota/Scripts](../Assets/Vysota/Scripts) uses .NET collections, LINQ, binary I/O, text, reflection, interop, threading, SHA-256 and TCP sockets. Unity handles rendering, physics, audio, input, asset import and builds. The editor-only assemblies Vysota.Editor and Vysota.Tests use the existing packages. See the [assembly map](Architecture.md).
+[Unity 6000.7.0f1](../ProjectSettings/ProjectVersion.txt) provides UnityEngine, UnityEditor, C# and .NET. Game code in [Assets/Vysota/Scripts](../Assets/Vysota/Scripts) uses .NET collections, LINQ, binary I/O, text, reflection, interop, threading, SHA-256 and TCP sockets. Unity handles rendering, physics, audio, input, asset import and builds. The editor-only assemblies Vysota.Editor and Vysota.Tests use the existing packages. The InteractionZone inspector uses UnityEditor and references Vysota.World, Vysota.Simulation and Vysota.Network.Contracts. It adds no player dependency. See the [assembly map](Architecture.md).
 
 The [island models](../Assets/Vysota/Art/Island) were exported once with Autodesk FBX SDK via Unity's FBX bindings outside the project. The editor uses its built-in model importer. The player ships the resulting meshes and materials. The export library is not required by the project.
 
@@ -24,7 +24,7 @@ The [island models](../Assets/Vysota/Art/Island) were exported once with Autodes
 
 ## RPC source generator
 
-Unity loads the checked-in [Vysota.Generator.dll](../Assets/Vysota/Scripts/Networking/Contracts/Vysota.Generator.dll) through the RoslynAnalyzer label during compilation. The generator emits code only in Vysota.Simulation. The player contains the generated types and Vysota.Network.Contracts. The generator assembly and its build-time dependencies stay out of the player. There is no new runtime package or UPM dependency.
+Unity loads the checked-in [Vysota.Generator.dll](../Assets/Vysota/Scripts/Networking/Contracts/Vysota.Generator.dll) through the RoslynAnalyzer label during compilation. The generator emits code only in Vysota.Simulation. The same generator emits the prefab mechanic factory, stable type IDs and a field manifest for the multiplayer handshake. The player contains the generated types and Vysota.Network.Contracts. The generator assembly and its build-time dependencies stay out of the player. There is no new runtime package or UPM dependency.
 
 [Generator source and project](../Assets/Vysota/Scripts/Editor/Networking/Generator~) target .NET Standard 2.0 with Microsoft.CodeAnalysis.CSharp 4.3.1 (NuGet, private development dependency). See [Unity 6.7 source generator setup](https://docs.unity3d.com/6000.7/Documentation/Manual/create-source-generator.html). For changes to the generator itself, build from the repository root in PowerShell.
 
@@ -45,6 +45,7 @@ Names below omit `com.unity.`. The lockfile records the full graph.
 | Use | Packages |
 | --- | --- |
 | Engine modules | modules.* 1.0.0 |
+| Player text | modules.localizationruntime 1.0.0 and modules.smartstrings 1.0.0, built into Unity 6000.7.0f1. [PlayerText](../Assets/Vysota/Localization/PlayerText/PlayerText.asset) uses direct references and ships with the player. |
 | Runtime and rendering | burst 2.0.0, collections 6.7.0, mathematics 1.4.0 |
 | URP | render-pipelines.core, render-pipelines.universal-config and shadergraph 17.7.0 |
 | Graph editing and profiling | graph-authoring 1.0.0, searcher 4.9.5, profiling.core 1.0.3 |

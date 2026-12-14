@@ -30,7 +30,7 @@ namespace Vysota
                 driftEye=p.Pos;
                 client.sound.Cast();client.visual.Impulse(.6f);
             }else{
-                if(p.Hp>0)p.Pos=FlightSpace.Landing(p.Pos);
+                if(p.Hp>0)p.Pos=FlightSpace.Landing(client.session.World,p.Pos);
                 client.Teleport(p);
                 client.visual.Impulse(.7f);client.sound.Grab();
             }
@@ -69,15 +69,13 @@ namespace Vysota
         internal string ContextAction(WorldState w,Worker p)
         {
             var building=client.WorkshopControls.TablePlacement(w,p);
-            if(building!=null)return building;
+            if(building!=null){client.Interactions.Cancel();return building;}
             var placement=client.HatcheryControls.PenHint(w,p);
-            if(placement!=null)return placement;
-            if(p.RailSeat!=0)return client.TrainControls.RailHint(w,p);
-            if(p.WellId!=0)return "";
-            if(p.HookedBy!=0)return client.Binding(Control.Jump)+"   Вырывайтесь!    "+p.Struggles+" / "+RescueLines.EscapeTaps;
+            if(placement!=null){client.Interactions.Cancel();return placement;}
+            if(p.HookedBy!=0)return client.Binding(Control.Jump)+Loc.Get("Rescue.Struggle")+p.Struggles+" / "+RescueLines.EscapeTaps;
             if(p.DropSpeed>0)return "";
 
-            if(p.Car>0&&!CrewActions.Grounded(p)&&client.Inputs.Performed(Control.BailOut)){
+            if(p.Car>0&&!CrewActions.Grounded(client.session.World,p)&&client.Inputs.Performed(Control.BailOut)){
                 client.session.Rpc.Jump();return "";
             }
             if(p.Snag!=0){
@@ -89,7 +87,7 @@ namespace Vysota
                 if(reel!=pullingCrew||client.session.Host&&p.Reeling!=reel){
                     pullingCrew=reel;client.session.Rpc.Reel(reel);
                 }
-                return $"{client.Binding(Control.Primary)}   Подтягивать    {client.Binding(Control.Secondary)}   Отпустить     {CeilToInt(8-p.LineTime)} с";
+                return Loc.Format("Rescue.Controls", client.Binding(Control.Primary), client.Binding(Control.Secondary), CeilToInt(8-p.LineTime));
             }
             pullingCrew=false;
             if(p.Flying&&p.Hook==0&&w.Workers.Count>1){
@@ -99,14 +97,13 @@ namespace Vysota
                         client.session.Rpc.Snag(q.Id);client.sound.Cast();return "";
                     }
                     if(!client.Inputs.Pressed(Control.Interact)&&!client.Inputs.Pressed(Control.Secondary))
-                        return client.Binding(Control.Primary)+"   Закинуть леску    •    "+q.Name;
+                        return client.Binding(Control.Primary)+Loc.Get("Rescue.Cast")+q.Name;
                 }
             }
             bool wasFlying=p.Flying;
             string tractorHint=client.TractorControls.TractorHint(w,p,true);
             if(p.Tractor||!wasFlying&&tractorHint.Length>0)return tractorHint;
-            if(!wasFlying&&client.GroveControls.TreeAim(w,p) is string treeHint)return treeHint;
-            if(!wasFlying)return client.Aim(w,p);
+            if(!wasFlying)return client.Interactions.Aim(w,p);
             string fishing=client.FlightControls.AirAim(w,p);
             if(tractorHint.Length!=0&&p.Hook==0)return tractorHint;
             return fishing;

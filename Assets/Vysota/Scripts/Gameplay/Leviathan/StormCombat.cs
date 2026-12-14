@@ -165,7 +165,7 @@ namespace Vysota
                 }
                 if(victim==null)continue;
                 s.Spent|=bit;
-                Combat.HitWorker(victim,Pattern(phase).Damage);
+                Combat.HitWorker(w,victim,Pattern(phase).Damage);
             }
             if(s.Clock>=StormEnd(phase))
             {

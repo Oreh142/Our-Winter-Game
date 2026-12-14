@@ -7,8 +7,8 @@ namespace Vysota
         static void CheckFishing()
         {
             var w=Farm.Create(86);
-            var p=Farm.Join(w,1,"А");
-            var q=Farm.Join(w,2,"Б");
+            var p=Farm.Join(w,1,"A");
+            var q=Farm.Join(w,2,"B");
             p.Pos=q.Pos=SkyFishing.AirPad;
             Act(w,p,Requests.Flight(0, default));
             Act(w,q,Requests.Passenger(0));
@@ -44,8 +44,8 @@ namespace Vysota
         static void CheckTaming()
         {
             var w=Farm.Create(80);
-            var keeper=Farm.Join(w,1,"А");
-            var rider=Farm.Join(w,2,"Б");
+            var keeper=Farm.Join(w,1,"A");
+            var rider=Farm.Join(w,2,"B");
             Farm.Tick(w,WorldQuery.NightAt+.5f);
             foreach(int target in new[]{1,2})
             {

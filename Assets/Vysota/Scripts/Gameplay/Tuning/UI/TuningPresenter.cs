@@ -30,7 +30,7 @@ namespace Vysota
         {
             var world=owner.game.Play?.World;
             if(world==null||slot<1||slot>world.Cars.Count)return;
-            owner.Sheet(StationUI.Page.Tuning,"ТЮНИНГ");
+            owner.Sheet(StationUI.Page.Tuning,Loc.Get("Garage.Tune"));
             room=new TuningRoom();
             Button Key(int control, string caption, System.Action click)
             {
@@ -45,7 +45,7 @@ namespace Vysota
             {
                 int j=i;
 
-                styleGroups[i]=Key(2+i*2,CarParts.Types[i],()=>PickGroup(j));
+                styleGroups[i]=Key(2+i*2,CarParts.TypeName(i),()=>PickGroup(j));
                 groupTick[i]=((TuningView)owner.view).GroupTick[i];
                 styleOptions[i]=Key(3+i*2,"",()=>TryFitting(j));
 
@@ -59,15 +59,15 @@ namespace Vysota
             tuningImage.texture=room.Photo;
             tuningImage.raycastTarget=true;
             Key(18,"<",()=>TurnCar(45));
-            spinText=Key(19,"ВРАЩАТЬ",SpinCar).GetComponentInChildren<Text>();
+            spinText=Key(19,Loc.Get("Tuning.Rotate"),SpinCar).GetComponentInChildren<Text>();
             Key(20,">",()=>TurnCar(-45));
 
-            compareButton=Key(21,"СРАВНИТЬ",CompareFitting);
+            compareButton=Key(21,Loc.Get("Tuning.Compare"),CompareFitting);
             compareText=compareButton.GetComponentInChildren<Text>();
 
-            Key(22,"В ГАРАЖ",owner.GarageScreen.Garage);
+            Key(22,Loc.Get("Tuning.ToGarage"),owner.GarageScreen.Garage);
             fitting=((TuningView)owner.view).Fitting;
-            fitButton=Key(23,"УСТАНОВИТЬ",PurchaseFitting);
+            fitButton=Key(23,Loc.Get("Tuning.Install"),PurchaseFitting);
             fitPrice=fitButton.GetComponentInChildren<Text>();
             tuningSlot=slot;
             fittingGroup=0;
@@ -153,8 +153,8 @@ namespace Vysota
             seenCollection=style.Collection;
             seenCash=w.Money;
             seenCars=w.Cars.Count;
-            styleCar.text="ЖИГУЛИ   № "+tuningSlot;
-            styleCash.text="Касса бригады     "+seenCash+" руб.";
+            styleCar.text=Loc.Get("Tuning.Car")+tuningSlot;
+            styleCash.text=Loc.Get("Tuning.Money")+seenCash+Loc.Get("Units.Rubles");
             previousCar.interactable=nextCar.interactable=seenCars>1;
             var options=CarParts.Menu[fittingGroup];
             int onCar=style.Current(fittingGroup);
@@ -174,7 +174,7 @@ namespace Vysota
                 optionTick[i].enabled=i==fittingIndex;
                 fittingNames[i].text=row.Name;
                 fittingNames[i].color=current?StationUI.Sky:StationUI.Paper;
-                fittingStates[i].text=current?"На авто":owned?"В запасе":row.Price+" руб.";
+                fittingStates[i].text=current?Loc.Get("Tuning.OnCar"):owned?Loc.Get("Tuning.Stored"):row.Price+Loc.Get("Units.Rubles");
                 fittingStates[i].color=current?StationUI.Sky:owned?StationUI.Muted:StationUI.Amber;
                 fittingSwatch[i].color=row.Color!=0?StationUI.C(row.Color):current?StationUI.Sky:owned?StationUI.C(0x708c81):StationUI.C(0x526264);
             }
@@ -186,13 +186,13 @@ namespace Vysota
             bool canFit=decision.Allowed;
             HudPresenter.EnableRecipe(fitButton,!comparing&&canFit);
             HudPresenter.EnableRecipe(compareButton,!installed);
-            compareText.text=comparing?"К ПРИМЕРКЕ":"СРАВНИТЬ";
-            spinText.text=room.Turning?"ОСТАНОВИТЬ":"ВРАЩАТЬ";
-            fitting.text=comparing?"На машине     "+options[onCar].Name:
-                (installed?"На машине     ":"Примерка     ")+option.Name;
-            fitPrice.text=installed?"УСТАНОВЛЕНО":comparing?"ИДЁТ СРАВНЕНИЕ":
+            compareText.text=comparing?Loc.Get("Tuning.Try"):Loc.Get("Tuning.Compare");
+            spinText.text=room.Turning?Loc.Get("Tuning.Stop"):Loc.Get("Tuning.Rotate");
+            fitting.text=comparing?Loc.Get("Tuning.Equipped")+options[onCar].Name:
+                (installed?Loc.Get("Tuning.Equipped"):Loc.Get("Tuning.Preview"))+option.Name;
+            fitPrice.text=installed?Loc.Get("Tuning.Installed"):comparing?Loc.Get("Tuning.Comparing"):
                 !canFit?decision.Hint:
-                price>0?"КУПИТЬ И ПОСТАВИТЬ    "+price+" руб.":"УСТАНОВИТЬ";
+                price>0?Loc.Get("Tuning.BuyAndInstall")+price+Loc.Get("Units.Rubles"):Loc.Get("Tuning.Install");
             room.Fit(comparing?style.Installed:style.TryOn(command.group*8+command.choice));
             previewDirty=false;
         }

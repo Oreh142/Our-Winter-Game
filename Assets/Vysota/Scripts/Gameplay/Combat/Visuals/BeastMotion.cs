@@ -22,51 +22,51 @@ namespace Vysota
             v.root.localRotation=Quaternion.Euler(0,b.Yaw,0);
             Footprint(v.root, (bell || reaper) ? 1.188f : .607f);
             var mesh=b.Kind switch {
-                BeastKind.Mite=>Shape(100,"Клещевой привод",Crawler),
-                BeastKind.Wisp=>Shape(101,"Катушка",Induction),
-                BeastKind.Bell=>Shape(102,"Набат",Belfry),
-                _=>Shape(103,"Молотилка",Harvester)
+                BeastKind.Mite=>Shape(100,"Pincer Drive",Crawler),
+                BeastKind.Wisp=>Shape(101,"Coil",Induction),
+                BeastKind.Bell=>Shape(102,"Alarm Bell",Belfry),
+                _=>Shape(103,"Thresher",Harvester)
             };
-            v.body=Part("Панцирь",v.root,mesh);
+            v.body=Part("Shell",v.root,mesh);
             v.paint=v.body.GetComponent<MeshRenderer>();
             v.kind=b.Kind;
             if(wisp)
             {
-                v.head=Part("Электроды",v.body,Shape(110,"Кабели",m=>Veil(m,false)));
-                v.rotorL=Part("Винт",v.body,Shape(123,"Крыльчатка",Impeller),Up(.402f));
-                v.bolt=Part("Разряд",v.root,Shape(124,"Разряд",Arc));
+                v.head=Part("Electrodes",v.body,Shape(110,"Cables",m=>Veil(m,false)));
+                v.rotorL=Part("Propeller",v.body,Shape(123,"Impeller",Impeller),Up(.402f));
+                v.bolt=Part("Discharge",v.root,Shape(124,"Discharge",Arc));
                 v.bolt.gameObject.SetActive(false);
             }
             else if(reaper)
             {
-                v.left=Part("Крыло Л",v.body,Shape(111,"Плечо Л",m=>UpperArm(m,-1)),V(-.443f,.432f,0));
-                v.right=Part("Крыло П",v.body,Shape(112,"Плечо П",m=>UpperArm(m,1)),V(.443f,.432f,0));
-                v.armL=Part("Рычаг Л",v.left,Shape(126,"Локоть Л",m=>Forearm(m,-1)),Elbow(-1));
-                v.armR=Part("Рычаг П",v.right,Shape(127,"Локоть П",m=>Forearm(m,1)),Elbow(1));
-                var disk=Shape(128,"Маховик",FlyWheel);
-                v.rotorL=Part("Диск Л",v.armL,disk,Arbor(-1)-Up(.192f));
-                v.rotorR=Part("Диск П",v.armR,disk,Arbor(1)-Up(.192f));
-                v.strip=Part("Рывок",v.root,Shape(121,"Рывок",m=>DangerArea(m,true)));
-                v.cap=Part("Начало рывка",v.root,Shape(120,"Удар",m=>DangerArea(m,false)));
+                v.left=Part("Left Wing",v.body,Shape(111,"Left Shoulder",m=>UpperArm(m,-1)),V(-.443f,.432f,0));
+                v.right=Part("Right Wing",v.body,Shape(112,"Right Shoulder",m=>UpperArm(m,1)),V(.443f,.432f,0));
+                v.armL=Part("Left Lever",v.left,Shape(126,"Left Elbow",m=>Forearm(m,-1)),Elbow(-1));
+                v.armR=Part("Right Lever",v.right,Shape(127,"Right Elbow",m=>Forearm(m,1)),Elbow(1));
+                var disk=Shape(128,"Flywheel",FlyWheel);
+                v.rotorL=Part("Left Disc",v.armL,disk,Arbor(-1)-Up(.192f));
+                v.rotorR=Part("Right Disc",v.armR,disk,Arbor(1)-Up(.192f));
+                v.strip=Part("Dash",v.root,Shape(121,"Dash",m=>DangerArea(m,true)));
+                v.cap=Part("Dash Start",v.root,Shape(120,"Impact",m=>DangerArea(m,false)));
             }
             else
             {
                 int key=bell?115:113;
-                v.left=Part("Опора Л",v.root,Shape(key,"Опора Л",m=>Legs(m,bell,-1)));
-                v.right=Part("Опора П",v.root,Shape(key+1,"Опора П",m=>Legs(m,bell,1)));
+                v.left=Part("Left Support",v.root,Shape(key,"Left Support",m=>Legs(m,bell,-1)));
+                v.right=Part("Right Support",v.root,Shape(key+1,"Right Support",m=>Legs(m,bell,1)));
             }
             if(bell)
             {
-                v.rotorL=Part("Контргруз",v.body,Shape(128,"Маховик",FlyWheel),Up(1.035f));
+                v.rotorL=Part("Counterweight",v.body,Shape(128,"Flywheel",FlyWheel),Up(1.035f));
                 v.rotorL.localScale=Vector3.one*.887f;
             }
             if(b.Kind==BeastKind.Mite)
             {
-                v.armL=Part("Захват Л",v.body,Shape(129,"Захват Л",m=>ClampJaw(m,-1)),V(-.183f,-.08f,.26f));
-                v.armR=Part("Захват П",v.body,Shape(130,"Захват П",m=>ClampJaw(m,1)),V(.183f,-.08f,.26f));
+                v.armL=Part("Left Claw",v.body,Shape(129,"Left Claw",m=>ClampJaw(m,-1)),V(-.183f,-.08f,.26f));
+                v.armR=Part("Right Claw",v.body,Shape(130,"Right Claw",m=>ClampJaw(m,1)),V(.183f,-.08f,.26f));
             }
             Vector3 lens=bell?V(0,.486f,.784f):reaper?V(0,1.011f,.443f):wisp?V(0,.006f,.418f):V(0,.078f,.415f);
-            v.sensor=Part("Зрачок",v.body,Shape(131,"Лампа",m=>m.Oval(Vector3.zero,V(1,1,.655f),Wax,8,4,250)),lens);
+            v.sensor=Part("Pupil",v.body,Shape(131,"Lamp",m=>m.Oval(Vector3.zero,V(1,1,.655f),Wax,8,4,250)),lens);
             AddTelegraph(v);
             v.lastHp=b.Hp;
             return v;
@@ -74,8 +74,8 @@ namespace Vysota
 
         void AddTelegraph(Puppet v)
         {
-            v.focus=Part("Отсчёт",v.root,Shape(132,"Отсчёт",m=>m.Band(Vector3.zero,1,.044f,Lamp,234,32,true)));
-            v.warning=Part("Зона удара",v.root,Shape(120,"Удар",m=>DangerArea(m,false)));
+            v.focus=Part("Countdown",v.root,Shape(132,"Countdown",m=>m.Band(Vector3.zero,1,.044f,Lamp,234,32,true)));
+            v.warning=Part("Impact Area",v.root,Shape(120,"Impact",m=>DangerArea(m,false)));
         }
 
         void Telegraph(Puppet v,Beast b)

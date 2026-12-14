@@ -77,7 +77,7 @@ namespace Vysota
         }
 
         internal static string CountLabel(ItemStack stack) => stack.Count<=1 ? "" :
-            stack.Count>=10000 ? stack.Count/1000+"к" : stack.Count.ToString();
+            stack.Count>=10000 ? stack.Count/1000+Loc.Get("Pack.Thousands") : stack.Count.ToString();
 
         void PaintStack(Pocket cell,ItemStack value)
         {
@@ -204,10 +204,10 @@ namespace Vysota
                 bool quickSplit=!held&&split&&hover==grabbed;
                 if(quickSplit)hover=bag.Find(ItemId.None);
                 var kind=grabValue.Id;
-                if(changed)label="Ячейка изменилась. Выберите предмет заново";
-                else if(quickSplit&&hover<0)label="Для разделения нужна свободная ячейка";
-                else if(hover<0)label="Вне рюкзака  ·  отпустите для отмены";
-                else if(hover==grabbed)label=Items.Get(kind).Name+"  ·  перетащите в другую ячейку";
+                if(changed)label=Loc.Get("Pack.Reselect");
+                else if(quickSplit&&hover<0)label=Loc.Get("Pack.SplitSlot");
+                else if(hover<0)label=Loc.Get("Pack.Outside");
+                else if(hover==grabbed)label=Loc.Item(kind)+Loc.Get("Pack.DragAnother");
                 else
                 {
                     var cmd=PackInventory.StackMove(bag,grabbed,hover,split);
@@ -218,13 +218,13 @@ namespace Vysota
                     {
                         int n=bag[hover].Id==kind?
                             Mathf.Min(Carry,Items.Get(kind).StackLimit-bag[hover].Count):Carry;
-                        label=label+"  ·  "+Items.Get(kind).Name+" ×"+n;
+                        label=label+"  ·  "+Loc.Item(kind)+" ×"+n;
                     }
                 }
                 if(changed||!held)
                 {
-                    if(!changed&&!quickSplit&&(hover<0||hover==grabbed))label="Перенос отменён";
-                    if(valid)label=(owner.game.Play.Host?"Готово  ·  ":"Перенос  ·  ")+Items.Get(kind).Name;
+                    if(!changed&&!quickSplit&&(hover<0||hover==grabbed))label=Loc.Get("Pack.Cancelled");
+                    if(valid)label=(owner.game.Play.Host?Loc.Get("Pack.Done"):Loc.Get("Pack.Drag"))+Loc.Item(kind);
                     Drop(bag,hover,valid,label);
                 }
             }
@@ -256,13 +256,13 @@ namespace Vysota
                     described=bag[hover];
                     var item=Items.Get(described.Id);
                     string action=described.Id switch {
-                        ItemId.Axe=>"Рубить", ItemId.Sickle=>"Ур. "+described.Level+"   ·   Срезать",
-                        ItemId.WateringCan=>"Полить", ItemId.Fertilizer=>"Подкормить",
-                        ItemId.Sapling or ItemId.RyeSeed or ItemId.BeetSeed or ItemId.MoonSeed=>"Посадить",
-                        ItemId.Sprinkler or ItemId.Beacon=>"Установить",
-                        _=>item.Weight==0?"Без веса":"До "+item.StackLimit+" в стопке"
+                        ItemId.Axe=>Loc.Get("Pack.Chop"), ItemId.Sickle=>Loc.Get("Pack.Level")+described.Level+Loc.Get("Pack.Cut"),
+                        ItemId.WateringCan=>Loc.Get("Pack.Water"), ItemId.Fertilizer=>Loc.Get("Pack.Feed"),
+                        ItemId.Sapling or ItemId.RyeSeed or ItemId.BeetSeed or ItemId.MoonSeed=>Loc.Get("Pack.Plant"),
+                        ItemId.Sprinkler or ItemId.Beacon=>Loc.Get("Pack.Place"),
+                        _=>item.Weight==0?Loc.Get("Pack.Weightless"):Loc.Get("Pack.UpTo")+item.StackLimit+Loc.Get("Pack.PerStack")
                     };
-                    itemDescription=item.Name+(item.IsTool?"":"   ×"+described.Count)+"   ·   "+action;
+                    itemDescription=Loc.Item(item.Id)+(item.IsTool?"":"   ×"+described.Count)+"   ·   "+action;
                 }
                 packLine.color=StationUI.Amber;
                 packLine.text=itemDescription;
@@ -270,7 +270,7 @@ namespace Vysota
             else
             {
                 packLine.color=StationUI.Muted;
-                packLine.text=$"{owner.Key(Control.Primary)}   Взять / перенести     {owner.Key(Control.Secondary)}   Разделить";
+                packLine.text=Loc.Format("Pack.Controls", owner.Key(Control.Primary), owner.Key(Control.Secondary));
             }
         }
     }

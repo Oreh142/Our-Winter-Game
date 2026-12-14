@@ -40,6 +40,27 @@ namespace Vysota
             Clients = preview ? default : clients;
         }
 
+        public bool Occupied(int owner,int slot=0)
+        {
+            foreach(var worker in World.Workers)
+                if(!worker.Flying&&!worker.Tractor&&worker.Activity!=0&&worker.OwnerId==owner&&worker.ActivitySlot==slot)
+                    return true;
+            return false;
+        }
+
+        public RpcResult Begin(int owner,int action,int slot,string hint,Access mode=Access.Interacting)
+        {
+            if(Player.Activity!=0||Occupied(owner,slot))return RpcResult.Reject(Loc.Get("Action.Occupied"));
+            if(IsPreview)return RpcResult.Allow(hint);
+            Player.Enter(owner,action,slot,mode);
+            return RpcResult.Success();
+        }
+
+        public bool Visible(int owner,int zone,UnityEngine.Vector3 point) =>
+            World.Visibility?.Invoke(Player,typeof(FarmObject),owner,zone,point)??true;
+        public bool Visible<T>(int owner,UnityEngine.Vector3 point) =>
+            World.Visibility?.Invoke(Player,typeof(T),owner,0,point)??true;
+
         public T Find<T>(ulong id) where T : class => EntityLookup.Find<T>(World, id);
         public T Find<T>(int id) where T : class => id <= 0 ? null : Find<T>((ulong)id);
     }

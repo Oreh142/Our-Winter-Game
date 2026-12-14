@@ -51,16 +51,16 @@ namespace Vysota
         {
             if(Approaching(w))
             {
-                string message=Incoming(w)?"Состав заражён  ·  "+FarmCommands.Name(Passenger(w.Orders))+" через ":"Чистый состав  ·  Прибытие через ";
-                return message+Mathf.CeilToInt(w.Dispatch)+" с";
+                string message=Incoming(w)?Loc.Get("Train.Infected")+FarmCommands.Name(Passenger(w.Orders))+Loc.Get("Train.In"):Loc.Get("Train.Clean");
+                return message+Mathf.CeilToInt(w.Dispatch)+Loc.Get("Units.Seconds");
             }
             if(w.Incursion<=0) return "";
             var leader=Leader(w);
-            if(leader==null) return "Сопровождение уходит к поезду";
-            if(w.Incursion<=RetreatTime) return FarmCommands.Name(leader.Kind)+" отступает к поезду";
+            if(leader==null) return Loc.Get("Train.Escort");
+            if(w.Incursion<=RetreatTime) return FarmCommands.Name(leader.Kind)+Loc.Get("Train.LeaderRetreat");
             if(w.Incursion>EscortExit && w.Incursion<=EscortExit+RetreatTime && w.Beasts.Count>1)
-                return "Малые машины уходят к поезду";
-            return "Инфильтрация  ·  До отхода "+Mathf.CeilToInt(w.Incursion)+" с";
+                return Loc.Get("Train.SmallRetreat");
+            return Loc.Get("Train.Incursion")+Mathf.CeilToInt(w.Incursion)+Loc.Get("Units.Seconds");
         }
 
         internal static void TrainTick(WorldState w,float dt)
@@ -74,13 +74,13 @@ namespace Vysota
                     bool escaped=Leader(w)!=null;
                     w.Beasts.Clear();
                     w.Incursion=0;
-                    if(escaped) Farm.Announce(w,"Машины отступили. Платформа снова принимает груз");
+                    if(escaped) Farm.Announce(w,Loc.Get("Train.PlatformClear"));
                 }
                 else if(w.Beasts.Count==0) w.Incursion=0;
                 else if(before>EscortExit && w.Incursion<=EscortExit)
                 {
                     if(w.Beasts.RemoveAll(b=>!WorldQuery.Boss(b.Kind))>0)
-                        Farm.Announce(w,"Сопровождение покинуло поле");
+                        Farm.Announce(w,Loc.Get("Train.EscortLeft"));
                 }
             }
             if(w.Dispatch<=0) return;
@@ -96,7 +96,7 @@ namespace Vysota
             w.BossOrder=w.Orders;
             if(!Infected(w,w.Orders))
             {
-                Farm.Announce(w,"Поезд прибыл. Платформа принимает груз");
+                Farm.Announce(w,Loc.Get("Train.Arrived"));
                 return;
             }
 
@@ -112,9 +112,10 @@ namespace Vysota
 
         static void Unload(WorldState w,BeastKind kind,float x,float endX,float duration)
         {
-            var b=Combat.SpawnBeast(w,kind,new Vector3(x,WorldQuery.Boss(kind)?1.1f:.6f,17f));
-            b.Yaw=180;
-            b.Aim=new Vector3(endX,0,WorldQuery.Boss(kind)?12.7f:13.6f);
+            var frame=RailTrajectory.Station(w,w.DispatchDepot);
+            var b=Combat.SpawnBeast(w,kind,RailTrajectory.Place(frame,new Vector3(x,WorldQuery.Boss(kind)?1.1f:.6f,17f)));
+            b.Yaw=180+frame.Yaw;
+            b.Aim=RailTrajectory.Place(frame,new Vector3(endX,0,WorldQuery.Boss(kind)?12.7f:13.6f));
             b.Timer=duration;
         }
 
@@ -128,7 +129,8 @@ namespace Vysota
             {
                 b.Intent=Intent.Hunt;
                 b.Timer=0;
-                var exit=new Vector3(b.Pos.x<0?-10.5f:5.2f,0,17);
+                var frame=RailTrajectory.Station(w,w.DispatchDepot);
+                var exit=frame.World(new Vector3(frame.Local(b.Pos).x<0?-10.5f:5.2f,0,0));
                 var target=Combat.Route(b.Pos,exit);
                 var delta=target-b.Pos;
                 b.Yaw=Mathf.Atan2(delta.x,delta.z)*Mathf.Rad2Deg;

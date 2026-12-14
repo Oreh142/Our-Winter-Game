@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 3510119606988093315}
   - component: {fileID: 6354965240454826870}
   m_Layer: 0
-  m_Name: "\u0422\u0430\u0440\u0430"
+  m_Name: "Crates"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

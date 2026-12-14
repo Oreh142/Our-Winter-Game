@@ -6,6 +6,11 @@ namespace Vysota
     public static class RailTrajectory
     {
         public const float Track = 20.7f;
+        public static float TrackOffset => Track-WorldQuery.Depot.z;
+        public static FarmAnchor Station(WorldState w,int depot) => FarmObject.Placement(w,depot).Frame;
+        // All rail formulas share the original platform's local coordinate frame.
+        public static Vector3 Place(FarmAnchor station,Vector3 point) => station.World(point-WorldQuery.Depot);
+        public static Vector3 Relative(FarmAnchor station,Vector3 point) => station.Local(point)+WorldQuery.Depot;
         public const float Platform = 1.75f;
         public static float Turn => WorldQuery.TrainDuration/3f;
         public static float Span => GameRules.Current.Transport.Span;

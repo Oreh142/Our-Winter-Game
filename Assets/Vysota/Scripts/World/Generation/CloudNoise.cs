@@ -32,7 +32,7 @@ namespace Vysota
                 map[pos++]=(byte)rng.Next(256);
             }
             var tex=new Texture3D(n,n,n,TextureFormat.RG16,true){
-                name="Нижний ярус облаков",wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Trilinear
+                name="Lower Cloud Layer",wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Trilinear
             };
             tex.SetPixelData(map,0);tex.Apply(true,true);return tex;
         }

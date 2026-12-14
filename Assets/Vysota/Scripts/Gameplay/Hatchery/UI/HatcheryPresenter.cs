@@ -12,13 +12,13 @@ namespace Vysota
         readonly StationUI owner;
         internal HatcheryPresenter(StationUI owner) => this.owner = owner;
 
-        static int PetDots=>1+FishBreeding.PenLimit*FishBreeding.PenPlaces;
+        int PetDots=>((HatcheryView)owner.view).ResidentDots.Length/2;
         internal sealed class FishCard
         {
             public Text Stock,Available;
             public Button Tame,Build;
             public RectTransform Fish;
-            public readonly Image[] Dots=new Image[PetDots];
+            public Image[] Dots;
         }
         internal readonly FishCard[] fishCards=new FishCard[2];
         Text yardMaterials,yardCost,roeCount,roeCycle,yardLevel,yardNearby;
@@ -31,13 +31,13 @@ namespace Vysota
         {
             if(owner.page==StationUI.Page.Hatchery){owner.game.Resume();return;}
             if(owner.page!=StationUI.Page.None&&owner.page!=StationUI.Page.Recipes)return;
-            owner.Sheet(StationUI.Page.Hatchery,"ПИТОМНИК");
+            owner.Sheet(StationUI.Page.Hatchery,Loc.Get("Hatchery.Title"));
             confirmPen=0;refreshYard=0;
             yardMaterials=((HatcheryView)owner.view).YardMaterials;
             for(int n=0;n<2;n++)
             {
                 var kind=(MountKind)(n+1);
-                var info=fishCards[n]=new FishCard();
+                var info=fishCards[n]=new FishCard {Dots=new Image[PetDots]};
 
                 info.Fish=((HatcheryView)owner.view).FishIcons[n].rectTransform;
                 StationUI.BindText(((HatcheryView)owner.view).Species[n],FishBreeding.PetName(kind));
@@ -45,8 +45,8 @@ namespace Vysota
                 info.Available=((HatcheryView)owner.view).Capacity[n];
                 for(int i=0;i<PetDots;i++)
                     info.Dots[i]=((HatcheryView)owner.view).ResidentDots[n*PetDots+i];
-                info.Tame=owner.BindButton(((HatcheryView)owner.view).StockFish[n],"ПРИРУЧИТЬ  ×1",()=>SendYard(Requests.Stock((int)kind)));
-                info.Build=owner.BindButton(((HatcheryView)owner.view).BuildPens[n],$"СТРОИТЬ ЗАГОН   +{FishBreeding.PenPlaces}",()=>owner.game.BeginPenTool(kind));
+                info.Tame=owner.BindButton(((HatcheryView)owner.view).StockFish[n],Loc.Get("Hatchery.TameOne"),()=>SendYard(Requests.Stock((int)kind)));
+                info.Build=owner.BindButton(((HatcheryView)owner.view).BuildPens[n],Loc.Format("Hatchery.BuildPen", FishBreeding.PenPlaces),()=>owner.game.BeginPenTool(kind));
             }
             yardCost=((HatcheryView)owner.view).YardCost;
             roeCount=((HatcheryView)owner.view).RoeCount;
@@ -91,49 +91,50 @@ namespace Vysota
             refreshYard=Time.unscaledTime+.11f;
             var h=w.Nursery;
             var p=owner.game.Play.Me;
-            bool canWork=!p.Flying&&!p.Tractor&&p.Seat==0&&CrewActions.Grounded(p)&&p.Hp>0;
+            bool canWork=!p.Flying&&!p.Tractor&&p.Seat==0&&CrewActions.Grounded(w,p)&&p.Hp>0;
             bool affordable=FishBreeding.PenAffordable(w,p.Pack);
             bool canBuild=canWork&&affordable&&h.Pens.Count<FishBreeding.PenLimit;
             bool Allowed(IServerCall request)=>FarmCommands.Preview(w,p.Id,request);
-            yardMaterials.text=$"Дерево  {p.Pack[ItemId.Wood]}     Железо  {p.Pack[ItemId.Iron]}     {w.Money} руб.";
+            yardMaterials.text=Loc.Format("Hatchery.Materials", p.Pack[ItemId.Wood], p.Pack[ItemId.Iron], w.Money);
             for(int i=0;i<2;i++)
             {
                 var kind=(MountKind)(i+1);
                 int total=FishBreeding.CountPets(w,kind),home=FishBreeding.AtHome(w,kind),space=FishBreeding.PetCapacity(w,kind);
                 int caught=p.Pack[i==0?ItemId.Spark:ItemId.Whale];
                 var card=fishCards[i];
-                card.Stock.text=$"МЕСТА   {total} / {space}";
-                card.Available.text=$"Дома {home}   Летят {total-home}   Улов {caught}";
+                card.Stock.text=Loc.Format("Hatchery.Slots", total, space);
+                card.Available.text=Loc.Format("Hatchery.FishCount", home, total-home, caught);
                 for(int j=0;j<PetDots;j++)
                 {
                     var dot=card.Dots[j];
+                    dot.gameObject.SetActive(space<=PetDots);
                     dot.color=j<home?(i==0?StationUI.Amber:StationUI.Sky):j<total?StationUI.C(0x99ad94):j<space?StationUI.C(0x62726a):StationUI.Ink;
                 }
-                card.Tame.GetComponentInChildren<Text>().text=total==space?"НЕТ МЕСТ":caught==0?"НУЖЕН УЛОВ":"ПРИРУЧИТЬ  ×1";
+                card.Tame.GetComponentInChildren<Text>().text=total==space?Loc.Get("Hatchery.Full"):caught==0?Loc.Get("Hatchery.CatchRequired"):Loc.Get("Hatchery.TameOne");
                 HudPresenter.EnableRecipe(card.Tame,Allowed(Requests.Stock(i+1)));
                 HudPresenter.EnableRecipe(card.Build,canBuild);
             }
-            yardCost.text=!canWork?"Для строительства встаньте на землю":h.Pens.Count>=FishBreeding.PenLimit?
-                "Все загоны построены":"Новый загон    100 руб.   ·   6 дерева   ·   3 железа";
+            yardCost.text=!canWork?Loc.Get("Hatchery.StandOnGround"):h.Pens.Count>=FishBreeding.PenLimit?
+                Loc.Get("Pen.Max"):Loc.Get("Hatchery.PenCost");
             yardCost.color=canBuild?StationUI.Muted:StationUI.Amber;
             float daily=FishBreeding.DailyRoe(w);
             bool full=h.Roe>=FishBreeding.RoeCapacity;
-            roeCount.text=$"ИКРА    {h.Roe} / {FishBreeding.RoeCapacity}     ·     5 руб. за шт.";
+            roeCount.text=Loc.Format("Hatchery.RoeCount", h.Roe, FishBreeding.RoeCapacity);
             roeProgress.rectTransform.sizeDelta=new Vector2(355*(full?1:h.Progress),10);
-            roeCycle.text=full?"Сборник полон":daily<=0?"Нужна рыба в загоне":
-                $"До сбора {CeilToInt((1-h.Progress)*WorldQuery.DayLength/daily)} с   ·   {daily:0.#} шт. за день";
-            roeSale.GetComponentInChildren<Text>().text="ПРОДАТЬ ВСЁ\n+"+(h.Roe*FishBreeding.RoePrice)+" руб.";
-            roeFeed.GetComponentInChildren<Text>().text=h.Rank>=FishBreeding.BroodRanks?"УЛУЧШЕНО":
-                "УЛУЧШИТЬ\n−"+FishBreeding.FeedCost(w)+" икры";
+            roeCycle.text=full?Loc.Get("Hatchery.StorageFull"):daily<=0?Loc.Get("Hatchery.NeedFish"):
+                Loc.Format("Hatchery.NextHarvest", CeilToInt((1-h.Progress)*WorldQuery.DayLength/daily), daily);
+            roeSale.GetComponentInChildren<Text>().text=Loc.Get("Hatchery.SellAll")+(h.Roe*FishBreeding.RoePrice)+Loc.Get("Units.Rubles");
+            roeFeed.GetComponentInChildren<Text>().text=h.Rank>=FishBreeding.BroodRanks?Loc.Get("Hatchery.Upgraded"):
+                Loc.Get("Hatchery.UpgradeCost")+FishBreeding.FeedCost(w)+Loc.Get("Hatchery.Roe");
             HudPresenter.EnableRecipe(roeSale,Allowed(Requests.SellRoe()));
             HudPresenter.EnableRecipe(roeFeed,Allowed(Requests.FeedRoe()));
-            yardLevel.text=$"Питомник   {h.Rank} / {FishBreeding.BroodRanks}     ·     Каждый уровень даёт +15% икры. Предел фермы — 10 шт. в день.";
+            yardLevel.text=Loc.Format("Hatchery.Level", h.Rank, FishBreeding.BroodRanks);
             var nearest=FishBreeding.ClosestPen(w,p);
             bool remove=nearest!=null&&Allowed(Requests.DismantlePen(nearest.Id));
-            yardNearby.text=nearest==null?(h.Pens.Count==0?"Ищите ровное поле 6 × 6 м к северу от грядок.":"Для разборки подойдите к построенному загону."):
-                FishBreeding.PetName(nearest.Kind)+"   ·   "+(remove?"Загон можно разобрать":"Загон нужен для ваших рыб");
+            yardNearby.text=nearest==null?(h.Pens.Count==0?Loc.Get("Hatchery.SearchHint"):Loc.Get("Hatchery.RemoveHint")):
+                FishBreeding.PetName(nearest.Kind)+"   ·   "+(remove?Loc.Get("Hatchery.CanRemove"):Loc.Get("Hatchery.NeedPen"));
             bool confirm=remove&&nearest.Id==confirmPen&&Time.unscaledTime<confirmUntil;
-            yardRemove.GetComponentInChildren<Text>().text=confirm?"ЕЩЁ РАЗ ДЛЯ РАЗБОРКИ":"РАЗОБРАТЬ   +50 руб.";
+            yardRemove.GetComponentInChildren<Text>().text=confirm?Loc.Get("Hatchery.ConfirmRemoval"):Loc.Get("Hatchery.Dismantle");
             HudPresenter.EnableRecipe(yardRemove,remove);
         }
     }

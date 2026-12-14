@@ -132,9 +132,9 @@ namespace Vysota
             }
             if(!seat.torso)
             {
-                seat.torso=kit.CrewPart(body,driver?"Водитель":"Пассажир",
+                seat.torso=kit.CrewPart(body,driver?"Driver":"Passenger",
                     At(driver?-.338f:.338f,.961f,.154f),mesh=>Jacket(mesh,driver));
-                seat.head=kit.CrewPart(seat.torso,"Капюшон",V.up*.035f,FarmArt.FlightHood);
+                seat.head=kit.CrewPart(seat.torso,"Hood",V.up*.035f,FarmArt.FlightHood);
                 seat.face=new CrewHead(seat.head,kit.CrewPart);
             }
             if(!seat.aboard) seat.torso.gameObject.SetActive(true);

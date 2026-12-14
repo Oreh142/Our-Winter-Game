@@ -98,15 +98,15 @@ namespace Vysota
         void RunningGear()
         {
             Wheel();
-            wheels[0]=kit.Part("Сталь • шина 1",Root,WheelPos(0));
+            wheels[0]=kit.Part("Steel Tire 1",Root,WheelPos(0));
             var tire=wheels[0].GetComponent<MeshFilter>().sharedMesh;
             Rotor();
-            rotors[0]=kit.Part("Подъёмник 1",body,Hub(0));
+            rotors[0]=kit.Part("Lift 1",body,Hub(0));
             var blades=rotors[0].GetComponent<MeshFilter>().sharedMesh;
             for(int i=1;i<4;i++)
             {
-                wheels[i]=kit.Part("Сталь • шина "+(i+1),Root,WheelPos(i),tire);
-                rotors[i]=kit.Part("Подъёмник "+(i+1),body,Hub(i),blades);
+                wheels[i]=kit.Part("Steel Tire "+(i+1),Root,WheelPos(i),tire);
+                rotors[i]=kit.Part("Lift "+(i+1),body,Hub(i),blades);
             }
             for(int j=0;j<9;j++)
             {
@@ -116,8 +116,8 @@ namespace Vysota
                     j%2==0?0x4cb9c8:Cool,Grain,0,.98f);
                 m.Triangle(u*.119f,V.back*.21f+u*.065f,v*.112f,Glow,Grain,0,.98f);
             }
-            jets[0]=kit.Part("Струя I",body,At(-.493f,.244f,-2.198f));
-            jets[1]=kit.Part("Струя II",body,At(.493f,.244f,-2.198f),
+            jets[0]=kit.Part("Jet I",body,At(-.493f,.244f,-2.198f));
+            jets[1]=kit.Part("Jet II",body,At(.493f,.244f,-2.198f),
                 jets[0].GetComponent<MeshFilter>().sharedMesh);
         }
 

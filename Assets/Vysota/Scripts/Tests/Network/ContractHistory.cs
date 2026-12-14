@@ -3,6 +3,56 @@ namespace Vysota
     // Append a new version on schema changes. Old names and IDs remain reserved.
     internal static class ContractHistory
     {
+        public const string AddedV10 = @"0146fb0f server/FarmObject/Interact entity int entityId, int zone, int action, int slot
+188a1e74 field/InteractionBinding/Zone int
+2a81301b server/FishBreeding/MountAtPen static int penId
+2f0471a6 field/Worker/ActivitySlot int
+426069a2 field/Worker/Activity global::Vysota.Access
+477e7b83 field/Worker/OwnerId int
+4872388e field/InteractionBinding/Slot int
+5a92ad70 field/Worker/ActivityAction int
+6ee73db1 entity/MechanicPoint component
+6f238bf8 field/MechanicPoint/Key string
+90dfa484 field/MechanicPoint/Local global::Vysota.FarmAnchor
+9e390cfd field/InteractionBinding/Offset global::UnityEngine.Vector3
+a90240cb field/MechanicPlacement/Settings global::Vysota.FarmMechanic
+b72f4748 field/InteractionBinding/Action int
+c0ffbb9a entity/InteractionBinding component
+c11037d7 field/InteractionBinding/Range float
+c66f1f04 server/FarmObject/ContinueInteraction entity int entityId, uint revision, int command, int value
+ded84e70 field/MechanicPlacement/Bindings global::System.Collections.Generic.List<global::Vysota.InteractionBinding>
+e5cb843b field/Worker/ActivityRevision uint
+f8d7d7f9 field/MechanicPlacement/Points global::System.Collections.Generic.List<global::Vysota.MechanicPoint>";
+        public const string RetiredV10 = "0473f3df 2e8ea673 3d4e484e 475e66e3 834ff5d2 a001cf64 cd81589c 1dabfede 35cf3b52 3afc8f1a 3e544557 836a2b90 83e7d43e 8bbca812 cd364993 d97eb892";
+        public const string AddedV0F = @"0473f3df server/FarmObject/Operate entity int entityId, int action
+0aad7d25 field/FarmLayout/Objects global::System.Collections.Generic.List<global::Vysota.MechanicPlacement>
+2a2713a0 entity/MechanicPlacement component
+427fa961 field/FarmObject/State global::Vysota.FarmMechanic
+5ab97820 entity/FarmObject int
+6c3559b0 field/MechanicPlacement/Kind uint
+74e13f2c field/MechanicPlacement/Radius float
+afb35146 field/WorldState/Objects global::System.Collections.Generic.List<global::Vysota.FarmObject>
+f41fe60f field/MechanicPlacement/Frame global::Vysota.FarmAnchor";
+        public const string AddedV0E = @"0a242de1 entity/FarmLayout component
+2e8ea673 field/Worker/RailDepot int
+2fa5bd79 field/FarmAnchor/Yaw float
+3d4e484e field/FarmLayout/Bays global::System.Collections.Generic.List<global::Vysota.FarmAnchor>
+475e66e3 field/FarmLayout/Benches global::System.Collections.Generic.List<global::Vysota.BenchSpot>
+47958db2 entity/FarmAnchor component
+5dcb8d3c field/FarmAnchor/Pos global::UnityEngine.Vector3
+7995ca50 field/HomeYard/Places global::System.Collections.Generic.List<global::Vysota.FarmAnchor>
+834ff5d2 field/FarmLayout/Stations global::System.Collections.Generic.List<global::Vysota.FarmAnchor>
+9e0515c2 field/BenchSpot/Left global::UnityEngine.Vector3
+a001cf64 field/FarmLayout/Wells global::System.Collections.Generic.List<global::Vysota.FarmAnchor>
+a15bce27 field/HomeYard/Gate global::Vysota.FarmAnchor
+c9db7004 field/WorldState/Layout global::Vysota.FarmLayout
+cd81589c field/FarmLayout/Yards global::System.Collections.Generic.List<global::Vysota.HomeYard>
+dc47ce2f field/BenchSpot/Right global::UnityEngine.Vector3
+e1d825d3 entity/BenchSpot component
+e2f43bcc field/BenchSpot/Lookout bool
+f4a6320c entity/HomeYard component
+f63d3306 field/WorldState/DispatchDepot int
+fe1cff92 field/HomeYard/Kind global::Vysota.MountKind";
         public const string V0D = @"0208ea0d server/TractorActions/Tractor static global::UnityEngine.Vector3 landing
 026a119c server/Progression/Study static int branch, byte count
 069a2ce7 field/LeviathanStorm/Phase int

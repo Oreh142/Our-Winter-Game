@@ -5,10 +5,24 @@ using static UnityEngine.Mathf;
 
 namespace Vysota
 {
-    public sealed class TractorController
+    public sealed class TractorController : IInteractionMode
     {
         readonly FarmClient client;
-        internal TractorController(FarmClient client) => this.client = client;
+        ControlContext IInteractionMode.Context => ControlContext.Vehicle;
+        bool IInteractionMode.Inventory => true;
+        void IInteractionMode.Enter(FarmClient client,Worker p) => TractorStateChanged(p);
+        void IInteractionMode.Sync(FarmClient client,Worker p) {}
+        void IInteractionMode.Input(FarmClient client,Worker p,float dt,bool play) => RideTractor(p,dt,play);
+        void IInteractionMode.Draw(FarmClient client,Worker p) {  }
+        string IInteractionMode.Hint(FarmClient client,Worker p) => client.RescueControls.ContextAction(client.Play.World,p);
+        void IInteractionMode.Exit(FarmClient client,Worker p) { if(p!=null)TractorStateChanged(p); }
+        internal TractorController(FarmClient client)
+        {
+            this.client=client;
+            client.Interactions.Register(Access.Tractor,this);
+            client.Interactions.Register<TractorState>((w,p,target,hit)=>
+                client.Interactions.Offer(w,p,Requests.Tractor(default),Control.Interact));
+        }
 
         TractorRig tractor;
         internal TractorDrive gearbox;
@@ -45,14 +59,13 @@ namespace Vysota
             else
             {
                 gearbox=null;
-                if(!p.Flying&&p.RailSeat==0&&p.Seat==0) client.Teleport(p);
             }
         }
 
         bool OnTractorRoad(Vector3 at,float yaw)
         {
             int island=IslandPlots.IslandAt(at);
-            return island==0 && FlightSpace.Road(at,yaw,tractor?.Root);
+            return island==0 && FlightSpace.Road(client.session.World,at,yaw,tractor?.Root);
         }
 
         internal void RideTractor(Worker p,float dt,bool play)
@@ -63,8 +76,8 @@ namespace Vysota
             if(active&&client.Inputs.Pressed(Control.Interact)&&Time.unscaledTime>=tractorLock)
             {
                 tractorLock=Time.unscaledTime+.32f;
-                if(gearbox.Flying) client.ui.Toast("Дождитесь приземления");
-                else if(!FlightSpace.Dismount(p,p.Yaw,out var at)) client.ui.Toast("Мало места для выхода");
+                if(gearbox.Flying) client.ui.Toast(Loc.Get("Worker.WaitLanding"));
+                else if(!FlightSpace.Dismount(client.session.World,p,p.Yaw,out var at)) client.ui.Toast(Loc.Get("Flight.ExitBlocked"));
                 else {client.session.Rpc.Tractor(at);return;}
             }
             if(active)
@@ -94,7 +107,7 @@ namespace Vysota
 
         internal void TractorView(WorldState w,Worker p,float dt)
         {
-            tractor??=new TractorRig(client.scenery);
+            tractor??=new TractorRig(client.level);
             var tow=w.Tractor.TowCar;
             tractor.Tick(w,p,gearbox,tow==0?null:client.FlightControls.fleet.Vehicle(tow),dt);
             if(p==null || !p.Tractor || gearbox==null) return;
@@ -126,7 +139,7 @@ namespace Vysota
         {
             if(!play || p==null || p.Hp<=0 || p.Seat!=0 || p.RailSeat!=0 ||
                 p.DropSpeed>0 || p.WellId!=0 || p.HookedBy!=0) return "";
-            if(p.Tractor) return $"{client.Binding(Control.Interact)}  Выйти    {client.Binding(Control.Sprint)}  Газ    {client.Binding(Control.Secondary)}  Занос    {client.Binding(Control.Jump)}  Прыжок";
+            if(p.Tractor) return Loc.Format("Tractor.Controls", client.Binding(Control.Interact), client.Binding(Control.Sprint), client.Binding(Control.Secondary), client.Binding(Control.Jump));
             var t=w.Tractor;
             if(p.Flying)
             {
@@ -142,9 +155,9 @@ namespace Vysota
                     if(t.TowCar!=0)
                     {
                         if(!TractorActions.TractorLanding(w,p.Car,p.Pos,p.Yaw,out var at) ||
-                           !FlightSpace.Road(at,p.Yaw,tractor?.Root))
+                           !FlightSpace.Road(client.session.World,at,p.Yaw,tractor?.Root))
                         {
-                            client.ui.Toast("Под стропами тесно. Сместитесь над свободным местом");
+                            client.ui.Toast(Loc.Get("Tractor.SlingBlocked"));
                             return text;
                         }
                         cmd.landing=at;
@@ -156,19 +169,7 @@ namespace Vysota
                 }
                 return ok?client.Binding(Control.Secondary)+"   ·   "+text:text;
             }
-            if(tractor==null || t.TowCar!=0 || (p.Pos-t.Pos).sqrMagnitude>TractorActions.TractorReach*TractorActions.TractorReach) return "";
-            var view=client.cam.transform;
-            if(!Physics.Raycast(view.position,view.forward,out var hit,5,Physics.DefaultRaycastLayers,
-                QueryTriggerInteraction.Collide)||hit.transform!=tractor.Root) return "";
-            client.art.HidePreview();
-            var ride=Requests.Tractor(default);
-            var (free,hint)=FarmCommands.Evaluate(w,p.Id,ride);
-            if(free&&Time.unscaledTime>=tractorLock&&client.Inputs.Pressed(Control.Interact))
-            {
-                tractorLock=Time.unscaledTime+.31f;
-                client.session.Do(ride);
-            }
-            return free?client.Binding(Control.Interact)+"   За руль трактора":hint;
+            return "";
         }
     }
 }

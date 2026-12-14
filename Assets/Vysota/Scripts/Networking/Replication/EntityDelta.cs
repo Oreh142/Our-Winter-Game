@@ -29,7 +29,7 @@ namespace Vysota.Net
 
             public ulong Key(object row, int index)
             {
-                if (row == null) throw new InvalidDataException("Пустая сущность");
+                if (row == null) throw new InvalidDataException(Loc.Get("Net.NullEntity"));
                 // Cars are addressed by their permanent one-based garage slot.
                 if (Identity == null) return (ulong)index + 1;
                 object id = Identity.GetValue(row);
@@ -37,7 +37,7 @@ namespace Vysota.Net
                 {
                     int n when n > 0 => (ulong)n,
                     ulong n when n != 0 => n,
-                    _ => throw new InvalidDataException("Неверный ID сущности")
+                    _ => throw new InvalidDataException(Loc.Get("Net.BadEntityId"))
                 };
             }
         }
@@ -121,7 +121,7 @@ namespace Vysota.Net
                 key |= (ulong)(b & 127) << shift;
                 if (b<128) return key;
             }
-            throw new InvalidDataException("Слишком длинный ключ");
+            throw new InvalidDataException(Loc.Get("Net.KeyTooLong"));
         }
 
         void Mask(ulong bits,int bytes)
@@ -209,7 +209,7 @@ namespace Vysota.Net
             var before = rows.Before;
             var after = rows.After;
             after.Clear();
-            if (list.Count>16384) throw new InvalidDataException("Слишком много сущностей");
+            if (list.Count>16384) throw new InvalidDataException(Loc.Get("Net.TooManyEntities"));
             int last=-1;
             bool reordered=false;
             for (int i=0;i<list.Count;i++)
@@ -276,7 +276,7 @@ namespace Vysota.Net
             public void Apply(WorldState world, ulong localId)
             {
                 ReadNode(world,localId);
-                if (input.BaseStream.Position!=input.BaseStream.Length) throw new InvalidDataException("Лишние данные");
+                if (input.BaseStream.Position!=input.BaseStream.Length) throw new InvalidDataException(Loc.Get("Net.ExtraData"));
                 foreach (var apply in commit) apply();
             }
 
@@ -284,7 +284,7 @@ namespace Vysota.Net
             {
                 var layout=Shape(node.GetType());
                 ulong mask=Mask(input,layout.MaskBytes);
-                if (layout.Fields.Length<64 && mask>>layout.Fields.Length!=0) throw new InvalidDataException("Неизвестное поле");
+                if (layout.Fields.Length<64 && mask>>layout.Fields.Length!=0) throw new InvalidDataException(Loc.Get("Net.UnknownField"));
                 for (int i=0; i<layout.Fields.Length; i++)
                 {
                     if ((mask & (1UL<<i)) == 0) continue;
@@ -295,7 +295,7 @@ namespace Vysota.Net
                         object value=Wire.Read(input,type,0);
                         if (value==null && (typeof(IList).IsAssignableFrom(type) || type==typeof(Inventory) ||
                             type==typeof(TrackedInts) || node is WorldState && Child(type)))
-                            throw new InvalidDataException("Отсутствует обязательное состояние");
+                            throw new InvalidDataException(Loc.Get("Net.MissingState"));
                         if (value is IList list) ValidateList(list,localId);
                         commit.Add(() => field.SetValue(node,value));
                         continue;
@@ -318,7 +318,7 @@ namespace Vysota.Net
                                 commit.Add(() => { counters[index]=value; counters.ClearChanges(); });
                             }
                             break;
-                        default: throw new InvalidDataException("Нет компонента для обновления");
+                        default: throw new InvalidDataException(Loc.Get("Net.MissingComponent"));
                     }
                 }
             }
@@ -340,7 +340,7 @@ namespace Vysota.Net
                 var type=list.GetType().GetGenericArguments()[0];
                 var layout=Shape(type);
                 int count=input.ReadUInt16();
-                if (count>32768) throw new InvalidDataException("Число изменений");
+                if (count>32768) throw new InvalidDataException(Loc.Get("Net.ChangeCount"));
                 var items=new ArrayList(list);
                 var keys=new Dictionary<ulong,object>();
                 for(int i=0;i<items.Count;i++) keys.Add(layout.Key(items[i],i),items[i]);
@@ -351,13 +351,13 @@ namespace Vysota.Net
                     var op=(Op)input.ReadByte();
                     if (op==Op.Order)
                     {
-                        if (i!=count-1) throw new InvalidDataException("Порядок сущностей");
+                        if (i!=count-1) throw new InvalidDataException(Loc.Get("Net.EntityOrder"));
                         var seen=new HashSet<ulong>();
                         for (int n=0;n<items.Count;n++)
                         {
                             ulong id=ReadKey(input);
                             if (!seen.Add(id) || !keys.TryGetValue(id,out var item))
-                                throw new InvalidDataException("Порядок сущностей");
+                                throw new InvalidDataException(Loc.Get("Net.EntityOrder"));
                             items[n]=item;
                         }
                         changed=true;
@@ -367,8 +367,8 @@ namespace Vysota.Net
                     {
                         int index=input.ReadUInt16();
                         var entity=Wire.Read(input,type,0);
-                        if(index>items.Count || items.Count>=16384) throw new InvalidDataException("Позиция сущности");
-                        if (entity is Worker worker && worker.Pack==null) throw new InvalidDataException("Нет рюкзака");
+                        if(index>items.Count || items.Count>=16384) throw new InvalidDataException(Loc.Get("Net.EntityPosition"));
+                        if (entity is Worker worker && worker.Pack==null) throw new InvalidDataException(Loc.Get("Net.MissingPack"));
                         keys.Add(layout.Key(entity,index),entity);
                         items.Insert(index,entity);
                         changed=true;
@@ -376,18 +376,18 @@ namespace Vysota.Net
                     }
                     ulong key=ReadKey(input);
                     if(!keys.TryGetValue(key,out var current) || !touched.Add(key))
-                        throw new InvalidDataException("Неизвестная или повторная сущность");
+                        throw new InvalidDataException(Loc.Get("Net.InvalidEntity"));
                     if(op==Op.Despawn)
                     {
-                        if(type==typeof(Worker) && key==localId) throw new InvalidDataException("Удалён местный работник");
+                        if(type==typeof(Worker) && key==localId) throw new InvalidDataException(Loc.Get("Net.LocalRemoved"));
                         items.Remove(current);
                         keys.Remove(key);
                         changed=true;
                     }
                     else if(op==Op.Update) ReadNode((ReplicaNode)current,localId);
-                    else throw new InvalidDataException("Операция сущности");
+                    else throw new InvalidDataException(Loc.Get("Net.EntityOperation"));
                 }
-                if (type==typeof(Worker) && !keys.ContainsKey(localId)) throw new InvalidDataException("Нет работника в снимке");
+                if (type==typeof(Worker) && !keys.ContainsKey(localId)) throw new InvalidDataException(Loc.Get("Net.MissingWorker"));
                 if(changed) commit.Add(() => { list.Clear(); foreach (var row in items) list.Add(row); });
             }
         }
@@ -398,18 +398,20 @@ namespace Vysota.Net
             var layout=Shape(type);
             var keys=new HashSet<ulong>();
             for(int i=0;i<list.Count;i++)
-                if(!keys.Add(layout.Key(list[i],i))) throw new InvalidDataException("Повторный ID сущности");
-            if(type==typeof(Worker) && !keys.Contains(localId)) throw new InvalidDataException("Нет работника в снимке");
+                if(!keys.Add(layout.Key(list[i],i))) throw new InvalidDataException(Loc.Get("Net.DuplicateEntity"));
+            if(type==typeof(Worker) && !keys.Contains(localId)) throw new InvalidDataException(Loc.Get("Net.MissingWorker"));
         }
 
         public static void Validate(WorldState w, ulong localId)
         {
             if (w?.Workers == null || w.Cars == null || w.Cars.Count == 0 || w.Nursery?.Pens == null ||
                 w.Sites == null || w.Beasts == null || w.Workers.Exists(p=>p?.Pack == null))
-                throw new InvalidDataException("Неполный снимок");
+                throw new InvalidDataException(Loc.Get("Net.PartialSnapshot"));
+            FarmLayout.CheckWorld(w);
             ValidateList(w.Workers,localId);
             ValidateList(w.Cars,localId);
             ValidateList(w.Sites,localId);
+            ValidateList(w.Objects,localId);
             ValidateList(w.Beasts,localId);
             ValidateList(w.Nursery.Pens,localId);
         }

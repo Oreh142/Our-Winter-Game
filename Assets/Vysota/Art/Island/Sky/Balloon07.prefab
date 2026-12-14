@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1245962789153315107}
   - component: {fileID: 909624900010851488}
   - component: {fileID: 3897004206230694093}
+  - component: {fileID: 2636348758750980652}
   m_Layer: 0
   m_Name: Balloon07
   m_TagString: Untagged
@@ -90,3 +91,16 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &2636348758750980652
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6282002713808380212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eba3a0e96c19e0d47b06efbaa51fec80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.BalloonMotion
+  Phase: 15.719999

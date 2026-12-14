@@ -102,7 +102,7 @@ GameObject:
   - component: {fileID: 4231695557432560609}
   - component: {fileID: 2765011694394191582}
   m_Layer: 0
-  m_Name: "\u041C\u0435\u043B\u044C\u043D\u0438\u0446\u0430"
+  m_Name: "Windmill"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

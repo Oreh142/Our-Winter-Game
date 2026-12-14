@@ -34,7 +34,7 @@ namespace Vysota
                         UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(page.InitialSelection.gameObject);
                     return page;
                 }
-            throw new InvalidOperationException("Не найден экран " + id);
+            throw new InvalidOperationException("Screen not found - " + id);
         }
     }
 }

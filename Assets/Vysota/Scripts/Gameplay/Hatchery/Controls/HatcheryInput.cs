@@ -10,13 +10,18 @@ namespace Vysota
     public sealed class HatcheryController
     {
         readonly FarmClient client;
-        internal HatcheryController(FarmClient client) => this.client = client;
+        internal HatcheryController(FarmClient client)
+        {
+            this.client=client;
+            client.Interactions.Register<FishPen>((w,p,target,hit)=>
+                client.Interactions.Offer(w,p,Requests.MountAtPen(target.Id),Control.Interact));
+        }
 
         internal MountKind plannedPen;
         public void ResetPenTool()
         {
             plannedPen=MountKind.Car;
-            client.level?.HidePenPlan();
+            client.Pens?.HidePenPlan();
         }
         public void BeginPenTool(MountKind kind)
         {
@@ -41,15 +46,15 @@ namespace Vysota
             var t=client.cam.transform;
             if(t.forward.y>=-.02f)
             {
-                client.level.HidePenPlan();
-                return "Наведите на землю   ·   "+client.Binding(Control.Secondary)+"   Отмена";
+                client.Pens.HidePenPlan();
+                return Loc.Get("Pen.Aim")+client.Binding(Control.Secondary)+Loc.Get("Pen.Cancel");
             }
             var point=WorldQuery.Snap(t.position-t.forward*(t.position.y/t.forward.y));
             var cmd=Requests.BuildPen((int)plannedPen, point);
             var decision=FarmCommands.Evaluate(w,p.Id,cmd);
             bool valid=decision.Allowed;
-            if((p.Pos-point).sqrMagnitude<=144)client.level.PreviewPen(point,valid);
-            else client.level.HidePenPlan();
+            if((p.Pos-point).sqrMagnitude<=144)client.Pens.PreviewPen(point,valid);
+            else client.Pens.HidePenPlan();
             if(valid&&client.Inputs.Pressed(Control.Primary))
             {
                 client.session.Do(cmd);
@@ -58,7 +63,7 @@ namespace Vysota
                 client.uiRefresh=0;
                 return "";
             }
-            return (valid?client.Binding(Control.Primary)+"   ":"")+decision.Hint+"   ·   "+client.Binding(Control.Secondary)+"   Отмена";
+            return (valid?client.Binding(Control.Primary)+"   ":"")+decision.Hint+"   ·   "+client.Binding(Control.Secondary)+Loc.Get("Pen.Cancel");
         }
     }
 }

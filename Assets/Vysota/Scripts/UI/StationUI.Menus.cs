@@ -9,25 +9,25 @@ namespace Vysota
     {
         public void Wait()
         {
-            Sheet(Page.Connect,"ВЫЗОВ СТАНЦИИ");
+            Sheet(Page.Connect,Loc.Get("Menu.Connecting"));
 
-            BindButton(((ConnectView)view).Cancel,"ОТМЕНА",Back);
+            BindButton(((ConnectView)view).Cancel,Loc.Get("Menu.Cancel"),Back);
         }
         void Confirm(Action start)
         {
             if(!FarmSave.Exists){start();return;}
-            Sheet(Page.Reset,"НОВАЯ СМЕНА");
+            Sheet(Page.Reset,Loc.Get("Menu.New"));
 
-            BindButton(((ResetView)view).Create,"СОЗДАТЬ ФЕРМУ",start);
-            BindButton(((ResetView)view).Cancel,"НАЗАД",Back);
+            BindButton(((ResetView)view).Create,Loc.Get("Menu.Create"),start);
+            BindButton(((ResetView)view).Cancel,Loc.Get("Menu.Back"),Back);
         }
         void Link()
         {
-            Sheet(Page.Link,"СЕТЕВАЯ ИГРА");
+            Sheet(Page.Link,Loc.Get("Menu.Multiplayer"));
 
-            BindText(((LinkView)view).SaveInfo,FarmSave.Exists?"Будет открыта сохранённая ферма.":"Будет создана ваша первая ферма.");
-            BindButton(((LinkView)view).HostSteam,"STEAM   /   ДРУЗЬЯ",()=>game.Begin(Mode.Steam,true,FarmSave.Exists));
-            BindButton(((LinkView)view).HostTcp,"TCP   /   ПОРТ 27480",()=>game.Begin(Mode.Socket,true,FarmSave.Exists));
+            BindText(((LinkView)view).SaveInfo,FarmSave.Exists?Loc.Get("Menu.LoadFarm"):Loc.Get("Menu.FirstFarm"));
+            BindButton(((LinkView)view).HostSteam,Loc.Get("Menu.Steam"),()=>game.Begin(Mode.Steam,true,FarmSave.Exists));
+            BindButton(((LinkView)view).HostTcp,Loc.Get("Menu.Tcp"),()=>game.Begin(Mode.Socket,true,FarmSave.Exists));
 
             var field=((LinkView)view).AddressFrame;field.raycastTarget=true;
             var input=field.GetComponent<TMP_InputField>();
@@ -36,38 +36,38 @@ namespace Vysota
             input.placeholder=((LinkView)view).Placeholder;
             input.characterLimit=48;input.lineType=TMP_InputField.LineType.SingleLine;
             input.customCaretColor=true;input.caretColor=Rust;input.selectionColor=C(0xcd9d50,.5f);
-            BindButton(((LinkView)view).JoinSteam,"ВОЙТИ ЧЕРЕЗ STEAM",()=>Join(Mode.Steam,input.text));
-            BindButton(((LinkView)view).JoinTcp,"ВОЙТИ ПО IP",()=>Join(Mode.Socket,input.text));
+            BindButton(((LinkView)view).JoinSteam,Loc.Get("Menu.JoinSteam"),()=>Join(Mode.Steam,input.text));
+            BindButton(((LinkView)view).JoinTcp,Loc.Get("Menu.JoinIp"),()=>Join(Mode.Socket,input.text));
 
         }
         void Join(Mode mode,string text)
         {
-            if(string.IsNullOrWhiteSpace(text)){Toast("Введите адрес хозяина");return;}
+            if(string.IsNullOrWhiteSpace(text)){Toast(Loc.Get("Menu.EnterAddress"));return;}
             game.Begin(mode,false,false,text);
         }
         void Pause()
         {
-            Sheet(Page.Pause,game.Mode==Mode.Solo?"ПЕРЕРЫВ":"СЕТЕВАЯ СМЕНА");
+            Sheet(Page.Pause,game.Mode==Mode.Solo?Loc.Get("Menu.Pause"):Loc.Get("Menu.Network"));
             var play=game.Play;
             BindText(((PauseView)view).SessionLabel,play.Label);
-            if(game.Mode==Mode.Steam)BindButton(((PauseView)view).CopySteamId,"КОПИРОВАТЬ",()=>{
-                GUIUtility.systemCopyBuffer=play.Label.Substring(play.Label.LastIndexOf(' ')+1);Toast("SteamID скопирован");
+            if(game.Mode==Mode.Steam)BindButton(((PauseView)view).CopySteamId,Loc.Get("Menu.Copy"),()=>{
+                GUIUtility.systemCopyBuffer=play.Label.Substring(play.Label.LastIndexOf(' ')+1);Toast(Loc.Get("Menu.Copied"));
             });
-            BindButton(((PauseView)view).Resume,"ВЕРНУТЬСЯ",game.Resume);
-            BindButton(((PauseView)view).Inventory,"РЮКЗАК",HudScreen.Recipes);
-            BindButton(((PauseView)view).Help,"ПАМЯТКА",Help);
-            BindButton(((PauseView)view).Garage,"ГАРАЖ И ОБЛИК",GarageScreen.Garage);
-            BindButton(((PauseView)view).Photos,"ФОТОГРАФИИ",game.OpenPhotos);
-            BindButton(((PauseView)view).Atlas,"КАРТА",NavigationScreen.Atlas);
-            BindButton(((PauseView)view).Ledger,"БРИГАДА",NavigationScreen.Ledger);
-            BindButton(((PauseView)view).Settings,"НАСТРОЙКИ",Options);
-            BindButton(((PauseView)view).Leave,play.Host?"СОХРАНИТЬ И ВЫЙТИ В МЕНЮ":"ПОКИНУТЬ СМЕНУ",()=>game.End());
-            BindText(((PauseView)view).TimeStatus,game.Mode==Mode.Solo?"Время остановлено":"Время идёт   /   Работников  "+play.World.Workers.Count);
+            BindButton(((PauseView)view).Resume,Loc.Get("Menu.Resume"),game.Resume);
+            BindButton(((PauseView)view).Inventory,Loc.Get("Hud.Backpack"),HudScreen.Recipes);
+            BindButton(((PauseView)view).Help,Loc.Get("Menu.Help"),Help);
+            BindButton(((PauseView)view).Garage,Loc.Get("Menu.Garage"),GarageScreen.Garage);
+            BindButton(((PauseView)view).Photos,Loc.Get("Menu.Photos"),game.OpenPhotos);
+            BindButton(((PauseView)view).Atlas,Loc.Get("Map.Title"),NavigationScreen.Atlas);
+            BindButton(((PauseView)view).Ledger,Loc.Get("Ledger.Title"),NavigationScreen.Ledger);
+            BindButton(((PauseView)view).Settings,Loc.Get("Menu.Settings"),Options);
+            BindButton(((PauseView)view).Leave,play.Host?Loc.Get("Menu.SaveQuit"):Loc.Get("Menu.Leave"),()=>game.End());
+            BindText(((PauseView)view).TimeStatus,game.Mode==Mode.Solo?Loc.Get("Menu.Stopped"):Loc.Get("Menu.Running")+play.World.Workers.Count);
         }
         void Options()
         {
-            Sheet(Page.Options,"НАСТРОЙКИ");
-            string[] names={"Музыка","Окружение и эффекты","Чувствительность мыши","Движение камеры и тряска"};
+            Sheet(Page.Options,Loc.Get("Menu.Settings"));
+            string[] names={Loc.Get("Options.Music"),Loc.Get("Options.Effects"),Loc.Get("Options.Sensitivity"),Loc.Get("Options.Motion")};
             for(int i=0;i<4;i++){
                 int n=i;
                 BindText(((OptionsView)view).SettingNames[i],names[i]);
@@ -82,35 +82,35 @@ namespace Vysota
                 BindButton(((OptionsView)view).Decrease[i],"-",()=>Adjust(-1));
                 BindButton(((OptionsView)view).Increase[i],"+",()=>Adjust(1));
             }
-            BindButton(((OptionsView)view).Fullscreen,"ОКНО   /   ВЕСЬ ЭКРАН",()=>{
+            BindButton(((OptionsView)view).Fullscreen,Loc.Get("Options.Window"),()=>{
                 if(Screen.fullScreen)Screen.SetResolution(1600,900,FullScreenMode.Windowed);
                 else Screen.SetResolution(Display.main.systemWidth,Display.main.systemHeight,FullScreenMode.FullScreenWindow);
             });
-            BindButton(((OptionsView)view).Done,"ГОТОВО",Back);
+            BindButton(((OptionsView)view).Done,Loc.Get("Options.Done"),Back);
         }
         void Help()
         {
-            Sheet(Page.Help,"ПАМЯТКА РАБОТНИКА");
+            Sheet(Page.Help,Loc.Get("Menu.Guide"));
             string[] rows={
-                "Ходьба и обзор","WASD и мышь / левый и правый стики.",
-                "Shift, Пробел / LB, A","Бег и прыжок. В полёте — ускорение и набор высоты.",
-                "E / X","Взаимодействие со станком, почтой или транспортом.",
-                "ЛКМ / RT","Применить предмет в руке. Сажать, поливать, строить, рубить и собирать.",
-                "ПКМ / LT","Отмена, место пассажира, стропа, занос. Удерживайте, чтобы разобрать.",
-                "Колесо / ← →","Сменить предмет на панели. В рюкзаке переносите предметы между ячейками.",
-                "Tab / Y","Рюкзак. Отсюда доступны станки, гараж и загоны.",
-                "Esc / Menu","Пауза. Здесь карта, навыки, настройки, сохранение и выход.",
-                "Меню геймпада","Крестовина и A — выбор, B — назад. Правый стик и RT/LT — курсор.",
-                "Колодец","A/D, мышь или левый стик. Esc или B — закончить.",
-                "Поезд","E / X — зацепиться или сдать груз. ПКМ / LT — сойти.",
-                "Транспорт","Ctrl / B — снизиться. Удерж. E / X — выпрыгнуть из авто в воздухе.",
-                "Рыбалка","ЛКМ / RT — забросить и тянуть. ПКМ / LT — смотать."
+                Loc.Get("Help.Walk"),Loc.Get("Help.MoveKeys"),
+                Loc.Get("Help.JumpKeys"),Loc.Get("Help.Jump"),
+                "E / X",Loc.Get("Help.Interact"),
+                Loc.Get("Help.PrimaryKeys"),Loc.Get("Help.Primary"),
+                Loc.Get("Help.SecondaryKeys"),Loc.Get("Help.Secondary"),
+                Loc.Get("Help.ScrollKeys"),Loc.Get("Help.Scroll"),
+                "Tab / Y",Loc.Get("Help.Pack"),
+                "Esc / Menu",Loc.Get("Help.Pause"),
+                Loc.Get("Help.Gamepad"),Loc.Get("Help.Navigation"),
+                Loc.Get("Help.Well"),Loc.Get("Help.WellControls"),
+                Loc.Get("Help.Train"),Loc.Get("Help.TrainControls"),
+                Loc.Get("Help.Transport"),Loc.Get("Help.FlightControls"),
+                Loc.Get("Skill.Fishing"),Loc.Get("Help.Fishing")
             };
             for(int i=0;i<rows.Length/2;i++){
                 BindText(((HelpView)view).Controls[i],rows[i*2]);
                 BindText(((HelpView)view).Descriptions[i],rows[i*2+1]);
             }
-            BindButton(((HelpView)view).Done,"ПОНЯТНО",Back);
+            BindButton(((HelpView)view).Done,Loc.Get("Help.Accept"),Back);
 
         }
     }

@@ -33,36 +33,36 @@ namespace Vysota
         static void CheckIncursion()
         {
             var w=Farm.Create(7);
-            var p=Farm.Join(w,1,"А");
+            var p=Farm.Join(w,1,"A");
             p.Pos=WorldQuery.Depot;
             w.Orders=3;w.BossOrder=2;
             w.Dispatch=8.1f;
             w.Time=WorldQuery.DayLength-10;
             Farm.Tick(w,.2f);
-            Check(TrainIncursions.Incoming(w) && TrainIncursions.Alert(w).Contains("Левиафан"),"infected train");
+            Check(TrainIncursions.Incoming(w) && TrainIncursions.Alert(w).Contains(Loc.Get("Enemy.Leviathan")),"infected train");
             Farm.Tick(w,7.8f);
             Check(w.Beasts.Count==0 && w.Incursion==0,"arrival not early");
             Farm.Tick(w,.2f);
             Check(w.BossOrder==3 && w.Beasts.Count==3 && w.Beasts.TrueForAll(b=>b.Pos.z>15),"landing near platform");
             int last=w.NextId;
             for(int i=0;i<3;i++) p.Pack.SetStock(PackInventory.Crop(i),FarmCommands.Required(w,(Tool)i));
-            Check(!TrainIncursions.CanDispatch(w,p.Pack) && !FarmCommands.Preview(w,p.Id,Requests.Use(2, default, default)),"depot closed");
-            p.Flying=true;
+            Check(!TrainIncursions.CanDispatch(w,p.Pack) && !FarmCommands.Preview(w,p.Id,Requests.Interact(w.DispatchDepot,1,RailwayStation.Send,0)),"depot closed");
+            p.Enter(1,1,1,Access.Flying);
             Farm.Tick(w,4.5f);
             Check(w.Day==2 && w.Beasts.Count==3 && w.Beasts.TrueForAll(b=>b.Pos.y==0),"dawn preserves incursion");
             Farm.Tick(w,33.5f);
-            Check(TrainIncursions.Alert(w).Contains("уходят"),"escort withdrawal signal");
+            Check(TrainIncursions.Alert(w).Contains(Loc.Get("Train.SmallRetreat")),"escort withdrawal signal");
             Farm.Tick(w,2.5f);
             Check(w.Beasts.Count==1 && w.Beasts[0].Kind==BeastKind.Leviathan,"short escort timeout");
             Farm.Tick(w,43f);
-            Check(TrainIncursions.Alert(w).Contains("отступает"),"withdrawal signal");
+            Check(TrainIncursions.Alert(w).Contains(Loc.Get("Train.LeaderRetreat")),"withdrawal signal");
             Farm.Tick(w,2f);
             Check(w.Incursion==0 && w.Beasts.Count==0 && w.Bosses==0 && w.Kills==0 && w.Money==0,"timeout without reward");
-            p.Flying=false;
+            p.Exit();
             Check(TrainIncursions.CanDispatch(w,p.Pack),"open after escape");
-            Act(w,p,Requests.Use(2, default, default));
+            Act(w,p,Requests.Interact(w.DispatchDepot,1,RailwayStation.Send,0));
             Farm.Tick(w,40.2f);
-            Check(!TrainIncursions.Incoming(w) && TrainIncursions.Alert(w).Contains("Чистый"),"peaceful approach");
+            Check(!TrainIncursions.Incoming(w) && TrainIncursions.Alert(w).Contains(Loc.Get("Train.Clean")),"peaceful approach");
             Farm.Tick(w,8);
             Check(w.BossOrder==4 && w.Incursion==0 && w.NextId==last && TrainIncursions.Alert(w)=="","clean arrival");
         }
@@ -70,7 +70,7 @@ namespace Vysota
         static void CheckLeviathan()
         {
             var w=Farm.Create(36);
-            var p=Farm.Join(w,1,"А");
+            var p=Farm.Join(w,1,"A");
             w.Orders=3;
             w.BossOrder=2;
             w.Dispatch=.1f;

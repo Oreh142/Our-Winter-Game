@@ -20,22 +20,22 @@ namespace Vysota
 
         RailRig MakeRailRig(Transform parent,bool firstPerson)
         {
-            var rig=new RailRig {root=Node(firstPerson?"Срыв":"У поручня",parent)};
-            rig.arms=Node("Хват",rig.root);
-            rig.legs=Node("Сапоги",rig.root);
+            var rig=new RailRig {root=Node(firstPerson?"Fall":"At Rail",parent)};
+            rig.arms=Node("Grip",rig.root);
+            rig.legs=Node("Boots",rig.root);
             foreach(var limb in rig.sides)
             {
                 int s=limb.sign, key=s<0?434:436;
-                limb.closed=Shape(key,"Хват",m=>Grasp(m,s,false));
-                limb.open=Shape(key+1,"Открытая ладонь",m=>Grasp(m,s,true));
-                limb.glove=Part("Рукавица",rig.arms,limb.closed);
+                limb.closed=Shape(key,"Grip",m=>Grasp(m,s,false));
+                limb.open=Shape(key+1,"Open Palm",m=>Grasp(m,s,true));
+                limb.glove=Part("Mitten",rig.arms,limb.closed);
                 limb.hand=limb.glove.GetComponent<MeshFilter>();
-                limb.sleeve=Part("Плечо",rig.arms,Shape(430,"Плечо",HangingShoulder));
-                limb.cuff=Part("Предплечье",rig.arms,Shape(431,"Предплечье",HangingCuff));
+                limb.sleeve=Part("Shoulder",rig.arms,Shape(430,"Shoulder",HangingShoulder));
+                limb.cuff=Part("Forearm",rig.arms,Shape(431,"Forearm",HangingCuff));
                 var mat=firstPerson?skin:fabric;
-                limb.thigh=Part("Брюки",rig.legs,Shape(432,"Брюки",HangingThigh),default,mat);
-                limb.shin=Part("Голенище",rig.legs,Shape(433,"Голенище",HangingShin),default,mat);
-                limb.boot=Part("Сапог",rig.legs,Shape(s<0?438:439,"Сапог",m=>Shoe(m,s)),default,mat);
+                limb.thigh=Part("Trousers",rig.legs,Shape(432,"Trousers",HangingThigh),default,mat);
+                limb.shin=Part("Boot Shaft",rig.legs,Shape(433,"Boot Shaft",HangingShin),default,mat);
+                limb.boot=Part("Boot",rig.legs,Shape(s<0?438:439,"Boot",m=>Shoe(m,s)),default,mat);
             }
             return rig;
         }
@@ -43,11 +43,11 @@ namespace Vysota
         Puppet MakeHanging(Worker p)
         {
             var v=new Puppet {
-                root=Node("На подножке",stage,p.Pos),
+                root=Node("On Footboard",stage,p.Pos),
                 phase=(p.Id%53)*.803f
             };
             v.rail=MakeRailRig(v.root,false);
-            v.body=Part("Плащ",v.rail.root,Shape(11,"Плащ",Coat));
+            v.body=Part("Coat",v.rail.root,Shape(11,"Coat",Coat));
             v.paint=v.body.GetComponent<MeshRenderer>();
             FitHood(v);
             return v;
@@ -103,6 +103,7 @@ namespace Vysota
             float swing=S(3.87f*t)+.19f*S(11.19f*t);
             // Match the train's rendered position exactly. Only the joints lag behind it.
             v.root.localPosition=p.Pos;
+            v.root.localRotation=Quaternion.Euler(0,p.Yaw,0);
             const float pivot=.86f;
             rig.root.localPosition=Up(pivot);
             rig.root.localRotation=Quaternion.Euler(11*slip-61*spin,15*slip+74*spin,-14*slip-73*spin);

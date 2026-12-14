@@ -9,14 +9,13 @@ namespace Vysota
 {
     public sealed partial class FarmClient : IStationActions, IDisposable
     {
+        internal readonly InteractionController Interactions;
         internal readonly CrewController CrewControls;
         internal readonly FlightController FlightControls;
         internal readonly GroveController GroveControls;
         internal readonly HatcheryController HatcheryControls;
         internal readonly RescueController RescueControls;
         internal readonly TractorController TractorControls;
-        internal readonly TrainController TrainControls;
-        internal readonly WellController WellControls;
         internal readonly WorkshopController WorkshopControls;
         public string PhotoFolder => CrewControls.PhotoFolder;
         public void OpenPhotos() => CrewControls.OpenPhotos();
@@ -45,6 +44,10 @@ namespace Vysota
         internal Transform scenery;
         internal FarmArt art;
         internal FarmLevel level;
+        internal GroveSession Trees => level?.One<GroveView>().Trees;
+        internal FishPens Pens => level?.One<PenGroupView>().Pens;
+        internal WorldState CreateFarm(int number) => Farm.Create(number,owner.Scenery.One<GroveView>().TreePositions,owner.Scenery.Layout);
+        internal BuildIdentity Identity => LayoutIdentity.For(owner.Scenery.Layout);
         IObjectResolver root;
         internal Session session;
         internal CharacterController body;
@@ -67,14 +70,14 @@ namespace Vysota
         public FarmClient(FarmGame owner, InputActionAsset controls, UIRootView uiPrefab)
         {
             this.owner = owner;
+            Interactions=new InteractionController(this);
+            Interactions.Register<FarmArt>(FieldAction);
             CrewControls = new CrewController(this);
             FlightControls = new FlightController(this);
             GroveControls = new GroveController(this);
             HatcheryControls = new HatcheryController(this);
             RescueControls = new RescueController(this);
             TractorControls = new TractorController(this);
-            TrainControls = new TrainController(this);
-            WellControls = new WellController(this);
             WorkshopControls = new WorkshopController(this);
             Inputs = new GameInput(controls, GameConfig.Active.Camera.MenuCursorSpeed);
             QualitySettings.vSyncCount=0;
@@ -95,7 +98,7 @@ namespace Vysota
         }
         void CreateBody()
         {
-            var go=new GameObject("Работник");
+            var go=new GameObject("Worker");
             go.layer=2; // Ignore Raycast. Never pick our own capsule while walking or turning.
             body=go.AddComponent<CharacterController>();
             body.enabled=false;body.radius=.31f;body.height=1.82f;
@@ -103,30 +106,32 @@ namespace Vysota
         }
         void Scene()
         {
-            TractorControls.DisposeTractor();HatcheryControls.ResetPenTool();WorkshopControls.ResetTableTool();ResetSproutTool();voice.Stop();sentSpeech=false;ui.WellScreen.HideWell();WellControls.usingWell=0;RescueControls.guided=false;
-            TrainControls.backrooms?.Dispose();TrainControls.backrooms=null;
+            Interactions.Reset();
+            TractorControls.DisposeTractor();HatcheryControls.ResetPenTool();WorkshopControls.ResetTableTool();ResetSproutTool();voice.Stop();sentSpeech=false;RescueControls.guided=false;
             if(scenery){scenery.gameObject.SetActive(false);FlightControls.fleet.Dispose();art.Dispose();level.Dispose();UnityEngine.Object.Destroy(scenery.gameObject);}
-            scenery=new GameObject("Объекты сессии").transform;
-            level=new FarmLevel(owner.Scenery,scenery);
-            art=new FarmArt();art.Build(scenery,cam);
-            FlightControls.fleet=new SkyFleet(scenery){Eyes=cam};
+            scenery=new GameObject("Session Objects").transform;
+            level=new FarmLevel(owner.Scenery,scenery,loaded??backdrop,session?.LocalId??0,sound);
+            if(loaded!=null)loaded.Visibility=level.Visible;
+            level.Tick(loaded??backdrop,0,session?.Host??true,loaded==null);
+            art=new FarmArt();art.Build(scenery,cam,level);
+            FlightControls.fleet=new SkyFleet(level){Eyes=cam};
             Physics.SyncTransforms();
         }
         void Lobby()
         {
             body.enabled=false;
             RescueControls.destination=-1;RescueControls.lastRank=-1;
-            TrainControls.railSeat=CrewControls.seat=0;TrainControls.seenFall=TrainControls.railLock=0;FlightControls.airborne=false;FlightControls.velocity=Vector3.zero;FlightControls.flightLock=0;FlightControls.FocusFish=0;
+            FlightControls.airborne=false;FlightControls.velocity=Vector3.zero;FlightControls.flightLock=0;FlightControls.FocusFish=0;
             loaded=null;lastSlot=-1;scrollUntil=0;walk=swing=fall=attackLock=0;
             seed=UnityEngine.Random.Range(100000,1000000);
-            backdrop=Farm.Create(1978,owner.Scenery.TreePositions());
+            backdrop=CreateFarm(1978);
             foreach(var s in backdrop.Sites)if(s.Kind==SiteKind.Plot){s.Watered=true;s.Growth=1;}
             Scene();
             FlightControls.fleet.Tick(backdrop,null,0,0,0);
             visual.Title();visual.Seasons(backdrop,null,0);ui.Home();
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
         }
-        public void ResetSproutTool(){GroveControls.chopping=false;level?.HideSprout();}
+        public void ResetSproutTool(){Interactions.Cancel();Trees?.HideSprout();}
         public void Click()=>sound.Click();
         public void Setting(int index,float value)
         {
@@ -142,9 +147,11 @@ namespace Vysota
         {
             if(session!=null)return;
             try{
-                var world=host?(resume?FarmSave.Load():Farm.Create(seed,owner.Scenery.TreePositions())):null;
+                var world=host?(resume?FarmSave.Load(scene:owner.Scenery.Layout):CreateFarm(seed)):null;
                 Mode=mode;
-                root=Session.Build(mode);session=root.Resolve<Session>();
+                if(host&&resume&&LayoutIdentity.Hash(world.Layout)!=LayoutIdentity.Hash(owner.Scenery.Layout))
+                    throw new InvalidOperationException(Loc.Get("Save.WrongLayout"));
+                root=Session.Build(mode,Identity);session=root.Resolve<Session>();
                 session.Feedback=text=>ui.Toast(text);
                 session.Start(host,address.Trim(),world);
                 if(host)Ready();else ui.Wait();
@@ -178,7 +185,7 @@ namespace Vysota
         {
             if(session==null||!session.Host||loaded==null)return;
             try{FarmSave.Save(session.World);}
-            catch(Exception e){ui.Toast("Не удалось сохранить смену   "+e.Message);}
+            catch(Exception e){ui.Toast(Loc.Get("Save.Failed")+e.Message);}
         }
         public void End(bool save=true)
         {
@@ -196,7 +203,8 @@ namespace Vysota
         public void Close(){if(!closing)Save();closing=true;}
         public void Dispose()
         {
-            voice.Stop();TractorControls.DisposeTractor();TrainControls.backrooms?.Dispose();root?.Dispose();FlightControls.fleet?.Dispose();art?.Dispose();level?.Dispose();visual?.Dispose();ui?.Dispose();
+            Interactions.Reset();
+            voice.Stop();TractorControls.DisposeTractor();root?.Dispose();FlightControls.fleet?.Dispose();art?.Dispose();level?.Dispose();visual?.Dispose();ui?.Dispose();
             Inputs?.Dispose();
             sound.Dispose();
         }

@@ -38,7 +38,7 @@ namespace Vysota.Net
             using var writer=new BinaryWriter(output);
             writer.Write(next);
             Wire.Write(writer,typeof(WorldState),world,0);
-            if (output.Length > Wire.MaxBytes - 13) throw new InvalidDataException("Слишком большой снимок");
+            if (output.Length > Wire.MaxBytes - 13) throw new InvalidDataException(Loc.Get("Net.SnapshotTooLarge"));
             return output.ToArray();
         }
 
@@ -78,11 +78,12 @@ namespace Vysota.Net
                 return installed;
             }
             uint next=delta ? revision+1 : reader.ReadUInt32();
-            if (next==0) throw new InvalidDataException("Неверная ревизия");
+            if (next==0) throw new InvalidDataException(Loc.Get("Net.BadRevision"));
 
             // Guest motion and crank prediction are overlays. Rebase against the last authoritative pose.
             Vector3 localPosition=previous?.Pos ?? default;
             float localYaw=previous?.Yaw ?? 0, localPitch=previous?.Pitch ?? 0;
+            uint activity=previous?.ActivityRevision??0;
             byte role=previous==null ? (byte)0 : PosePacket.RoleOf(previous);
             bool alive=previous!=null && previous.Hp>0;
             if (delta)
@@ -103,7 +104,7 @@ namespace Vysota.Net
             else
             {
                 var world=(WorldState)Wire.Read(reader,typeof(WorldState),0);
-                if (input.Position!=input.Length) throw new InvalidDataException("Лишние данные снимка");
+                if (input.Position!=input.Length) throw new InvalidDataException(Loc.Get("Net.ExtraSnapshotData"));
                 EntityDelta.Validate(world,localId);
                 installed=world;
                 FullCount++;
@@ -114,7 +115,7 @@ namespace Vysota.Net
             position=current.Pos; yaw=current.Yaw; pitch=current.Pitch;
             depth=current.Depth; fullBucket=current.FullBucket;
             if (alive && current.Hp>0 && !RescueLines.Guided(current) && current.RailSeat==0 &&
-                current.Seat==0 && role==PosePacket.RoleOf(current))
+                current.Seat==0 && current.Activity!=Access.Interacting && activity==current.ActivityRevision && role==PosePacket.RoleOf(current))
             {
                 if(!current.Passenger)current.Pos=localPosition;
                 current.Yaw=localYaw; current.Pitch=localPitch;

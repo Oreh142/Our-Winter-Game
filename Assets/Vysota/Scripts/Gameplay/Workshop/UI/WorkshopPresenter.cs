@@ -31,13 +31,13 @@ namespace Vysota
             activeTable=id;
             workRefresh=0;
             int current=WorldQuery.FindSite(owner.game.Play.World,id)?.Table??0;
-            owner.Sheet(StationUI.Page.Workshop,"МАСТЕРСКАЯ");
+            owner.Sheet(StationUI.Page.Workshop,Loc.Get("Workshop.Title"));
             var view = (WorkshopView)owner.view;
             workStatus = view.WorkStatus;
             workWallet = view.WorkWallet;
             for (int i = 0; i < supplies.Length; i++)
             {
-                view.Supplies[i].text = Items.Get(supplies[i]).Name;
+                view.Supplies[i].text = Loc.Item(supplies[i]);
                 workTotals[i] = view.WorkTotals[i];
             }
             for (int i = 0; i < view.Stations.Length; i++)
@@ -46,7 +46,7 @@ namespace Vysota
                 view.StationNumbers[i].text = station.ToString();
                 view.StationNames[i].text = Production.TableName(station);
                 buildBench[station] = view.BuildBenches[i];
-                owner.BindButton(buildBench[station],"ПОСТАВИТЬ СВОЙ СТОЛ", () => owner.game.StartTable(station));
+                owner.BindButton(buildBench[station],Loc.Get("Workshop.PlaceTable"), () => owner.game.StartTable(station));
             }
             workFactors = new Text[Production.RecipeCount + 1];
             makePart = new Button[workFactors.Length];
@@ -59,7 +59,7 @@ namespace Vysota
                 row.Icon.sprite = owner.Stamp(recipe.Product==RecipeProduct.NetworkUpgrade?2:Items.Get(recipe.Output).Icon);
                 workFactors[code] = row.Cost;
                 makePart[code] = row.Create;
-                owner.BindButton(row.Create, current == recipe.Station ? "СОЗДАТЬ" : "К СТОЛУ", () => Produce(code));
+                owner.BindButton(row.Create, current == recipe.Station ? Loc.Get("Workshop.Craft") : Loc.Get("Workshop.GoToTable"), () => Produce(code));
             }
             workFee=((WorkshopView)owner.view).WorkFee;
 
@@ -81,10 +81,10 @@ namespace Vysota
         }
         static string NextStage(IInventoryView bag)
         {
-            if(bag[ItemId.Sprinkler]+bag[ItemId.Beacon]>0)return "Выберите установку справа и поставьте её на поле клавишей E";
-            if(bag[ItemId.Frame]==0)return "Столярный стол    ·    Подготовьте доски и соберите раму.";
-            if(bag[ItemId.Drive]>0)return "Сборочный стол    ·    Проверьте стоимость установки и соберите её.";
-            return "Слесарный стол    ·    Подготовьте пластины и привод.";
+            if(bag[ItemId.Sprinkler]+bag[ItemId.Beacon]>0)return Loc.Get("Workshop.PickDevice");
+            if(bag[ItemId.Frame]==0)return Loc.Get("Workshop.CarpentryHelp");
+            if(bag[ItemId.Drive]>0)return Loc.Get("Workshop.AssemblyHelp");
+            return Loc.Get("Workshop.MetalworkHelp");
         }
         public void WorkshopTick(WorldState w)
         {
@@ -95,9 +95,9 @@ namespace Vysota
             IInventoryView bag=p.Pack;
             var table=WorldQuery.FindSite(w,activeTable);
             bool open=table!=null&&FarmCommands.Preview(w,p.Id,Requests.Use(activeTable, default, default));
-            workStatus.text=open?"В работе    /    "+Production.TableName(table.Table):
-                activeTable==0?"Рецепты    /    E у нужного стола":"Станок недоступен";
-            workWallet.text=w.Money+" руб.";
+            workStatus.text=open?Loc.Get("Workshop.Working")+Production.TableName(table.Table):
+                activeTable==0?Loc.Get("Workshop.Recipes"):Loc.Get("Workshop.Unavailable");
+            workWallet.text=w.Money+Loc.Get("Units.Rubles");
             for(int i=0;i<supplies.Length;i++)
                 workTotals[i].text=bag[supplies[i]].ToString();
             for(int code=1;code<makePart.Length;code++)
@@ -114,12 +114,12 @@ namespace Vysota
             for(int i=0;i<2;i++)
             {
                 int stock=i==0?bag[ItemId.Sprinkler]:bag[ItemId.Beacon];
-                deploy[i].GetComponentInChildren<Text>().text=(i==0?"ПОЛИВАЛКА":"МАЯК")+"   ×"+stock;
+                deploy[i].GetComponentInChildren<Text>().text=(i==0?Loc.Get("Workshop.Sprinkler"):Loc.Get("Workshop.Beacon"))+"   ×"+stock;
                 HudPresenter.EnableRecipe(deploy[i],stock>0&&!p.Flying&&!p.Tractor&&p.Seat==0);
             }
-            workFee.text=$"Общие станки стоят слева от колодца. Свой станок    ·    Дерево {rules.TableWood}    Железо {rules.TableIron}";
+            workFee.text=Loc.Format("Workshop.Fee", rules.TableWood, rules.TableIron);
             workHint.text=NextStage(bag);
-            workLevel.text=$"Сеть   {a.Rank}/{rules.MachineLimit}    ·    Каждый уровень даёт поливалкам и маякам +{GameRules.Current.Progression.MasteryReach:0.##} м к радиусу.";
+            workLevel.text=Loc.Format("Workshop.Level", a.Rank, rules.MachineLimit, GameRules.Current.Progression.MasteryReach);
         }
     }
 }

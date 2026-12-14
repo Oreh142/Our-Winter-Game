@@ -73,18 +73,19 @@ namespace Vysota
                 if(site==null)p.HoldItem(t<=Tool.Moon?PackInventory.Seed((int)t):Production.Machine(t));
                 else if(site.Kind==SiteKind.Stump)p.HoldItem(ItemId.Axe);
                 else if(site.Kind==SiteKind.Plot&&site.Growth>=1)p.HoldItem(ItemId.Sickle);
-                else if(site.Kind is SiteKind.Plot or SiteKind.Sprinkler or SiteKind.Well)p.HoldItem(ItemId.WateringCan);
+                else if(site.Kind is SiteKind.Plot or SiteKind.Sprinkler)p.HoldItem(ItemId.WateringCan);
             }
             Check(FarmCommands.Preview(w,p.Id,cmd),cmd+" "+FarmCommands.Hint(w,p.Id,cmd));
             return FarmCommands.Apply(w,p.Id,cmd);
         }
 
         static void FillCan(WorldState w,Worker p){
-            Act(w,p,Requests.Use(w.Sites.Find(s=>s.Kind==SiteKind.Well).Id, default, default));
+            p.HoldItem(ItemId.WateringCan);
+            Act(w,p,Requests.Interact(FarmObject.Nearest<Well>(w,p.Pos).Id,1,Well.Use,0));
             Check(p.WellId>0,"engaged winch");
-            for(int i=0;i<8;i++)Act(w,p,Requests.Winch(90));
+            for(int i=0;i<8;i++)Act(w,p,FarmObject.Input(p,Well.Turn,90));
             Check(p.FullBucket,"submerged");
-            for(int i=0;i<8;i++)Act(w,p,Requests.Winch(-90));
+            for(int i=0;i<8;i++)Act(w,p,FarmObject.Input(p,Well.Turn,-90));
             Check(p.WellId==0&&p.Water==6,"can refilled");
         }
     }

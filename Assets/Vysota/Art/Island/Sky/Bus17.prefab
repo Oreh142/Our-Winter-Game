@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 41011602992640703}
   - component: {fileID: 2527642966670971249}
   - component: {fileID: 6229075119338017002}
+  - component: {fileID: 1115570255767089993}
   m_Layer: 0
   m_Name: Bus17
   m_TagString: Untagged
@@ -90,3 +91,15 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &1115570255767089993
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2719414797929505666}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac247849ea6b77b41a76b86ff1bd7724, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.BusMotion

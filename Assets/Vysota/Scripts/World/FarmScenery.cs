@@ -1,34 +1,42 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Vysota
 {
-    // Scene references survive returning to the title. Session objects live under FarmClient.scenery.
     [DisallowMultipleComponent]
     public sealed class FarmScenery : MonoBehaviour
     {
-        [Header("Дом и станция")]
-        public Collider Well, Depot, LookoutBench, StationBench;
-        public Transform Crank, Cord, Pail, Water, Sails;
-        [Header("Загоны и стоянка")]
-        public Transform SparkYard, WhaleYard, SparkLamp, WhaleLamp;
-        public Transform[] Parking;
-        [Header("Подвижной состав")]
-        public Transform Train, Fan, Beacon, Warning, Siren;
-        public Transform[] Smoke;
-        [Header("Небо")]
-        public Transform Bus;
-        public Transform[] Balloons;
-        [Header("Лес")]
-        public Transform Grove;
-        public MeshFilter[] Birches, Spruces;
-        public MeshFilter Cut, SproutOK, SproutBlocked;
-        [Header("Строительство")]
-        public MeshFilter PenLamp, SparkPen, WhalePen, PenOK, PenBlocked;
+        readonly Dictionary<Type,SceneryPart[]> groups=new();
+        internal SceneryPart[] Parts { get; private set; }
+        public FarmLayout Layout { get; private set; }
 
-        public System.Collections.Generic.IEnumerable<Vector3> TreePositions()
+        public T[] All<T>() where T:SceneryPart
         {
-            foreach(Transform tree in Grove)
-                if(tree.gameObject.activeSelf)yield return tree.position;
+            if(!groups.TryGetValue(typeof(T),out var values))
+                groups.Add(typeof(T),values=Parts.OfType<T>().ToArray());
+            return (T[])values;
+        }
+        public T One<T>() where T:SceneryPart
+        {
+            var group=All<T>();
+            if(group.Length!=1)throw new InvalidOperationException($"{name} · {typeof(T).Name} × {group.Length}");
+            return group[0];
+        }
+
+        public void Prepare()
+        {
+            if(Layout!=null)return;
+            var layout=new FarmLayout();
+            Parts=GetComponentsInChildren<SceneryPart>(true)
+                .OrderBy(p=>p.PriorityOrder)
+                .ThenBy(p=>p.transform.position.x).ThenBy(p=>p.transform.position.z)
+                .ThenBy(p=>p.transform.position.y).ToArray();
+            groups.Clear();
+            foreach(var part in Parts)part.Collect(layout);
+            layout.Validate();
+            Layout=layout;
         }
     }
 }

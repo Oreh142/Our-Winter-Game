@@ -8,6 +8,9 @@ namespace Vysota
     [ReplicatedEntity]
     public sealed partial class WorldState
     {
+        [Replicated] private FarmLayout _Layout=new();
+        [Replicated] private List<FarmObject> _Objects=new();
+        [Replicated] private int _DispatchDepot;
         [Replicated] private int _Seed;
         [Replicated] private int _NextId;
         [Replicated] private int _Day=1;
@@ -17,9 +20,11 @@ namespace Vysota
         [Replicated] private float _Time; // seconds in current day, 0..Farm.DayLength
         [Replicated] private Phase _Phase;
         [Replicated] private int _Money;
+        // Installed by the live level. Headless simulations use placement and reach checks alone.
+        [NonSerialized] public Func<Worker,Type,int,int,UnityEngine.Vector3,bool> Visibility;
         [NonSerialized] public List<StoredPack> Absent = new();
         [Replicated] private List<Worker> _Workers=new List<Worker>();
-        [Replicated] private List<ParkedCar> _Cars=new List<ParkedCar> { new ParkedCar { Pos=CrewActions.Parking(1) } };
+        [Replicated] private List<ParkedCar> _Cars=new();
         [Replicated] private List<Site> _Sites=new List<Site>();
         [Replicated] private List<Beast> _Beasts=new List<Beast>();
         [Replicated] private int _Islands; // Reserved in Wire. Always zero.

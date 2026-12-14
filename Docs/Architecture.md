@@ -4,9 +4,33 @@
 
 ## Окружение усадьбы
 
-Рельеф, здания, дорога, ограды и фоновые острова собраны из [префабов](../Assets/Vysota/Art/Island) и видны до Play. FarmScenery хранит ссылки на коллайдеры, подвижные узлы и образцы для посадки и строительства. FarmLevel обновляет освещение и анимацию. При смене сессии FarmClient освобождает объекты текущей игры и повторно использует окружение. [Порядок правки моделей](ArtPipeline.md#усадьба-в-unity).
+При загрузке сцены FarmGame вызывает `FarmScenery.Prepare()`. Корень один раз собирает компоненты [SceneryPart](../Assets/Vysota/Scripts/World/SceneryPart.cs) среди всех потомков, включая скрытые. При равном приоритете порядок задают координаты X, Z, Y. Компонент проверяет свои ссылки в `Collect` и при необходимости добавляет данные в [FarmLayout](../Assets/Vysota/Scripts/Core/GameState/FarmLayout.cs). Декорациям без поведения достаточно префаба. [Как добавить экземпляр](ArtPipeline.md#усадьба-в-unity).
+
+[FarmLevel](../Assets/Vysota/Scripts/World/FarmLevel.cs) привязывает компоненты к состоянию смены через `Bind`, сопоставляет коллайдеры с целями и вызывает `Tick` из общего цикла кадра. При возврате в меню `Dispose` освобождает привязки в обратном порядке. Сами префабы остаются в сцене. Колодцы, станции и скамейки хранят ссылки и логику в Visuals соответствующей механики. Посадками и стройкой управляют GroveSession и FishPens. Для простого движения декорации достаточно переопределить `SceneryMotion.Sample`.
+
+FarmLayout содержит позиции и повороты без ссылок на Unity-объекты. FarmObject.Spawn выдаёт каждому игровому префабу ID через NextId. Места скамеек, парковка и точки рыб упорядочены внутри расстановки. Для симуляции без сцены предусмотрен FarmLayout.Standard(). Деревья новой смены берутся из «Рощи», затем их состояние хранится в Sites. Снимок и файл фермы содержат расстановку. При подключении гостя хост сверяет её хеш. При продолжении смены FarmClient сравнивает хеши расстановки в файле и в сцене.
 
 Для новой игры хост передаёт в Farm.Create позиции включённых деревьев из группы «Роща». Forestry.SeedGrove проверяет границы и отступы. Сохранённые позиции, идентификаторы, рост и зарубки приходят из WorldState. У гостя источником состояния служит снимок хоста. Визуальные экземпляры создаются по этим данным, поэтому после рубки исходные префабы остаются на месте. Для симуляции без сцены используется SimulationGrove.
+
+## Как добавить игровую механику на префаб
+
+Рабочий пример — [WorkingMill](../Assets/Vysota/Art/Island/Homestead/WorkingMill.prefab) и [папка Windmill](../Assets/Vysota/Scripts/Gameplay/Windmill). Основная сцена сохраняет декоративную мельницу. Игровую версию можно поставить на свободной земле под «Усадьбой» перед запуском смены.
+
+1. В папке механики объявите в пространстве имён Vysota публичный класс правил `[ReplicatedEntity(Key="...")] public sealed partial class … : FarmMechanic`. Выберите постоянный ключ. Генератор создаёт фабрику `MechanicCatalog` при компиляции.
+2. Объявите состояние через `[Replicated] private float _Angle;`. Меняйте его через свойство `Angle`. Начальные значения задаются в полях или в `Create`. Хост вызывает `Tick` с шагом симуляции. Расстановка содержит исходные настройки, каждый экземпляр получает своё состояние.
+3. Верните из `Actions` список `MechanicAction` с постоянными числовыми ключами и названиями для инспектора. `Available` выбирает актуальные варианты, например запуск или остановку. Реализуйте `Preview` и `Apply` либо переопределите `Interact`, если нужны ID, расстановка или номер места. Предпросмотр и отказ сохраняют мир без изменений.
+4. В `Visuals` используйте ссылку на Vysota.World и компонент `MechanicView<T>`. Настройте ссылки и `Radius` на корне префаба. При необходимости переопределите `Placement` для локальных точек, `Covers` для формы занятой земли, `Target` для движущегося объекта. В `Draw(T state, MechanicFrame frame)` используйте состояние текущего кадра. Полный снимок заменяет экземпляры. В `Released` верните модель в исходное состояние.
+5. Добавьте [InteractionZone](../Assets/Vysota/Scripts/World/InteractionZone.cs) на каждую интерактивную часть. Укажите уникальный в пределах владельца ID зоны, локальные коллайдеры и действия из списка. Выберите кнопку и способ активации. Если несколько действий используют одну кнопку, оставляйте доступным одно из них через `Available`. Для пассивной механики список действий и зоны можно пропустить. Вложенная механика владеет собственными зонами.
+6. Для длительного действия укажите `entersMode: true` в `MechanicAction`. Инспектор проверит, что на корне есть контроллер. Вызовите `ctx.Begin(id, action, slot, "Войти")` из `Interact`. Поместите наследник [InteractionMode](../Assets/Vysota/Scripts/Core/Bootstrap/InteractionMode.cs) на тот же объект, что и представление. В `Controls` нужна ссылка на Vysota.Application. Для инициализации используйте `Enter`, затем `Sync`, `Input`, `Draw` и `Hint` в общем цикле. Ввод отправляйте через `client.Play.Do(FarmObject.Input(player, command, value))`. Обработайте его в `Continue`. Команда 0 завершает режим через `Cancel`. Ресурсы освобождаются в `Released` у правил и `Exit` у контроллера.
+7. Добавьте настроенный префаб в иерархию усадьбы. При дублировании ID зон сохраняются, а ID владельца создаётся заново. Добавлять тип в FarmClient, FarmLevel или центральный список команд не требуется.
+
+## Взаимодействие в кадре
+
+[InteractionController](../Assets/Vysota/Scripts/Core/Bootstrap/InteractionController.cs) проверяет прицел после обновления камеры. Действия рядом учитываются только при отсутствии прямой цели. Приоритет зоны, расстояние и ID определяют выбор. Преграда блокирует действие. После смены цели удержание начинается заново со следующего нажатия. Время удержания задаётся в Camera.asset.
+
+[FarmLevel](../Assets/Vysota/Scripts/World/FarmLevel.cs) привязывает зоны к владельцам на время сессии. Динамические модели регистрируют коллайдеры через `Register<T>` при создании и снимают их через `Unregister` при замене или возврате в пул. Их обработчики используют тот же контроллер ввода. Пример — GroveSession и GroveController.
+
+В `FarmLayout.Objects` хранится единственная расстановка. Списки станций, мест парковки и остальных типов вычисляются из неё. В `WorldState.Objects` лежат экземпляры с ID и реплицируемым состоянием. Общий рейс обслуживает выбранную станцию. [Сетевой контракт](Network.md#объекты-усадьбы).
 
 ## Где искать механику
 
@@ -32,9 +56,18 @@
 
 В [Audio](../Assets/Vysota/Audio) лежат фоновые записи и короткие эффекты. [FarmSound](../Assets/Vysota/Scripts/Audio/FarmSound.cs) берёт клипы из поля `Clips` в [Audio.asset](../Assets/Vysota/Configuration/Audio.asset). Имена клипов должны быть уникальными, порядок в списке произвольный. Параметры импорта задаёт [FarmAudioImport](../Assets/Vysota/Scripts/Editor/Importers/FarmAudioImport.cs).
 
+## Player text
+
+Open **Window → Localization → Resource Tables** and select [PlayerText](../Assets/Vysota/Localization/PlayerText/PlayerText.asset). The [localization settings](../Assets/Vysota/Localization/LocalizationSettings.asset) select Russian (`ru`) as the project locale. The built-in Unity 6.7 Localization Runtime loads tables through direct references. Keep synchronous access available for command previews, startup and Edit Mode checks.
+
+- Give each new message a stable key in its feature group. Use [Loc.Get](../Assets/Vysota/Scripts/Configuration/Loc.cs) for a plain entry. For a template, enable **Smart**, use numbered arguments such as `{0:0.#}` and call `Loc.Format`. Both calls use Unity's resource database.
+- Select an entry in the **Display Name** field for vehicle fittings, tricks, recipes and the island. Gameplay IDs and the rules hash stay independent of the wording.
+- For a static TMP label, add `LocalizeStringEvent`, select the entry and bind **On Update String** to the label's dynamic `text` setter in **Editor and Runtime** mode. Let presenters set captions that depend on the session or control scheme. Keep a single writer per label.
+- To add a locale, add it in **Project Settings → Localization** and populate its column in PlayerText. The Interface group checks the locale tables, configuration references and prefab listeners. The game currently ships one locale. Session messages already stored as strings keep the text composed by the sender.
+
 ## Сборки
 
-Папка механики наследует `Vysota.Simulation`. Для подпапок Controls, Visuals и UI добавляйте `.asmref` по образцу соседних механик. Они включают код в Vysota.Application, Vysota.World и Vysota.UI соответственно. Части FarmLevel и FarmArt должны компилироваться вместе в Vysota.World. Библиотека предметов в Gameplay/Inventory/Items имеет собственный `.asmdef`.
+Папка механики наследует `Vysota.Simulation`. Для подпапок Controls, Visuals и UI добавляйте `.asmref` по образцу соседних механик. Они включают код в Vysota.Application, Vysota.World и Vysota.UI соответственно. Компоненты SceneryPart и все части FarmArt компилируются в Vysota.World. Библиотека предметов в Gameplay/Inventory/Items имеет собственный `.asmdef`.
 
 | Сборка | Данные и ответственность |
 | --- | --- |
@@ -42,11 +75,11 @@
 | Vysota.Inventory | Независимая от Unity библиотека предметов и операций над ячейками. Каталог Items, ItemStack, IInventoryView и IInventory. |
 | Vysota.Network.Contracts | Атрибуты, разрешённые режимы работника и ReplicaNode. Общие объявления позволяют симуляции обходиться без зависимости от транспорта. |
 | Vysota.Simulation | WorldState хранит ферму. Farm.Tick делит время на шаги и вызывает выращивание, экономику, транспорт и бой. FarmCommands.Evaluate возвращает доступность команды и текст подсказки. Apply повторно проверяет команду перед расходом предметов исполнителя и денег бригады. |
-| Vysota.Serialization | Wire и таблицы полей задают двоичное представление. LegacyFields фиксирует порядок сохранений 0C. Числовые ключи установленных полей, действий и предметов сохраняются. |
+| Vysota.Serialization | Wire и таблицы полей задают двоичное представление. Числовые ключи установленных полей, действий и предметов сохраняются. |
 | Vysota.Persistence | FarmSave проверяет версию и контрольную сумму файла, а при записи атомарно заменяет существующее сохранение. |
 | Vysota.Network | Session и RpcBus обрабатывают адресацию, команды и вход через TCP или Steam. WorldReplication хранит номер ревизии для каждого гостя. EntityDelta один раз за сетевой тик собирает изменения полей и состав коллекций. PosePacket отделяет управление позой своего работника от авторитетных событий. |
 | Vysota.Input | GameInput переключает карты Character, UI и Vehicle из Assets/Vysota/Input/InputSystem_Actions.inputactions по состоянию местного работника и открытому экрану. Клавиатура с мышью и геймпад вызывают общие действия. EventSystem использует тот же экземпляр действий. Правый стик управляет обзором в игре и виртуальной мышью в меню. |
-| Vysota.World | FarmLevel управляет узлами сцены, FarmArt отображает работников, предметы и события. RailTrajectory принадлежит симуляции, RailMotion сглаживает клиентские снимки. [HandRig](../Assets/Vysota/Scripts/Characters/Hands/HandRig.cs) берёт позу кисти и поправку камеры из одного клипа. [Visuals.Eye](../Assets/Vysota/Scripts/Camera/Visuals.cs) применяет её перед проверкой прицела. Visuals рисует мир в текстуру высотой 360 строк. |
+| Vysota.World | FarmLevel вызывает компоненты окружения, FarmArt отображает работников, предметы и события. RailTrajectory принадлежит симуляции, RailMotion сглаживает клиентские снимки. [HandRig](../Assets/Vysota/Scripts/Characters/Hands/HandRig.cs) берёт позу кисти и поправку камеры из одного клипа. [Visuals.Eye](../Assets/Vysota/Scripts/Camera/Visuals.cs) применяет её перед проверкой прицела. Visuals рисует мир в текстуру высотой 360 строк. |
 | Vysota.UI | UIRoot содержит отдельную камеру, поверхность вывода мира и ссылки на префабы. Меню и HUD редактируются в Assets/Vysota/UI, префабы механик лежат в Assets/Vysota/UI/Gameplay. Типизированные View хранят ссылки на uGUI/TMP, Presenter привязывает команды и отображает результат. |
 | Vysota.Application | FarmClient связывает ввод, сессию и визуализацию. Контроллеры расположены в Controls соответствующих механик. |
 | Vysota.Tests | Проверки игрового состояния, сохранения и загрузки, сети и ресурсов выполняются в редакторе. Точка входа — [NetworkChecks](../Assets/Vysota/Scripts/Tests/Network/NetworkChecks.cs). |
@@ -72,13 +105,13 @@
 
 ## Сохранение и вход
 
-У всех участников действуют правила текущей сборки. Файл содержит состояние игры. При первом подключении гость сообщает версию приложения, хеш правил и хеш сетевой схемы. Хозяин отправляет объяснение несовместимости до добавления нового работника. После успешной проверки гость получает Welcome и полный снимок.
+У всех участников действуют правила текущей сборки. Файл содержит состояние игры. При первом подключении гость сообщает версию приложения и хеши правил, сетевой схемы и расстановки усадьбы. Хозяин отправляет объяснение несовместимости до добавления нового работника. После успешной проверки гость получает Welcome и полный снимок.
 
 Границы единственной игровой площадки и полёта заданы в [Islands.asset](../Assets/Vysota/Configuration/Islands.asset). Схема хеша правил имеет номер 3. Поля Islands и BaseIsland зарезервированы в Wire, их значение должно быть нулевым. Команда BuyIsland отклоняется без списания денег.
 
-Формат файла `0x5659530D`, протокол `0x560D`. Активные рюкзаки входят в снимок вместе с работниками. Идентификаторы профилей и список рюкзаков отсутствующих игроков сериализуются только в файле фермы. На выходе Farm.Leave переносит рюкзак в этот список, Farm.Join при входе забирает его обратно. Хозяин сохраняет своё место при смене транспорта. Steam использует идентификатор отправителя. В TCP применяется GUID из PlayerPrefs клиента. Это идентификатор для игры с доверенными участниками, он не подтверждает личность.
+Формат файла `0x56595310`, протокол `0x5610`. Активные рюкзаки входят в снимок вместе с работниками. Идентификаторы профилей и список рюкзаков отсутствующих игроков сериализуются только в файле фермы. На выходе Farm.Leave переносит рюкзак в этот список, Farm.Join при входе забирает его обратно. Хозяин сохраняет своё место при смене транспорта. Steam использует идентификатор отправителя. В TCP применяется GUID из PlayerPrefs клиента. Это идентификатор для игры с доверенными участниками, он не подтверждает личность.
 
-[FarmSave](../Assets/Vysota/Scripts/SaveSystem/FarmSave.cs) читает текущий формат и предыдущий 0x5659530C в `Application.persistentDataPath/sovhoz.vys`. При неизвестной версии, повреждении контрольной суммы SHA-256 или наличии купленных островов загрузка завершается ошибкой. Открытие файла не меняет его содержимое. После записи через временный файл предыдущая версия остаётся в `.bak`. У рюкзака ровно 36 ячеек и один байт с номером активной ячейки. Общие столы и стартовую рощу создаёт только новая игра.
+[FarmSave](../Assets/Vysota/Scripts/SaveSystem/FarmSave.cs) читает форматы 10, 0F и 0E в `Application.persistentDataPath/sovhoz.vys`. При неизвестной версии, повреждении контрольной суммы SHA-256 или наличии купленных островов загрузка завершается ошибкой. Открытие файла не меняет его содержимое. После записи через временный файл предыдущая версия остаётся в `.bak`. У рюкзака ровно 36 ячеек и один байт с номером активной ячейки. Общие столы и стартовую рощу создаёт только новая игра.
 
 ## Проверки
 

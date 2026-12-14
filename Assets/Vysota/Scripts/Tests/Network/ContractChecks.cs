@@ -25,12 +25,16 @@ namespace Vysota
         {
             string Normalize(string s) => s.Replace("\r\n","\n").Trim();
             var active = Normalize(RpcCatalog.Schema).Split('\n').ToDictionary(s => s.Substring(0,8));
-            foreach (var row in Normalize(ContractHistory.V0D).Split('\n'))
-                Check(active.TryGetValue(row.Substring(0,8),out var value) && value==row,
+            var history=Normalize(ContractHistory.V0D+"\n"+ContractHistory.AddedV0E+"\n"+ContractHistory.AddedV0F+"\n"+ContractHistory.AddedV10).Split('\n');
+            var retired=ContractHistory.RetiredV10.Split(' ');
+            foreach(var key in retired)
+                Check(!active.ContainsKey(key)&&history.Count(s=>s.StartsWith(key,StringComparison.Ordinal))==1,
+                    "reserved key reused or lost: "+key);
+            foreach (var row in history)
+                if(!retired.Contains(row.Substring(0,8)))Check(active.TryGetValue(row.Substring(0,8),out var value) && value==row,
                     "changed or retired key without migration: "+row);
-            if (RpcBus.Protocol==0x560D || FarmSave.CurrentFormat==0x5659530D)
-                Check(Normalize(ContractHistory.V0D)==Normalize(RpcCatalog.Schema),
-                    "version the protocol, save and contract history together");
+            Check(RpcBus.Protocol==0x5610 && FarmSave.CurrentFormat==0x56595310 && history.Length==active.Count+retired.Length,
+                "version the protocol, save and contract history together");
 
             var identity=new BuildIdentity("build","rules");
             var guest=identity.Packet;

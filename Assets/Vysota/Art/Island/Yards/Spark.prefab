@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1708847928767423665
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8549034397956094253}
+  m_Layer: 0
+  m_Name: "Slot 1"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8549034397956094253
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1708847928767423665}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6796063395170631690}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &5921072669434027865
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -124,10 +155,362 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3875156594122229154, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8169639942645579181}
-    m_AddedComponents: []
+    - targetCorrespondingSourceObject: {fileID: 3875156594122229154, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8549034397956094253}
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 514347768647510236, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 692084436417145374}
+    - targetCorrespondingSourceObject: {fileID: 4196031941338361129, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9028377141384807645}
+    - targetCorrespondingSourceObject: {fileID: 988984534737614775, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1068119308464727993}
+    - targetCorrespondingSourceObject: {fileID: 1579945380645653074, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3620993126046329321}
+    - targetCorrespondingSourceObject: {fileID: 1125515792047302038, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3391232338058314476}
+    - targetCorrespondingSourceObject: {fileID: 1188508617020085355, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4352950866122620922}
+    - targetCorrespondingSourceObject: {fileID: 6805383157537376953, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6689811987955829275}
+    - targetCorrespondingSourceObject: {fileID: 2802581052266855426, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7935021611128239691}
+    - targetCorrespondingSourceObject: {fileID: 1776264962825118650, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5440634548524817970}
+    - targetCorrespondingSourceObject: {fileID: 7582850853858180853, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5326859141957010354}
   m_SourcePrefab: {fileID: 100100000, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+--- !u!65 &108553645093434276 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 7644452678484588044, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+  m_PrefabInstance: {fileID: 7752706801069802920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &192695389306927965 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7582850853858180853, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+  m_PrefabInstance: {fileID: 7752706801069802920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5326859141957010354
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 192695389306927965}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 071ee23ef39750d4b9205cd94447f195, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.InteractionZone
+  Key: 1
+  Slot: 0
+  Hits:
+  - {fileID: 1766468441210549531}
+  Actions:
+  - Key: 1
+    Button: 0
+    Gesture: 0
+  Nearby: 0
+  Range: 0
+  Priority: 0
+--- !u!65 &265303337751535792 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 7510225410934875416, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+  m_PrefabInstance: {fileID: 7752706801069802920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &1023764919867136483 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 7323417076648549451, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+  m_PrefabInstance: {fileID: 7752706801069802920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &1046227081303001789 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 7283398385995927317, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+  m_PrefabInstance: {fileID: 7752706801069802920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &1122144649627116155 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 7207322220088289235, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+  m_PrefabInstance: {fileID: 7752706801069802920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &1766468441210549531 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 8292503994938405043, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+  m_PrefabInstance: {fileID: 7752706801069802920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &2872812939585545960 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 5497045660691669824, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+  m_PrefabInstance: {fileID: 7752706801069802920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &3883992039166332689 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6805383157537376953, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+  m_PrefabInstance: {fileID: 7752706801069802920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6689811987955829275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3883992039166332689}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 071ee23ef39750d4b9205cd94447f195, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.InteractionZone
+  Key: 6
+  Slot: 0
+  Hits:
+  - {fileID: 108553645093434276}
+  Actions:
+  - Key: 1
+    Button: 0
+    Gesture: 0
+  Nearby: 0
+  Range: 0
+  Priority: 0
+--- !u!65 &4578154433580977817 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 6061839536625552177, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+  m_PrefabInstance: {fileID: 7752706801069802920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &5581052151836080554 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2802581052266855426, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+  m_PrefabInstance: {fileID: 7752706801069802920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7935021611128239691
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5581052151836080554}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 071ee23ef39750d4b9205cd94447f195, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.InteractionZone
+  Key: 7
+  Slot: 0
+  Hits:
+  - {fileID: 2872812939585545960}
+  Actions:
+  - Key: 1
+    Button: 0
+    Gesture: 0
+  Nearby: 0
+  Range: 0
+  Priority: 0
+--- !u!1 &5885194344401414273 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4196031941338361129, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+  m_PrefabInstance: {fileID: 7752706801069802920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &9028377141384807645
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5885194344401414273}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 071ee23ef39750d4b9205cd94447f195, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.InteractionZone
+  Key: 8
+  Slot: 0
+  Hits:
+  - {fileID: 1122144649627116155}
+  Actions:
+  - Key: 1
+    Button: 0
+    Gesture: 0
+  Nearby: 0
+  Range: 0
+  Priority: 0
 --- !u!4 &6796063395170631690 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3875156594122229154, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
   m_PrefabInstance: {fileID: 7752706801069802920}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &7208441545431130174 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1125515792047302038, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+  m_PrefabInstance: {fileID: 7752706801069802920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3391232338058314476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7208441545431130174}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 071ee23ef39750d4b9205cd94447f195, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.InteractionZone
+  Key: 3
+  Slot: 0
+  Hits:
+  - {fileID: 4578154433580977817}
+  Actions:
+  - Key: 1
+    Button: 0
+    Gesture: 0
+  Nearby: 0
+  Range: 0
+  Priority: 0
+--- !u!1 &7363018099188478495 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 988984534737614775, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+  m_PrefabInstance: {fileID: 7752706801069802920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1068119308464727993
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7363018099188478495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 071ee23ef39750d4b9205cd94447f195, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.InteractionZone
+  Key: 9
+  Slot: 0
+  Hits:
+  - {fileID: 1023764919867136483}
+  Actions:
+  - Key: 1
+    Button: 0
+    Gesture: 0
+  Nearby: 0
+  Range: 0
+  Priority: 0
+--- !u!1 &7833010242542284148 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 514347768647510236, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+  m_PrefabInstance: {fileID: 7752706801069802920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &692084436417145374
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7833010242542284148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60a9f9aa87d4d2844b2770740416d933, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.FishYardView
+  Radius: 0
+  Kind: 1
+  Lamps: {fileID: 8169639942645579181}
+  Places:
+  - {fileID: 8549034397956094253}
+--- !u!65 &7867696827177083809 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 484287965990675977, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+  m_PrefabInstance: {fileID: 7752706801069802920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8300602849158276626 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1776264962825118650, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+  m_PrefabInstance: {fileID: 7752706801069802920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5440634548524817970
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8300602849158276626}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 071ee23ef39750d4b9205cd94447f195, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.InteractionZone
+  Key: 5
+  Slot: 0
+  Hits:
+  - {fileID: 1046227081303001789}
+  Actions:
+  - Key: 1
+    Button: 0
+    Gesture: 0
+  Nearby: 0
+  Range: 0
+  Priority: 0
+--- !u!1 &8928750787022836163 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1188508617020085355, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+  m_PrefabInstance: {fileID: 7752706801069802920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4352950866122620922
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8928750787022836163}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 071ee23ef39750d4b9205cd94447f195, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.InteractionZone
+  Key: 4
+  Slot: 0
+  Hits:
+  - {fileID: 265303337751535792}
+  Actions:
+  - Key: 1
+    Button: 0
+    Gesture: 0
+  Nearby: 0
+  Range: 0
+  Priority: 0
+--- !u!1 &9113651983656554490 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1579945380645653074, guid: 6da27a770f3dae547b6f5b850ca0225e, type: 3}
+  m_PrefabInstance: {fileID: 7752706801069802920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3620993126046329321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9113651983656554490}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 071ee23ef39750d4b9205cd94447f195, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.InteractionZone
+  Key: 2
+  Slot: 0
+  Hits:
+  - {fileID: 7867696827177083809}
+  Actions:
+  - Key: 1
+    Button: 0
+    Gesture: 0
+  Nearby: 0
+  Range: 0
+  Priority: 0

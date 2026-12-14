@@ -5,11 +5,11 @@ namespace Vysota
 {
     public static class Production
     {
-        public static string TableCost => $"Дерево {GameRules.Current.Production.TableWood}   ·   Железо {GameRules.Current.Production.TableIron}";
+        public static string TableCost => Loc.Format("Workshop.TableCost", GameRules.Current.Production.TableWood, GameRules.Current.Production.TableIron);
         public static int MachineLimit => GameRules.Current.Production.MachineLimit;
         public static string TableName(int n)=>n switch
         {
-            1=>"Столярный стол",2=>"Слесарный стол",3=>"Сборочный стол",_=>"Мастерская"
+            1=>Loc.Get("Workshop.Carpentry"),2=>Loc.Get("Workshop.Metalwork"),3=>Loc.Get("Workshop.Assembly"),_=>Loc.Get("Workshop.Name")
         };
         public static WorkshopRecipe Recipe(int id) => GameRules.Current.Production.Entry(
             (uint)id < GameRules.Current.Production.Count ? id : 0);
@@ -26,12 +26,12 @@ namespace Vysota
         {
             var r = Recipe(id);
             if (r.Id == 0) return r.Label;
-            if (r.Product == RecipeProduct.NetworkUpgrade && w.Workshop.Rank >= MachineLimit) return "Максимальный уровень";
+            if (r.Product == RecipeProduct.NetworkUpgrade && w.Workshop.Rank >= MachineLimit) return Loc.Get("Workshop.MaxLevel");
             var ingredients = new System.Collections.Generic.List<string>();
             void Ingredient(string name, int count) { if (count > 0) ingredients.Add(name + " " + count); }
             foreach (var input in GameRules.Current.Production.Cost(id))
-                Ingredient(Items.Get(input.Id).Name,input.Count);
-            Ingredient("Руб.",r.RankPrice * (w.Workshop.Rank + 1));
+                Ingredient(Loc.Item(input.Id),input.Count);
+            Ingredient(Loc.Get("Workshop.Rubles"),r.RankPrice * (w.Workshop.Rank + 1));
             return string.Join("  ·  ", ingredients);
         }
 
@@ -68,25 +68,25 @@ namespace Vysota
         {
             var id=Machine(tool);
             if(bag.TryUseHeld(id,act)){reason="";return true;}
-            reason = bag[id]>0 ? PackInventory.Need(bag,id) : "Сначала соберите установку   ·   Рюкзак → Станки";
+            reason = bag[id]>0 ? PackInventory.Need(bag,id) : Loc.Get("Workshop.BuildFirst");
             return false;
         }
 
         public static string TableAction(WorldState w,Worker p,Site table,bool remove,bool act,out bool ok)
         {
             ok=false;
-            if(!Farm.Near(table.Pos,p.Pos,WorldQuery.Reach))return "Подойдите ближе";
+            if(!Farm.Near(table.Pos,p.Pos,WorldQuery.Reach))return Loc.Get("Action.MoveCloser");
             if(!remove){ok=true;return TableName(table.Table);}
-            if(PublicTable(w,table))return "Общий станок остаётся в мастерской";
-            if(p.Pack.Load+GameRules.Current.Production.TableWood+GameRules.Current.Production.TableIron>PackEconomy.PackCapacity(p.Pack))return $"Освободите места в рюкзаке   ·   {GameRules.Current.Production.TableWood+GameRules.Current.Production.TableIron}";
+            if(PublicTable(w,table))return Loc.Get("Workshop.Permanent");
+            if(p.Pack.Load+GameRules.Current.Production.TableWood+GameRules.Current.Production.TableIron>PackEconomy.PackCapacity(p.Pack))return Loc.Format("Workshop.MakeSpace", GameRules.Current.Production.TableWood+GameRules.Current.Production.TableIron);
             ReadOnlySpan<ItemStack> refund=stackalloc ItemStack[]{
                 new(ItemId.Wood,GameRules.Current.Production.TableWood),new(ItemId.Iron,GameRules.Current.Production.TableIron)
             };
             ok=act?p.Pack.TryExchange(default,refund):p.Pack.CanExchange(default,refund);
-            if(!ok)return "Освободите ячейку в рюкзаке";
-            if(!act)return "Разобрать   ·   "+TableCost;
+            if(!ok)return Loc.Get("Pack.FreeSlot");
+            if(!act)return Loc.Get("Workshop.Dismantle")+TableCost;
             w.Sites.Remove(table);
-            return "Станок разобран   ·   "+TableCost;
+            return Loc.Get("Workshop.Dismantled")+TableCost;
         }
 
         [ServerRpc]
@@ -95,58 +95,58 @@ namespace Vysota
             var w=ctx.World;
             var p=ctx.Player;
             var cost=GameRules.Current.Production;
-            if (tableType<1 || tableType>3) return RpcResult.Reject("Выберите станок");
+            if (tableType<1 || tableType>3) return RpcResult.Reject(Loc.Get("Workshop.Select"));
             if (p.Pack[ItemId.Wood]<cost.TableWood || p.Pack[ItemId.Iron]<cost.TableIron)
-                return RpcResult.Reject("Нужно   ·   "+TableCost);
+                return RpcResult.Reject(Loc.Get("Workshop.Requires")+TableCost);
             V at=WorldQuery.Snap(point);
             if (!Farm.Finite(at.x) || !Farm.Finite(at.z) || !Farm.Near(at,p.Pos,WorldQuery.Reach))
-                return RpcResult.Reject("Подойдите ближе");
-            if (!Farm.CanPlace(w,at) || !TableSpace(w,at)) return RpcResult.Reject("Выберите свободный участок");
-            if (ctx.IsPreview) return RpcResult.Allow("Поставить   ·   "+TableName(tableType));
+                return RpcResult.Reject(Loc.Get("Action.MoveCloser"));
+            if (!Farm.CanPlace(w,at) || !TableSpace(w,at)) return RpcResult.Reject(Loc.Get("Workshop.NeedGround"));
+            if (ctx.IsPreview) return RpcResult.Allow(Loc.Get("Workshop.Place")+TableName(tableType));
             p.Pack.TryRemove(ItemId.Wood,cost.TableWood);
             p.Pack.TryRemove(ItemId.Iron,cost.TableIron);
             CreateTable(w,tableType,at);
-            return RpcResult.Success(TableName(tableType)+" установлен");
+            return RpcResult.Success(TableName(tableType)+Loc.Get("Workshop.Placed"));
         }
 
         internal static string ProduceAt(WorldState w, Worker p, Site table, byte recipeCode, bool act, out bool ok)
         {
             ok=false;
             int id=recipeCode;
-            if(RecipeTable(id)==0)return "Неизвестный рецепт";
-            if(table==null||table.Kind!=SiteKind.Workbench)return "Станок перенесён";
-            if(table.Table!=RecipeTable(id))return "Нужен другой станок   ·   "+TableName(RecipeTable(id));
-            if(!Farm.Near(p.Pos,table.Pos,WorldQuery.Reach))return "Подойдите ближе к станку";
+            if(RecipeTable(id)==0)return Loc.Get("Workshop.UnknownRecipe");
+            if(table==null||table.Kind!=SiteKind.Workbench)return Loc.Get("Workshop.Moved");
+            if(table.Table!=RecipeTable(id))return Loc.Get("Workshop.WrongTable")+TableName(RecipeTable(id));
+            if(!Farm.Near(p.Pos,table.Pos,WorldQuery.Reach))return Loc.Get("Workshop.Approach");
             var a=w.Workshop;
             var recipe = Recipe(id);
-            if (recipe.Product == RecipeProduct.NetworkUpgrade && a.Rank >= MachineLimit) return "Сеть улучшена до предела";
+            if (recipe.Product == RecipeProduct.NetworkUpgrade && a.Rank >= MachineLimit) return Loc.Get("Workshop.MaxNetwork");
             int price = recipe.RankPrice * (a.Rank + 1);
             var costs = GameRules.Current.Production.Cost(id);
             int load = p.Pack.Load;
             foreach (var input in costs)
             {
-                if (p.Pack[input.Id] < input.Count) return "Нужно   ·   " + WorkCost(w,id);
+                if (p.Pack[input.Id] < input.Count) return Loc.Get("Workshop.Requires") + WorkCost(w,id);
                 load -= Items.Get(input.Id).Weight * input.Count;
             }
-            if (w.Money < price) return "Нужно   ·   " + WorkCost(w,id);
+            if (w.Money < price) return Loc.Get("Workshop.Requires") + WorkCost(w,id);
             ReadOnlySpan<ItemStack> rewards = recipe.Product == RecipeProduct.NetworkUpgrade ? default :
                 stackalloc ItemStack[] { new(recipe.Output,recipe.Quantity) };
             foreach (var output in rewards) load += Items.Get(output.Id).Weight * output.Count;
-            if (load > PackEconomy.PackCapacity(p.Pack)) return "Освободите место в рюкзаке";
+            if (load > PackEconomy.PackCapacity(p.Pack)) return Loc.Get("Workshop.NeedSpace");
             ok = act ? p.Pack.TryExchange(costs,rewards) : p.Pack.CanExchange(costs,rewards);
-            if (!ok) return "Результат не помещается в рюкзак";
+            if (!ok) return Loc.Get("Workshop.NoRoom");
             if (!act) return WorkProduct(id);
             w.Money -= price;
             if (recipe.Product == RecipeProduct.NetworkUpgrade)
             {
                 a.Rank += recipe.Quantity;
-                Farm.Announce(w,"Радиус всех поливалок и маяков вырос на 0,5 м");
+                Farm.Announce(w,Loc.Get("Workshop.Radius"));
             }
             // Cooldown is an animation pulse. No production is in flight after
             // the command, so simultaneous users spend the remaining stock atomically.
             table.Cooldown=GameRules.Current.Production.WorkPulse;
             Progression.Earn(w,Discipline.Works,recipe.Experience,p);
-            return recipe.Product==RecipeProduct.NetworkUpgrade?"":"Готово   ·   "+WorkProduct(id);
+            return recipe.Product==RecipeProduct.NetworkUpgrade?"":Loc.Get("Workshop.Done")+WorkProduct(id);
         }
     }
 

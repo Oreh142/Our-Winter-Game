@@ -184,10 +184,10 @@ namespace Vysota
                     indices[k+2]=first+1+(i+1)%n;
                 }
             }
-            glowMesh=new Mesh{name="Свет под порогами",vertices=points,colors32=tint,triangles=indices};
+            glowMesh=new Mesh{name="Running Board Lights",vertices=points,colors32=tint,triangles=indices};
             glowMesh.UploadMeshData(true);
-            glowMaterial=new Material(GameConfig.Active.Shaders.Filament){name="Подсветка кузова"};
-            groundGlow=kit.Part("Подсветка",Root,V.zero,glowMesh,glowMaterial);
+            glowMaterial=new Material(GameConfig.Active.Shaders.Filament){name="Body Lights"};
+            groundGlow=kit.Part("Glow",Root,V.zero,glowMesh,glowMaterial);
         }
         Transform groundGlow;
 

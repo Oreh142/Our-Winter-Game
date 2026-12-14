@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5288688418602899810}
   - component: {fileID: 4031060752948200913}
   m_Layer: 0
-  m_Name: "\u0418\u0437\u0431\u0430"
+  m_Name: "Cabin"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -156,7 +156,7 @@ GameObject:
   - component: {fileID: 2104669834824095210}
   - component: {fileID: 6188200765305271521}
   m_Layer: 0
-  m_Name: "\u041A\u0440\u044B\u043B\u044C\u0446\u043E"
+  m_Name: "Porch"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

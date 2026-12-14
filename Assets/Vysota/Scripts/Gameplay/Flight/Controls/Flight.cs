@@ -4,10 +4,22 @@ using static UnityEngine.Mathf;
 
 namespace Vysota
 {
-    public sealed class FlightController
+    public sealed class FlightController : IInteractionMode
     {
         readonly FarmClient client;
-        internal FlightController(FarmClient client) => this.client = client;
+        ControlContext IInteractionMode.Context => ControlContext.Vehicle;
+        bool IInteractionMode.Inventory => true;
+        void IInteractionMode.Enter(FarmClient client,Worker p) => FlightState(p);
+        void IInteractionMode.Sync(FarmClient client,Worker p) => FlightState(p);
+        void IInteractionMode.Input(FarmClient client,Worker p,float dt,bool play) => Fly(p,dt,play);
+        void IInteractionMode.Draw(FarmClient client,Worker p) { client.visual.Chase(p,AirSpeed,bank,fleet.Vehicle(p.Car),roadLook,p.Car>0&&client.Play.World.Tractor.TowCar==p.Car); }
+        string IInteractionMode.Hint(FarmClient client,Worker p) => client.RescueControls.ContextAction(client.Play.World,p);
+        void IInteractionMode.Exit(FarmClient client,Worker p) { if(p!=null)FlightState(p); }
+        internal FlightController(FarmClient client)
+        {
+            this.client=client;
+            client.Interactions.Register(Access.Flying,this);
+        }
 
         internal SkyFleet fleet;
         internal Vector3 velocity;
@@ -30,7 +42,7 @@ namespace Vysota
                     flightHint=Time.unscaledTime+8;
                     client.visual.Impulse(.58f);
                 }else{
-                    client.Teleport(p);client.visual.Impulse(.68f);
+                    client.visual.Impulse(.68f);
                 }
                 flightLock=Time.unscaledTime+.35f;
                 previousHook=0;reelHeld=biting=false;FocusFish=0;catches=p.Landed;
@@ -44,7 +56,7 @@ namespace Vysota
             if(p.Hook!=0&&p.Bite<=0&&!biting){client.visual.Impulse(.39f);client.sound.Bite();}
             if(previousHook!=0&&p.Hook==0){
                 if(catches!=p.Landed){client.visual.Impulse(.67f);client.sound.Catch();}
-                else if(client.session.World.Phase==Phase.Night)client.ui.Toast("Леска свободна. Можно забросить снова",1.55f);
+                else if(client.session.World.Phase==Phase.Night)client.ui.Toast(Loc.Get("Flight.FreeLine"),1.55f);
                 reelHeld=false;
             }
             previousHook=p.Hook;catches=p.Landed;
@@ -79,7 +91,7 @@ namespace Vysota
                 var dir=Quaternion.Euler(0,p.Yaw+yaw*.5f,0)*Vector3.forward;
                 var next=p.Pos+dir*travel;
                 next.y=0;
-                if(IslandPlots.IslandAt(next)<0||!FlightSpace.Road(next,p.Yaw+yaw,car)){
+                if(IslandPlots.IslandAt(next)<0||!FlightSpace.Road(client.session.World,next,p.Yaw+yaw,car)){
                     if(Abs(roadSpeed)>2.3f)client.visual.Impulse(Min(.86f,Abs(roadSpeed)*.064f));
                     roadSpeed=0;break;
                 }
@@ -92,7 +104,7 @@ namespace Vysota
             bool active=play;
             if(!client.ui.Blocked||client.Mode!=Net.Mode.Solo){
                 Vector2 look=active?client.LookDelta(190,dt):Vector2.zero;
-                if(p.Car>0&&!p.Passenger&&CrewActions.Grounded(p)&&p.Pos.y<=.001f&&!(active&&client.Inputs.Held(Control.Jump))){
+                if(p.Car>0&&!p.Passenger&&CrewActions.Grounded(client.session.World,p)&&p.Pos.y<=.001f&&!(active&&client.Inputs.Held(Control.Jump))){
                     Drive(p,active,look,dt);
                 }else{
                     driving=false;steer=0;
@@ -125,7 +137,7 @@ namespace Vysota
                         bool wasHigh=p.Pos.y>.08f;
                         FlightSpace.Move(client.session.World,p,fleet.Vehicle(p.Car),ref velocity,dt);
                         if(p.Car>0&&client.session.World.Tractor.TowCar==p.Car&&p.Pos.y<0){p.Pos=new UnityEngine.Vector3(p.Pos.x,0,p.Pos.z);velocity.y=0;}
-                        if(wasHigh&&CrewActions.Grounded(p)){client.visual.Impulse(.31f);client.uiRefresh=0;}
+                        if(wasHigh&&CrewActions.Grounded(client.session.World,p)){client.visual.Impulse(.31f);client.uiRefresh=0;}
                     }
                 }
             }
@@ -140,17 +152,17 @@ namespace Vysota
             FocusFish=0;
 
             bool ready=Time.unscaledTime>=flightLock;
-            if(ready&&CrewActions.Grounded(p)&&client.Inputs.Pressed(Control.Interact)){SwitchDrive();return "";}
-            if(p.Hook==0&&CrewActions.Grounded(p))return p.Passenger&&CrewActions.Driver(w,p.Car)==null?"Ожидание водителя":SkyFishing.Riding(p)?client.Binding(Control.Jump)+"   Взлететь":"";
-            if(p.Hook==0&&p.Pos.y<0)return "Под островом   ·   Набирайте высоту за краем";
-            if(w.Phase!=Phase.Night)return ShowFlightKeys?"Рыба выходит ночью":"";
+            if(ready&&CrewActions.Grounded(client.session.World,p)&&client.Inputs.Pressed(Control.Interact)){SwitchDrive();return "";}
+            if(p.Hook==0&&CrewActions.Grounded(client.session.World,p))return p.Passenger&&CrewActions.Driver(w,p.Car)==null?Loc.Get("Flight.WaitDriver"):SkyFishing.Riding(p)?client.Binding(Control.Jump)+Loc.Get("Flight.TakeOff"):"";
+            if(p.Hook==0&&p.Pos.y<0)return Loc.Get("Flight.BelowIsland");
+            if(w.Phase!=Phase.Night)return ShowFlightKeys?Loc.Get("Fishing.AtNight"):"";
             if(p.Hook!=0){
                 if(client.Inputs.Pressed(Control.Secondary)){
                     client.session.Rpc.Cancel();return "";
                 }
-                if(p.Bite>0)return "Ждите поклёвки";
-                if(p.Tension>.73f)return "Отпустите "+client.Binding(Control.Primary)+"!";
-                return p.Reeling?"Тяните":"Клюёт!   Зажмите "+client.Binding(Control.Primary);
+                if(p.Bite>0)return Loc.Get("Fishing.WaitBite");
+                if(p.Tension>.73f)return Loc.Get("Fishing.Release")+client.Binding(Control.Primary)+"!";
+                return p.Reeling?Loc.Get("Fishing.Pull"):Loc.Get("Fishing.Bite")+client.Binding(Control.Primary);
             }
             float best=.275f;
             for(int i=1;i<=SkyFishing.SchoolSize;i++){
@@ -162,30 +174,30 @@ namespace Vysota
                 float cost=new Vector2((v.x-.5f)*client.cam.aspect,v.y-.5f).magnitude-(SkyFishing.Giant(i)?.065f:0);
                 if(cost<best){best=cost;FocusFish=i;}
             }
-            if(FocusFish==0)return "Наведите на рыбу";
+            if(FocusFish==0)return Loc.Get("Fishing.Aim");
             if(ready&&client.Inputs.Pressed(Control.Primary)){
                 client.session.Rpc.Cast(FocusFish);
                 client.sound.Cast();client.visual.Impulse(.26f);flightLock=Time.unscaledTime+.17f;
             }
-            return client.Binding(Control.Primary)+"   Забросить   ·   "+SkyFishing.Species(FocusFish);
+            return client.Binding(Control.Primary)+Loc.Get("Fishing.Cast")+SkyFishing.Species(FocusFish);
         }
         void SwitchDrive()
         {
             if(Time.unscaledTime<flightLock)return;
             flightLock=Time.unscaledTime+.45f;
             var p=client.session.Me;
-            if(!CrewActions.Grounded(p)||IslandPlots.IslandAt(p.Pos)<0){
-                client.ui.Toast(p.Passenger?"Выход после посадки":p.Pos.y<0||!CrewActions.FlatGround(p.Pos)?
-                    "Вернитесь над полем и опуститесь на землю":"Для выхода приземлитесь   ·   "+client.Binding(Control.Descend),1.8f);
+            if(!CrewActions.Grounded(client.session.World,p)||IslandPlots.IslandAt(p.Pos)<0){
+                client.ui.Toast(p.Passenger?Loc.Get("Flight.ExitAfterLanding"):p.Pos.y<0||!CrewActions.FlatGround(client.session.World,p.Pos)?
+                    Loc.Get("Flight.AboveField"):Loc.Get("Flight.LandToExit")+client.Binding(Control.Descend),1.8f);
                 return;
             }
             float yaw=fleet.Vehicle(p.Car)?.eulerAngles.y??p.Yaw;
-            if(!FlightSpace.Dismount(p,yaw,out var at)){client.ui.Toast("Мало места для выхода");return;}
+            if(!FlightSpace.Dismount(client.session.World,p,yaw,out var at)){client.ui.Toast(Loc.Get("Flight.ExitBlocked"));return;}
             client.session.Rpc.Flight(0, at);
         }
         public void Companion(MountKind kind,bool train)
         {
-            if(kind==MountKind.Car){client.ui.Toast("Сначала приручите улов в загонах");return;}
+            if(kind==MountKind.Car){client.ui.Toast(Loc.Get("Flight.TameCatch"));return;}
             if(Time.unscaledTime<flightLock)return;
             flightLock=Time.unscaledTime+.28f;
             client.session.Do(train?Requests.Tame((int)kind):Requests.Mount((int)kind));

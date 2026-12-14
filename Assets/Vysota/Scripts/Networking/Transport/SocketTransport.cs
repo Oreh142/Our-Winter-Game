@@ -68,7 +68,7 @@ namespace Vysota.Net
                     {
                         if(link.Used==link.Input.Length)Array.Resize(ref link.Input,Math.Min(Wire.MaxBytes+4,link.Used*2));
                         int got=socket.Receive(link.Input,link.Used,link.Input.Length-link.Used,SocketFlags.None);
-                        if(got==0){Drop(id,"Соединение закрыто");break;}
+                        if(got==0){Drop(id,Loc.Get("Net.Closed"));break;}
                         link.Used+=got;
                         int cursor=0;
                         while(link.Used-cursor>=4){
@@ -104,7 +104,7 @@ namespace Vysota.Net
         public void Send(ulong peer,byte[] message)
         {
             if(!links.TryGetValue(peer,out var link))return;
-            if(link.Backlog>1024*1024){Drop(peer,"Медленное соединение");return;}
+            if(link.Backlog>1024*1024){Drop(peer,Loc.Get("Net.Slow"));return;}
             var a=new byte[4+message.Length];
             Buffer.BlockCopy(BitConverter.GetBytes(message.Length),0,a,0,4);
             Buffer.BlockCopy(message,0,a,4,message.Length);

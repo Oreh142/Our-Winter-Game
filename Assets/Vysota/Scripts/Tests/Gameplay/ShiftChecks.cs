@@ -11,8 +11,8 @@ namespace Vysota
         }
         public static void Run(){
             var w=Farm.Create(411);
-            var p=Farm.Join(w,1,"А");
-            var q=Farm.Join(w,2,"Б");
+            var p=Farm.Join(w,1,"A");
+            var q=Farm.Join(w,2,"B");
             void Act(Worker who,IServerCall c){
                 Check(FarmCommands.Preview(w,who.Id,c),c+" "+FarmCommands.Hint(w,who.Id,c));
                 FarmCommands.Apply(w,who.Id,c);
@@ -20,15 +20,15 @@ namespace Vysota
             p.Water=q.Water=1;
             p.Pos=q.Pos=WorldQuery.Well;
             p.HoldItem(ItemId.WateringCan);q.HoldItem(ItemId.WateringCan);
-            Act(p,Requests.Use(1, default, default));
-            Act(p,Requests.Winch(90));
-            Act(p,Requests.Winch(-90));
-            Check(p.Water==1&&!p.FullBucket&&!FarmCommands.Preview(w,q.Id,Requests.Use(1, default, default)),"half pull and lock");
-            Act(p,Requests.Cancel());
-            Act(q,Requests.Use(1, default, default));
-            for(int i=0;i<8;i++)Act(q,Requests.Winch(90));
+            Act(p,Requests.Interact(FarmObject.Nearest<Well>(w,WorldQuery.Well).Id,1,Well.Use,0));
+            Act(p,FarmObject.Input(p,Well.Turn,90));
+            Act(p,FarmObject.Input(p,Well.Turn,-90));
+            Check(p.Water==1&&!p.FullBucket&&!FarmCommands.Preview(w,q.Id,Requests.Interact(FarmObject.Nearest<Well>(w,WorldQuery.Well).Id,1,Well.Use,0)),"half pull and lock");
+            Act(p,FarmObject.Input(p));
+            Act(q,Requests.Interact(FarmObject.Nearest<Well>(w,WorldQuery.Well).Id,1,Well.Use,0));
+            for(int i=0;i<8;i++)Act(q,FarmObject.Input(q,Well.Turn,90));
             Check(q.Water==1&&q.FullBucket,"at bottom");
-            for(int i=0;i<8;i++)Act(q,Requests.Winch(-90));
+            for(int i=0;i<8;i++)Act(q,FarmObject.Input(q,Well.Turn,-90));
             Check(q.Water==6&&q.WellId==0&&p.Water==1,"full turn");
             p.Pos=q.Pos=SkyFishing.AirPad;
             Act(p,Requests.Flight(0, default));

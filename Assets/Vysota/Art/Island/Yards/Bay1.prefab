@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6539373841312352769}
   - component: {fileID: 1402144253026365768}
   - component: {fileID: 3696724525238867124}
+  - component: {fileID: 3706107422428680373}
   m_Layer: 0
   m_Name: Bay1
   m_TagString: Untagged
@@ -90,3 +91,16 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &3706107422428680373
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7353449903282853661}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd604d2db998509469a362960c304059, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.ParkingBayView
+  Priority: 0

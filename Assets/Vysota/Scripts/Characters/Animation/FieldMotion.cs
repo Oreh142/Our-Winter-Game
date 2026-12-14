@@ -58,8 +58,8 @@ namespace Vysota
             for(int i=0;i<drops.Length;i++){
                 if(!drops[i]&&!Pouring)break;
                 if(!drops[i]){
-                    var mesh=Shape(i%3==0?295:296,"Вода",m=>m.Oval(Vector3.zero,V(.015f,.024f,.016f),i%3==0?Mist:Pool,5,3,111));
-                    drops[i]=Part("Капля",stage,mesh);
+                    var mesh=Shape(i%3==0?295:296,"Water",m=>m.Oval(Vector3.zero,V(.015f,.024f,.016f),i%3==0?Mist:Pool,5,3,111));
+                    drops[i]=Part("Droplet",stage,mesh);
                 }
                 float f=(t-.32f-i*.023f)/.35f;
                 bool show=Pouring&&f>0&&f<1;
@@ -74,10 +74,10 @@ namespace Vysota
 
         void SetupSwipe()
         {
-            streak=new Material(skin) {name="Блик",renderQueue=2490};
+            streak=new Material(skin) {name="Glint",renderQueue=2490};
             streak.SetFloat("_SrcBlend",(float)UnityEngine.Rendering.BlendMode.SrcAlpha);
             streak.SetFloat("_DstBlend",(float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            swipe=Part("Взмах",hand.Edge,Shape(290,"След серпа",m=>{
+            swipe=Part("Swing",hand.Edge,Shape(290,"Sickle Trail",m=>{
                 var center=V(.201f,-.102f,.011f);
                 Vector3 P(float t,float width)
                 {
@@ -94,10 +94,10 @@ namespace Vysota
             }),default,streak);
             swipe.localRotation=Quaternion.Inverse(hand.Edge.rotation)*wrist.rotation;
             swipe.gameObject.SetActive(false);
-            var grain=Shape(291,"Зерно",m=>m.Oval(Vector3.zero,V(.017f,.029f,.017f),Ochre,5,3,151));
+            var grain=Shape(291,"Grain",m=>m.Oval(Vector3.zero,V(.017f,.029f,.017f),Ochre,5,3,151));
             for(int j=0;j<seeds.Length;j++)
             {
-                seeds[j]=Part("Зёрнышко",stage,grain);
+                seeds[j]=Part("Seed",stage,grain);
                 seeds[j].gameObject.SetActive(false);
             }
         }
@@ -147,11 +147,11 @@ namespace Vysota
             wrist.localRotation=Quaternion.Euler(step*3+13*settle,0,1.3f*drag-2.9f*step-18*settle);
         }
 
-        Puppet MakeWorker(Worker worker)
+        Puppet MakeWorker(Worker worker,WorldState w)
         {
             if(OnRail(worker)) return MakeHanging(worker);
-            if(worker.Seat>0) return MakeSeated(worker);
-            var v=new Puppet { root=Node("Бригадир",stage,worker.Pos) };
+            if(worker.Seat>0) return MakeSeated(worker,w);
+            var v=new Puppet { root=Node("Foreman",stage,worker.Pos) };
             v.root.localRotation=Quaternion.Euler(0,worker.Yaw,0);
             Footprint(v.root,.475f);
             v.worker=new WorkerRig(this,v);

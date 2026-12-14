@@ -23,24 +23,24 @@ namespace Vysota
             v.born=frame>1 ? clock : clock-1;
             if(s.Kind==SiteKind.Sprinkler)
             {
-                v.body=Node("Основание",v.root);
+                v.body=Node("Base",v.root);
                 var model=Object.Instantiate(pumpModel,v.body,false).transform;
                 v.head=model.Find("Rotor");
                 v.spray=v.head.Find("Spray");
                 v.waterLevel=model.Find("Fill");
                 return v;
             }
-            v.body=Part("Основание",v.root,null);
+            v.body=Part("Base",v.root,null);
             v.skin=v.body.GetComponent<MeshFilter>();
             if(plot)
             {
-                v.head=Part("Всходы",v.root,null,Up(.117f));
+                v.head=Part("Shoots",v.root,null,Up(.117f));
                 v.sprout=v.head.GetComponent<MeshFilter>();
             }
             if(beacon)
             {
-                v.skin.sharedMesh=Shape(66,"Опора",m=>Beacon(m,false));
-                v.head=Part("Вертушка",v.root,Shape(67,"Вертушка",m=>Beacon(m,true)));
+                v.skin.sharedMesh=Shape(66,"Support",m=>Beacon(m,false));
+                v.head=Part("Spinner",v.root,Shape(67,"Spinner",m=>Beacon(m,true)));
             }
             return v;
         }
@@ -100,7 +100,7 @@ namespace Vysota
                 effects.Flurry(v.root.position+Up(.41f),state>=2?Mote.Leaf:Mote.Spark,5,2.4f,2.2f);
             }
             v.status=state;
-            v.skin.sharedMesh=Shape(54+state,"Запасы",m=>Salvage(m,state>=2,(state&1)!=0));
+            v.skin.sharedMesh=Shape(54+state,"Supplies",m=>Salvage(m,state>=2,(state&1)!=0));
         }
 
         void UpdateBed(Puppet v,Site s,int status,int variant)
@@ -116,8 +116,8 @@ namespace Vysota
                 v.impulse=1;
             }
             v.status=status; v.variant=variant;
-            v.skin.sharedMesh=Shape(30+status,"Почва",m=>Soil(m,s.Watered,s.Crop));
-            v.sprout.sharedMesh=Shape(40+variant,"Посев",m=>CropModel(m,s.Crop,s.Growth>=1));
+            v.skin.sharedMesh=Shape(30+status,"Soil",m=>Soil(m,s.Watered,s.Crop));
+            v.sprout.sharedMesh=Shape(40+variant,"Crop",m=>CropModel(m,s.Crop,s.Growth>=1));
         }
     }
 }

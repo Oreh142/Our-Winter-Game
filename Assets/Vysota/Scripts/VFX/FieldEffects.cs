@@ -38,28 +38,28 @@ namespace Vysota
 
         void PrepareEffects()
         {
-            Shape(320+(int)Mote.Spark,"Окалина",m=>{
+            Shape(320+(int)Mote.Spark,"Scale",m=>{
                 m.Rod(V(0,0,-.19f),Vector3.zero,0,.017f,Ember,4,252);
                 m.Rod(Vector3.zero,V(0,0,.064f),.018f,0,Wax,4,255);
             });
-            Shape(320+(int)Mote.Scrap,"Обломок",m=>{
+            Shape(320+(int)Mote.Scrap,"Fragment",m=>{
                 m.Box(Vector3.zero,V(.129f,.07f,.17f),Slate);
                 m.Box(V(0,.036f,.013f),V(.128f,.017f,.063f),Rust,32);
                 m.Rim(.041f,.056f,.027f,.027f,Iron,6,71);
             });
-            Shape(320+(int)Mote.Chip,"Щепка",m=>m.Box(Vector3.zero,V(.049f,.033f,.147f),Sand));
-            Shape(320+(int)Mote.Leaf,"Лист",m=>{
+            Shape(320+(int)Mote.Chip,"Splinter",m=>m.Box(Vector3.zero,V(.049f,.033f,.147f),Sand));
+            Shape(320+(int)Mote.Leaf,"Leaf",m=>{
                 m.Quad(V(0,0,-.087f),V(-.042f,0,0),V(0,.038f,.098f),V(.051f,.011f,0),Lime,48,true);
             });
-            Shape(320+(int)Mote.Dirt,"Грунт",m=>m.Oval(Vector3.zero,V(.049f,.064f,.066f),Wood,5,3));
-            Shape(320+(int)Mote.Pollen,"Пыльца",m=>m.Oval(Vector3.zero,V(.023f,.061f,.022f),Lamp,4,2,217));
-            Shape(320+(int)Mote.Drop,"Брызги",m=>m.Oval(Vector3.zero,V(.032f,.044f,.036f),Pool,4,3,181));
-            Shape(320+(int)Mote.Steam,"Пар",m=>m.Oval(Vector3.zero,V(.193f,.16f,.195f),Iron,7,4,36));
-            Shape(320+(int)Mote.Ion,"Искра",m=>m.Rod(V(0,0,-.22f),Vector3.zero,0,.024f,Pool,4,253));
-            Shape(320+(int)Mote.RedRing,"Удар",m=>ShockRing(m,Vermilion));
-            Shape(320+(int)Mote.BlueRing,"Разряд",m=>ShockRing(m,Pool));
-            Shape(320+(int)Mote.AmberRing,"Пульс",m=>ShockRing(m,Ochre));
-            effects=new FieldEffectPool(() => Part("Частица",stage,null), meshes, fabric, contact);
+            Shape(320+(int)Mote.Dirt,"Soil",m=>m.Oval(Vector3.zero,V(.049f,.064f,.066f),Wood,5,3));
+            Shape(320+(int)Mote.Pollen,"Pollen",m=>m.Oval(Vector3.zero,V(.023f,.061f,.022f),Lamp,4,2,217));
+            Shape(320+(int)Mote.Drop,"Splash",m=>m.Oval(Vector3.zero,V(.032f,.044f,.036f),Pool,4,3,181));
+            Shape(320+(int)Mote.Steam,"Steam",m=>m.Oval(Vector3.zero,V(.193f,.16f,.195f),Iron,7,4,36));
+            Shape(320+(int)Mote.Ion,"Spark",m=>m.Rod(V(0,0,-.22f),Vector3.zero,0,.024f,Pool,4,253));
+            Shape(320+(int)Mote.RedRing,"Impact",m=>ShockRing(m,Vermilion));
+            Shape(320+(int)Mote.BlueRing,"Discharge",m=>ShockRing(m,Pool));
+            Shape(320+(int)Mote.AmberRing,"Pulse",m=>ShockRing(m,Ochre));
+            effects=new FieldEffectPool(() => Part("Particle",stage,null), meshes, fabric, contact);
         }
 
         void Assemble(Site s)

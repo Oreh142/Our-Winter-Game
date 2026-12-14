@@ -18,22 +18,22 @@ namespace Vysota
             ok=false;
             if(p.Seat<=0||p.SlideLeft>0||Mathf.Abs(side)!=1)return "";
             int to=p.Seat+side;
-            if(to<1||to>4||(to+1)/2!=(p.Seat+1)/2)return "Край скамейки";
+            if(to<1||to>w.Layout.Benches.Count*2||(to+1)/2!=(p.Seat+1)/2)return Loc.Get("Bench.Edge");
             Worker neighbour=null;
             foreach(var q in w.Workers){
                 if(q==p)continue;
                 if(q.Seat!=to)continue;
-                if(q.SlideLeft>0)return "Подождите, пока сосед усядется";
+                if(q.SlideLeft>0)return Loc.Get("Bench.Wait");
                 neighbour=q;break;
             }
             bool occupied=neighbour!=null;
             ok=true;
-            if(!act)return occupied?"Потеснить":"Подвинуться";
+            if(!act)return occupied?Loc.Get("Bench.Nudge"):Loc.Get("Bench.Slide");
             p.SlideFrom=p.Seat;
             p.Bumped=neighbour?.Id??0;
             p.SlideLeft=occupied?BumpDuration:SlideDuration;
             // Reserve both places during a shuffle. A failed nudge leaves both seat ids untouched.
-            if(!occupied)p.Seat=to;
+            if(!occupied)p.ActivitySlot=to;
             return "";
         }
         public static float PushAmount(float t){
@@ -43,15 +43,16 @@ namespace Vysota
             float rebound=Mathf.SmoothStep(0,1,Mathf.InverseLerp(ContactAt,.59f,t));
             return Mathf.Lerp(windup,1,lunge)*(1-rebound);
         }
-        public static Vector3 SeatPosition(Worker p,float left){
-            var target=CrewActions.SeatPoint(p.Seat);
+        public static Vector3 SeatPosition(WorldState w,Worker p,float left){
+            var bench=w.Layout.Seat(p.Seat);
+            var target=bench.Point(p.Seat);
             if(left<=0||p.SlideFrom==0)return target;
             float t=1-left/SlideDuration;
             if(p.SlideFrom==p.Seat)
-                return target+Vector3.right*((p.Seat%2==1?1:-1)*(p.Seat<=2?.367f:.556f)*PushAmount(1-left/BumpDuration));
+                return target+bench.Axis*((p.Seat%2==1?1:-1)*(bench.Lookout?.367f:.556f)*PushAmount(1-left/BumpDuration));
             // Two short scoots with a pause for the feet to catch up.
             float s=Mathf.SmoothStep(0,1,t*2)*.5f+Mathf.SmoothStep(0,1,t*2-1)*.5f;
-            return Vector3.Lerp(CrewActions.SeatPoint(p.SlideFrom),target,s);
+            return Vector3.Lerp(bench.Point(p.SlideFrom),target,s);
         }
         internal static void BenchTick(WorldState w,float dt){
             foreach(var p in w.Workers){

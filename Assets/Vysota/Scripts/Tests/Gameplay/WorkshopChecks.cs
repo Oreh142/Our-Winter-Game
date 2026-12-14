@@ -29,7 +29,7 @@ namespace Vysota
         {
             var w=Farm.Create(781);
             var p=Farm.Join(w,1,"A");
-            var q=Farm.Join(w,2,"Б");
+            var q=Farm.Join(w,2,"B");
             var a=w.Workshop;
             Site Station(int type)=>WorldQuery.FindSite(w,a.Home[type-1]);
             for(int i=1;i<=3;i++)

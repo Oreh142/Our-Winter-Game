@@ -8,50 +8,47 @@ namespace Vysota
         public static float ReturnTime => GameRules.Current.Transport.ReturnTime;
         public static float RailOffset(int seat)=>seat switch {1=>-3.65f,2=>.24f,3=>-10.17f,_=>-14.02f};
         public static Vector3 Footboard(float trainX,int seat)=>new(trainX+RailOffset(seat),.74f,RailTrajectory.Track-1.79f);
-        static float TrainX(WorldState w)=>RailTrajectory.At(WorldQuery.TrainDuration-w.Dispatch).x;
+        static float TrainX(WorldState w,int depot) => depot==w.DispatchDepot
+            ? RailTrajectory.At(WorldQuery.TrainDuration-w.Dispatch).x : RailTrajectory.Platform;
 
-        public static int ClosestBar(WorldState w,Worker p)
+        public const float Reach=3.88f;
+        public static Vector3 Bar(WorldState w,int depot,int slot) => Footboard(TrainX(w,depot),slot);
+
+        internal static RpcResult Board(RpcContext ctx,int depot,int slot)
         {
-            if(p.Flying||p.Seat!=0||p.RailSeat!=0||p.Pos.z<15.2f||w.Incursion>0||
-               w.Dispatch>0&&w.Dispatch<WorldQuery.TrainDuration-4.2f)return 0;
-            float x=TrainX(w);
-            int chosen=0;
-            float best=3.88f*3.88f;
-            for(int n=1;n<=4;n++){
-                var point=Footboard(x,n);
-                if(Abs(point.x)>14.9f)continue;
-                float d=Farm.DistanceSq(p.Pos,point);
-                if(d>best)continue;
-                bool busy=false;
-                foreach(var q in w.Workers)if(q.RailSeat==n){busy=true;break;}
-                if(!busy){best=d;chosen=n;}
-            }
-            return chosen;
+            var w=ctx.World;
+            var p=ctx.Player;
+            var frame=RailTrajectory.Station(w,depot);
+            var point=Bar(w,depot,slot);
+            var local=RailTrajectory.Relative(frame,p.Pos);
+            if(local.z<15.2f||Abs(point.x)>14.9f||Farm.DistanceSq(point,local)>Reach*Reach||
+               depot==w.DispatchDepot&&(w.Incursion>0||w.Dispatch>0&&w.Dispatch<WorldQuery.TrainDuration-4.2f))
+                return RpcResult.Reject(Loc.Get("Train.RailUnavailable"));
+            if(ctx.Occupied(depot,slot))return RpcResult.Reject(Loc.Get("Train.RailOccupied"));
+            var result=ctx.Begin(depot,RailwayStation.Grab,slot,Loc.Get("Train.Grab"),Access.Rail);
+            if(!result.Allowed||ctx.IsPreview)return result;
+            p.Pos=RailTrajectory.Place(frame,point);
+            p.Yaw=frame.Yaw;p.Pitch=p.FallTime=0;
+            return RpcResult.Success();
         }
 
-        internal static string RideTrain(WorldState w,Worker p,bool cargo,bool act,out bool ok)
+        internal static RpcResult Ride(RpcContext ctx,bool cargo)
         {
-            ok=false;
-            if(p.FallTime>0)return "";
-            if(p.RailSeat>0&&cargo&&w.Dispatch<=0)return FarmCommands.SendCargo(w,p,act,out ok);
-            if(cargo)return "Сначала сойдите с поезда";
-            if(p.RailSeat>0){
-                if(p.Pos.x>15)return "Платформа позади";
-                ok=true;
-                if(act){
-                    p.RailSeat=0;p.Pos=new Vector3(p.Pos.x,0,14.77f);
-                    p.Yaw=0;p.Pitch=4;
-                }
-                return act?"":"Сойти на платформу";
+            var w=ctx.World;
+            var p=ctx.Player;
+            if(p.FallTime>0)return RpcResult.Reject("");
+            if(cargo)
+            {
+                string message=FarmCommands.SendCargo(w,p,p.RailDepot,!ctx.IsPreview,out bool ok);
+                return new RpcResult(ok,message);
             }
-            int free=ClosestBar(w,p);
-            if(free==0)return "Нет свободного поручня рядом";
-            ok=true;
-            if(act){
-                p.RailSeat=free;p.Pos=Footboard(TrainX(w),free);
-                p.Yaw=p.Pitch=p.FallTime=0;
-            }
-            return act?"":"Зацепиться за поручень";
+            var frame=RailTrajectory.Station(w,p.RailDepot);
+            float x=RailTrajectory.Relative(frame,p.Pos).x;
+            if(x>15)return RpcResult.Reject(Loc.Get("Train.PastPlatform"));
+            if(ctx.IsPreview)return RpcResult.Allow(Loc.Get("Train.Disembark"));
+            p.Exit();p.Pos=RailTrajectory.Place(frame,new Vector3(x,0,14.77f));
+            p.Yaw=frame.Yaw;p.Pitch=4;
+            return RpcResult.Success();
         }
 
         // The first part of the fall runs parallel to the freight car. Then
@@ -69,26 +66,22 @@ namespace Vysota
         {
             foreach(var p in w.Workers){
                 if(p.RailSeat==0)continue;
+                var frame=RailTrajectory.Station(w,p.RailDepot);
                 if(p.FallTime==0){
-                    p.Pos=Footboard(TrainX(w),p.RailSeat);
-                    if(p.Pos.x<32)continue;
+                    var local=Footboard(TrainX(w,p.RailDepot),p.RailSeat);
+                    p.Pos=RailTrajectory.Place(frame,local);
+                    if(local.x<32)continue;
                     p.FallTime=Max(.001f,WorldQuery.TrainDuration-w.Dispatch-ReleaseAt(p.RailSeat));
                 }else p.FallTime+=dt;
                 if(p.FallTime<ReturnTime){
-                    p.Pos=FallingBody(Min(p.FallTime,3.2f),p.RailSeat);
+                    p.Pos=RailTrajectory.Place(frame,FallingBody(Min(p.FallTime,3.2f),p.RailSeat));
                     continue;
                 }
-                p.RailSeat=0;p.FallTime=0;
+                p.Exit();p.FallTime=0;
                 p.Hp=GameRules.Current.Workers.Health;p.Water=WorldQuery.WaterCapacity;p.HurtCd=GameRules.Current.World.RespawnProtection;p.Respawn=0;
                 p.Yaw=0;p.Pitch=14;p.Pos=Farm.Spawn;
             }
         }
 
-        [ServerRpc(Access = Access.Crew | Access.Rail)]
-        internal static RpcResult Rail(RpcContext ctx)
-        {
-            string message = RideTrain(ctx.World, ctx.Player, false, !ctx.IsPreview, out bool ok);
-            return new RpcResult(ok, message);
-        }
     }
 }

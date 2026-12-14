@@ -37,14 +37,14 @@ namespace Vysota
             if(w.Incursion>0)
             {
                 var b=TrainIncursions.Leader(w);
-                if(b==null || w.Incursion<=TrainIncursions.RetreatTime) return "Дождитесь освобождения платформы";
+                if(b==null || w.Incursion<=TrainIncursions.RetreatTime) return Loc.Get("Goals.AwaitPlatform");
                 if(b.Intent==Intent.Windup)
-                    return (b.Aim-b.Pos).sqrMagnitude>.1f?"Рывок! Шагните в сторону":"Удар! Выйдите из круга";
-                return "Остановите машины или дождитесь их отхода";
+                    return (b.Aim-b.Pos).sqrMagnitude>.1f?Loc.Get("Goals.Dash"):Loc.Get("Goals.Impact");
+                return Loc.Get("Goals.StopMachines");
             }
-            if(TrainIncursions.Incoming(w)) return "Отойдите от платформы. Подготовьте маяк";
-            if(w.Dispatch>0) return "Возврат состава через "+Mathf.CeilToInt(w.Dispatch)+" с";
-            if(Ready(w,bag)) return "Отнесите урожай к поезду на севере";
+            if(TrainIncursions.Incoming(w)) return Loc.Get("Goals.ClearPlatform");
+            if(w.Dispatch>0) return Loc.Get("Goals.ReturnIn")+Mathf.CeilToInt(w.Dispatch)+Loc.Get("Units.Seconds");
+            if(Ready(w,bag)) return Loc.Get("Goals.Deliver");
             bool dry=false;
             Tool missing=Tool.Rye;
             bool need=false;
@@ -55,25 +55,26 @@ namespace Vysota
                 foreach(var s in w.Sites)
                 {
                     if(s.Kind!=SiteKind.Plot || (int)s.Crop!=i) continue;
-                    if(s.Growth>=1) return "Соберите урожай  ·  "+Name(s.Crop);
+                    if(s.Growth>=1) return Loc.Get("Goals.Harvest")+Name(s.Crop);
                     deficit-=GameRules.Current.Cultivation.HarvestYield;
                     if(!s.Watered) dry=true;
                 }
                 if(deficit>0 && !need) { need=true; missing=(Tool)i; }
             }
-            if(dry) return "Полейте сухие грядки. Вода в колодце";
-            if(need) return "Посадите на свободном месте  ·  "+Name(missing);
-            if(w.Phase==Phase.Night) return "Посевы растут. Самое время для рыбалки";
-            return "Посевы растут. Соберите дерево и железо";
+            if(dry) return Loc.Get("Goals.Water");
+            if(need) return Loc.Get("Goals.Plant")+Name(missing);
+            if(w.Phase==Phase.Night) return Loc.Get("Goals.Fish");
+            return Loc.Get("Goals.Gather");
         }
 
-        internal static string SendCargo(WorldState w,Worker p,bool act,out bool ok)
+        internal static string SendCargo(WorldState w,Worker p,int depot,bool act,out bool ok)
         {
             ok=false;
-            if(w.Dispatch>0) return "Состав в пути  ·  "+Mathf.CeilToInt(w.Dispatch)+" с";
-            if(w.Incursion>0) return "Платформа занята машинами";
+            if(FarmObject.Find(w,depot)?.State is not RailwayStation)return Loc.Get("Orders.NoStation");
+            if(w.Dispatch>0) return Loc.Get("Orders.InTransit")+Mathf.CeilToInt(w.Dispatch)+Loc.Get("Units.Seconds");
+            if(w.Incursion>0) return Loc.Get("Orders.Blocked");
             var bag=p.Pack;
-            if(!Ready(w,bag)) return "Нужен урожай  ·  "+Order(w,bag);
+            if(!Ready(w,bag)) return Loc.Get("Orders.NeedCrops")+Order(w,bag);
             ok=true;
             int reward=Math.Max(GameRules.Current.Economy.FreightFloor+Math.Min(GameRules.Current.Economy.FreightGrowthCap,w.Orders*GameRules.Current.Economy.FreightGrowth),
                  GameRules.Current.Economy.FreightBase+Required(w,Tool.Rye)+Required(w,Tool.Beet)+GameRules.Current.Economy.MoonFreight*Required(w,Tool.Moon));
@@ -81,18 +82,19 @@ namespace Vysota
             int season=WorldSeasons.SeasonIndex(w);
             int premium=season==0?GameRules.Current.Economy.WinterPremium:Required(w,(Tool)(season-1))/GameRules.Current.Economy.PremiumUnits;
             reward=Progression.FreightPay(w,reward+premium,act);
-            if(!act) return "Сдать заказ  ·  +"+reward+" руб.";
+            if(!act) return Loc.Get("Orders.Submit")+reward+Loc.Get("Units.Rubles");
             for(int j=0;j<3;j++)
             {
                 int need=Required(w,(Tool)j);
                 if(need>0)bag.TryRemove(PackInventory.Crop(j),need);
             }
             Progression.Earn(w,Discipline.Freight,GameRules.Current.Economy.FreightXP,p);
+            w.DispatchDepot=depot;
             w.Orders++;
             w.Money+=reward;
             w.Dispatch=WorldQuery.TrainDuration;
-            Farm.Announce(w,"Заказ №"+w.Orders+" отправлен. Состав вернётся через "+(int)WorldQuery.TrainDuration+" с");
-            return "Состав ушёл  ·  +"+reward+" руб.";
+            Farm.Announce(w,Loc.Get("Orders.Number")+w.Orders+Loc.Get("Orders.Sent")+(int)WorldQuery.TrainDuration+Loc.Get("Units.Seconds"));
+            return Loc.Get("Orders.Dispatched")+reward+Loc.Get("Units.Rubles");
         }
     }
 }

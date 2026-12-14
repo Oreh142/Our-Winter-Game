@@ -31,11 +31,11 @@ namespace Vysota
             if(!giant){owner.HudScreen.bossHealth.color=StationUI.Rust;return;}
             var s=b.Storm;
             int phase=s?.Phase??StormCombat.StormPhase(b);
-            owner.HudScreen.bossName.text=$"ЛЕВИАФАН     ФАЗА {phase}/3     {b.Hp}";
+            owner.HudScreen.bossName.text=Loc.Format("Combat.Phase", phase, b.Hp);
             owner.HudScreen.bossHealth.color=phase==1?StationUI.Amber:phase==2?StationUI.C(0xff6899):StationUI.C(0xff563b);
             if(StormCombat.StormGuarded(b))
             {
-                owner.HudScreen.bossName.text=$"ЛЕВИАФАН    {phase}/3    ЩИТ    {b.Hp}";
+                owner.HudScreen.bossName.text=Loc.Format("Combat.PhaseShield", phase, b.Hp);
                 owner.HudScreen.bossHealth.color=StationUI.Sky;
             }
             bool melee=b.Intent==Intent.Windup;
@@ -51,8 +51,8 @@ namespace Vysota
                 var combat = GameRules.Current.Combat;
                 var kind = combat.Enemy((int)b.Kind);
                 fraction=b.Timer/(dash?(late?kind.Late:kind.Early).Windup:(late?combat.LateStompTime:combat.StompTime));
-                stormTitle.text=dash?"РЫВОК":"ТОПОТ";
-                stormAction.text=(dash?"Уйдите в сторону":"Выйдите из круга")+$"    {b.Timer:0.0} с";
+                stormTitle.text=dash?Loc.Get("Combat.Dash"):Loc.Get("Combat.Stomp");
+                stormAction.text=(dash?Loc.Get("Combat.StepAside"):Loc.Get("Combat.LeaveCircle"))+Loc.Format("Combat.Timer", b.Timer);
             }
             else
             {
@@ -60,10 +60,10 @@ namespace Vysota
                 float step=StormCombat.StormInterval(phase);
                 float until=StormCombat.StormWarning(phase)+step*fired-s.Clock;
                 fraction=fired==total?1:(until/(fired==0?StormCombat.StormWarning(phase):step));
-                string title=phase==1?"КОЛЬЦО":phase==2?"СТЕНА":"ВИХРЬ";
+                string title=phase==1?Loc.Get("Combat.Ring"):phase==2?Loc.Get("Combat.Wall"):Loc.Get("Combat.Vortex");
                 stormTitle.text=total==1?title:$"{title}   {Mathf.Min(fired+1,total)}/{total}";
-                stormAction.text=fired==total?"Пройдите между ракетами":
-                    (phase==1?"К зелёным ромбам":phase==2?"В просвет между рядами":"Следуйте за просветом")+$"    {until:0.0} с";
+                stormAction.text=fired==total?Loc.Get("Combat.BetweenRockets"):
+                    (phase==1?Loc.Get("Combat.GreenDiamonds"):phase==2?Loc.Get("Combat.BetweenRows"):Loc.Get("Combat.FollowGap"))+Loc.Format("Combat.Timer", until);
             }
             stormTimer.rectTransform.sizeDelta=new Vector2(Mathf.Clamp01(fraction)*424,3);
         }

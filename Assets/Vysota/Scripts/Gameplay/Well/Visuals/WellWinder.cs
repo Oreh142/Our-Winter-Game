@@ -5,14 +5,16 @@ using static UnityEngine.Mathf;
 
 namespace Vysota
 {
-    public sealed partial class FarmLevel
+    internal sealed class WellWinder
     {
+        readonly WellRigView view;
+        internal WellWinder(WellRigView view) => this.view=view;
         float travel;
-        public static V CrankPin(V at)=>at+At(1.26f,1.57f,0);
-        public static V Handle(V at,float degrees)=>CrankPin(at)+Quaternion.AngleAxis(145+degrees,V.right)*V.up*.396f;
+        public static V CrankPin(FarmAnchor at)=>at.World(At(1.26f,1.57f,0));
+        public static V Handle(FarmAnchor at,float degrees)=>CrankPin(at)+at.Rotation*Quaternion.AngleAxis(145+degrees,V.right)*V.up*.396f;
 
 
-        void DrawWinder(Worker p,float dt)
+        internal void Draw(Worker p,float dt)
         {
             travel=p?.Depth??MoveTowards(travel,0,dt*550);
             view.Crank.localRotation=Quaternion.AngleAxis(145+travel,V.right);
@@ -22,6 +24,5 @@ namespace Vysota
             view.Water.gameObject.SetActive(p?.FullBucket==true);
         }
 
-        public void PumpWells(WorldState w,float dt)=>DrawWinder(WellWinch.AtWell(w,1),dt);
     }
 }

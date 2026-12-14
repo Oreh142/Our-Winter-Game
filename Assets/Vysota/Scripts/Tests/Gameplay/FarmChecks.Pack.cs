@@ -7,8 +7,8 @@ namespace Vysota
         static void CheckPack()
         {
             var w=Farm.Create(81);
-            var p=Farm.Join(w,1,"А");
-            var q=Farm.Join(w,2,"Б");
+            var p=Farm.Join(w,1,"A");
+            var q=Farm.Join(w,2,"B");
             Check(PackEconomy.PackCapacity(p.Pack)==32 && p.Pack.Load==4,"starter pack");
             var expand=Requests.Craft(Tool.Pack);
             Check(!FarmCommands.Preview(w,p.Id,expand),"insufficient upgrade cost");
@@ -42,7 +42,7 @@ namespace Vysota
         static void CheckOverflow()
         {
             var w=Farm.Create(2);
-            var p=Farm.Join(w,1,"А");
+            var p=Farm.Join(w,1,"A");
             p.Pack.SetStock(ItemId.Wood,40);
             p.Pack.SetStock(ItemId.Iron,11);
             p.Pack.SetCrops(5,3,1);

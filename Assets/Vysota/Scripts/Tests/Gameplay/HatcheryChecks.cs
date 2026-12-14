@@ -59,9 +59,9 @@ namespace Vysota
             Act(w,p,Requests.Stock(1),false);
             Check(p.Pack[ItemId.Spark]==2&&w.Nursery.Sparks==2&&FishBreeding.AtHome(w,MountKind.Spark)==3,"stock limit");
             Act(w,p,Requests.DismantlePen(w.Nursery.Pens[0].Id),false);
-            var q=Farm.Join(w,65,"Б");
+            var q=Farm.Join(w,65,"B");
             w.Nursery.Sparks--; // Two sparks and a whale can all be ridden by three workers.
-            var s=Farm.Join(w,67,"Г");
+            var s=Farm.Join(w,67,"D");
             Act(w,p,Requests.Mount(1));Act(w,q,Requests.Mount(1));
             Act(w,s,Requests.Mount(1),false);
             Check(SkyFishing.Favourite(w,s)==MountKind.Whale,"prefer free species");

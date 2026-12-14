@@ -15,8 +15,8 @@ namespace Vysota
         public static void Run()
         {
             var w=Farm.Create(100);
-            var a=Farm.Join(w,1,"А");
-            var b=Farm.Join(w,2,"Б");
+            var a=Farm.Join(w,1,"A");
+            var b=Farm.Join(w,2,"B");
             var bag=a.Pack;
             Check(bag!=b.Pack&&bag[ItemId.Sickle]==1&&bag[ItemId.Axe]==1&&bag[ItemId.Sapling]==4,"starter");
             Check(!bag.TryAdd(ItemId.Axe)&&!bag.TryAdd((ItemId)400)&&!bag.TryRemove(ItemId.Wood,-1),"invalid grant");

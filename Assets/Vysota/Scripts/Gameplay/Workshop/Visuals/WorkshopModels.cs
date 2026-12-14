@@ -10,16 +10,20 @@ namespace Vysota
         // The same meshes are reused for ghosts, permanent and field workstations.
         static readonly Vector3[] Pivot={default,V(-.08f,1.01f,-.17f),V(.03f,1.39f,-.09f),V(.15f,1.01f,-.08f)};
         static int BenchTone(int type)=>type==1?Ochre:type==2?Pool:Vermilion;
-        Mesh BenchMesh(int type)=>Shape(760+type,Production.TableName(type),m=>BenchTop(m,type));
+        static string BenchName(int type) => type switch
+        {
+            1 => "Carpentry Table", 2 => "Metalworking Table", 3 => "Assembly Table", _ => "Workshop"
+        };
+        Mesh BenchMesh(int type)=>Shape(760+type,BenchName(type),m=>BenchTop(m,type));
         Puppet MakeTable(Site s)
         {
-            var v=Entity(Production.TableName(s.Table),s.Id,s.Pos,V(1.42f,1.74f,.97f));
+            var v=Entity(BenchName(s.Table),s.Id,s.Pos,V(1.42f,1.74f,.97f));
             v.resource=SiteKind.Workbench;
             v.hit.isTrigger=false;
             v.born=frame>1?clock:clock-2;
             Footprint(v.root,1.04f);
-            v.body=Part("Верстак",v.root,BenchMesh(s.Table));
-            v.head=Part("Рабочая головка",v.body,Shape(770+s.Table,"Механизм",m=>BenchHead(m,s.Table)),Pivot[s.Table]);
+            v.body=Part("Workbench",v.root,BenchMesh(s.Table));
+            v.head=Part("Tool Head",v.body,Shape(770+s.Table,"Mechanism",m=>BenchHead(m,s.Table)),Pivot[s.Table]);
             return v;
         }
         void AnimateTable(Puppet v,Site s)

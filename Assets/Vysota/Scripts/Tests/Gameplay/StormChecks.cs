@@ -14,7 +14,7 @@ namespace Vysota
         public static void Run()
         {
             var w=Farm.Create(39);
-            var p=Farm.Join(w,1,"Мария");
+            var p=Farm.Join(w,1,"Maria");
             w.Orders=3;
             w.BossOrder=2;
             w.Dispatch=.05f;
@@ -45,7 +45,7 @@ namespace Vysota
         static WorldState Arena(int phase)
         {
             var w=Farm.Create(17);
-            var p=Farm.Join(w,3,"Маяк");
+            var p=Farm.Join(w,3,"Beacon");
             var b=new Beast{
                 Kind=BeastKind.Leviathan,Id=++w.NextId,Hp=phase==1?470:phase==2?280:120,
                 MaxHp=470,Pos=new Vector3(-10,0,-4),Intent=Intent.Recover,
@@ -86,16 +86,16 @@ namespace Vysota
             int line=phase==2?8:0;
             var lane=StormCombat.StormPath(b,line);
             var p=w.Workers[0];
-            var spare=Farm.Join(w,4,"Берёза");
+            var spare=Farm.Join(w,4,"Birch");
             spare.Pos=b.Pos+Vector3.forward*6.17f;
-            var safe=Farm.Join(w,5,"Окно");
+            var safe=Farm.Join(w,5,"Window");
             var gap=StormCombat.StormPath(b,line+1);
             safe.Pos=gap.At(lane.Launch+.69f);
             var protectedWorld=Arena(phase);
-            var pilot=Farm.Join(protectedWorld,6,"Пилот");
-            pilot.Flying=true;
+            var pilot=Farm.Join(protectedWorld,6,"Pilot");
+            pilot.Enter(1,1,1,Access.Flying);
             pilot.Pos=p.Pos;
-            var shield=Farm.Join(protectedWorld,7,"Крыша");
+            var shield=Farm.Join(protectedWorld,7,"Roof");
             shield.Pos=p.Pos;shield.HurtCd=6;
             Farm.Tick(w,lane.Launch-.04f);
             Check(p.Hp==100 && b.Storm.Spent==0 && StormCombat.StormFired(b.Storm)==0,"no premature damage");

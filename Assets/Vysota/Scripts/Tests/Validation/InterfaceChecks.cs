@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Linq;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Build;
@@ -13,6 +14,7 @@ namespace Vysota
     {
         public static void Run()
         {
+            string title = Loc.Get("Menu.New");
             var root = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Vysota/UI/UIRoot.prefab").GetComponent<UIRootView>();
             Require(root.WorldSurface && root.DisplayCamera && root.GetComponent<Canvas>().worldCamera == root.DisplayCamera,"UIRoot → display");
             var input = root.GetComponentInChildren<UnityEngine.InputSystem.UI.InputSystemUIInputModule>(true);
@@ -62,7 +64,7 @@ namespace Vysota
                     if (id != "Title" && id != "HUD" && id != "Toast" && id != "Well")
                         Require(screen.Panel && screen.Heading && screen.Close, path + " → window");
                     foreach (var label in page.GetComponentsInChildren<TMP_Text>(true))
-                        Require(label.font && label.font.HasCharacter('Я'), path + " → " + label.name);
+                        Require(label.font && title.All(c => char.IsWhiteSpace(c) || label.font.HasCharacter(c)), path + " → " + label.name);
                 }
                 finally { PrefabUtility.UnloadPrefabContents(page); }
             }
@@ -72,7 +74,7 @@ namespace Vysota
 
         static void Require(bool valid, string path)
         {
-            if (!valid) throw new BuildFailedException("Некорректная ссылка интерфейса " + path);
+            if (!valid) throw new BuildFailedException("Invalid UI reference - " + path);
         }
     }
 }

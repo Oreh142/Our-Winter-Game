@@ -15,9 +15,9 @@ namespace Vysota
     public enum Access
     {
         Ground = 1, Flying = 2, Bench = 4, Tractor = 8, Rail = 16, Well = 32,
-        Line = 64, Hooked = 128, Falling = 256,
+        Line = 64, Hooked = 128, Falling = 256, Interacting = 512,
         Mobile = Ground | Flying, Crew = Mobile | Bench, Free = Crew | Tractor,
-        Alive = Free | Rail | Well | Line | Hooked | Falling
+        Alive = Free | Rail | Well | Line | Hooked | Falling | Interacting
     }
 
     [AttributeUsage(AttributeTargets.Method)]

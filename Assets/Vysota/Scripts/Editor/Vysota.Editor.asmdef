@@ -2,7 +2,11 @@
   "name": "Vysota.Editor",
   "rootNamespace": "Vysota",
   "references": [
-    "Vysota.Tests"
+    "Vysota.Configuration",
+    "Vysota.Tests",
+    "Vysota.World",
+    "Vysota.Simulation",
+    "Vysota.Network.Contracts"
   ],
   "includePlatforms": [
     "Editor"

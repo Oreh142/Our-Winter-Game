@@ -27,7 +27,7 @@ namespace Vysota
 
         Material GuidePaint(int hue)
         {
-            var result=new Material(fabric) { name="Проект постройки",renderQueue=2980 };
+            var result=new Material(fabric) { name="Building Preview",renderQueue=2980 };
             result.SetFloat("_Opacity",.34f);
             result.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
             result.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
@@ -40,9 +40,9 @@ namespace Vysota
         {
             accepted=GuidePaint(Pool);
             refused=GuidePaint(Vermilion);
-            guide=Node("Разметка",stage);
-            corners=Part("Граница грядки",guide,Shape(260,"Подходит",m=>CornerMarks(m,Mist))).GetComponent<MeshFilter>();
-            Shape(261,"Занято",m=>CornerMarks(m,Vermilion));
+            guide=Node("Placement Guide",stage);
+            corners=Part("Plot Boundary",guide,Shape(260,"Available",m=>CornerMarks(m,Mist))).GetComponent<MeshFilter>();
+            Shape(261,"Occupied",m=>CornerMarks(m,Vermilion));
             pumpGuide=Object.Instantiate(pumpModel,guide,false);
             pumpParts=pumpGuide.GetComponentsInChildren<MeshRenderer>();
             foreach(var part in pumpParts)
@@ -51,8 +51,8 @@ namespace Vysota
                 for(int i=0;i<slots.Length;i++)slots[i]=accepted;
                 part.sharedMaterials=slots;
             }
-            var beacon=Shape(263,"Эскиз маяка",m=>{ Beacon(m,false); Beacon(m,true); });
-            outline=Part("Силуэт",guide,beacon,default,accepted).GetComponent<MeshFilter>();
+            var beacon=Shape(263,"Beacon Preview",m=>{ Beacon(m,false); Beacon(m,true); });
+            outline=Part("Silhouette",guide,beacon,default,accepted).GetComponent<MeshFilter>();
             outlinePaint=outline.GetComponent<MeshRenderer>();
             HidePreview();
         }

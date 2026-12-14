@@ -15,8 +15,8 @@ namespace Vysota
         public static void Run()
         {
             var w=Farm.Create(700);
-            var a=Farm.Join(w,88,"Аня");
-            var b=Farm.Join(w,89,"Павел");
+            var a=Farm.Join(w,88,"Anna");
+            var b=Farm.Join(w,89,"Paul");
             var here=Vector3.back*1.5f;
             var place=Requests.Use(0, Tool.Sprinkler, here);
             Check(!FarmCommands.Preview(w,a.Id,place),"assembly is required");
@@ -30,7 +30,7 @@ namespace Vysota
             var tank=w.Sites.Find(s=>s.Kind==SiteKind.Sprinkler);
             a.HoldItem(ItemId.WateringCan);b.HoldItem(ItemId.WateringCan);
             var pour=Requests.Use(tank.Id, default, default);
-            var dry=w.Sites[2];
+            var dry=w.Sites.Find(s=>s.Kind==SiteKind.Plot);
             Farm.Tick(w,3);
             Check(!dry.Watered&&tank.Tank==0,"empty");
             var before=Wire.Encode(w);
@@ -62,7 +62,7 @@ namespace Vysota
             Check(other!=tank&&tank.Tank+other.Tank==15,"overlap and idle");
             var copy=Wire.Decode<WorldState>(Wire.Encode(w));
             Check(WorldQuery.FindSite(copy,other.Id).Tank==other.Tank,"replication");
-            var remote=Farm.Join(w,90,"Далеко");
+            var remote=Farm.Join(w,90,"Distant");
             remote.Pos=WorldQuery.Depot;remote.HoldItem(ItemId.WateringCan);
             Check(!FarmCommands.Preview(w,remote.Id,pour),"distance");
             Debug.Log("Vysota water OK | empty | overlapping | partial refill | idle | snapshot");

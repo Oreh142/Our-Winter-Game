@@ -10,34 +10,24 @@ namespace Vysota
     public sealed class WellController
     {
         readonly FarmClient client;
-        internal WellController(FarmClient client) => this.client = client;
-
-        internal int usingWell;
         float predictedDepth;
         bool predictedWet;
         internal bool hauling,gripping;
         float previousGrip,turnRemainder,creak,winchLock,sendTurnAt;
-        internal Vector3 wellPos;
-        internal void WellState(WorldState w,Worker p)
+        FarmAnchor well;
+        internal WellController(FarmClient client,Worker p)
         {
-            if(usingWell==p.WellId)return;
-            usingWell=p.WellId;
-            gripping=hauling=false;turnRemainder=creak=sendTurnAt=0;
-            if(usingWell==0){
-                client.ui.WellScreen.HideWell();client.Resume();client.Teleport(p);client.visual.Impulse(.28f);
-                if(p.Water==WorldQuery.WaterCapacity)client.sound.Water();
-                return;
-            }
+            this.client=client;
             predictedDepth=p.Depth;predictedWet=p.FullBucket;
-            wellPos=WorldQuery.FindSite(w,usingWell).Pos;
+            well=FarmObject.Placement(client.Play.World,p.OwnerId).Frame;
             client.walk=client.swing=0;client.art.HidePreview();client.art.HideHands=false;
             winchLock=Time.unscaledTime+.25f;
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
         }
         void WellView()
         {
-            var eye=wellPos+new Vector3(2.98f,2.02f,-1.72f);
-            var aim=wellPos+new Vector3(.74f,1.36f,-.012f);
+            var eye=well.World(new Vector3(2.98f,2.02f,-1.72f));
+            var aim=well.World(new Vector3(.74f,1.36f,-.012f));
             client.cam.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(aim-eye));
             client.cam.fieldOfView=GameConfig.Active.Camera.Well;
         }
@@ -50,10 +40,10 @@ namespace Vysota
         {
             WellView();
             if(Time.unscaledTime>=winchLock&&client.Inputs.Pressed(Control.Pause)){
-                client.session.Rpc.Cancel();return;
+                client.session.Do(FarmObject.Input(p));return;
             }
-            var axis=WinchPixel(FarmLevel.CrankPin(wellPos));
-            var grip=WinchPixel(FarmLevel.Handle(wellPos,client.session.Host?p.Depth:predictedDepth));
+            var axis=WinchPixel(WellWinder.CrankPin(well));
+            var grip=WinchPixel(WellWinder.Handle(well,client.session.Host?p.Depth:predictedDepth));
             float turn=0;
             {
                 Vector2 pos=client.Inputs.PointerPosition;
@@ -82,7 +72,7 @@ namespace Vysota
                 p.FullBucket=predictedWet;
             }
             if(p.FullBucket&&!hauling){hauling=true;client.sound.Water();client.visual.Impulse(.35f);}
-            if(p.WellId>0)client.ui.WellScreen.TurnWell(p,WinchPixel(FarmLevel.Handle(wellPos,p.Depth)),gripping);
+            if(p.WellId>0)client.ui.WellScreen.TurnWell(p,WinchPixel(WellWinder.Handle(well,p.Depth)),gripping);
         }
         void SendTurn(){
             int degrees=Clamp((int)turnRemainder,-90,90);
@@ -91,7 +81,7 @@ namespace Vysota
             turnRemainder-=degrees;
             predictedDepth=Clamp(predictedDepth+degrees,0,WellWinch.WellTurns);
             predictedWet|=predictedDepth==WellWinch.WellTurns;
-            client.session.Rpc.Winch(degrees);
+            client.session.Do(FarmObject.Input(client.session.Me,Well.Turn,degrees));
             creak+=Abs(degrees);
             if(creak>=96){creak-=96;client.sound.Creak();}
         }

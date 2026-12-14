@@ -19,7 +19,6 @@ namespace Vysota
         [Replicated] private float _AttackCd;
         [Replicated] private float _HurtCd;
         [Replicated] private float _Respawn;
-        [Replicated] private bool _Flying;
         [Replicated] private bool _Reeling;
         [Replicated] private MountKind _Ride;
         [Replicated] private int _Hook;
@@ -27,9 +26,7 @@ namespace Vysota
         [Replicated] private float _Bite;
         [Replicated] private float _Pull;
         [Replicated] private float _Tension;
-        [Replicated] private int _Seat;
         [Replicated] private int _Car;
-        [Replicated] private int _RailSeat;
         [Replicated] private bool _Speaking;
         [Replicated] private int _SlideFrom;
         [Replicated] private ulong _Bumped;
@@ -37,8 +34,6 @@ namespace Vysota
         [Replicated] private float _FallTime;
         [Replicated] private bool _Fan;
         [Replicated] private bool _Passenger;
-        [Replicated] private bool _Tractor;
-        [Replicated] private int _WellId;
         [Replicated] private float _Depth;
         [Replicated] private bool _FullBucket;
         [Replicated] private ulong _Snag;
@@ -47,5 +42,45 @@ namespace Vysota
         [Replicated] private float _Grace;
         [Replicated] private float _LineTime;
         [Replicated] private float _DropSpeed;
+        [Replicated] private Access _Activity;
+        [Replicated] private int _OwnerId,_ActivityAction,_ActivitySlot;
+        [Replicated] private uint _ActivityRevision;
+
+        public int WellId => Activity==Access.Well?OwnerId:0;
+        public int RailDepot => Activity==Access.Rail?OwnerId:0;
+        public int RailSeat => Activity==Access.Rail?ActivitySlot:0;
+        public int Seat => Activity==Access.Bench?ActivitySlot:0;
+        public bool Tractor => Activity==Access.Tractor;
+        public bool Flying => Activity==Access.Flying;
+
+        public void Enter(int owner,int action,int slot=0,Access mode=Access.Interacting)
+        {
+            OwnerId=owner;
+            ActivityAction=action;
+            ActivitySlot=slot;
+            Activity=mode;
+            ActivityRevision++;
+        }
+        public void Exit()
+        {
+            if(Activity!=0)Enter(0,0,0,0);
+        }
+        internal bool ValidInteraction(WorldState w)
+        {
+            if(Activity==0)return OwnerId==0&&ActivitySlot==0&&ActivityAction==0;
+            if(Activity==Access.Tractor)return OwnerId==1&&ActivitySlot==1;
+            if(Activity==Access.Flying)return Car==0||Car>0&&Car<=w.Cars.Count&&Car==OwnerId;
+            var instance=FarmObject.Find(w,OwnerId);
+            if(instance==null||!instance.State.Supports(ActivityAction))return false;
+            return Activity switch
+            {
+                Access.Well => instance.State is Well,
+                Access.Bench => instance.State is Bench && Seat>0 &&
+                    w.Objects[w.Layout.Slots<Bench>()[(Seat-1)/2]]==instance,
+                Access.Rail => instance.State is RailwayStation && RailSeat>0,
+                Access.Interacting => true,
+                _ => false
+            };
+        }
     }
 }

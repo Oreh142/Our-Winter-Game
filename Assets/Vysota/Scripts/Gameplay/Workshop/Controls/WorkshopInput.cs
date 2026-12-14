@@ -35,7 +35,7 @@ namespace Vysota
             var eye=client.cam.transform;
             if(eye.forward.y>-.08f)
             {
-                client.art.HidePreview();return "Наведите на поле    ·    "+client.Binding(Control.Secondary)+"   Отмена";
+                client.art.HidePreview();return Loc.Get("Workshop.Aim")+client.Binding(Control.Secondary)+Loc.Get("Pen.Cancel");
             }
             var tile=WorldQuery.Snap(eye.position-eye.forward*(eye.position.y/eye.forward.y));
             var cmd=Requests.BuildTable(buildingTable, tile);
@@ -47,7 +47,7 @@ namespace Vysota
             {
                 client.session.Do(cmd);client.sound.Click();ResetTableTool();client.uiRefresh=0;return "";
             }
-            return (valid?client.Binding(Control.Primary)+"    ":"")+decision.Hint+"    ·    "+client.Binding(Control.Secondary)+"   Отмена";
+            return (valid?client.Binding(Control.Primary)+"    ":"")+decision.Hint+"    ·    "+client.Binding(Control.Secondary)+Loc.Get("Pen.Cancel");
         }
         internal string TableHint(WorldState w,Worker p,Site table)
         {
@@ -55,13 +55,13 @@ namespace Vysota
             var decision=FarmCommands.Evaluate(w,p.Id,use);
             if(!decision.Allowed)return decision.Hint;
             bool fixedTable=Production.PublicTable(w,table);
-            if(client.Inputs.Pressed(Control.Interact))
+            if(client.Interactions.Trigger(Control.Interact,InteractionGesture.Press,true))
             {
                 client.sound.Click();client.ui.WorkshopScreen.OpenTable(table.Id);
             }
-            else if(!fixedTable&&client.Inputs.Performed(Control.Remove))
+            else if(!fixedTable&&client.Interactions.Trigger(Control.Secondary,InteractionGesture.Hold,FarmCommands.Preview(w,p.Id,Requests.Remove(table.Id,default)),table.Id))
                 client.session.Rpc.Remove(table.Id, default);
-            return client.Binding(Control.Interact)+"    "+Production.TableName(table.Table)+(fixedTable?"":"    ·    Удерж. "+client.Binding(Control.Remove)+" — разобрать");
+            return client.Binding(Control.Interact)+"    "+Production.TableName(table.Table)+(fixedTable?"":Loc.Get("Workshop.Hold")+client.Binding(Control.Remove)+Loc.Get("Workshop.Remove"));
         }
     }
 }

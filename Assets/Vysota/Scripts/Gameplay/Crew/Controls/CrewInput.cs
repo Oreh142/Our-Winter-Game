@@ -9,70 +9,28 @@ namespace Vysota
     public sealed class CrewController
     {
         readonly FarmClient client;
-        internal CrewController(FarmClient client) => this.client = client;
+        internal CrewController(FarmClient client)
+        {
+            this.client=client;
+            client.Interactions.Register<ParkedCar>(CarActions);
+        }
 
-        internal int seat;
-        internal float photoYaw,photoPitch,photoDistance,seatLock;
+        string CarActions(WorldState w,Worker p,InteractionTarget target,RaycastHit hit)
+        {
+            int car=target.Id;
+            if(car<=0||car>w.Cars.Count)return "";
+            if(w.Cars[car-1].Auto)return Loc.Get("Crew.WaitPilot");
+            bool driver=CrewActions.Driver(w,car)==null;
+            bool passenger=CrewActions.Passenger(w,car)==null;
+            if(!driver&&!passenger)return Loc.Get("Crew.NoSeats");
+            var input=client.Interactions;
+            string hint=driver?input.Offer(w,p,Requests.Flight(car,default),Control.Interact,1):"";
+            if(passenger)hint+=(driver?"     ":"")+input.Offer(w,p,Requests.Passenger(car),driver?Control.Secondary:Control.Interact,2);
+            return hint;
+        }
+
         public string PhotoFolder=>Path.Combine(Application.persistentDataPath,"Photos");
 
-        internal string BenchAim(WorldState w,Worker p,int bench,float x)
-        {
-            client.art.HidePreview();
-            int first=2*bench-1;
-            var sit=Requests.Sit(x<CrewActions.Bench(bench).x?first:first+1);
-            if(!FarmCommands.Preview(w,p.Id,sit)){
-                sit.seat=sit.seat==first?first+1:first;
-                var alternate=FarmCommands.Evaluate(w,p.Id,sit);
-                if(!alternate.Allowed)return alternate.Hint;
-            }
-            if(Time.unscaledTime>=seatLock&&client.Inputs.Pressed(Control.Interact)){
-                seatLock=Time.unscaledTime+.32f;
-                client.session.Do(sit);
-            }
-            return client.Binding(Control.Interact)+"   Сесть на скамью";
-        }
-        internal void BenchState(Worker p)
-        {
-            if(seat==p.Seat)return;
-            if(seat>0&&p.Seat>0){seat=p.Seat;return;}
-            seat=p.Seat;
-            client.walk=client.swing=0;
-            client.art.HidePreview();client.art.HideHands=false;
-            seatLock=Time.unscaledTime+.29f;
-            if(seat!=0){
-                client.body.enabled=false;
-                photoYaw=seat<=2?180:0;photoPitch=6;photoDistance=3.22f;
-            }else if(!p.Flying)client.Teleport(p);
-            client.uiRefresh=0;
-        }
-        float previousContact;
-        internal void BenchInput(Worker p,bool play)
-        {
-            if(!play)return;
-            var pusher=p.Bumped!=0?p:BenchSeats.BumpingNeighbour(client.session.World,p);
-            float current=pusher?.SlideLeft??0;
-            float contact=BenchSeats.BumpDuration*(1-BenchSeats.ContactAt);
-            if(previousContact>contact&&current<=contact&&current>0){client.sound.Grab();client.sound.Creak();}
-            previousContact=current;
-            var look=client.LookDelta(256,Time.deltaTime);
-            photoYaw=Repeat(photoYaw+look.x,360);
-            photoPitch=Clamp(photoPitch-look.y,-9,62);
-            float wheel=client.Inputs.Vector(Control.Scroll).y;
-            int zoom=(client.Inputs.Pressed(Control.NextSlot)?1:0)-(client.Inputs.Pressed(Control.PreviousSlot)?1:0);
-            if(Abs(wheel)>.01f)zoom=(int)Sign(wheel);
-            photoDistance=Clamp(photoDistance-zoom*.28f,1.56f,6.4f);
-            int side=(client.Inputs.Pressed(Control.Right)?1:0)-(client.Inputs.Pressed(Control.Left)?1:0);
-            if(side!=0&&Time.unscaledTime>=seatLock&&p.SlideLeft<=0){
-                // Follow screen left/right, even if the photo camera orbits behind the bench.
-                if(Cos(photoYaw*Deg2Rad)<0)side=-side;
-                client.session.Rpc.Slide(side);
-                seatLock=Time.unscaledTime+.18f;
-            }
-            if(Time.unscaledTime>=seatLock&&client.Inputs.Pressed(Control.Interact)){
-                seatLock=Time.unscaledTime+.32f;
-                client.session.Rpc.Sit(0);
-            }
-        }
         internal void Photograph()
         {
             client.ui.HudScreen.SetVisible(false);
@@ -82,8 +40,8 @@ namespace Vysota
                 Directory.CreateDirectory(dir);
                 client.visual.SavePhoto(Path.Combine(dir,file));
                 client.sound.Click();
-                client.ui.Toast("Снимок сохранён   ·   Пауза → Фотографии");
-            }catch(Exception e){client.ui.Toast("Не удалось сохранить снимок   ·   "+e.Message);}
+                client.ui.Toast(Loc.Get("Photo.Saved"));
+            }catch(Exception e){client.ui.Toast(Loc.Get("Photo.Failed")+e.Message);}
             finally{client.ui.HudScreen.SetVisible(!client.art.HideHands);}
         }
         public void OpenPhotos()
@@ -101,23 +59,6 @@ namespace Vysota
             PlayerPrefs.Save();
 #endif
             client.uiRefresh=0;
-        }
-        internal string CarAim(WorldState w,Worker p,int slot)
-        {
-            client.art.HidePreview();
-            if(w.Cars[slot-1].Auto)return "Автопилот   ·   Дождитесь посадки";
-            bool drive=CrewActions.Driver(w,slot)==null,ride=CrewActions.Passenger(w,slot)==null;
-            if(!drive&&!ride)return "Жигули №"+slot+"   ·   Оба места заняты";
-            if(Time.unscaledTime>=client.FlightControls.flightLock){
-                bool board=client.Inputs.Pressed(Control.Interact);
-                bool second=ride&&(client.Inputs.Pressed(Control.Secondary)||(!drive&&board));
-                if(second||drive&&board){
-                    client.FlightControls.flightLock=Time.unscaledTime+.35f;
-                    client.session.Do(second?Requests.Passenger(slot):Requests.Flight(slot,default));
-                }
-            }
-            return (drive?client.Binding(Control.Interact)+"   За руль   ":"")+
-                (ride?client.Binding(drive?Control.Secondary:Control.Interact)+"   Пассажир":"");
         }
     }
 }

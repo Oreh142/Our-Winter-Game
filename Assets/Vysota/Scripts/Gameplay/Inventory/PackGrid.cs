@@ -17,7 +17,7 @@ namespace Vysota
             var bag = new Inventory();
             void Give(ItemId id, int amount)
             {
-                if (amount > 0 && !bag.TryAdd(id,amount)) throw new InvalidOperationException("Стартовый рюкзак переполнен");
+                if (amount > 0 && !bag.TryAdd(id,amount)) throw new InvalidOperationException("Starting pack overflow");
             }
             Give(ItemId.Sickle,1);
             Give(ItemId.Axe,1);
@@ -41,10 +41,10 @@ namespace Vysota
         public static string Need(IInventoryView bag, ItemId item)
         {
             int index=bag.Find(item);
-            var name=Items.Get(item).Name;
-            if(index<0)return "В рюкзаке нет предмета   ·   "+name;
-            return index<Inventory.Hotbar ? "Выберите на панели   ·   "+name :
-                "Перенесите на панель из рюкзака   ·   "+name;
+            var name=Loc.Item(item);
+            if(index<0)return Loc.Get("Pack.Missing")+name;
+            return index<Inventory.Hotbar ? Loc.Get("Pack.SelectHotbar")+name :
+                Loc.Get("Pack.MoveToHotbar")+name;
         }
 
         public static SelectSlotRequest Select(int slot) => Requests.SelectSlot(slot);
@@ -68,7 +68,7 @@ namespace Vysota
         [ServerRpc(Access = Access.Free)]
         internal static RpcResult SelectSlot(RpcContext ctx, int slot)
         {
-            if ((uint)slot >= Inventory.Hotbar) return RpcResult.Reject("Выберите ячейку панели");
+            if ((uint)slot >= Inventory.Hotbar) return RpcResult.Reject(Loc.Get("Pack.ChooseSlot"));
             if (!ctx.IsPreview) ctx.Player.Pack.TrySelect(slot);
             return RpcResult.Success();
         }
@@ -76,9 +76,9 @@ namespace Vysota
         [ServerRpc(Access = Access.Free)]
         internal static RpcResult EquipSlot(RpcContext ctx, int from, int slot, ItemStack source, ItemStack destination)
         {
-            if ((uint)slot >= Inventory.Hotbar) return RpcResult.Reject("Выберите ячейку панели");
+            if ((uint)slot >= Inventory.Hotbar) return RpcResult.Reject(Loc.Get("Pack.ChooseSlot"));
             if (!ctx.Player.Pack.TrySwap(from,slot,source,destination,!ctx.IsPreview))
-                return RpcResult.Reject("Ячейка изменилась. Повторите перенос");
+                return RpcResult.Reject(Loc.Get("Pack.SlotChanged"));
             return SelectSlot(ctx,slot);
         }
 
@@ -90,15 +90,15 @@ namespace Vysota
             if (!ctx.IsPreview && ok) return RpcResult.Success();
             return new RpcResult(ok, result switch
             {
-                MoveResult.Changed => "Ячейка изменилась. Повторите перенос",
-                MoveResult.Single => "Один предмет не разделить",
-                MoveResult.Occupied => "Для половины нужна свободная ячейка",
-                MoveResult.Full => "Стопка полна",
-                MoveResult.Swap => "Поменять местами",
-                MoveResult.Merge => "Объединить",
-                MoveResult.Split => "Разделить",
-                MoveResult.Transfer => "Переместить",
-                _ => "Выберите другую ячейку"
+                MoveResult.Changed => Loc.Get("Pack.SlotChanged"),
+                MoveResult.Single => Loc.Get("Pack.CannotSplitOne"),
+                MoveResult.Occupied => Loc.Get("Pack.EmptySlotNeeded"),
+                MoveResult.Full => Loc.Get("Pack.StackFull"),
+                MoveResult.Swap => Loc.Get("Pack.Swap"),
+                MoveResult.Merge => Loc.Get("Pack.Merge"),
+                MoveResult.Split => Loc.Get("Pack.Split"),
+                MoveResult.Transfer => Loc.Get("Pack.Move"),
+                _ => Loc.Get("Pack.ChooseAnother")
             });
         }
     }

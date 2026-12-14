@@ -25,6 +25,18 @@ namespace Vysota
             foreach (var s in w.Sites) if(s.Id==id) return s;
             return null;
         }
+        public static Site Nearest(WorldState w,SiteKind kind,Vector3 at)
+        {
+            Site result=null;
+            float best=float.PositiveInfinity;
+            foreach(var s in w.Sites)
+            {
+                if(s.Kind!=kind)continue;
+                var d=(s.Pos-at).sqrMagnitude;
+                if(d<best){best=d;result=s;}
+            }
+            return result;
+        }
         public static Beast FindBeast(WorldState w,int id)
         {
             foreach (var b in w.Beasts) if(b.Id==id) return b;

@@ -68,7 +68,7 @@ namespace Vysota
             if(target&&target.width==w)return;
             if(target){camera.targetTexture=null;target.Release();Object.Destroy(target);}
             target=new RenderTexture(w,h,24,RenderTextureFormat.ARGB32){
-                name="Видеосигнал",filterMode=FilterMode.Point,antiAliasing=1,wrapMode=TextureWrapMode.Clamp
+                name="Video Signal",filterMode=FilterMode.Point,antiAliasing=1,wrapMode=TextureWrapMode.Clamp
             };
             target.Create();camera.targetTexture=target;view.texture=target;
             camera.aspect=w/(float)h;
@@ -134,7 +134,7 @@ namespace Vysota
         }
         public void Wake(){wake=1;previousYaw=0;lean=hurt=0;}
         static float Ease(float start,float end,float value)=>SmoothStep(0,1,InverseLerp(start,end,value));
-        public void Rail(Worker p,float yaw,float pitch,float speed)
+        public void Rail(Worker p,float yaw,float pitch,float speed,Quaternion rotation)
         {
             float t=p.FallTime;
             var tr=camera.transform;
@@ -151,7 +151,7 @@ namespace Vysota
                     LerpAngle(yaw,97,slip)-78*turn-45*spin,
                     Motion*(18*slip-49*turn-122*spin));
                 var jitter=new Vector3(.48f*Sin(clock*32),.37f*Sin(clock*11),.65f*Sin(clock*9));
-                tr.SetPositionAndRotation(p.Pos+eyes,Quaternion.Euler(angle+jitter*rattle*(1+3*turn)+shake));
+                tr.SetPositionAndRotation(p.Pos+rotation*eyes,rotation*Quaternion.Euler(angle+jitter*rattle*(1+3*turn)+shake));
                 camera.fieldOfView=GameConfig.Active.Camera.Fall+Motion*(6*slip+9*spin);
             }else{
                 // Focus returns slowly. The first view is sideways from the carpet.
@@ -201,9 +201,9 @@ namespace Vysota
             tr.rotation=Quaternion.Euler(new Vector3(p.Pitch+4,viewYaw,bank*(riding?.47f:.29f)*Motion)+shake*1.4f);
             camera.fieldOfView=Lerp(camera.fieldOfView,GameConfig.Active.Camera.Flight+(speed*.49f+3*punch)*Motion,1-Exp(-Time.deltaTime*6));
         }
-        public void Portrait(int bench,float yaw,float pitch,float distance)
+        public void Portrait(BenchSpot bench,float yaw,float pitch,float distance)
         {
-            var target=CrewActions.Bench(bench)+Vector3.up*(bench==1?.91f:1.01f);
+            var target=bench.Center+Vector3.up*(bench.Lookout?.91f:1.01f);
             var q=Quaternion.Euler(pitch,yaw,0);
             camera.transform.SetPositionAndRotation(target-q*Vector3.forward*distance,q);
             camera.fieldOfView=GameConfig.Active.Camera.Bench;

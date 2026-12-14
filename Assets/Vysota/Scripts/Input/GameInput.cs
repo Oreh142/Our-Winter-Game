@@ -88,11 +88,11 @@ namespace Vysota
         public string Label(Control action) => action switch
         {
             Control.Interact => UsingGamepad ? "X" : "E",
-            Control.Jump => UsingGamepad ? "A" : "Пробел",
+            Control.Jump => UsingGamepad ? "A" : Loc.Get("Input.Space"),
             Control.Descend => UsingGamepad ? "B" : "Ctrl",
             Control.Sprint => UsingGamepad ? "LB" : "Shift",
-            Control.Primary => UsingGamepad ? "RT" : "ЛКМ",
-            Control.Secondary or Control.Remove => UsingGamepad ? "LT" : "ПКМ",
+            Control.Primary => UsingGamepad ? "RT" : Loc.Get("Input.LeftButton"),
+            Control.Secondary or Control.Remove => UsingGamepad ? "LT" : Loc.Get("Input.RightButton"),
             Control.Inventory => UsingGamepad ? "Y" : "Tab",
             Control.Pause => UsingGamepad ? "Menu" : "Esc",
             _ => action.ToString()

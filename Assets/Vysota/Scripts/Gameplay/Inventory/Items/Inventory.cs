@@ -93,7 +93,7 @@ namespace Vysota
 
         public static Inventory Restore(int tier, ReadOnlySpan<ItemStack> slots, int activeSlot = 0)
         {
-            if (slots.Length != Size || tier < 0 || (uint)activeSlot >= Hotbar) throw new InvalidDataException("Повреждён рюкзак");
+            if (slots.Length != Size || tier < 0 || (uint)activeSlot >= Hotbar) throw new InvalidDataException("Corrupt pack");
             var pack = new Inventory { Tier = tier, ActiveSlot = activeSlot };
             for (int i = 0; i < Size; i++)
             {
@@ -101,7 +101,7 @@ namespace Vysota
                 if (cell == default) continue;
                 if (!Valid(cell) || cell.Count > Items.Get(cell.Id).StackLimit ||
                     (Items.Get(cell.Id).IsTool && pack.Find(cell.Id) >= 0))
-                    throw new InvalidDataException("Повреждена ячейка " + i);
+                    throw new InvalidDataException("Corrupt slot " + i);
                 pack.cells[i] = cell;
             }
             pack.ClearChanges();

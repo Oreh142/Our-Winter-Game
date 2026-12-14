@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 244815381135053053}
   - component: {fileID: 7178049208845460635}
   m_Layer: 0
-  m_Name: "\u0421\u0442\u043E\u043B\u0431 1"
+  m_Name: "Post 1"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64,7 +64,7 @@ GameObject:
   - component: {fileID: 7826559517921195573}
   - component: {fileID: 1248140718786760542}
   m_Layer: 0
-  m_Name: "\u0421\u0442\u043E\u043B\u0431 5"
+  m_Name: "Post 5"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -117,7 +117,7 @@ GameObject:
   - component: {fileID: 9035165289563140475}
   - component: {fileID: 359733257195179538}
   m_Layer: 0
-  m_Name: "\u0421\u0442\u043E\u043B\u0431 4"
+  m_Name: "Post 4"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -267,7 +267,7 @@ GameObject:
   - component: {fileID: 6276367018909039889}
   - component: {fileID: 6960008774820606761}
   m_Layer: 0
-  m_Name: "\u0421\u0442\u043E\u043B\u0431 7"
+  m_Name: "Post 7"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -320,7 +320,7 @@ GameObject:
   - component: {fileID: 6986394540471210012}
   - component: {fileID: 2982734858769613042}
   m_Layer: 0
-  m_Name: "\u0421\u0442\u043E\u043B\u0431 3"
+  m_Name: "Post 3"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -373,7 +373,7 @@ GameObject:
   - component: {fileID: 5018870471097388297}
   - component: {fileID: 4562486730980996749}
   m_Layer: 0
-  m_Name: "\u0421\u0442\u043E\u043B\u0431 2"
+  m_Name: "Post 2"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -426,7 +426,7 @@ GameObject:
   - component: {fileID: 7049119553931683129}
   - component: {fileID: 1308149925689071272}
   m_Layer: 0
-  m_Name: "\u0421\u0442\u043E\u043B\u0431 6"
+  m_Name: "Post 6"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

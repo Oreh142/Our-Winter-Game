@@ -12,40 +12,142 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 933c58364ea75d2592a7614175bc6726, type: 3}
   m_Name: Transport
   m_EditorClassIdentifier: 
-  CarPrice: 360
-  BoardReach: 4.35
-  TractorReach: 3.45
-  ComboWindow: 3.5
-  ReturnTime: 12.8
-  Span: 256.0
-  TractorReverse: 6.9
-  TractorBoostSpeed: 16.3
-  TractorSpeed: 10.8
-  TractorBoostAcceleration: 13.4
-  TractorSlideAngle: 18
-  TractorSlideSpeed: 3.35
-  TractorIntegrationHz: 90
-  TractorJumpHeight: 1.29
-  TractorJumpSeconds: 0.81
-  CarBoostSpeed: 13
-  CarSpeed: 8.4
-  CarReverse: 4.6
-  SparkBoostSpeed: 23
-  SparkCruiseSpeed: 15
-  WhaleBoostSpeed: 18
-  WhaleCruiseSpeed: 10
-  FishingCruiseSpeed: 5
-  AircraftBoostSpeed: 19
-  AircraftCruiseSpeed: 12
-  VerticalThrottle: 0.68
-  WhaleAcceleration: 14
-  SparkAcceleration: 31
-  AircraftAcceleration: 21
-  BrakeDeceleration: 17
-  ReverseAcceleration: 13
-  CoastDeceleration: 4.7
-  Acceleration: 6.1
-  Wheelbase: 2.454
+  ReturnDepartureSpeed: 13
+  ReturnAltitude: 17
+  ReturnClimb: 10
+  ReturnCruise: 20
+  ReturnApproachMin: 2
+  ReturnApproachMax: 9
+  ReturnDescentFactor: 1.5
+  ReturnTurnRate: 133
+  Tricks:
+  - Id: 0
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 00000000000000000000000000000000
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 0
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
+    Points: 0
+    Progress: 0
+  - Id: 1
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2573140387
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
+    Points: 55
+    Progress: 4
+  - Id: 2
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2573140392
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
+    Points: 135
+    Progress: 7
+  - Id: 3
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2573140390
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
+    Points: 120
+    Progress: 10
+  - Id: 4
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2573140391
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
+    Points: 350
+    Progress: 18
+  - Id: 5
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2573140388
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
+    Points: 460
+    Progress: 21
+  - Id: 6
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2573140389
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
+    Points: 830
+    Progress: 29
+  - Id: 7
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2573140386
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
+    Points: 980
+    Progress: 34
+  CarParkedSteer: 36
+  CarFastSteer: 19
+  SteeringSpeed: 13
+  SteeringRate: 111
+  CarStepDistance: 0.24
+  SparkTurn: 1.12
+  WhaleTurn: 0.86
   JumpPowerSpeed: 14.8
   DoubleSpinSpeed: 6.25
   PowerJumpHeight: 1.14
@@ -62,11 +164,11 @@ MonoBehaviour:
   TractorBrakeSteering: 8.6
   TractorSteering: 6.1
   TractorSteerSpeed: 3.2
-  TractorBrakeTurn: 177.0
+  TractorBrakeTurn: 177
   TractorLowTurn: 122
   TractorHighTurn: 79
   TractorTurnSpeed: 14
-  TractorBrakeSkid: 52.0
+  TractorBrakeSkid: 52
   TractorSkid: 4.1
   TractorSkidSpeed: 12
   TractorBrakeSlipRate: 183
@@ -77,51 +179,40 @@ MonoBehaviour:
   DriftInterval: 0.357
   DriftDecay: 1.2
   TractorJumpCooldown: 0.45
-  CarParkedSteer: 36
-  CarFastSteer: 19
-  SteeringSpeed: 13
-  SteeringRate: 111
-  CarStepDistance: 0.24
-  SparkTurn: 1.12
-  WhaleTurn: 0.86
-  Tricks:
-  - Id: 0
-    Label: ""
-    Points: 0
-    Progress: 0
-  - Id: 1
-    Label: "Дрифт"
-    Points: 55
-    Progress: 4
-  - Id: 2
-    Label: "Перекладка"
-    Points: 135
-    Progress: 7
-  - Id: 3
-    Label: "Прыжок"
-    Points: 120
-    Progress: 10
-  - Id: 4
-    Label: "Винт 360°"
-    Points: 350
-    Progress: 18
-  - Id: 5
-    Label: "Сальто"
-    Points: 460
-    Progress: 21
-  - Id: 6
-    Label: "Сальто + 360°"
-    Points: 830
-    Progress: 29
-  - Id: 7
-    Label: "Двойной винт 720°"
-    Points: 980
-    Progress: 34
-  ReturnDepartureSpeed: 13
-  ReturnAltitude: 17
-  ReturnClimb: 10
-  ReturnCruise: 20
-  ReturnApproachMin: 2
-  ReturnApproachMax: 9
-  ReturnDescentFactor: 1.5
-  ReturnTurnRate: 133
+  SparkBoostSpeed: 23
+  SparkCruiseSpeed: 15
+  WhaleBoostSpeed: 18
+  WhaleCruiseSpeed: 10
+  FishingCruiseSpeed: 5
+  AircraftBoostSpeed: 19
+  AircraftCruiseSpeed: 12
+  VerticalThrottle: 0.68
+  WhaleAcceleration: 14
+  SparkAcceleration: 31
+  AircraftAcceleration: 21
+  BrakeDeceleration: 17
+  ReverseAcceleration: 13
+  CoastDeceleration: 4.7
+  Acceleration: 6.1
+  Wheelbase: 2.454
+  CarPrice: 360
+  BoardReach: 4.35
+  TractorReach: 3.45
+  ComboWindow: 3.5
+  ReturnTime: 12.8
+  Span: 256
+  TractorReverse: 6.9
+  TractorBoostSpeed: 16.3
+  TractorSpeed: 10.8
+  TractorBoostAcceleration: 13.4
+  TractorSlideAngle: 18
+  TractorSlideSpeed: 3.35
+  TractorIntegrationHz: 90
+  TractorJumpHeight: 1.29
+  TractorJumpSeconds: 0.81
+  CarBoostSpeed: 13
+  CarSpeed: 8.4
+  CarReverse: 4.6
+  references:
+    version: 2
+    RefIds: []

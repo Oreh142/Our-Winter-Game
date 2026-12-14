@@ -24,23 +24,23 @@ namespace Vysota.Net
 
         public void Start(bool hosting,string address)
         {
-            if(!hosting&&!ulong.TryParse(address,out _))throw new ArgumentException("Введите SteamID64 хозяина");
-            if(!SteamAPI.Init())throw new InvalidOperationException("Запустите Steam или выберите подключение по IP");
+            if(!hosting&&!ulong.TryParse(address,out _))throw new ArgumentException(Loc.Get("Steam.EnterHost"));
+            if(!SteamAPI.Init())throw new InvalidOperationException(Loc.Get("Steam.Start"));
             active=true;host=hosting;
-            if(SteamUtils.GetAppID().m_AppId!=480) throw new InvalidOperationException("Нужен Steam AppID 480");
+            if(SteamUtils.GetAppID().m_AppId!=480) throw new InvalidOperationException(Loc.Get("Steam.AppId"));
             var me=SteamUser.GetSteamID().m_SteamID;
             SteamNetworkingUtils.InitRelayNetworkAccess();
             changed=Callback<SteamNetConnectionStatusChangedCallback_t>.Create(OnChange);
             if(host){
                 HostId=me;
                 listen=SteamNetworkingSockets.CreateListenSocketP2P(Port,0,null);
-                if(listen==HSteamListenSocket.Invalid)throw new InvalidOperationException("Steam P2P недоступен");
+                if(listen==HSteamListenSocket.Invalid)throw new InvalidOperationException(Loc.Get("Steam.NoP2P"));
             }else{
                 HostId=ulong.Parse(address);
-                if(HostId==me)throw new ArgumentException("Укажите SteamID64 друга");
+                if(HostId==me)throw new ArgumentException(Loc.Get("Steam.EnterFriend"));
                 var remote=new SteamNetworkingIdentity();remote.SetSteamID64(HostId);
                 outbound=SteamNetworkingSockets.ConnectP2P(ref remote,Port,0,null);
-                if(outbound==HSteamNetConnection.Invalid)throw new InvalidOperationException("Проверьте SteamID64");
+                if(outbound==HSteamNetConnection.Invalid)throw new InvalidOperationException(Loc.Get("Steam.CheckId"));
             }
         }
         void OnChange(SteamNetConnectionStatusChangedCallback_t c)
@@ -59,8 +59,8 @@ namespace Vysota.Net
                     links[id]=c.m_hConn;Connected?.Invoke(id);break;
                 case ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_ClosedByPeer:
                 case ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_ProblemDetectedLocally:
-                    if(links.TryGetValue(id,out var handle)&&handle==c.m_hConn) Drop(id,"Steam отключён");
-                    else{ Close(c.m_hConn); if(!host)Lost?.Invoke(id,"Нет связи с другом в Steam"); }
+                    if(links.TryGetValue(id,out var handle)&&handle==c.m_hConn) Drop(id,Loc.Get("Steam.Offline"));
+                    else{ Close(c.m_hConn); if(!host)Lost?.Invoke(id,Loc.Get("Steam.Unreachable")); }
                     break;
             }
         }
@@ -72,12 +72,12 @@ namespace Vysota.Net
             foreach(ulong id in keys){
                 if(!links.TryGetValue(id,out var h))continue;
                 int count=SteamNetworkingSockets.ReceiveMessagesOnConnection(h,messages,messages.Length);
-                if(count<0) {Drop(id,"Ошибка Steam");continue;}
+                if(count<0) {Drop(id,Loc.Get("Steam.Error"));continue;}
                 for(int i=0;i<count;i++){
                     try{
                         if(!links.ContainsKey(id))continue;
                         var m=SteamNetworkingMessage_t.FromIntPtr(messages[i]);
-                        if(m.m_cbSize<8||m.m_cbSize>Wire.MaxBytes){Drop(id,"Размер пакета");continue;}
+                        if(m.m_cbSize<8||m.m_cbSize>Wire.MaxBytes){Drop(id,Loc.Get("Net.PacketSize"));continue;}
                         var a=new byte[m.m_cbSize];Marshal.Copy(m.m_pData,a,0,a.Length);
                         Received?.Invoke(id,a);
                     }finally{SteamNetworkingMessage_t.Release(messages[i]);}

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3532204392630089690}
   - component: {fileID: 802404800124789400}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -88,7 +88,7 @@ GameObject:
   - component: {fileID: 5050031043087247054}
   - component: {fileID: 275676115016752099}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -164,7 +164,7 @@ GameObject:
   - component: {fileID: 360947292507693115}
   - component: {fileID: 7507165559102841641}
   m_Layer: 5
-  m_Name: "2 \u0436\u0435\u043B\u0435\u0437\u0430, 1 \u043B\u0443\u043D\u043D\u0438\u043A, 4 \u0440\u0443\u0431."
+  m_Name: Sickle Cost
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -218,7 +218,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "2 \u0436\u0435\u043B\u0435\u0437\u0430, 1 \u043B\u0443\u043D\u043D\u0438\u043A, 4 \u0440\u0443\u0431."
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
   m_sharedMaterial: {fileID: -4408973785811565499, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
@@ -303,7 +303,7 @@ GameObject:
   - component: {fileID: 5559245487037244787}
   - component: {fileID: 7742123848339862701}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -357,7 +357,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0414\u0435\u0440\u0435\u0432\u043E 3  \xB7  \u0416\u0435\u043B\u0435\u0437\u043E 2  \xB7  65 \u0440\u0443\u0431."
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
   m_sharedMaterial: {fileID: -4408973785811565499, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
@@ -442,7 +442,7 @@ GameObject:
   - component: {fileID: 7966146956941921143}
   - component: {fileID: 1868529917677309392}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -581,7 +581,7 @@ GameObject:
   - component: {fileID: 8474010256210028581}
   - component: {fileID: 3643488647723763152}
   m_Layer: 5
-  m_Name: "\u0418\u0437\u0433\u043E\u0442\u043E\u0432\u0438\u0442\u044C \u043D\u0430 \u0441\u0442\u0430\u043D\u043A\u0430\u0445"
+  m_Name: Craft at Workshop
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -635,7 +635,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0421\u0431\u043E\u0440\u043E\u0447\u043D\u044B\u0439 \u0441\u0442\u043E\u043B   \xB7   \u0413\u043E\u0442\u043E\u0432\u043E  0"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
   m_sharedMaterial: {fileID: -4408973785811565499, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
@@ -720,7 +720,7 @@ GameObject:
   - component: {fileID: 8296187941868148671}
   - component: {fileID: 259357267300463722}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u0434\u0438\u0443\u0441 4.6 \u043C"
+  m_Name: Sprinkler Radius
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -774,7 +774,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0420\u0430\u0434\u0438\u0443\u0441 4.6 \u043C"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
   m_sharedMaterial: {fileID: -4408973785811565499, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
@@ -859,7 +859,7 @@ GameObject:
   - component: {fileID: 8203787274047363585}
   - component: {fileID: 2373370502946090472}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Key
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -903,7 +903,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -913,7 +913,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -998,7 +998,7 @@ GameObject:
   - component: {fileID: 7407160324647201995}
   - component: {fileID: 4991289513525859021}
   m_Layer: 5
-  m_Name: "\u041C\u0430\u044F\u043A"
+  m_Name: Beacon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1052,7 +1052,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u041C\u0430\u044F\u043A"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -1137,7 +1137,7 @@ GameObject:
   - component: {fileID: 4120396842396944033}
   - component: {fileID: 1585243045772866488}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1213,7 +1213,7 @@ GameObject:
   - component: {fileID: 2706469908913740425}
   - component: {fileID: 8752158657442455160}
   m_Layer: 5
-  m_Name: "4 \u043F\u043E\u0441\u0435\u0432\u0430"
+  m_Name: Fertilizer Yield
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1267,7 +1267,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "4 \u043F\u043E\u0441\u0435\u0432\u0430"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
   m_sharedMaterial: {fileID: -4408973785811565499, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
@@ -1352,7 +1352,7 @@ GameObject:
   - component: {fileID: 5774744293515270373}
   - component: {fileID: 23997691597886431}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1428,7 +1428,7 @@ GameObject:
   - component: {fileID: 5827899909872693355}
   - component: {fileID: 3511960976727104506}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1504,7 +1504,7 @@ GameObject:
   - component: {fileID: 1079345279593893148}
   - component: {fileID: 8756360157834289109}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1578,7 +1578,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9114255092826088834}
   m_Layer: 5
-  m_Name: "\u042F\u0447\u0435\u0439\u043A\u0438"
+  m_Name: Slots
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1652,7 +1652,7 @@ GameObject:
   - component: {fileID: 6837365614198593593}
   - component: {fileID: 8581142735091270598}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1791,7 +1791,7 @@ GameObject:
   - component: {fileID: 5971741209399179484}
   - component: {fileID: 2038232803844406214}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1867,7 +1867,7 @@ GameObject:
   - component: {fileID: 601761479784872797}
   - component: {fileID: 3958007585996862933}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1943,7 +1943,7 @@ GameObject:
   - component: {fileID: 8515260089570889165}
   - component: {fileID: 5704490938263727728}
   m_Layer: 5
-  m_Name: "\u0421\u0435\u0440\u043F"
+  m_Name: Sickle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1997,7 +1997,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0421\u0435\u0440\u043F"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -2082,7 +2082,7 @@ GameObject:
   - component: {fileID: 6296730674676539154}
   - component: {fileID: 7905933025912911019}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2158,7 +2158,7 @@ GameObject:
   - component: {fileID: 862717672769963457}
   - component: {fileID: 1454185748002250900}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u0434\u0438\u0443\u0441 6 \u043C"
+  m_Name: Beacon Radius
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2212,7 +2212,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0420\u0430\u0434\u0438\u0443\u0441 6 \u043C"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
   m_sharedMaterial: {fileID: -4408973785811565499, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
@@ -2297,7 +2297,7 @@ GameObject:
   - component: {fileID: 370379464150899219}
   - component: {fileID: 5031339441515347395}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2373,7 +2373,7 @@ GameObject:
   - component: {fileID: 4115742867848178563}
   - component: {fileID: 3227987938679239751}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2449,7 +2449,7 @@ GameObject:
   - component: {fileID: 711632632725501079}
   - component: {fileID: 5437524321894159149}
   m_Layer: 5
-  m_Name: "\u0420\u042E\u041A\u0417\u0410\u041A"
+  m_Name: Backpack
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2503,7 +2503,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0420\u042E\u041A\u0417\u0410\u041A"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -2588,7 +2588,7 @@ GameObject:
   - component: {fileID: 3394136270357169125}
   - component: {fileID: 7998402946801764014}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Key
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2642,7 +2642,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -2727,7 +2727,7 @@ GameObject:
   - component: {fileID: 7424057943354442454}
   - component: {fileID: 1916665794512077648}
   m_Layer: 5
-  m_Name: "\u0425\u043B\u0435\u0431"
+  m_Name: Bread
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2781,7 +2781,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0425\u043B\u0435\u0431"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -2866,7 +2866,7 @@ GameObject:
   - component: {fileID: 6370915981775084384}
   - component: {fileID: 4678075038805938987}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Key
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2920,7 +2920,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -3005,7 +3005,7 @@ GameObject:
   - component: {fileID: 6067662795499172648}
   - component: {fileID: 3626220663570463952}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3049,7 +3049,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3080,8 +3080,9 @@ GameObject:
   - component: {fileID: 1332369069479248348}
   - component: {fileID: 3021489868802811787}
   - component: {fileID: 926006752642760666}
+  - component: {fileID: 6011820129993640867}
   m_Layer: 5
-  m_Name: "\u041E\u0411\u0429\u0418\u0419 \u0417\u0410\u041F\u0410\u0421"
+  m_Name: Shared Stock
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3135,7 +3136,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u041F\u0420\u0415\u0414\u041C\u0415\u0422\u042B"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -3208,6 +3209,48 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &6011820129993640867
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3288064436370695284}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19404, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.Components.LocalizeStringEvent
+  m_String:
+    m_TableReference:
+      m_TableCollectionName: 
+      m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+    m_LocaleOverride:
+      m_Code: 
+    m_EnableFallback: 1
+    m_TableEntryReference:
+      m_KeyId: 2573140492
+      m_Key: 
+    m_LocalVariables:
+      m_Variables: []
+  m_OnUpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 926006752642760666}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &3661275104001993816
 GameObject:
   m_ObjectHideFlags: 0
@@ -3220,7 +3263,7 @@ GameObject:
   - component: {fileID: 1375714664022154468}
   - component: {fileID: 4675351390341380143}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Key
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3274,7 +3317,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -3359,7 +3402,7 @@ GameObject:
   - component: {fileID: 6992259889468414066}
   - component: {fileID: 66880457831461638}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3435,7 +3478,7 @@ GameObject:
   - component: {fileID: 7325019575025367279}
   - component: {fileID: 8592769173607544234}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3489,7 +3532,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "0 \u0440\u0443\u0431."
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -3574,7 +3617,7 @@ GameObject:
   - component: {fileID: 6097153383204821521}
   - component: {fileID: 7320150674111608209}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Key
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3628,7 +3671,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -3713,7 +3756,7 @@ GameObject:
   - component: {fileID: 8828014329602810179}
   - component: {fileID: 4276189798495501009}
   m_Layer: 5
-  m_Name: "+45 \u041E\u0417"
+  m_Name: Health Gain
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3767,7 +3810,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "+45 \u041E\u0417"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
   m_sharedMaterial: {fileID: -4408973785811565499, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
@@ -3852,7 +3895,7 @@ GameObject:
   - component: {fileID: 5999548620520684084}
   - component: {fileID: 1939033364383370796}
   m_Layer: 5
-  m_Name: "\u041F\u043E\u0434\u043A\u043E\u0440\u043C\u043A\u0430"
+  m_Name: Fertilizer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3906,7 +3949,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u041F\u043E\u0434\u043A\u043E\u0440\u043C\u043A\u0430"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -3991,7 +4034,7 @@ GameObject:
   - component: {fileID: 6722980634760886362}
   - component: {fileID: 1700214025119440243}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4067,7 +4110,7 @@ GameObject:
   - component: {fileID: 2677129343057901702}
   - component: {fileID: 9113698311562987675}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Key
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4121,7 +4164,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -4206,7 +4249,7 @@ GameObject:
   - component: {fileID: 2056036250404109883}
   - component: {fileID: 346162978174616499}
   m_Layer: 5
-  m_Name: "2 \u0440\u0436\u0438"
+  m_Name: Bread Cost
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4260,7 +4303,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "2 \u0440\u0436\u0438"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
   m_sharedMaterial: {fileID: -4408973785811565499, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
@@ -4345,7 +4388,7 @@ GameObject:
   - component: {fileID: 726611849596461710}
   - component: {fileID: 3847828860012621080}
   m_Layer: 5
-  m_Name: "+9 \u0443\u0440\u043E\u043D\u0430"
+  m_Name: Damage Gain
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4399,7 +4442,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "+9 \u0443\u0440\u043E\u043D\u0430"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
   m_sharedMaterial: {fileID: -4408973785811565499, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
@@ -4484,7 +4527,7 @@ GameObject:
   - component: {fileID: 1941651140631383011}
   - component: {fileID: 2982998559719200907}
   m_Layer: 5
-  m_Name: "1 \u0441\u0432\u0451\u043A\u043B\u0430, 1 \u0440\u0443\u0431."
+  m_Name: Fertilizer Cost
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4538,7 +4581,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "1 \u0441\u0432\u0451\u043A\u043B\u0430, 1 \u0440\u0443\u0431."
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
   m_sharedMaterial: {fileID: -4408973785811565499, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
@@ -4623,7 +4666,7 @@ GameObject:
   - component: {fileID: 76216985921325292}
   - component: {fileID: 7719056298394081094}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4884,7 +4927,7 @@ GameObject:
   - component: {fileID: 7013956450035438395}
   - component: {fileID: 7222721117935454244}
   m_Layer: 5
-  m_Name: "\u041F\u043E\u043B\u0438\u0432\u0430\u043B\u043A\u0430"
+  m_Name: Sprinkler
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4938,7 +4981,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u041F\u043E\u043B\u0438\u0432\u0430\u043B\u043A\u0430"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -5023,7 +5066,7 @@ GameObject:
   - component: {fileID: 8181848269655598831}
   - component: {fileID: 6661884319889177571}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Key
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5077,7 +5120,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -5161,7 +5204,7 @@ GameObject:
   - component: {fileID: 5072611066421603581}
   - component: {fileID: 7912534969148520283}
   m_Layer: 5
-  m_Name: "\u041F\u0435\u0440\u0435\u043D\u043E\u0441"
+  m_Name: Drag Preview
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5213,7 +5256,7 @@ GameObject:
   - component: {fileID: 4320282820013434839}
   - component: {fileID: 7305444149184468145}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5352,7 +5395,7 @@ GameObject:
   - component: {fileID: 7311931063984212440}
   - component: {fileID: 616845493525295188}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5406,7 +5449,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0420\u0435\u0439\u0441 01    \u0420\u043E\u0436\u044C 0/4  \xB7  \u0421\u0432\u0451\u043A\u043B\u0430 0/2"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -5491,7 +5534,7 @@ GameObject:
   - component: {fileID: 6536905489573970309}
   - component: {fileID: 5266749421638526752}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5567,7 +5610,7 @@ GameObject:
   - component: {fileID: 966773134944551750}
   - component: {fileID: 8475984331472420375}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5643,7 +5686,7 @@ GameObject:
   - component: {fileID: 940197376806537545}
   - component: {fileID: 9094437767906858785}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5718,8 +5761,9 @@ GameObject:
   - component: {fileID: 2577062604999632836}
   - component: {fileID: 1964511771411748392}
   - component: {fileID: 822062768780429077}
+  - component: {fileID: 3364197024658444955}
   m_Layer: 5
-  m_Name: "\u041B\u041A\u041C  \u043F\u0435\u0440\u0435\u043D\u043E\u0441     \u041F\u041A\u041C  \u043F\u043E\u043B\u043E\u0432\u0438\u043D\u0430"
+  m_Name: Drag Instructions
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5773,7 +5817,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "1\u20139   \u043D\u0430 \u043F\u0430\u043D\u0435\u043B\u044C      \u041F\u041A\u041C   \u043F\u043E\u043B\u043E\u0432\u0438\u043D\u0430"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
   m_sharedMaterial: {fileID: -4408973785811565499, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
@@ -5846,6 +5890,48 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3364197024658444955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7259296058955125486}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19404, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.Components.LocalizeStringEvent
+  m_String:
+    m_TableReference:
+      m_TableCollectionName: 
+      m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+    m_LocaleOverride:
+      m_Code: 
+    m_EnableFallback: 1
+    m_TableEntryReference:
+      m_KeyId: 2573140493
+      m_Key: 
+    m_LocalVariables:
+      m_Variables: []
+  m_OnUpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 822062768780429077}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &7359337873668815192
 GameObject:
   m_ObjectHideFlags: 0
@@ -5858,7 +5944,7 @@ GameObject:
   - component: {fileID: 3224277602718733011}
   - component: {fileID: 5986703410986651858}
   m_Layer: 5
-  m_Name: "\u0422\u0435\u043A\u0441\u0442"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5912,7 +5998,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u041F\u043E\u043B\u0435\u0439\u0442\u0435 \u0441\u0443\u0445\u0438\u0435 \u0433\u0440\u044F\u0434\u043A\u0438. \u0412\u043E\u0434\u0430 \u0432 \u043A\u043E\u043B\u043E\u0434\u0446\u0435"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
   m_sharedMaterial: {fileID: -4408973785811565499, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
@@ -5996,8 +6082,9 @@ GameObject:
   - component: {fileID: 2525189067525457308}
   - component: {fileID: 1828285997458228043}
   - component: {fileID: 7751667807111167687}
+  - component: {fileID: 20875350970000636}
   m_Layer: 5
-  m_Name: "\u0421\u041D\u0410\u0420\u042F\u0416\u0415\u041D\u0418\u0415"
+  m_Name: Equipment
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6041,7 +6128,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -6051,7 +6138,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0421\u041D\u0410\u0420\u042F\u0416\u0415\u041D\u0418\u0415"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -6124,6 +6211,48 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &20875350970000636
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7449476203538953720}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19404, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.Components.LocalizeStringEvent
+  m_String:
+    m_TableReference:
+      m_TableCollectionName: 
+      m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+    m_LocaleOverride:
+      m_Code: 
+    m_EnableFallback: 1
+    m_TableEntryReference:
+      m_KeyId: 2573140494
+      m_Key: 
+    m_LocalVariables:
+      m_Variables: []
+  m_OnUpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 7751667807111167687}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &7543612550953857568
 GameObject:
   m_ObjectHideFlags: 0
@@ -6136,7 +6265,7 @@ GameObject:
   - component: {fileID: 4064865032159453546}
   - component: {fileID: 2273758034700897156}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Key
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6180,7 +6309,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -6190,7 +6319,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -6275,7 +6404,7 @@ GameObject:
   - component: {fileID: 2165872638149846775}
   - component: {fileID: 5432714715655175215}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6319,7 +6448,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.02745098, g: 0.047058824, b: 0.078431375, a: 0.29}
@@ -6351,7 +6480,7 @@ GameObject:
   - component: {fileID: 1874540952203639192}
   - component: {fileID: 6476068645488617484}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6395,7 +6524,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.9411765, b: 0.80784315, a: 0.27}
@@ -6427,7 +6556,7 @@ GameObject:
   - component: {fileID: 7870439875393841007}
   - component: {fileID: 3374687488487739929}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6471,7 +6600,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -6503,7 +6632,7 @@ GameObject:
   - component: {fileID: 5578160946011241552}
   - component: {fileID: 4837813975159823866}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Key
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6547,7 +6676,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -6557,7 +6686,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
   m_sharedMaterial: {fileID: -68282979246837139, guid: eb4ba38b097d0824ab5ca53ec3442fd9, type: 2}
@@ -6642,7 +6771,7 @@ GameObject:
   - component: {fileID: 7364763563334725530}
   - component: {fileID: 1079145622407086692}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6686,7 +6815,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.08627451, g: 0.11764706, b: 0.1254902, a: 1}
@@ -6718,7 +6847,7 @@ GameObject:
   - component: {fileID: 8103517646614891555}
   - component: {fileID: 2295939290231601519}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6762,7 +6891,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.3254902, g: 0.4, b: 0.36862746, a: 1}
@@ -6794,7 +6923,7 @@ GameObject:
   - component: {fileID: 1737909829008887422}
   - component: {fileID: 2506819402115283597}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6838,7 +6967,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.3764706, g: 0.4392157, b: 0.40392157, a: 1}
@@ -6870,7 +6999,7 @@ GameObject:
   - component: {fileID: 5592488180920751774}
   - component: {fileID: 4002467288389536662}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6914,7 +7043,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.3764706, g: 0.4392157, b: 0.40392157, a: 1}
@@ -6946,7 +7075,7 @@ GameObject:
   - component: {fileID: 6431188817156970882}
   - component: {fileID: 1209811193450043833}
   m_Layer: 5
-  m_Name: "\u041F\u043B\u0430\u0448\u043A\u0430"
+  m_Name: Plate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6990,7 +7119,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -7022,7 +7151,7 @@ GameObject:
   - component: {fileID: 1111861519071683524}
   - component: {fileID: 2880363021045086532}
   m_Layer: 5
-  m_Name: "\u0418\u0437\u0433\u043E\u0442\u043E\u0432\u0438\u0442\u044C \u043D\u0430 \u0441\u0442\u0430\u043D\u043A\u0430\u0445"
+  m_Name: Craft at Workshop
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7066,7 +7195,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -7076,7 +7205,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0421\u0431\u043E\u0440\u043E\u0447\u043D\u044B\u0439 \u0441\u0442\u043E\u043B   \xB7   \u0413\u043E\u0442\u043E\u0432\u043E  0"
+  m_text: 
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
   m_sharedMaterial: {fileID: -4408973785811565499, guid: 8cff8380fb8fc304a9bac974591f9a01, type: 2}
@@ -7159,11 +7288,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "\u041A\u0418\u0422\u041E\u041B\u0401\u0422   /   \u041F\u0420\u0418\u0420\u0423\u0427\u0418\u0422\u042C \xD71"
+      value: Tame Whale
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "\u041A\u0418\u0422\u041E\u041B\u0401\u0422   /   \u041F\u0420\u0418\u0420\u0423\u0427\u0418\u0422\u042C \xD71"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_isRichText
@@ -7378,7 +7507,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!224 &8352563279213487999 stripped
 RectTransform:
@@ -7395,11 +7524,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "\u0421\u041E\u0417\u0414\u0410\u0422\u042C"
+      value: Craft
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "\u0421\u041E\u0417\u0414\u0410\u0422\u042C"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize
@@ -7619,7 +7748,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!224 &8256496216452501937 stripped
 RectTransform:
@@ -7636,7 +7765,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 23"
+      value: Stock 23
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -7749,7 +7878,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4707b2049ef7b6c45916b6a264d4c50d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Vysota.UI::Vysota.PackCellView
 --- !u!1001 &398254338270399595
 PrefabInstance:
@@ -7761,7 +7890,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 16"
+      value: Stock 16
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -7874,7 +8003,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4707b2049ef7b6c45916b6a264d4c50d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Vysota.UI::Vysota.PackCellView
 --- !u!1001 &595438550128858533
 PrefabInstance:
@@ -7886,7 +8015,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u041F\u0430\u043D\u0435\u043B\u044C 8"
+      value: Panel 8
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -8030,11 +8159,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "\u0412\u042B\u0411\u0420\u0410\u0422\u042C"
+      value: Select
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "\u0412\u042B\u0411\u0420\u0410\u0422\u042C"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize
@@ -8271,7 +8400,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 27"
+      value: Stock 27
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -8384,7 +8513,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4707b2049ef7b6c45916b6a264d4c50d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Vysota.UI::Vysota.PackCellView
 --- !u!1001 &1511177948785273214
 PrefabInstance:
@@ -8396,7 +8525,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 4"
+      value: Stock 4
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -8521,11 +8650,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "B   \u0417\u0410\u0413\u041E\u041D\u042B"
+      value: Pens
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "B   \u0417\u0410\u0413\u041E\u041D\u042B"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize
@@ -8758,11 +8887,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "H   \u0413\u0410\u0420\u0410\u0416"
+      value: Open Garage
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "H   \u0413\u0410\u0420\u0410\u0416"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize
@@ -8995,7 +9124,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 22"
+      value: Stock 22
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -9108,7 +9237,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4707b2049ef7b6c45916b6a264d4c50d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Vysota.UI::Vysota.PackCellView
 --- !u!1001 &2198204989667986456
 PrefabInstance:
@@ -9120,7 +9249,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 14"
+      value: Stock 14
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -9245,7 +9374,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 25"
+      value: Stock 25
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -9370,7 +9499,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 8"
+      value: Stock 8
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -9495,7 +9624,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 15"
+      value: Stock 15
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -9620,7 +9749,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u041F\u0430\u043D\u0435\u043B\u044C 1"
+      value: Panel 1
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -9764,11 +9893,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "\u0421\u0422\u0410\u041D\u041A\u0418"
+      value: Workbenches
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "\u0421\u0422\u0410\u041D\u041A\u0418"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize
@@ -10001,7 +10130,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 26"
+      value: Stock 26
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -10114,7 +10243,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4707b2049ef7b6c45916b6a264d4c50d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Vysota.UI::Vysota.PackCellView
 --- !u!1001 &3354384041818790574
 PrefabInstance:
@@ -10126,11 +10255,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "\u0418\u0421\u041A\u0420\u0410   /   \u041F\u0420\u0418\u0420\u0423\u0427\u0418\u0422\u042C \xD71"
+      value: Tame Spark
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "\u0418\u0421\u041A\u0420\u0410   /   \u041F\u0420\u0418\u0420\u0423\u0427\u0418\u0422\u042C \xD71"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_isRichText
@@ -10362,7 +10491,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 3"
+      value: Stock 3
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -10487,7 +10616,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u041F\u0430\u043D\u0435\u043B\u044C 9"
+      value: Panel 9
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -10631,7 +10760,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 6"
+      value: Stock 6
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -10756,7 +10885,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 1"
+      value: Stock 1
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -10881,7 +11010,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 11"
+      value: Stock 11
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -11006,7 +11135,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 24"
+      value: Stock 24
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -11131,7 +11260,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u041F\u0430\u043D\u0435\u043B\u044C 3"
+      value: Panel 3
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -11275,11 +11404,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "\u0421\u0428\u0418\u0422\u042C \u041D\u0410 48 \u041C\u0415\u0421\u0422"
+      value: Expand Pack
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "\u0421\u0428\u0418\u0422\u042C \u041D\u0410 48 \u041C\u0415\u0421\u0422"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize
@@ -11516,11 +11645,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "\u041F\u0420\u041E\u0414\u0410\u0422\u042C \u0418\u0417\u041B\u0418\u0428\u041A\u0418\n+0 \u0440\u0443\u0431."
+      value: Sell Surplus
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "\u041F\u0420\u041E\u0414\u0410\u0422\u042C \u0418\u0417\u041B\u0418\u0428\u041A\u0418\n+0 \u0440\u0443\u0431."
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize
@@ -11870,7 +11999,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 19"
+      value: Stock 19
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -11995,7 +12124,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 12"
+      value: Stock 12
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -12120,7 +12249,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 13"
+      value: Stock 13
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -12245,7 +12374,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 7"
+      value: Stock 7
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -12370,11 +12499,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "\u0421\u041E\u0417\u0414\u0410\u0422\u042C"
+      value: Craft
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "\u0421\u041E\u0417\u0414\u0410\u0422\u042C"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize
@@ -12594,7 +12723,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!224 &2480471285665539082 stripped
 RectTransform:
@@ -12611,7 +12740,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u041F\u0430\u043D\u0435\u043B\u044C 7"
+      value: Panel 7
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -12738,7 +12867,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4707b2049ef7b6c45916b6a264d4c50d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Vysota.UI::Vysota.PackCellView
 --- !u!224 &7633978790297204700 stripped
 RectTransform:
@@ -12755,7 +12884,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u041F\u0430\u043D\u0435\u043B\u044C 4"
+      value: Panel 4
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -12899,7 +13028,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 5"
+      value: Stock 5
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -13024,7 +13153,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 21"
+      value: Stock 21
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -13149,7 +13278,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 10"
+      value: Stock 10
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -13274,7 +13403,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 20"
+      value: Stock 20
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -13399,11 +13528,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "\u0421\u041E\u0417\u0414\u0410\u0422\u042C"
+      value: Craft
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "\u0421\u041E\u0417\u0414\u0410\u0422\u042C"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize
@@ -13640,7 +13769,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u041F\u0430\u043D\u0435\u043B\u044C 5"
+      value: Panel 5
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -13784,11 +13913,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1808165141964344437, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_Name
-      value: "\u0412\u042B\u0411\u0420\u0410\u0422\u042C"
+      value: Select
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_text
-      value: "\u0412\u042B\u0411\u0420\u0410\u0422\u042C"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2021593539375991664, guid: 8ebd9372c864a424fb4cfe5116f2540a, type: 3}
       propertyPath: m_fontSize
@@ -14025,7 +14154,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u041F\u0430\u043D\u0435\u043B\u044C 2"
+      value: Panel 2
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -14410,7 +14539,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1001 &8463371909949656177
 PrefabInstance:
@@ -14422,7 +14551,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 18"
+      value: Stock 18
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -14530,7 +14659,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4707b2049ef7b6c45916b6a264d4c50d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Vysota.UI::Vysota.PackCellView
 --- !u!224 &5759468823927958815 stripped
 RectTransform:
@@ -14547,7 +14676,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 2"
+      value: Stock 2
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -14672,7 +14801,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 17"
+      value: Stock 17
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -14797,7 +14926,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u041F\u0430\u043D\u0435\u043B\u044C 6"
+      value: Panel 6
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x
@@ -14941,7 +15070,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4039030609496039821, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Name
-      value: "\u0417\u0430\u043F\u0430\u0441 9"
+      value: Stock 9
       objectReference: {fileID: 0}
     - target: {fileID: 4223903145743884654, guid: e2a04b809bc3e6d4ead8c2fb2881568a, type: 3}
       propertyPath: m_Pivot.x

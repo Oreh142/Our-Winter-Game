@@ -12,32 +12,32 @@ namespace Vysota
             var a=Farm.Join(w,1,"A");
             var b=Farm.Join(w,2,"B");
             var c=Farm.Join(w,3,"C");
-            var grab=Requests.Rail();
+            var grab=InteractionChecks.Grab(w,1);
             Check(!FarmCommands.Preview(w,a.Id,grab),"can't hitch from base");
             foreach(var p in w.Workers){
                 p.Pos=TrainRiders.Footboard(RailTrajectory.Platform,(int)p.Id)+new Vector3(0,-.74f,-2.61f);
-                FarmCommands.Apply(w,p.Id,grab);
+                FarmCommands.Apply(w,p.Id,InteractionChecks.Grab(w,(int)p.Id));
                 Check(p.RailSeat==(int)p.Id,"occupy footboard");
             }
-            FarmCommands.Apply(w,b.Id,grab);
+            FarmCommands.Apply(w,b.Id,FarmObject.Input(b));
             Check(b.RailSeat==0 && b.Pos.z<15,"platform exit");
             b.Pos=TrainRiders.Footboard(RailTrajectory.Platform,4)+new Vector3(0,-.74f,-2.61f);
-            FarmCommands.Apply(w,b.Id,grab);
+            FarmCommands.Apply(w,b.Id,InteractionChecks.Grab(w,4));
             Check(b.RailSeat==4,"fourth handhold");
-            FarmCommands.Apply(w,b.Id,grab);
+            FarmCommands.Apply(w,b.Id,FarmObject.Input(b));
             b.Pos=TrainRiders.Footboard(RailTrajectory.Platform,2)+new Vector3(0,-.74f,-2.61f);
-            FarmCommands.Apply(w,b.Id,grab);
-            var send=Requests.Use(0, default, default);
+            FarmCommands.Apply(w,b.Id,InteractionChecks.Grab(w,2));
+            var send=FarmObject.Input(b,RailwayStation.Send);
             Check(!FarmCommands.Preview(w,b.Id,send),"missing crops");
             a.Pack.SetStock(ItemId.Rye,4);a.Pack.SetStock(ItemId.Beet,2);
-            FarmCommands.Apply(w,a.Id,send);
+            FarmCommands.Apply(w,a.Id,FarmObject.Input(a,RailwayStation.Send));
             Check(w.Orders==1&&w.Dispatch>0,"dispatch from train");
             Farm.Tick(w,2.2f);
             Check((a.Pos-TrainRiders.Footboard(RailTrajectory.At(2.2f).x,1)).sqrMagnitude<.0001f,"attached to moving car");
-            FarmCommands.Apply(w,b.Id,grab);
+            FarmCommands.Apply(w,b.Id,FarmObject.Input(b));
             Check(b.RailSeat==0,"jump off departing train");
             Farm.Tick(w,3);
-            Check(!FarmCommands.Preview(w,a.Id,grab)&&!FarmCommands.Preview(w,b.Id,grab),"past platform");
+            Check(!FarmCommands.Preview(w,a.Id,FarmObject.Input(a))&&!FarmCommands.Preview(w,b.Id,grab),"past platform");
             Farm.Tick(w,1);
             Check(a.FallTime>0&&c.FallTime==0&&a.Pos.x>32,"staggered release");
             Farm.Tick(w,5);
@@ -89,8 +89,8 @@ namespace Vysota
         static void CheckSkyRecovery()
         {
             var world=Farm.Create(431);
-            var p=Farm.Join(world,1,"Хозяин");p.Pos=SkyFishing.AirPad;
-            var q=Farm.Join(world,2,"Гость");q.Pos=SkyFishing.AirPad;
+            var p=Farm.Join(world,1,"Host");p.Pos=SkyFishing.AirPad;
+            var q=Farm.Join(world,2,"Guest");q.Pos=SkyFishing.AirPad;
             Farm.Tick(world,WorldQuery.NightAt+.01f);
             FarmCommands.Apply(world,1,Requests.Flight(0, default));
             FarmCommands.Apply(world,2,Requests.Passenger(0));

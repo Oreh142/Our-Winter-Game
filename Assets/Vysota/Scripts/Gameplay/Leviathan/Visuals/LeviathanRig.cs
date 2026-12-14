@@ -42,31 +42,31 @@ namespace Vysota
             box.isTrigger=true;
             box.center=V(0,shin?.136f:0,.506f);
             box.size=V(.423f,shin?.552f:.413f,.999f);
-            targets.Add(box,id);
+            level.Register<FarmArt>(box,id,type:typeof(Site));
             return box;
         }
 
         Puppet MakeLeviathan(Beast b)
         {
-            var v=Entity("Левиафан",b.Id,b.Pos,V(2.334f,2.596f,5.14f),Hang-1.298f);
+            var v=Entity("Leviathan",b.Id,b.Pos,V(2.334f,2.596f,5.14f),Hang-1.298f);
             v.kind=b.Kind;
             v.lastHp=b.Hp;
             v.root.localRotation=Quaternion.Euler(0,b.Yaw,0);
             var rig=v.walker=new SpiderRig{airborne=b.Pos.y>.2f};
-            v.body=Part("Борт 08",v.root,Shape(400,"Кабина и салон",LeviathanHull),Up(Hang),patina);
+            v.body=Part("Aircraft 08",v.root,Shape(400,"Cockpit and Cabin",LeviathanHull),Up(Hang),patina);
             v.paint=v.body.GetComponent<MeshRenderer>();
-            rig.tail=Part("Хвостовая балка",v.body,Shape(401,"Балка",TailBoom),V(0,.271f,-2.772f),patina);
-            rig.fan=Part("Винт",rig.tail,Shape(402,"Винт",TailFan),V(.24f,1.908f,-3.984f));
-            Part("Втулка",v.body,Shape(403,"Втулка",RotorCrown),Up(HubBase),patina);
+            rig.tail=Part("Tail Boom",v.body,Shape(401,"Beam",TailBoom),V(0,.271f,-2.772f),patina);
+            rig.fan=Part("Propeller",rig.tail,Shape(402,"Propeller",TailFan),V(.24f,1.908f,-3.984f));
+            Part("Hub",v.body,Shape(403,"Hub",RotorCrown),Up(HubBase),patina);
             // A failing pilot light far back behind the smashed windshield.
-            v.sensor=Part("Кабина",v.body,Shape(406,"Внутренний свет",m=>
+            v.sensor=Part("Cockpit",v.body,Shape(406,"Interior Light",m=>
                 m.Oval(Vector3.zero,V(1,.394f,.472f),Ember,7,4,212)),V(-.24f,-.338f,2.152f));
-            Mesh shade=Shape(242,"Тень",Disc);
-            rig.shadow=Part("Тень борта",v.root,shade,default,contact);
+            Mesh shade=Shape(242,"Shadow",Disc);
+            rig.shadow=Part("Hull Shadow",v.root,shade,default,contact);
             rig.shadow.localScale=V(1.667f,1,2.684f);
-            var upper=Shape(408,"Корень лопасти",m=>WingBone(m,false));
-            var lower=Shape(409,"Перо лопасти",m=>WingBone(m,true));
-            var bearing=Shape(410,"Шарнир",Bearing);
+            var upper=Shape(408,"Blade Root",m=>WingBone(m,false));
+            var lower=Shape(409,"Blade Tip",m=>WingBone(m,true));
+            var bearing=Shape(410,"Hinge",Bearing);
             for(int i=0;i<8;i++)
             {
                 int side=i<4?-1:1;
@@ -74,17 +74,17 @@ namespace Vysota
                     rest=Stance(i%4,side),
                     socket=Socket(i%4,side),
                     group=(i+i/4)%2,
-                    thigh=Part("Маховая лопасть",v.root,upper,default,patina),
-                    shin=Part("Опорная лопасть",v.root,lower,default,patina),
-                    joint=Part("Подшипник",v.root,bearing,default,patina),
-                    shade=Part("Тень опоры",v.root,shade,default,contact)
+                    thigh=Part("Flapping Blade",v.root,upper,default,patina),
+                    shin=Part("Support Blade",v.root,lower,default,patina),
+                    joint=Part("Bearing",v.root,bearing,default,patina),
+                    shade=Part("Support Shadow",v.root,shade,default,contact)
                 };
                 leg.upperHit=BindBlade(leg.thigh,b.Id,false);
                 leg.lowerHit=BindBlade(leg.shin,b.Id,true);
                 leg.support=GroundContact(v.root.TransformPoint(leg.rest));
             }
-            v.strip=Part("Коридор",v.root,Shape(121,"Рывок",m=>DangerArea(m,true)));
-            v.cap=Part("Старт",v.root,Shape(120,"Удар",m=>DangerArea(m,false)));
+            v.strip=Part("Corridor",v.root,Shape(121,"Dash",m=>DangerArea(m,true)));
+            v.cap=Part("Start",v.root,Shape(120,"Impact",m=>DangerArea(m,false)));
             return v;
         }
 

@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 966545088704048590}
+  - component: {fileID: 962782599794702459}
   m_Layer: 0
   m_Name: FreightTrain
   m_TagString: Untagged
@@ -46,6 +47,29 @@ Transform:
   - {fileID: 6547387825304746673}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &962782599794702459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6810627120265730355}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7d42483177e6064693f57e79acb51e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.FreightTrainView
+  Fan: {fileID: 7344914975756416504}
+  Beacon: {fileID: 3743888140694473868}
+  Warning: {fileID: 5467911470379251307}
+  Siren: {fileID: 7902183319806930580}
+  Smoke:
+  - {fileID: 5719499256942590695}
+  - {fileID: 7444310005333910425}
+  - {fileID: 5527722634362598128}
+  - {fileID: 1443131906936716046}
+  - {fileID: 6673645370491292411}
+  - {fileID: 7222624132427664717}
 --- !u!1001 &591457280625889417
 PrefabInstance:
   m_ObjectHideFlags: 0

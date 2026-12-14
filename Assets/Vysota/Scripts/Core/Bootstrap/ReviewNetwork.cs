@@ -16,38 +16,39 @@ namespace Vysota
             var args=Environment.GetCommandLineArgs();
             int index=Array.IndexOf(args,"-reviewRpc");
             if (index<0 || index+2>=args.Length) return;
-            var game=FindFirstObjectByType<FarmGame>();
+            var game=FindAnyObjectByType<FarmGame>();
             bool host=args[index+1]=="host";
-            game.StartCoroutine(Run(host ? game.HostReview(args[index+2]) : game.client.GuestReview(args[index+2])));
+            game.StartCoroutine(game.RunReview("RPC",host ? game.HostReview(args[index+2]) : game.client.GuestReview(args[index+2])));
         }
 
-        static IEnumerator Run(IEnumerator scenario)
+        IEnumerator RunReview(string label,IEnumerator scenario)
         {
             float deadline=Time.realtimeSinceStartup+80;
             while (true)
             {
                 try
                 {
-                    if (Time.realtimeSinceStartup>deadline) throw new TimeoutException("RPC review");
+                    if (Time.realtimeSinceStartup>deadline) throw new TimeoutException(label+" review");
                     if (!scenario.MoveNext()) break;
                 }
                 catch (Exception error)
                 {
                     Debug.LogException(error);
+                    if(client.Play!=null)client.End(false);
                     Application.Quit(1);
                     yield break;
                 }
                 yield return scenario.Current;
             }
-            Debug.Log("RPC REVIEW PASS");
+            Debug.Log(label+" REVIEW PASS");
             Application.Quit();
         }
 
         IEnumerator HostReview(string address)
         {
-            using var scope=Session.Build(Mode.Socket);
+            using var scope=Session.Build(Mode.Socket,client.Identity);
             var server=scope.Resolve<Session>();
-            server.Start(true,address,Farm.Create(941,Scenery.TreePositions()));
+            server.Start(true,address,client.CreateFarm(941));
             Debug.Log("RPC REVIEW LISTENING");
             bool watered=false, atWell=false, cancelled=false;
             while (true)
@@ -58,7 +59,7 @@ namespace Vysota
                 if (server.World.Workers.Count>1)
                 {
                     var guest=server.World.Workers[1];
-                    watered |= server.World.Sites[2].Watered && guest.Water==WorldQuery.WaterCapacity-1;
+                    watered |= WorldQuery.Nearest(server.World,SiteKind.Plot,Vector3.zero).Watered && guest.Water==WorldQuery.WaterCapacity-1;
                     atWell |= watered && guest.WellId!=0;
                     cancelled |= atWell && guest.WellId==0;
                 }
@@ -74,7 +75,7 @@ namespace Vysota
         internal IEnumerator GuestReview(string address)
         {
             Mode=Mode.Socket;
-            root=Session.Build(Mode);
+            root=Session.Build(Mode,Identity);
             session=root.Resolve<Session>();
             session.Feedback=text=>ui.Toast(text);
             session.Start(false,address,profile:Guid.NewGuid().ToString("N"));
@@ -82,25 +83,26 @@ namespace Vysota
             while(loaded==null) yield return null;
             Select(Tool.WateringCan);
             while(session.Me.Pack.Held.Id!=ItemId.WateringCan) yield return null;
-            var bed=session.World.Sites[2];
+            var bed=WorldQuery.Nearest(session.World,SiteKind.Plot,Vector3.zero);
             session.Me.Pos=bed.Pos-Vector3.forward*2;
             Teleport(session.Me);
             var water=Requests.Use(bed.Id,Tool.WateringCan,bed.Pos);
             var check=FarmCommands.Evaluate(session.World,session.LocalId,water);
-            if(!check.Allowed || !check.Hint.Contains("Полить")) throw new Exception("Water preview: "+check.Hint);
+            if(!check.Allowed || !check.Hint.Contains(Loc.Get("Pack.Water"))) throw new Exception("Water preview: "+check.Hint);
             Perform(water);
             if(!art.Pouring || swing<=0) throw new Exception("Water animation did not start");
             while(!WorldQuery.FindSite(session.World,bed.Id).Watered || swing>0) yield return null;
             if(art.Pouring) throw new Exception("Stuck watering animation");
             for(int i=0;i<2;i++)
             {
-                session.Me.Pos=WorldQuery.Well-Vector3.forward*2;
+                var well=FarmObject.Nearest<Well>(session.World,session.Me.Pos);
+                session.Me.Pos=well.Place(session.World).Frame.Pos-Vector3.forward*2;
                 Teleport(session.Me);
-                session.Rpc.Use(1,Tool.WateringCan,WorldQuery.Well);
-                while(WellControls.usingWell==0) yield return null;
-                session.Rpc.Winch(60);
-                session.Rpc.Cancel();
-                while(WellControls.usingWell!=0) yield return null;
+                session.Do(Requests.Interact(well.Id,1,Well.Use,0));
+                while(Interactions.Mode is not WellMode) yield return null;
+                session.Do(FarmObject.Input(session.Me,Well.Turn,60));
+                session.Do(FarmObject.Input(session.Me));
+                while(Interactions.Mode is WellMode) yield return null;
             }
             Debug.Log("RPC guest observed hint, animation, watering, repeated well entry and cancellation");
             End(false);

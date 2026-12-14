@@ -102,7 +102,7 @@ GameObject:
   - component: {fileID: 5364352674947070905}
   - component: {fileID: 7394552305327731018}
   m_Layer: 0
-  m_Name: "\u0421\u0432\u0435\u0442\u0438\u043B\u044C\u043D\u0438\u043A"
+  m_Name: "Light"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

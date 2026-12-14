@@ -10,35 +10,36 @@ namespace Vysota
 
         void FitHood(Puppet v)
         {
-            v.head=Part("Капюшон",v.body,Shape(12,"Капюшон",Hood),Up(.558f));
+            v.head=Part("Hood",v.body,Shape(12,"Hood",Hood),Up(.558f));
             v.headgear=new CrewHead(v.head,HeadPart);
         }
 
-        Puppet MakeSeated(Worker p)
+        Puppet MakeSeated(Worker p,WorldState w)
         {
-            bool tower=p.Seat<=2;
+            var spot=w.Layout.Seat(p.Seat);
+            bool tower=spot.Lookout;
             var v=new Puppet {
-                root=Node("Передышка",stage,p.Pos),
+                root=Node("Rest",stage,p.Pos),
                 seat=p.Seat, born=frame==1?clock-1:clock,
                 phase=(p.Id%73)*.617f
             };
-            v.root.localRotation=Quaternion.Euler(0,tower?0:180,0);
-            v.body=Part("Плащ",v.root,Shape(422,"Плащ без ранца",m=>Coat(m,false)));
+            v.root.localRotation=Quaternion.Euler(0,spot.Yaw,0);
+            v.body=Part("Coat",v.root,Shape(422,"Coat Without Pack",m=>Coat(m,false)));
             v.paint=v.body.GetComponent<MeshRenderer>();
             FitHood(v);
-            v.armL=Part("Левый рукав",v.body,Shape(423,"Левая рукавица",m=>RestSleeve(m,-1)));
-            v.armR=Part("Правый рукав",v.body,Shape(424,"Правая рукавица",m=>RestSleeve(m,1)));
-            v.protest=Part("Недовольство",v.root,Shape(782,"Недовольство",ProtestMark));
+            v.armL=Part("Left Sleeve",v.body,Shape(423,"Left Mitten",m=>RestSleeve(m,-1)));
+            v.armR=Part("Right Sleeve",v.body,Shape(424,"Right Mitten",m=>RestSleeve(m,1)));
+            v.protest=Part("Grumble",v.root,Shape(782,"Grumble",ProtestMark));
             v.protest.gameObject.SetActive(false);
             float deck=tower?.047f:.119f;
             float height=tower?.511f:.600f;
             int first=tower?425:427;
-            v.left=Part("Левая нога",v.root,Shape(first,"Левый сапог",m=>RestLeg(m,-1,height-deck)),Up(height));
-            v.right=Part("Правая нога",v.root,Shape(first+1,"Правый сапог",m=>RestLeg(m,1,height-deck)),Up(height));
-            var disc=Shape(242,"Тень",Disc);
-            Part("Полутень",v.root,disc,V(0,height+.004f,0),contact).localScale=V(.36f,1,.225f);
+            v.left=Part("Left Leg",v.root,Shape(first,"Left Boot",m=>RestLeg(m,-1,height-deck)),Up(height));
+            v.right=Part("Right Leg",v.root,Shape(first+1,"Right Boot",m=>RestLeg(m,1,height-deck)),Up(height));
+            var disc=Shape(242,"Shadow",Disc);
+            Part("Penumbra",v.root,disc,V(0,height+.004f,0),contact).localScale=V(.36f,1,.225f);
             for(int s=-1;s<=1;s+=2)
-                Part("След",v.root,disc,V(.183f*s,deck+.006f,.515f+s*.047f),contact).localScale=V(.124f,1,.184f);
+                Part("Trail",v.root,disc,V(.183f*s,deck+.006f,.515f+s*.047f),contact).localScale=V(.124f,1,.184f);
             return v;
         }
 
@@ -101,13 +102,14 @@ namespace Vysota
 
         void AnimateSeat(Puppet v,Worker p,WorldState w)
         {
-            bool tower=v.seat<=2;
+            var spot=w.Layout.Seat(p.Seat);
+            bool tower=spot.Lookout;
             float age=Mathf.Clamp01((clock-v.born)*3.2f);
             float settle=(1-age)*(1-age);
             float t=clock+v.phase;
             float breath=S(t*2.26f);
             float glance=S(.49f*t)*S(.83f*t);
-            float look=Mathf.Clamp(Mathf.DeltaAngle(tower?0:180,p.Yaw),-55,55);
+            float look=Mathf.Clamp(Mathf.DeltaAngle(spot.Yaw,p.Yaw),-55,55);
             v.seat=p.Seat;
             if(p.SlideLeft<=0||p.SlideLeft>v.previousSlide+.08f)v.slidePose=p.SlideLeft;
             else v.slidePose=Mathf.MoveTowards(v.slidePose,p.SlideLeft,Time.deltaTime*1.3f);
@@ -119,7 +121,7 @@ namespace Vysota
             float lift=stuck?Mathf.Abs(push):Mathf.Abs(S(progress*2*Mathf.PI));
             if(p.SlideLeft<=0){lift=push=0;side=0;}
             float swivel=(stuck?push:lift)*side;
-            v.root.localPosition=BenchSeats.SeatPosition(p,v.slidePose)+Up(.047f*lift);
+            v.root.localPosition=BenchSeats.SeatPosition(w,p,v.slidePose)+Up(.047f*lift);
             v.left.localRotation=Quaternion.Euler(lift*6,0,-swivel*13);
             v.right.localRotation=Quaternion.Euler(lift*7,0,swivel*13);
             v.body.localPosition=V(0,(tower?.511f:.600f)+.136f+breath*.004f+.094f*settle,.043f+.059f*settle);

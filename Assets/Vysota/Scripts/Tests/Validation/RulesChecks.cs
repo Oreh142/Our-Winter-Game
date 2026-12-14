@@ -21,9 +21,16 @@ namespace Vysota
             {
                 Require(expected.Length == 64 && expected == config.Freeze().Hash,"deterministic SHA-256");
                 camera.Title += 1;
-                recipes.Entries[1].Label += "!";
+                var alternate = new Unity.Localization.LocalizedString
+                {
+                    TableReference = Loc.Table,
+                    TableEntryReference = "Item.Beet"
+                };
+                recipes.Entries[1].DisplayName = alternate;
                 Require(expected == config.Freeze().Hash,"client preferences and wording");
                 var original = config.Freeze();
+                Require(original.Production.Entry(1).Label == Loc.Item(ItemId.Beet) &&
+                        recipes.Entries[1].DisplayName == alternate, "resolve localized names without changing the configured reference");
                 recipes.Entries[1].Ingredients[0].Count++;
                 Require(expected != config.Freeze().Hash && original.Production.Cost(1)[0].Count == 1,
                     "inventory recipe cost hash and immutable copy");
@@ -46,7 +53,7 @@ namespace Vysota
             }
 
             var state = Farm.Create(144);
-            var worker = Farm.Join(state,1,"А");
+            var worker = Farm.Join(state,1,"A");
             foreach (var type in typeof(RpcCatalog).Assembly.GetTypes().Where(t => t.IsValueType && typeof(IServerCall).IsAssignableFrom(t)))
             {
                 var command = (IServerCall)Activator.CreateInstance(type);

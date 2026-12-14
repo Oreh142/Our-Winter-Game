@@ -40,7 +40,7 @@ namespace Vysota
                 if(car?.Rod!=null){car.Rod.enabled=false;car.Line.enabled=false;}
                 return;
             }
-            car??=new Tackle{Rod=Thread("Удилище",7,.087f,.031f,new Color(1,.79f,.35f)),Line=Thread("Леска",17,.047f,.081f,Color.white)};
+            car??=new Tackle{Rod=Thread("Fishing Rod",7,.087f,.031f,new Color(1,.79f,.35f)),Line=Thread("Line",17,.047f,.081f,Color.white)};
             car.Rod.enabled=true;
             bool foot=!p.Flying;
             float saddle=SkyFishing.Riding(p)?(p.Ride==MountKind.Whale?1.1f:.43f):0;

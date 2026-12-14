@@ -15,6 +15,7 @@ MonoBehaviour:
   Sensitivity: 0.13
   StickLookSpeed: 145
   MenuCursorSpeed: 0.85
+  InteractionHold: 0.6
   Motion: 0.8
   Title: 56
   OnFoot: 68

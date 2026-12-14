@@ -22,8 +22,8 @@ namespace Vysota
         public static void Run()
         {
             var w=Farm.Create(1978);
-            var p=Farm.Join(w,11,"Лесник");
-            var q=Farm.Join(w,12,"Плотник");
+            var p=Farm.Join(w,11,"Forester");
+            var q=Farm.Join(w,12,"Carpenter");
             p.HoldItem(ItemId.Axe);q.HoldItem(ItemId.Axe);
             Require(p.Pack[ItemId.Sapling]==4,"starter seedlings");
             var forest=w.Sites.FindAll(s=>s.Kind==SiteKind.Tree);

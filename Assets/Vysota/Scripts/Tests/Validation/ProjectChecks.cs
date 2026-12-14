@@ -1,6 +1,10 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
+using Unity.Localization;
+using Unity.Localization.Components;
+using Unity.Localization.Editor;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Compilation;
@@ -51,7 +55,7 @@ namespace Vysota
             CheckShader(shaders.Strata, nameof(shaders.Strata));
 
             CheckAudio(GameConfig.Active.Audio.Clips);
-            CheckLayout();
+            CheckLayout(CheckLocalization());
         }
 
         static void CheckAudio(AudioClip[] clips)
@@ -75,18 +79,9 @@ namespace Vysota
 
         static void CheckScenery(FarmScenery view)
         {
-            foreach (var field in typeof(FarmScenery).GetFields())
-            {
-                var value = field.GetValue(view);
-                if (value is Array list)
-                    foreach (var element in list)
-                        Require(element is UnityEngine.Object part && part, "FarmScenery." + field.Name);
-                else Require(value is UnityEngine.Object reference && reference, "FarmScenery." + field.Name);
-            }
-            Require(view.Parking.Length == CrewActions.FleetLimit && view.Smoke.Length == 6 &&
-                view.Birches.Length == 4 && view.Spruces.Length == 4, "Scenery variants");
-            Require(view.Well.bounds.Contains(WorldQuery.Well + Vector3.up) &&
-                view.Depot.bounds.Contains(WorldQuery.Depot + Vector3.up), "Landmark anchors");
+            view.Prepare();
+            view.One<PenGroupView>();
+            var grove=view.One<GroveView>();
             var ground = view.GetComponentsInChildren<MeshCollider>(true).Single();
             Require(ground.name == "Ground" && ground.sharedMesh, "Single walkable surface");
             foreach (var part in view.GetComponentsInChildren<MeshFilter>(true))
@@ -97,8 +92,8 @@ namespace Vysota
                     mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord1) &&
                     part.GetComponent<MeshRenderer>().sharedMaterial, "Island FBX " + part.name);
             }
-            var planted = view.TreePositions().ToArray();
-            var trees = Farm.Create(1978,planted).Sites.Where(s=>s.Kind==SiteKind.Tree).Select(s=>s.Pos);
+            var planted = grove.TreePositions.ToArray();
+            var trees = Farm.Create(1978,planted,view.Layout).Sites.Where(s=>s.Kind==SiteKind.Tree).Select(s=>s.Pos);
             Require(trees.SequenceEqual(planted), "Grove positions must be on free land");
         }
 
@@ -109,7 +104,36 @@ namespace Vysota
             Require(!ShaderUtil.ShaderHasError(shader), "Shader compilation: " + key);
         }
 
-        static void CheckLayout()
+        static readonly Regex TextKey = new Regex(@"\bLoc\.(?:Get|Format)\(\s*""([^""]+)""");
+        static readonly Regex Cyrillic = new Regex(@"\p{IsCyrillic}");
+
+        static SharedTableData CheckLocalization()
+        {
+            var settings = LocalizationEditorSettings.ActiveSettings;
+            Require(settings && settings.ProjectLocale != null, "Missing project locale");
+            var collection = LocalizationEditorSettings.GetCollection(Loc.Table);
+            Require(collection && collection.SharedData.Entries.Count > 0, "Empty player text table");
+            foreach (var locale in settings.AvailableLocales)
+            {
+                var table = collection.GetTable(locale.Identifier);
+                Require(table, "Missing table for " + locale.Code);
+                foreach (var entry in collection.SharedData.Entries)
+                    Require(!string.IsNullOrWhiteSpace(table.GetEntry<StringEntry>(entry.Id)?.Value),
+                        locale.Code + " / " + entry.Key);
+            }
+            var config = GameConfig.Active;
+            var names = config.Fittings.Parts.Select(row => row.DisplayName)
+                .Concat(config.Production.Entries.Select(row => row.DisplayName))
+                .Concat(config.Transport.Tricks.Where(row => row.Id != 0).Select(row => row.DisplayName))
+                .Append(config.Islands.DisplayName);
+            foreach (var reference in names)
+                Require(reference != null && !reference.IsEmpty && reference.GetEntry() != null,
+                    "Unresolved configuration display name");
+            foreach (var item in Items.All) Require(!string.IsNullOrEmpty(Loc.Item(item.Id)), item.Id.ToString());
+            return collection.SharedData;
+        }
+
+        static void CheckLayout(SharedTableData text)
         {
             const string scripts = "Assets/Vysota/Scripts/";
             foreach (var path in Directory.EnumerateFiles("Assets/Vysota", "*", SearchOption.AllDirectories))
@@ -121,6 +145,14 @@ namespace Vysota
                 bool code = extension == ".cs" || extension == ".asmdef" || extension == ".asmref";
                 Require(code == script.StartsWith(scripts, StringComparison.Ordinal), script);
                 if (extension != ".cs") continue;
+                string source = File.ReadAllText(script);
+                Require(!Cyrillic.IsMatch(source), "Move player text into the catalog - " + script);
+                foreach (Match match in TextKey.Matches(source))
+                {
+                    var entry = text.GetEntry(match.Groups[1].Value);
+                    Require(entry != null && entry.IsSmart == match.Value.StartsWith("Loc.Format", StringComparison.Ordinal),
+                        script + " → " + match.Value);
+                }
                 string assembly = CompilationPipeline.GetAssemblyNameFromScriptPath(script)?.Replace(".dll", "");
                 Require(assembly != null && assembly.StartsWith("Vysota.", StringComparison.Ordinal), script);
                 if (script.StartsWith(scripts + "Editor/", StringComparison.Ordinal)) Require(assembly == "Vysota.Editor", script);
@@ -138,8 +170,24 @@ namespace Vysota
         static void CheckScripts(GameObject root)
         {
             foreach (var child in root.GetComponentsInChildren<Transform>(true))
+            {
+                Require(!Cyrillic.IsMatch(child.name), "Object name - " + root.name + "/" + child.name);
                 Require(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(child.gameObject) == 0,
                     root.name + "/" + child.name);
+            }
+            foreach (var binding in root.GetComponentsInChildren<LocalizeStringEvent>(true))
+            {
+                var label = binding.GetComponent<TMPro.TMP_Text>();
+                var update = binding.OnUpdateString;
+                Require(label && binding.StringReference.GetEntry() != null &&
+                    update.GetPersistentEventCount() == 1 && update.GetPersistentTarget(0) == label &&
+                    update.GetPersistentMethodName(0) == "set_text" &&
+                    update.GetPersistentListenerState(0) == UnityEngine.Events.UnityEventCallState.EditorAndRuntime,
+                    root.name + "/" + binding.name + " localized text");
+            }
+            foreach (var view in root.GetComponentsInChildren<MechanicView>(true))
+                foreach (var action in view.Actions)
+                    Require(!Cyrillic.IsMatch(action.Name), "Inspector action - " + view.name + "/" + action.Name);
         }
 
         static void Require(bool valid, string subject)

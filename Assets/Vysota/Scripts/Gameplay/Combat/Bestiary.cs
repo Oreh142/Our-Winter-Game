@@ -39,8 +39,8 @@ namespace Vysota
             {
                 w.Bosses++;
                 if(w.Incursion>0) w.Incursion=w.Beasts.Count==0?0:Mathf.Min(w.Incursion,TrainIncursions.RetreatTime);
-                string prize=$"+{reward.Money} руб., +{reward.Iron} железа, +{reward.Fertilizer} подкормок";
-                Farm.Announce(w,FarmCommands.Name(b.Kind)+" повержен. "+prize+PackEconomy.Overflow(extra));
+                string prize=Loc.Format("Combat.Prize", reward.Money, reward.Iron, reward.Fertilizer);
+                Farm.Announce(w,FarmCommands.Name(b.Kind)+Loc.Get("Combat.Defeated")+prize+PackEconomy.Overflow(extra));
             }
             return extra;
         }
@@ -51,7 +51,7 @@ namespace Vysota
         {
             ok=false;
             if(p.Pack.Held.Id!=ItemId.Sickle)return PackInventory.Need(p.Pack,ItemId.Sickle);
-            if(p.AttackCd>0) return "Замах";
+            if(p.AttackCd>0) return Loc.Get("Combat.Windup");
             var target=WorldQuery.FindBeast(w,beastId);
             if(target==null)
             {
@@ -83,7 +83,7 @@ namespace Vysota
                     (point-p.Pos-Vector3.up*1.5f).sqrMagnitude<=WorldQuery.AttackReach*WorldQuery.AttackReach;
                 inReach=blade || Farm.Near(target.Pos,p.Pos,GameRules.Current.Combat.GiantBodyReach);
             }
-            if(!inReach) return target==null?"Взмах серпом":"Подойдите ближе";
+            if(!inReach) return target==null?Loc.Get("Combat.Swing"):Loc.Get("Action.MoveCloser");
             ok=true;
             string name=FarmCommands.Name(target.Kind);
             if(!act) return name+"  ·  "+target.Hp+"/"+target.MaxHp;
@@ -91,9 +91,9 @@ namespace Vysota
             int before=target.Hp;
             int extra=Damage(w,target,Power(p.Pack),p);
             int n=before-target.Hp;
-            if(n==0)return "Левиафан   ·   Щит до залпа";
+            if(n==0)return Loc.Get("Combat.Shield");
             if(target.Hp>0) return name+"  −"+n;
-            return name+"  ·  Машина остановлена"+(WorldQuery.Boss(target.Kind)?"":target.Kind==BeastKind.Mite?"  ·  +1 железо":"  ·  +1 лунник")+PackEconomy.Overflow(extra);
+            return name+Loc.Get("Combat.Stopped")+(WorldQuery.Boss(target.Kind)?"":target.Kind==BeastKind.Mite?Loc.Get("Combat.Iron"):Loc.Get("Combat.Moon"))+PackEconomy.Overflow(extra);
         }
 
         internal static void Behave(WorldState w,Beast b,float dt)
@@ -267,7 +267,7 @@ namespace Vysota
                     at=b.Pos+Mathf.Clamp01(f)*line;
                 }
                 if(!Farm.Near(p.Pos,at,b.Radius)) continue;
-                HitWorker(p,damage);
+                HitWorker(w,p,damage);
             }
             if(rush || b.Kind==BeastKind.Mite) b.Pos=OutsideHouse(b.Aim);
             b.Intent=Intent.Recover;
@@ -275,12 +275,12 @@ namespace Vysota
             b.Timer=(b.Hp*2<=b.MaxHp ? kind.Late : kind.Early).Recovery;
         }
 
-        internal static void HitWorker(Worker p,int damage)
+        internal static void HitWorker(WorldState w,Worker p,int damage)
         {
             p.Hp=Mathf.Max(0,p.Hp-damage);
             p.HurtCd=GameRules.Current.Combat.Invulnerability;
             if(p.Hp!=0) return;
-            CrewActions.Stand(p);
+            FarmObject.Release(w,p);
             p.Respawn=GameRules.Current.Combat.RespawnTime;
         }
 

@@ -7,7 +7,7 @@ namespace Vysota
         static void CheckFlight()
         {
             var w=Farm.Create(3);
-            var p=Farm.Join(w,1,"А");
+            var p=Farm.Join(w,1,"A");
             p.Pos=SkyFishing.AirPad;
             var b=new Beast { Id=++w.NextId, Pos=p.Pos, Kind=BeastKind.Bell, Hp=100, MaxHp=100 };
             w.Beasts.Add(b);
@@ -17,7 +17,7 @@ namespace Vysota
                 Check(!FarmCommands.Preview(w,p.Id,action),"flight lock");
             Farm.Tick(w,4f);
             Check(p.Hp==100 && b.Intent!=Intent.Windup,"airborne immunity");
-            var q=Farm.Join(w,2,"Б");
+            var q=Farm.Join(w,2,"B");
             q.Pos=new Vector3(-13,0,2);
             Farm.Tick(w,2.1f);
             Check((b.Pos-q.Pos).magnitude<8f,"route to grounded player");
@@ -34,37 +34,37 @@ namespace Vysota
         static void CheckBenches()
         {
             var w=Farm.Create(12);
-            var p=Farm.Join(w,1,"А");
-            var q=Farm.Join(w,2,"Б");
-            Refuse(w,p,Requests.Sit(0));
-            Refuse(w,p,Requests.Sit(5));
-            Refuse(w,p,Requests.Sit(1));
+            var p=Farm.Join(w,1,"A");
+            var q=Farm.Join(w,2,"B");
+            Refuse(w,p,InteractionChecks.Seat(w,p,0));
+            Refuse(w,p,InteractionChecks.Seat(w,p,5));
+            Refuse(w,p,InteractionChecks.Seat(w,p,1));
             Act(w,p,Requests.Skin(1));
             Refuse(w,p,Requests.Skin(2));
             Check(p.Fan&&!q.Fan,"distinct skin");
             for(int i=1;i<=2;i++)
             {
                 p.Pos=q.Pos=CrewActions.Bench(i);
-                Act(w,p,Requests.Sit(i*2-1));
-                Refuse(w,q,Requests.Sit(i*2-1));
-                Act(w,q,Requests.Sit(i*2));
+                Act(w,p,InteractionChecks.Seat(w,p,i*2-1));
+                Refuse(w,q,InteractionChecks.Seat(w,q,i*2-1));
+                Act(w,q,InteractionChecks.Seat(w,q,i*2));
                 Check(p.Pos.x<q.Pos.x && p.Pos.y==0 && p.Yaw==(i==1?0:180),"two bench seats");
                 Refuse(w,p,Requests.Attack(0, default));
                 Refuse(w,p,Requests.Flight(0, default));
-                Act(w,p,Requests.Sit(0));
+                Act(w,p,InteractionChecks.Seat(w,p,0));
                 Check(p.Seat==0 && (p.Pos-CrewActions.Bench(i)).magnitude>1,"stand clear");
-                Act(w,q,Requests.Sit(0));
+                Act(w,q,InteractionChecks.Seat(w,q,0));
             }
             Act(w,p,Requests.Skin(0));
             Check(!p.Fan,"restore skin");
-            Act(w,p,Requests.Sit(3));
+            Act(w,p,InteractionChecks.Seat(w,p,3));
             p.Hp=1;
             var at=p.Pos;
             w.Beasts.Add(new Beast { Id=++w.NextId, Kind=BeastKind.Mite, Hp=24, MaxHp=24,
                 Pos=at,Aim=at,Timer=.02f,Radius=.5f,Intent=Intent.Windup });
             Farm.Tick(w,.1f);
             Check(p.Hp==0 && p.Seat==0 && p.Pos!=at,"death releases bench");
-            Act(w,q,Requests.Sit(3));
+            Act(w,q,InteractionChecks.Seat(w,q,3));
             Farm.Tick(w,5.25f);
             Check(p.Hp>0 && p.Seat==0 && p.Pos==new Vector3(0,0,-4),"unseated respawn");
         }
@@ -72,18 +72,18 @@ namespace Vysota
         static void CheckCars()
         {
             var w=Farm.Create(5);
-            var p=Farm.Join(w,1,"А");
+            var p=Farm.Join(w,1,"A");
             Check(w.Cars.Count==1 && w.Cars[0].Pos==SkyFishing.AirPad,"initial car");
             w.Money=CrewActions.CarPrice+48;
             Refuse(w,p,Requests.BuyCar());
-            var q=Farm.Join(w,2,"Б");
+            var q=Farm.Join(w,2,"B");
             w.Money=CrewActions.CarPrice-1;
             Refuse(w,p,Requests.BuyCar());
             w.Money=CrewActions.CarPrice+48;
             Act(w,p,Requests.BuyCar());
             Refuse(w,p,Requests.BuyCar());
             Check(w.Cars.Count==2 && w.Money==48 && w.Cars[1].Pos==CrewActions.Parking(2),"shared purchase");
-            var r=Farm.Join(w,3,"В");
+            var r=Farm.Join(w,3,"C");
             Refuse(w,q,Requests.Passenger(2));
             p.Pos=q.Pos=r.Pos=CrewActions.Parking(2);
             Refuse(w,p,Requests.Flight(3, default));
@@ -105,7 +105,7 @@ namespace Vysota
                 new Vector3(31,0,0),new Vector3(0,0,21),new Vector3(8,0,4)})
             {
                 p.Pos=invalid;
-                Check(!CrewActions.Grounded(p),"unsafe landing");
+                Check(!CrewActions.Grounded(w,p),"unsafe landing");
                 Refuse(w,p,Requests.Flight(0, default));
             }
             p.Pos=new Vector3(-9,.05f,6);
@@ -125,8 +125,8 @@ namespace Vysota
         static void CheckHandover()
         {
             var w=Farm.Create(17);
-            var p=Farm.Join(w,1,"А");
-            var q=Farm.Join(w,2,"Б");
+            var p=Farm.Join(w,1,"A");
+            var q=Farm.Join(w,2,"B");
             p.Pos=q.Pos=SkyFishing.AirPad;
             Act(w,p,Requests.Flight(0, default));
             Act(w,q,Requests.Passenger(0));
@@ -138,23 +138,23 @@ namespace Vysota
             Check(CrewActions.Driver(w,1)==q && !q.Passenger && q.Pos==p.Pos && q.Yaw==70 && q.Pitch==-21,"pilot transfer");
             Farm.Leave(w,q.Id);
             Check(w.Cars[0].Pos==new Vector3(-14,0,9) && CrewActions.Driver(w,1)==null,"return unattended craft");
-            p=Farm.Join(w,3,"В");
-            q=Farm.Join(w,4,"Г");
+            p=Farm.Join(w,3,"C");
+            q=Farm.Join(w,4,"D");
             p.Pos=w.Cars[0].Pos;
             Act(w,p,Requests.Flight(0, default));
             p.Pos=Vector3.up*16; p.Hook=5; p.Fan=true;
             q.Pos=CrewActions.Bench(1);
-            Act(w,q,Requests.Sit(2));
+            Act(w,q,InteractionChecks.Seat(w,q,2));
             CrewActions.ResetCrew(w);
-            Check(p.Fan && !p.Flying && p.Car==0 && !p.Passenger && p.Hook==0 && CrewActions.Grounded(p),"reload airborne");
-            Check(w.Workers.Count==2 && q.Seat==0 && CrewActions.Grounded(q),"reload seated");
+            Check(p.Fan && !p.Flying && p.Car==0 && !p.Passenger && p.Hook==0 && CrewActions.Grounded(w,p),"reload airborne");
+            Check(w.Workers.Count==2 && q.Seat==0 && CrewActions.Grounded(w,q),"reload seated");
         }
 
         static void CheckParking()
         {
             var w=Farm.Create(11);
-            var p=Farm.Join(w,1,"А");
-            Farm.Join(w,2,"Б");
+            var p=Farm.Join(w,1,"A");
+            Farm.Join(w,2,"B");
             w.Money=CrewActions.CarPrice;
             w.Cars[0].Pos=CrewActions.Parking(2);
             Act(w,p,Requests.BuyCar());
@@ -167,7 +167,7 @@ namespace Vysota
             Refuse(w,p,Requests.Flight(0, default));
             Check(p.Flying && w.Cars[1].Pos!=w.Cars[0].Pos,"no parking over another car");
             w=Farm.Create(55);
-            for(ulong id=1; id<=3; id++) Farm.Join(w,id,"Б");
+            for(ulong id=1; id<=3; id++) Farm.Join(w,id,"B");
             w.Money=3*CrewActions.CarPrice;
             for(int slot=2;slot<=3;slot++)
             {
@@ -182,7 +182,7 @@ namespace Vysota
         static void CheckFullFleet()
         {
             var w=Farm.Create(55);
-            for(ulong i=1;i<=8;i++) Farm.Join(w,i,"Б");
+            for(ulong i=1;i<=8;i++) Farm.Join(w,i,"B");
             var p=w.Workers[0];
             w.Money=8*CrewActions.CarPrice;
             for(int slot=2;slot<=8;slot++)

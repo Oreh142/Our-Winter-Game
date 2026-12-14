@@ -11,8 +11,8 @@ namespace Vysota
 
         internal Transform TreeShade(Transform parent)
         {
-            var shade=Shape(242,"Тень",Disc);
-            return Part("Крона • тень",parent,shade,default,contact);
+            var shade=Shape(242,"Shadow",Disc);
+            return Part("Canopy Shadow",parent,shade,default,contact);
         }
 
         internal void ForestBurst(Vector3 where,int stage)

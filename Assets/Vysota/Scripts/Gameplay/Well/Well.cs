@@ -9,20 +9,11 @@ namespace Vysota
             foreach(var p in w.Workers)if(p.WellId==id)return p;
             return null;
         }
-        internal static void Stow(Worker p){p.WellId=0;p.Depth=0;p.FullBucket=false;}
-        internal static string StartWell(WorldState w,Worker p,Site s,bool act,out bool ok){
+        internal static void Stow(Worker p){p.Exit();p.Depth=0;p.FullBucket=false;}
+        internal static string Winch(WorldState w,Worker p,int degrees,bool act,out bool ok){
             ok=false;
-            if(AtWell(w,s.Id)!=null)return "Колодец занят";
-            ok=true;
-            if(!act)return "Крутить ворот";
-            Stow(p);p.WellId=s.Id;
-            return "";
-        }
-        internal static string Winch(WorldState w,Worker p,bool cancel,int degrees,bool act,out bool ok){
-            ok=false;
-            if(p.WellId==0)return "Подойдите к колодцу";
-            if(cancel){ok=true;if(act)Stow(p);return "";}
-            if(degrees is < -90 or >90)return "Сначала отпустите ворот";
+            if(p.WellId==0)return Loc.Get("Well.Approach");
+            if(degrees is < -90 or >90)return Loc.Get("Worker.ReleaseWinch");
             ok=true;
             if(!act)return "";
             p.Depth=Mathf.Clamp(p.Depth+degrees,0,WellTurns);
@@ -31,14 +22,8 @@ namespace Vysota
             int units=WorldQuery.WaterCapacity-p.Water;
             Stow(p);p.Water=WorldQuery.WaterCapacity;
             Progression.Earn(w,Discipline.Field,Mathf.Max(0,units),p);
-            return "Вода   +"+units;
+            return Loc.Get("Well.Gain")+units;
         }
 
-        [ServerRpc(Access = Access.Well, Batch = true)]
-        internal static RpcResult Winch(RpcContext ctx, int degrees)
-        {
-            string message = Winch(ctx.World, ctx.Player, false, degrees, !ctx.IsPreview, out bool ok);
-            return new RpcResult(ok, message);
-        }
     }
 }

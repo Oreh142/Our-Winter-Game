@@ -18,7 +18,18 @@ MonoBehaviour:
   Entries:
   - Id: 0
     Station: 0
-    Label: "\u041D\u0435\u0442 \u0440\u0435\u0446\u0435\u043F\u0442\u0430"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2568945734
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     RankPrice: 0
     Product: 0
     Quantity: 0
@@ -27,7 +38,18 @@ MonoBehaviour:
     Output: 0
   - Id: 1
     Station: 1
-    Label: "\u0414\u043E\u0441\u043A\u0438"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2573140006
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     RankPrice: 0
     Product: 0
     Quantity: 2
@@ -38,7 +60,18 @@ MonoBehaviour:
     Output: 12
   - Id: 2
     Station: 1
-    Label: "\u0420\u0430\u043C\u0430"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2573140011
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     RankPrice: 0
     Product: 0
     Quantity: 1
@@ -49,7 +82,18 @@ MonoBehaviour:
     Output: 13
   - Id: 3
     Station: 2
-    Label: "\u041F\u043B\u0430\u0441\u0442\u0438\u043D\u044B"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2573140015
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     RankPrice: 0
     Product: 0
     Quantity: 2
@@ -60,7 +104,18 @@ MonoBehaviour:
     Output: 14
   - Id: 4
     Station: 2
-    Label: "\u041F\u0440\u0438\u0432\u043E\u0434"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2573140008
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     RankPrice: 0
     Product: 0
     Quantity: 1
@@ -73,7 +128,18 @@ MonoBehaviour:
     Output: 15
   - Id: 5
     Station: 3
-    Label: "\u041F\u043E\u043B\u0438\u0432\u0430\u043B\u043A\u0430"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2573140021
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     RankPrice: 0
     Product: 0
     Quantity: 1
@@ -86,7 +152,18 @@ MonoBehaviour:
     Output: 19
   - Id: 6
     Station: 3
-    Label: "\u041C\u0430\u044F\u043A"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2573140003
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     RankPrice: 0
     Product: 0
     Quantity: 1
@@ -101,7 +178,18 @@ MonoBehaviour:
     Output: 20
   - Id: 7
     Station: 3
-    Label: "\u0423\u0441\u0438\u043B\u0435\u043D\u0438\u0435 \u0441\u0435\u0442\u0438"
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName: 
+        m_TableCollectionNameGuid: 23d86e8e1277c7c47a4ca6b42a8598ab
+      m_LocaleOverride:
+        m_Code: 
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 2573140463
+        m_Key: 
+      m_LocalVariables:
+        m_Variables: []
     RankPrice: 12
     Product: 7
     Quantity: 1
@@ -115,3 +203,6 @@ MonoBehaviour:
       Count: 1
     Output: 0
   MachineLimit: 3
+  references:
+    version: 2
+    RefIds: []

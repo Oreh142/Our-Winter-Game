@@ -25,13 +25,13 @@ namespace Vysota
         float exhaustAt, dirtAt;
         void PrepareDust(Transform parent)
         {
-            effects=new GameObject("Пыль и следы").transform;
+            effects=new GameObject("Dust and Tracks").transform;
             effects.SetParent(parent,false);
             // Keep the landing point legible while the tyres leave the field.
-            shade=new Material(GameConfig.Active.Shaders.FarmWeave){name="Тень под трактором",renderQueue=2460};
+            shade=new Material(GameConfig.Active.Shaders.FarmWeave){name="Tractor Shadow",renderQueue=2460};
             shade.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
             shade.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
-            shadow=kit.CrewPart(effects,"Тень",V.zero,mesh=>
+            shadow=kit.CrewPart(effects,"Shadow",V.zero,mesh=>
             {
                 for(int i=0;i<16;i++)
                     mesh.Face(V.zero,Dye.Turn((i+1)*PI/8),Dye.Turn(i*PI/8),Black);
@@ -45,14 +45,14 @@ namespace Vysota
                     particle=null;
                     m.Bulb(V.zero,At(.69f,.555f,.59f),i==0?0x626270:0xb87e43,5,Rough,0);
                 }
-                var puff=dust[i]=new Puff{shape=kit.Part("Клубок",effects,V.zero,particle)};
+                var puff=dust[i]=new Puff{shape=kit.Part("Clump",effects,V.zero,particle)};
                 particle=puff.shape.GetComponent<MeshFilter>().sharedMesh;
                 puff.shape.gameObject.SetActive(false);
             }
-            marks=new Material(GameConfig.Active.Shaders.Filament){name="Грязь с колёс"};
+            marks=new Material(GameConfig.Active.Shaders.Filament){name="Wheel Mud"};
             for(int i=0;i<2;i++)
             {
-                var tr=new GameObject("След протектора").transform;
+                var tr=new GameObject("Tread Mark").transform;
                 tr.SetParent(effects,false);
                 var strip=tracks[i]=tr.gameObject.AddComponent<TrailRenderer>();
                 strip.sharedMaterial=marks;
@@ -83,10 +83,10 @@ namespace Vysota
             puff.scale=size;
         }
 
-        void Effects(float dt,bool ground,bool occupied,bool landing,float impact,bool drift)
+        void Effects(WorldState w,float dt,bool ground,bool occupied,bool landing,float impact,bool drift)
         {
             var origin=Root.position;
-            bool cast=origin.y<7 && CrewActions.FlatGround(origin);
+            bool cast=origin.y<7 && CrewActions.FlatGround(w,origin);
             if(shadow.gameObject.activeSelf!=cast) shadow.gameObject.SetActive(cast);
             if(cast)
             {

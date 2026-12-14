@@ -51,6 +51,8 @@ namespace Vysota.Generator
             }
 
             var schema = new SortedDictionary<uint, string>();
+            var mechanics = new SortedDictionary<uint, string>();
+            var create = new StringBuilder();
             var search = new StringBuilder();
             var reachable = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
             void Walk(INamedTypeSymbol current, string path)
@@ -80,11 +82,11 @@ namespace Vysota.Generator
             var targets = new SortedDictionary<string, StringBuilder>(StringComparer.Ordinal);
             var factoryNames = new HashSet<string>();
             void Error(ISymbol s, string message) => context.ReportDiagnostic(Diagnostic.Create(Invalid, s.Locations.FirstOrDefault(), message));
-            uint Register(ISymbol symbol, string key, string shape)
+            uint Register(ISymbol symbol, string key, string shape, bool mechanic = false)
             {
                 uint id = Hash(key);
-                if (id <= 1 || schema.ContainsKey(id)) Error(symbol, "Duplicate or reserved key " + key);
-                else schema.Add(id, key + " " + shape.TrimEnd());
+                if (id <= 1 || schema.ContainsKey(id) || mechanics.ContainsKey(id)) Error(symbol, "Duplicate or reserved key " + key);
+                else (mechanic ? mechanics : schema).Add(id, key + " " + shape.TrimEnd());
                 return id;
             }
 
@@ -96,8 +98,15 @@ namespace Vysota.Generator
                 var identity = fields.FirstOrDefault(f => Tag(f, "EntityId") != null);
                 if (entity != null)
                 {
-                    uint typeId = Register(t, "entity/" + owner, identity == null ? "component" : Type(identity.Type));
-                    code.AppendLine($"public sealed partial class {t.Name} : ReplicaNode {{ public const uint ReplicaType = {typeId}u;");
+                    bool mechanic = t.BaseType?.ToDisplayString() == "Vysota.FarmMechanic";
+                    if (mechanic && (identity != null || t.IsAbstract || t.IsGenericType || t.ContainingNamespace.ToDisplayString() != "Vysota" ||
+                        !t.InstanceConstructors.Any(c => c.Parameters.Length==0 && c.DeclaredAccessibility==Accessibility.Public)))
+                        Error(t, "A farm mechanic needs a public parameterless constructor, namespace Vysota and no separate ID");
+                    string prefix = mechanic ? "mechanic/" : "entity/";
+                    uint typeId = Register(t, prefix + owner, identity == null ? "component" : Type(identity.Type),mechanic);
+                    string parent = mechanic ? "FarmMechanic" : "ReplicaNode";
+                    code.AppendLine($"public sealed partial class {t.Name} : {parent} {{ public const uint ReplicaType = {typeId}u;");
+                    var shape = new StringBuilder(owner);
                     foreach (var field in fields)
                         if (Tag(field,"EntityId")==null && Tag(field,"Replicated")==null &&
                             !field.GetAttributes().Any(a=>a.AttributeClass?.ToDisplayString()=="System.NonSerializedAttribute"))
@@ -111,14 +120,21 @@ namespace Vysota.Generator
                         if (!f.Name.StartsWith("_") || f.DeclaredAccessibility != Accessibility.Private || bit >= 64)
                             Error(f, "Use a private _Property backing field, at most 64 per component");
                         var ft = f.Type;
-                        if (!Argument(ft) && Tag(ft, "ReplicatedEntity") == null &&
+                        if (!Argument(ft) && Tag(ft, "ReplicatedEntity") == null && ft.ToDisplayString() != "Vysota.FarmMechanic" &&
                             ft.ToDisplayString() is not ("Vysota.Inventory" or "Vysota.TrackedInts") &&
                             !(ft is INamedTypeSymbol list && list.ConstructedFrom.ToDisplayString() == "System.Collections.Generic.List<T>" &&
                               Tag(list.TypeArguments[0],"ReplicatedEntity") != null))
                             Error(f, "Unsupported replicated field " + ft);
-                        Register(f, "field/" + owner + "/" + wireName, Type(ft));
+                        if (mechanic && !Argument(ft)) Error(f, "Mechanic state fields must be wire values");
+                        Register(f, (mechanic ? "mechanic-field/" : "field/") + owner + "/" + wireName, Type(ft),mechanic);
+                        if (mechanic) shape.Append("|").Append(wireName).Append(":").Append(Type(ft));
                         string type = Type(ft);
                         code.AppendLine($"public {type} {name} {{ get => {f.Name}; set {{ if (global::System.Collections.Generic.EqualityComparer<{type}>.Default.Equals({f.Name},value)) return; {f.Name}=value; Mark({bit++}); }} }}");
+                    }
+                    if (mechanic)
+                    {
+                        create.AppendLine($"case {typeId}u: return new {t.Name}();");
+                        code.AppendLine($"public override uint Kind => ReplicaType; public override uint StateSchema => {Hash(shape.ToString())}u;");
                     }
                     code.AppendLine("}");
                 }
@@ -158,7 +174,7 @@ namespace Vysota.Generator
                         args.Insert(0,"entityId");
                         specs.Insert(0,Type(identity.Type)+" entityId");
                         target = "entity";
-                        lookup = $"var entity = context.Find<{t.Name}>(entityId); if (entity == null) return RpcResult.Reject(\"Цель изменилась\");";
+                        lookup = $"var entity = context.Find<{t.Name}>(entityId); if (entity == null) return RpcResult.Reject(Loc.Get(\"Action.TargetChanged\"));";
                     }
                     string memberKey = Key(method,server ?? client);
                     string key = (local ? "client/" : "server/") + (memberKey.Contains("/") ? memberKey : owner + "/" + memberKey);
@@ -198,6 +214,8 @@ namespace Vysota.Generator
 
             foreach (var proxy in targets.Values) code.Append(proxy).AppendLine("}");
             string manifest = string.Join("\n",schema.Select(p => p.Key.ToString("x8")+" "+p.Value));
+            string extensions = string.Join("\n",mechanics.Select(p => p.Key.ToString("x8")+" "+p.Value));
+            code.AppendLine($"public static class MechanicCatalog {{ public const string Schema = @\"{extensions.Replace("\"","\"\"")}\"; public static FarmMechanic Create(uint kind) {{ switch(kind) {{ {create} default: throw new global::System.IO.InvalidDataException(\"Unknown farm mechanic \"+kind); }} }} }}");
             code.AppendLine($"public static class Requests {{ {factories} }}");
             code.AppendLine($"public readonly partial struct ServerCalls {{ {send} }}");
             code.AppendLine($"public readonly partial struct ClientCalls {{ {events} }}");

@@ -58,8 +58,29 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1048250641480352349, guid: 44cde7fce2ee5fd40a7f82ae2f73b9b9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7443341268477656102}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1306108409288909923, guid: 44cde7fce2ee5fd40a7f82ae2f73b9b9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3715621922209806545}
   m_SourcePrefab: {fileID: 100100000, guid: 44cde7fce2ee5fd40a7f82ae2f73b9b9, type: 3}
+--- !u!1 &2722226750627546041 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1306108409288909923, guid: 44cde7fce2ee5fd40a7f82ae2f73b9b9, type: 3}
+  m_PrefabInstance: {fileID: 4028311962628155354}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3715621922209806545
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2722226750627546041}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 740737763c89cde4bbe45c4dc11e0711, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vysota.World::Vysota.MillMotion
+  Sails: {fileID: 7443341268477656102}
 --- !u!4 &4137490862117184903 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1048250641480352349, guid: 44cde7fce2ee5fd40a7f82ae2f73b9b9, type: 3}

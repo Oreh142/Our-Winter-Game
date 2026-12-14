@@ -7,13 +7,13 @@ namespace Vysota
         static void CheckHarvest()
         {
             var w=Farm.Create(7);
-            var a=Farm.Join(w,1,"А");
-            var b=Farm.Join(w,2,"Б");
-            Check(a==Farm.Join(w,1,"А"),"duplicate connection");
+            var a=Farm.Join(w,1,"A");
+            var b=Farm.Join(w,2,"B");
+            Check(a==Farm.Join(w,1,"A"),"duplicate connection");
             var bed=w.Sites.Find(s=>s.Kind==SiteKind.Plot);
             a.HoldItem(ItemId.WateringCan);b.HoldItem(ItemId.WateringCan);
             var cmd=Requests.Use(bed.Id, default, default);
-            Check(FarmCommands.Hint(w,a.Id,cmd).Contains("Полить"),"first hint");
+            Check(FarmCommands.Hint(w,a.Id,cmd).Contains(Loc.Get("Pack.Water")),"first hint");
             Check(FarmCommands.Preview(w,a.Id,cmd)&&a.Water==6&&!bed.Watered,"preview mutation");
             FarmCommands.Apply(w,a.Id,cmd);
             FarmCommands.Apply(w,b.Id,cmd);
@@ -36,7 +36,7 @@ namespace Vysota
         static void CheckMachines()
         {
             var w=Farm.Create(39);
-            var p=Farm.Join(w,7,"А");
+            var p=Farm.Join(w,7,"A");
             void Fabricate(params byte[] steps){
                 Vector3 old=p.Pos;
                 foreach(byte step in steps){
@@ -53,7 +53,7 @@ namespace Vysota
             var spr=w.Sites.Find(s=>s.Kind==SiteKind.Sprinkler);
             Check(spr!=null && p.Pack[ItemId.Wood]==0&&p.Pack[ItemId.Iron]==0,"sprinkler cost");
             Farm.Tick(w,2.1f);
-            Check(!w.Sites[2].Watered&&spr.Tank==0,"tank starts empty");
+            Check(!w.Sites.Find(s=>s.Kind==SiteKind.Plot).Watered&&spr.Tank==0,"tank starts empty");
             Act(w,p,Requests.Use(spr.Id, default, default));
             Farm.Tick(w,2.1f);
             Check(w.Sites.TrueForAll(s=>s.Kind!=SiteKind.Plot || s.Watered),"irrigation");
@@ -100,8 +100,7 @@ namespace Vysota
         static void CheckContracts()
         {
             var w=Farm.Create(983);
-            var p=Farm.Join(w,22,"А");
-            var depot=w.Sites.Find(s=>s.Kind==SiteKind.Depot);
+            var p=Farm.Join(w,22,"A");
             for(int day=0;day<2;day++)
             {
                 if(day==1)
@@ -122,12 +121,12 @@ namespace Vysota
                     if(s.Kind==SiteKind.Plot) Act(w,p,Requests.Use(s.Id, default, default));
                 Check(FarmCommands.Ready(w,p.Pack),"contract ready");
                 p.Pos=WorldQuery.Depot;
-                Act(w,p,Requests.Use(depot.Id, default, default));
+                Act(w,p,Requests.Interact(w.DispatchDepot,1,RailwayStation.Send,0));
                 Check(w.Orders==day+1 && w.Dispatch>0 && !FarmCommands.Ready(w,p.Pack),"delivery");
                 Farm.Tick(w,39.9f);
                 Check(w.Beasts.Count==0 && !TrainIncursions.Incoming(w) && TrainIncursions.Alert(w)=="","no early incursion");
                 Farm.Tick(w,.2f);
-                Check(TrainIncursions.Incoming(w) && TrainIncursions.Alert(w).Contains("заражён") && w.Beasts.Count==0,"warning window");
+                Check(TrainIncursions.Incoming(w) && TrainIncursions.Alert(w).Contains(Loc.Get("Train.Infected")) && w.Beasts.Count==0,"warning window");
                 Farm.Tick(w,8);
                 var boss=w.Beasts.Find(b=>WorldQuery.Boss(b.Kind));
                 Check(boss!=null&&boss.Kind==(day==0?BeastKind.Bell:BeastKind.Reaper),"boss sequence");

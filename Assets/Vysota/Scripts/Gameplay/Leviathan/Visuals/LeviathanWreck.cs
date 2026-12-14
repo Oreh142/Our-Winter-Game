@@ -13,8 +13,8 @@ namespace Vysota
             v.hit.enabled=false;
             foreach(var leg in rig.legs)
             {
-                targets.Remove(leg.upperHit);
-                targets.Remove(leg.lowerHit);
+                level.Unregister(leg.upperHit);
+                level.Unregister(leg.lowerHit);
                 leg.upperHit.enabled=leg.lowerHit.enabled=false;
             }
             if(departed)

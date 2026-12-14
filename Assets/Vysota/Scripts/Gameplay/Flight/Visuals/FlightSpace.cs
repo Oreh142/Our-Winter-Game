@@ -25,9 +25,9 @@ namespace Vysota
             return false;
         }
 
-        public static bool Road(Vector3 position,float heading,Transform own)
+        public static bool Road(WorldState w,Vector3 position,float heading,Transform own)
         {
-            return CrewActions.FlatGround(position)&&
+            return CrewActions.FlatGround(w,position)&&
                 !Obstacle(position+Vector3.up*.84f,new Vector3(.89f,.69f,1.98f),Quaternion.Euler(0,heading,0),own);
         }
 
@@ -96,20 +96,20 @@ namespace Vysota
         }
         // A cut line or a jump can put the worker above a fence, tree or parked car.
         // Resolve the landing against the local scene before enabling the controller.
-        public static Vector3 Landing(Vector3 origin){
+        public static Vector3 Landing(WorldState w,Vector3 origin){
             int island=IslandPlots.IslandAt(origin);
             for(int ring=0;ring<=6;ring++){
                 int count=ring==0?1:ring*6;
                 for(int i=0;i<count;i++){
                     float a=i*2*PI/count;
                     Vector3 at=origin+new Vector3(Cos(a),0,Sin(a))*(ring*.65f);
-                    if(IslandPlots.IslandAt(at)!=island||!CrewActions.FlatGround(at))continue;
+                    if(IslandPlots.IslandAt(at)!=island||!CrewActions.FlatGround(w,at))continue;
                     if(!Obstacle(at+Vector3.up*.97f,new Vector3(.35f,.86f,.35f),Quaternion.identity,null))return at;
                 }
             }
             return new Vector3(0,0,-4);
         }
-        public static bool Dismount(Worker p,float yaw,out Vector3 at)
+        public static bool Dismount(WorldState w,Worker p,float yaw,out Vector3 at)
         {
             var origin=p.Pos;origin.y=0;
             float start=yaw+(p.Passenger?90:-90);
@@ -117,7 +117,7 @@ namespace Vysota
                 float angle=start+(i%2==0?i:-i)*11.25f;
                 var dir=Quaternion.Euler(0,angle,0)*Vector3.forward;
                 at=origin+dir*(i<3?1.88f:2.95f);
-                if(CrewActions.FlatGround(at)&&!Obstacle(at+Vector3.up*.97f,new Vector3(.39f,.86f,.39f),Quaternion.identity,null))return true;
+                if(CrewActions.FlatGround(w,at)&&!Obstacle(at+Vector3.up*.97f,new Vector3(.39f,.86f,.39f),Quaternion.identity,null))return true;
             }
             at=origin;
             return SkyFishing.Riding(p);
