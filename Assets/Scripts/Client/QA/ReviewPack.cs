@@ -29,7 +29,7 @@ namespace Vysota
             {
                 var state=new MouseState{position=pt};
                 if(button.HasValue)state=state.WithButton(button.Value);
-                InputSystem.QueueStateEvent(Mouse.current,state);
+                InputSystem.QueueStateEvent(reviewMouse,state);
             }
             IEnumerator Drag(int from,int to,MouseButton button,bool capture=false)
             {

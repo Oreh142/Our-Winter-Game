@@ -15,6 +15,7 @@ namespace Vysota
     {
         internal string output;
         Mouse reviewMouse;
+        Keyboard reviewKeyboard;
         bool reviewFailed;
         RenderTexture copy;
         Camera display;
@@ -45,13 +46,19 @@ namespace Vysota
                 if(device!=null&&device.native&&(device is Keyboard||device is Mouse)&&
                     (input.IsA<StateEvent>()||input.IsA<DeltaStateEvent>()))input.handled=true;
             };
-            InputSystem.AddDevice<Keyboard>().MakeCurrent();
+            reviewKeyboard=InputSystem.AddDevice<Keyboard>();
+            reviewKeyboard.MakeCurrent();
             reviewMouse=InputSystem.AddDevice<Mouse>();
             reviewMouse.MakeCurrent();
+            Inputs.UseReviewDevices(reviewKeyboard,reviewMouse);
             output=Path.Combine(Application.dataPath,"../../Frames07");
             Directory.CreateDirectory(output);
             var args=Environment.GetCommandLineArgs();
-            if(Array.IndexOf(args,"-stormTest")>=0)owner.StartCoroutine(StormTest());
+            if(Array.IndexOf(args,"-fieldHost")>=0)owner.StartCoroutine(FieldArtTest(true));
+            else if(Array.IndexOf(args,"-fieldGuest")>=0)owner.StartCoroutine(FieldArtTest(false));
+            else if(Array.IndexOf(args,"-handTest")>=0)owner.StartCoroutine(HandTest());
+            else if(Array.IndexOf(args,"-handFilm")>=0)owner.StartCoroutine(HandFilm());
+            else if(Array.IndexOf(args,"-stormTest")>=0)owner.StartCoroutine(StormTest());
             else if(Array.IndexOf(args,"-stormFilm")>=0)owner.StartCoroutine(StormFilm());
             else if(Array.IndexOf(args,"-groveTest")>=0)owner.StartCoroutine(GroveTest());
             else if(Array.IndexOf(args,"-workshopTest")>=0)owner.StartCoroutine(WorkshopTest());
@@ -150,7 +157,7 @@ namespace Vysota
                 while(!session.Me.Flying&&Time.realtimeSinceStartup<waitUntil)yield return null;
                 session.Me.Pos=new Vector3(0,16,-8);session.Me.Pitch=6;session.Me.Yaw=-22;
                 session.Do(new FarmCommand{Action=Verb.Cast,Target=4});
-                InputSystem.QueueStateEvent(Mouse.current,new MouseState().WithButton(MouseButton.Left));
+                InputSystem.QueueStateEvent(reviewMouse,new MouseState().WithButton(MouseButton.Left));
                 yield return Snap("16-client",.55f);
             }else{
                 session.World.Money=CrewActions.CarPrice;
@@ -161,7 +168,7 @@ namespace Vysota
             float deadline=Time.realtimeSinceStartup+11;
             while(session?.World!=null&&session.World.SmallFish<1&&Time.realtimeSinceStartup<deadline)yield return null;
             if(!host&&session?.World!=null){
-                InputSystem.QueueStateEvent(Mouse.current,new MouseState());
+                InputSystem.QueueStateEvent(reviewMouse,new MouseState());
                 session.Me.Pos=CrewActions.Parking(2);
                 session.Do(new FarmCommand{Action=Verb.Flight});
             }
@@ -179,7 +186,7 @@ namespace Vysota
             w.Time=WorldQuery.NightAt+2;w.Phase=Phase.Night;w.Wave=1;
             p.Pos=new Vector3(-1.75f,0,-7.2f);p.Pitch=9;p.Yaw=-59;Teleport(p);
             yield return Snap("21-motor",.57f);
-            void KeyPress(params Key[] keys)=>InputSystem.QueueStateEvent(Keyboard.current,new KeyboardState(keys));
+            void KeyPress(params Key[] keys)=>InputSystem.QueueStateEvent(reviewKeyboard,new KeyboardState(keys));
             KeyPress(Key.F);yield return null;yield return null;KeyPress();
             float stop=Time.realtimeSinceStartup+5;
             while(!p.Flying&&Time.realtimeSinceStartup<stop)yield return null;
@@ -329,13 +336,13 @@ namespace Vysota
             var w=session.World;
             string target=Aim(w,p);
             Debug.Log("QA aim = "+target+" pos="+p.Pos);
-            if(Keyboard.current!=null){
-                InputSystem.QueueStateEvent(Keyboard.current,new KeyboardState(Key.E,Key.W));
+            if(reviewKeyboard!=null){
+                InputSystem.QueueStateEvent(reviewKeyboard,new KeyboardState(Key.E,Key.W));
                 yield return null;yield return null;
-                Debug.Log("QA input E "+Keyboard.current.eKey.isPressed+" p="+p.Pos+" watered="+w.Sites[2].Watered+" cam "+cam.transform.rotation.eulerAngles);
-                InputSystem.QueueStateEvent(Keyboard.current,new KeyboardState(Key.W));
+                Debug.Log("QA input E "+reviewKeyboard.eKey.isPressed+" p="+p.Pos+" watered="+w.Sites[2].Watered+" cam "+cam.transform.rotation.eulerAngles);
+                InputSystem.QueueStateEvent(reviewKeyboard,new KeyboardState(Key.W));
                 yield return Snap("20-pour",.19f);
-                InputSystem.QueueStateEvent(Keyboard.current,new KeyboardState());
+                InputSystem.QueueStateEvent(reviewKeyboard,new KeyboardState());
             }
             yield return Snap("03-water");
             Debug.Log("QA movement = "+p.Pos+" watered "+w.Sites[2].Watered);

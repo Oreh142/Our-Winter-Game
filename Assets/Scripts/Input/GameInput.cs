@@ -28,6 +28,13 @@ namespace Vysota
             SetContext(ControlContext.Menu);
         }
 
+#if VYSOTA_QA
+        public void UseReviewDevices(Keyboard keyboard,Mouse mouse)
+        {
+            actions.devices=new InputDevice[]{keyboard,mouse};
+        }
+#endif
+
         public void SetContext(ControlContext context)
         {
             if (active != null && context == currentContext) return;

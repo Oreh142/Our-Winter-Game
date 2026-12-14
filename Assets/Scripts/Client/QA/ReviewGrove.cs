@@ -23,11 +23,11 @@ namespace Vysota
             var viewpoint=tree.Pos-Vector3.right*2.8f;
             StandAt(viewpoint,90,12);
             yield return Snap("120-grove",.68f);
-            InputSystem.QueueStateEvent(Mouse.current,new MouseState().WithButton(MouseButton.Left));
+            InputSystem.QueueStateEvent(reviewMouse,new MouseState().WithButton(MouseButton.Left));
             yield return Until(()=>tree.Cuts>0,"first notch");
             yield return Snap("121-chips",.149f);
             yield return Until(()=>WorldQuery.FindSite(w,tree.Id)==null,"timber harvest");
-            InputSystem.QueueStateEvent(Mouse.current,new MouseState());
+            InputSystem.QueueStateEvent(reviewMouse,new MouseState());
             if(w.Wood<=stock||w.Saplings!=seedlings+1)
             {
                 Debug.LogError("QA missing timber or sapling");Application.Quit(42);yield break;

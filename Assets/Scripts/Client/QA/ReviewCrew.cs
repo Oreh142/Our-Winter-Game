@@ -10,7 +10,7 @@ namespace Vysota
 {
     public sealed partial class FarmClient
     {
-        static void Hold(params Key[] keys)=>InputSystem.QueueStateEvent(Keyboard.current,new KeyboardState(keys));
+        void Hold(params Key[] keys)=>InputSystem.QueueStateEvent(reviewKeyboard,new KeyboardState(keys));
         void StandAt(Vector3 pos,float yaw,float pitch=0){
             var worker=session.Me;
             worker.Pos=pos;worker.Yaw=yaw;worker.Pitch=pitch;

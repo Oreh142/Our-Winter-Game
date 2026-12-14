@@ -26,6 +26,7 @@ namespace Vysota
             GroveChecks.Run();
             WorkshopChecks.Run();
             TankChecks.Run();
+            FieldModelChecks.Run();
             TuningChecks.Run();
             HatcheryChecks.Run();
         }

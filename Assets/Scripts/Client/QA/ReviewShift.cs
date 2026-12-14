@@ -43,7 +43,7 @@ namespace Vysota
                 }
                 void Pointer(Vector2 pt,MouseButton? button=null){
                     var m=new MouseState{position=pt};
-                    InputSystem.QueueStateEvent(Mouse.current,button.HasValue?m.WithButton(button.Value):m);
+                    InputSystem.QueueStateEvent(reviewMouse,button.HasValue?m.WithButton(button.Value):m);
                 }
                 yield return Tap(Key.E);
                 yield return Record(18);
@@ -128,7 +128,7 @@ namespace Vysota
             yield return Snap("88-well",.38f);
             void MouseAt(Vector2 at,bool hold=true){
                 var evt=new MouseState{position=at};
-                InputSystem.QueueStateEvent(Mouse.current,hold?evt.WithButton(MouseButton.Left):evt);
+                InputSystem.QueueStateEvent(reviewMouse,hold?evt.WithButton(MouseButton.Left):evt);
             }
             Vector2 center=WellControls.WinchPixel(FarmLevel.CrankPin(WellControls.wellPos)),arm=WellControls.WinchPixel(FarmLevel.Handle(WellControls.wellPos,0))-center;
             MouseAt(center+arm);
@@ -250,10 +250,10 @@ namespace Vysota
                 yield return null;yield return null;
                 yield return Tap(Key.C);
                 yield return Until(()=>session.Me.Snag!=0,"crew cast");
-                InputSystem.QueueStateEvent(Mouse.current,new MouseState().WithButton(MouseButton.Left));
+                InputSystem.QueueStateEvent(reviewMouse,new MouseState().WithButton(MouseButton.Left));
                 yield return Snap("92-pull",.48f);
                 yield return Until(()=>session.Me.Snag==0,"friend freed");
-                InputSystem.QueueStateEvent(Mouse.current,new MouseState());
+                InputSystem.QueueStateEvent(reviewMouse,new MouseState());
                 var q=session.World.Workers[1];
                 Debug.Log($"QA partner pulled={q.Pos.z} cooldown={q.Grace}");
                 if(q.Grace<=0||q.Pos.z> -6){Application.Quit(33);yield break;}

@@ -13,16 +13,16 @@ namespace Vysota
         internal delegate Transform Joint(Transform owner,string name,Vector3 pos,Action<Weave> build);
         readonly Joint attach;
         readonly Transform hood;
-        readonly MeshRenderer cloth;
+        readonly Renderer cloth;
         Transform cage, rotor;
         bool fan,speaking;
         float blades;
         static readonly Vector3 Axis=V(0,.248f,.072f);
 
-        internal CrewHead(Transform hood,Joint attach)
+        internal CrewHead(Transform hood,Joint attach,Renderer skin=null)
         {
             this.hood=hood;
-            cloth=hood.GetComponent<MeshRenderer>();
+            cloth=skin?skin:hood.GetComponent<MeshRenderer>();
             this.attach=attach;
         }
 

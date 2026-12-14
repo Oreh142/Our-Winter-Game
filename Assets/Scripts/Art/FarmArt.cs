@@ -22,6 +22,7 @@ namespace Vysota
             public SpiderRig walker;
             public StormRig storm;
             public CrewHead headgear;
+            public WorkerRig worker;
             public float previousSlide,slidePose;
             public RailRig rail;
             public int seat;
@@ -44,9 +45,10 @@ namespace Vysota
         readonly List<ulong> disconnected=new List<ulong>();
         readonly Transform[] giants=new Transform[3];
         Transform stage, wrist;
-        MeshFilter held;
+        GameObject pumpModel, workerModel;
+        HandRig hand;
         Material fabric, skin, mist, hitFlash, contact, patina;
-        int frame, heldId=-1;
+        int frame;
         float stride, walking, clock;
 
         public void Build(Transform parent, Camera camera)
@@ -69,9 +71,11 @@ namespace Vysota
             contact.SetFloat("_Sail",0);
             contact.SetFloat("_Opacity",.37f);
             stage=Node("Полевые работы",parent);
+            pumpModel=Resources.Load<GameObject>("Field/Sprinkler");
+            workerModel=Resources.Load<GameObject>("Field/Worker");
             railCamera=camera;
-            wrist=Part("Рукавица",camera.transform,null,default,skin);
-            held=wrist.GetComponent<MeshFilter>();
+            wrist=Node("Рукавица",camera.transform);
+            hand=new HandRig(wrist);
             var air=Shape(250,"Семенная оболочка",AirShepherd);
             for(int i=0;i<giants.Length;i++)
             {
@@ -182,7 +186,7 @@ namespace Vysota
             meshes.Clear(); things.Clear(); farmers.Clear(); targets.Clear();
             Object.Destroy(accepted); Object.Destroy(refused);
             Object.Destroy(streak); Object.Destroy(contact); Object.Destroy(patina); Object.Destroy(fabric); Object.Destroy(skin); Object.Destroy(mist); Object.Destroy(hitFlash);
-            frame=0; heldId=-1;
+            frame=0;
         }
 
         Mesh Shape(int key,string name,Action<Weave> build)
@@ -253,6 +257,15 @@ namespace Vysota
             }
             v.resource=s.Kind;
             v.born=frame>1 ? clock : clock-1;
+            if(s.Kind==SiteKind.Sprinkler)
+            {
+                v.body=Node("Основание",v.root);
+                var model=Object.Instantiate(pumpModel,v.body,false).transform;
+                v.head=model.Find("Rotor");
+                v.spray=v.head.Find("Spray");
+                v.waterLevel=model.Find("Fill");
+                return v;
+            }
             v.body=Part("Основание",v.root,null);
             v.skin=v.body.GetComponent<MeshFilter>();
             if(plot)
@@ -260,15 +273,10 @@ namespace Vysota
                 v.head=Part("Всходы",v.root,null,Up(.117f));
                 v.sprout=v.head.GetComponent<MeshFilter>();
             }
-            if(s.Kind==SiteKind.Sprinkler || beacon)
+            if(beacon)
             {
-                int key=beacon?66:64;
-                v.skin.sharedMesh=Shape(key,"Опора",m=>Machine(m,beacon,false));
-                v.head=Part("Вертушка",v.root,Shape(key+1,"Вертушка",m=>Machine(m,beacon,true)));
-                if(!beacon){
-                    v.waterLevel=Part("Уровень воды",v.body,Shape(780,"Столб воды",WaterColumn),Up(.21f));
-                    v.spray=Part("Струи",v.head,Shape(781,"Дождевание",WaterJets));
-                }
+                v.skin.sharedMesh=Shape(66,"Опора",m=>Beacon(m,false));
+                v.head=Part("Вертушка",v.root,Shape(67,"Вертушка",m=>Beacon(m,true)));
             }
             return v;
         }
@@ -316,7 +324,7 @@ namespace Vysota
                 float lift=Mathf.Sin(arrival*Mathf.PI)*.075f;
                 float spring=1-Mathf.Pow(1-arrival,3)*Mathf.Cos(8.2f*arrival);
                 v.body.localScale=V(1+lift,.06f+.94f*spring,1+lift);
-                if(machinery) v.head.localScale=v.body.localScale;
+                if(site.Kind==SiteKind.Beacon) v.head.localScale=v.body.localScale;
             }
         }
 

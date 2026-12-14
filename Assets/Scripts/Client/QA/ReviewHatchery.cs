@@ -30,9 +30,9 @@ namespace Vysota
             }
             IEnumerator Place(MouseButton which)
             {
-                InputSystem.QueueStateEvent(Mouse.current,new MouseState().WithButton(which));
+                InputSystem.QueueStateEvent(reviewMouse,new MouseState().WithButton(which));
                 yield return null;yield return null;
-                InputSystem.QueueStateEvent(Mouse.current,new MouseState());
+                InputSystem.QueueStateEvent(reviewMouse,new MouseState());
                 yield return new WaitForSecondsRealtime(.24f);
             }
 

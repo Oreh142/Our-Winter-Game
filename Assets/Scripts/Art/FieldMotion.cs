@@ -24,11 +24,11 @@ namespace Vysota
         public bool HideHands;
         public bool Pouring {get;private set;}
         bool attacking;
-        float equip, handKick;
+        float handTime, handKick;
         int previousHealth;
         Transform swipe;
         Material streak;
-        bool assembling, sowing, watered;
+        bool sowing, watered;
         Tool packet;
         readonly Vector3[] grains=new Vector3[7];
         Vector3 splash;
@@ -39,7 +39,6 @@ namespace Vysota
             Pouring=pour;
             watered=false;
             packet=cmd.Tool;
-            assembling=!attacking && !pour && (cmd.Tool==Tool.Beacon || cmd.Tool==Tool.Sprinkler);
             sowing=cmd.Action==Verb.Use && !pour && cmd.Tool<=Tool.Moon && cmd.Target==0;
             if(sowing)
             {
@@ -61,11 +60,11 @@ namespace Vysota
                     var mesh=Shape(i%3==0?295:296,"Вода",m=>m.Oval(Vector3.zero,V(.015f,.024f,.016f),i%3==0?Mist:Pool,5,3,111));
                     drops[i]=Part("Капля",stage,mesh);
                 }
-                float f=t*2.1f-.4f-i*.059f;
+                float f=(t-.32f-i*.023f)/.35f;
                 bool show=Pouring&&f>0&&f<1;
                 if(drops[i].gameObject.activeSelf!=show)drops[i].gameObject.SetActive(show);
                 if(!show)continue;
-                var tip=wrist.TransformPoint(V(-.269f,.064f,.126f));
+                var tip=hand.Spout.position;
                 drops[i].position=Vector3.Lerp(tip,splash+Turn(2.4f*i,.37f),f)+Up(.86f*f*(1-f));
                 drops[i].localScale=Vector3.one*(.5f+f*1.5f);
             }
@@ -77,8 +76,8 @@ namespace Vysota
             streak=new Material(skin) {name="Блик",renderQueue=2490};
             streak.SetFloat("_SrcBlend",(float)UnityEngine.Rendering.BlendMode.SrcAlpha);
             streak.SetFloat("_DstBlend",(float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            swipe=Part("Взмах",wrist,Shape(290,"След серпа",m=>{
-                var center=V(.011f,-.021f,.053f);
+            swipe=Part("Взмах",hand.Edge,Shape(290,"След серпа",m=>{
+                var center=V(.201f,-.102f,.011f);
                 Vector3 P(float t,float width)
                 {
                     float a=(133f-89f*t)*Mathf.Deg2Rad;
@@ -92,6 +91,7 @@ namespace Vysota
                     m.Quad(P(a,.011f),P(a,.034f),P(b,.034f),P(b,.011f),Tin,155,true);
                 }
             }),default,streak);
+            swipe.localRotation=Quaternion.Inverse(hand.Edge.rotation)*wrist.rotation;
             swipe.gameObject.SetActive(false);
             var grain=Shape(291,"Зерно",m=>m.Oval(Vector3.zero,V(.017f,.029f,.017f),Ochre,5,3,151));
             for(int j=0;j<seeds.Length;j++)
@@ -105,12 +105,12 @@ namespace Vysota
         {
             for(int j=0;j<seeds.Length;j++)
             {
-                float t=(swing-.133f-.034f*j)*1.59f;
+                float t=(swing-.34f-.031f*j)/.45f;
                 var grain=seeds[j];
                 bool show=visible && sowing && t>0 && t<1;
                 if(grain.gameObject.activeSelf!=show) grain.gameObject.SetActive(show);
                 if(!show)continue;
-                grain.position=Vector3.Lerp(wrist.TransformPoint(V(-.045f,.193f,.015f)),grains[j],t)+Up(1.43f*t*(1-t));
+                grain.position=Vector3.Lerp(hand.SeedLip.position,grains[j],t)+Up(1.43f*t*(1-t));
                 grain.localRotation=Quaternion.Euler(461*t,j*87,171*t);
             }
         }
@@ -129,64 +129,21 @@ namespace Vysota
                 previousHealth=0;
                 return;
             }
-            if(swing<=0){attacking=false;Pouring=false;assembling=false;sowing=false;}
-            if(worker.Hp<previousHealth) handKick=1;
+            if(swing<=0){attacking=false;Pouring=false;sowing=false;}
+            if(worker.Hp<previousHealth)handKick=1;
             previousHealth=worker.Hp;
             handKick=Mathf.MoveTowards(handKick,0,Time.deltaTime*4.4f);
-            equip=Mathf.MoveTowards(equip,0,Time.deltaTime*6.8f);
-            float sweep=Mathf.InverseLerp(.135f,.413f,swing);
-            bool slash=attacking && sweep>0 && sweep<1;
-            if(swipe.gameObject.activeSelf!=slash) swipe.gameObject.SetActive(slash);
-            if(slash) streak.SetFloat("_Opacity",.57f*S(sweep*Mathf.PI));
-            if(!sowing) Scatter(0,false);
-            if(attacking)tool=Tool.Sickle;
-            if(sowing)tool=packet;
-            int next=Pouring?298:sowing?383+(int)tool:340+10*Mathf.Clamp(quality,0,WorldQuery.MaxSickle)+(int)tool;
-            if(heldId!=next) Equip(tool,next,quality);
+            handTime=swing;
+            hand.Equip(sowing?packet:tool,attacking,Pouring,sowing,quality,swing);
             walking=Mathf.MoveTowards(walking,Mathf.Clamp01(move),Time.deltaTime*4.7f);
             stride+=Time.deltaTime*(7.17f+5.5f*walking);
             float drag=S(clock*1.97f);
             float step=S(stride)*walking;
-            // Swift downstroke, momentary stop on contact, slower recovery.
-            float draw=S(Mathf.PI*Mathf.Clamp01(swing/.211f));
-            float strike=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.092f,.297f,swing));
-            float back=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.351f,.997f,swing));
-            float recoil=S(Mathf.PI*Mathf.InverseLerp(.299f,.529f,swing));
-            float thrust=strike*(1-back);
-            float sway=.013f*step;
-            if(Pouring){
-                float tilt=Mathf.Sin(swing*Mathf.PI);
-                wrist.localPosition=V(.285f-.033f*tilt,-.13f+.081f*tilt,.37f+.092f*tilt);
-                wrist.localRotation=Quaternion.Euler(0,4,41*tilt);
-                Spray(swing);return;
-            }
-            if(drops[0])Spray(0);
-            if(sowing)
-            {
-                float tilt=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.051f,.293f,swing))*
-                    (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.548f,.97f,swing)));
-                wrist.localPosition=V(.247f-.109f*tilt,-.171f+.063f*tilt,.341f+.081f*tilt);
-                wrist.localRotation=Quaternion.Euler(23*tilt,6,108*tilt+5*S(swing*27)*tilt);
-                Scatter(swing,true);
-                return;
-            }
-            float reach=attacking?.314f:assembling?.107f:.239f;
-            float twist=attacking?69:assembling?12:47;
-            float down=assembling?34:attacking?10:17;
             float settle=handKick*handKick;
-            wrist.localPosition=V(.237f+sway+.058f*draw-reach*thrust+.036f*recoil,
-                -.174f+.0031f*drag-.011f*S(stride*2)*walking+.056f*draw-.017f*thrust
-                    -.119f*equip-.063f*settle+.013f*recoil,
-                .356f-.037f*draw+.121f*thrust-.046f*recoil-.035f*settle);
-            wrist.localRotation=Quaternion.Euler(down*thrust+step*3-12*recoil-19*draw+13*settle,
-                -25*thrust+draw*13-7*equip,-6+2*drag-2.9f*step+twist*thrust-26*draw-9*recoil-18*settle);
-        }
-
-        void Equip(Tool tool,int next,int quality)
-        {
-            if(heldId>=0 && !attacking && !Pouring && !sowing) equip=1;
-            heldId=next;
-            held.sharedMesh=Shape(heldId,"Рукавица",m=>FarmerHand(m,tool,Pouring,sowing,quality));
+            // Blender animates the arm relative to this camera-space origin.
+            wrist.localPosition=V(.30f+.013f*step,-.165f+.0031f*drag-.011f*S(stride*2)*walking-.063f*settle,
+                .435f-.035f*settle);
+            wrist.localRotation=Quaternion.Euler(step*3+13*settle,0,1.3f*drag-2.9f*step-18*settle);
         }
 
         Puppet MakeWorker(Worker worker)
@@ -196,13 +153,7 @@ namespace Vysota
             var v=new Puppet { root=Node("Бригадир",stage,worker.Pos) };
             v.root.localRotation=Quaternion.Euler(0,worker.Yaw,0);
             Footprint(v.root,.475f);
-            v.body=Part("Плащ",v.root,Shape(11,"Плащ",Coat),Up(.765f));
-            v.paint=v.body.GetComponent<MeshRenderer>();
-            FitHood(v);
-            v.left=Part("Левый сапог",v.root,Shape(13,"Сапог",m=>Limb(m,false)),V(-.119f,.766f,0));
-            v.right=Part("Правый сапог",v.root,meshes[13],V(.119f,.766f,0));
-            v.armL=Part("Левый рукав",v.body,Shape(14,"Рукав",m=>Limb(m,true)),V(-.286f,.477f,0));
-            v.armR=Part("Правый рукав",v.body,Shape(15,"Серп",m=>Limb(m,true,true)),V(.286f,.477f,0));
+            v.worker=new WorkerRig(this,v);
             return v;
         }
 
@@ -213,28 +164,12 @@ namespace Vysota
             if(!alive) return;
             v.headgear.SetFan(p.Fan,p.Speaking);
             v.headgear.Tick(clock+(p.Id%31)*.31f);
-            v.paint.sharedMaterial=p.HurtCd>.78f?hitFlash:fabric;
+            if(v.worker!=null) v.worker.Damage(p.HurtCd>.78f);
+            else v.paint.sharedMaterial=p.HurtCd>.78f?hitFlash:fabric;
             if(v.rail!=null){AnimateRail(v,p);return;}
             if(v.seat!=0){AnimateSeat(v,p,w);return;}
             Follow(v,p.Pos,p.Yaw,4.7f);
-            float step=v.pace*S(v.phase);
-            float breathing=S(clock*3.134f);
-            float attack=S(Mathf.Clamp01(p.AttackCd/.55f)*Mathf.PI);
-            v.body.localPosition=Up(.768f+.039f*Mathf.Abs(step)+.012f*breathing);
-            v.body.localRotation=Quaternion.Euler(v.pace*6,step*6+attack*22,step*2.7f);
-            v.head.localRotation=Quaternion.Euler(Mathf.Clamp(p.Pitch,-54,54)*.69f-5*v.pace,breathing*3,0);
-            if(p.HookedBy!=0||p.DropSpeed>0){
-                float kick=S(clock*12);
-                v.left.localRotation=Quaternion.Euler(32*kick,0,0);
-                v.right.localRotation=Quaternion.Euler(-32*kick,0,0);
-                v.armL.localRotation=Quaternion.Euler(-108-18*kick,0,-26);
-                v.armR.localRotation=Quaternion.Euler(-146+18*kick,0,26);
-                return;
-            }
-            v.left.localRotation=Quaternion.Euler(step*34,0,0);
-            v.right.localRotation=Quaternion.Euler(-step*34,0,0);
-            v.armL.localRotation=Quaternion.Euler(-step*32,0,-8);
-            v.armR.localRotation=Quaternion.Euler(step*19-18-75*attack,-49*attack,8-13*attack);
+            v.worker.Walk(v,p,clock);
         }
 
         Puppet MakeBeast(Beast b)

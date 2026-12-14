@@ -10,6 +10,9 @@ namespace Vysota
         Transform guide;
         MeshFilter corners, outline;
         MeshRenderer outlinePaint;
+        GameObject pumpGuide;
+        MeshRenderer[] pumpParts;
+        readonly MaterialPropertyBlock previewTint=new MaterialPropertyBlock();
         Material accepted, refused;
 
         static void CornerMarks(Weave m,int color)
@@ -40,9 +43,16 @@ namespace Vysota
             guide=Node("Разметка",stage);
             corners=Part("Граница грядки",guide,Shape(260,"Подходит",m=>CornerMarks(m,Mist))).GetComponent<MeshFilter>();
             Shape(261,"Занято",m=>CornerMarks(m,Vermilion));
-            Shape(262,"Эскиз поливалки",m=>{ Machine(m,false,false); Machine(m,false,true); });
-            Shape(263,"Эскиз маяка",m=>{ Machine(m,true,false); Machine(m,true,true); });
-            outline=Part("Силуэт",guide,null,default,accepted).GetComponent<MeshFilter>();
+            pumpGuide=Object.Instantiate(pumpModel,guide,false);
+            pumpParts=pumpGuide.GetComponentsInChildren<MeshRenderer>();
+            foreach(var part in pumpParts)
+            {
+                var slots=part.sharedMaterials;
+                for(int i=0;i<slots.Length;i++)slots[i]=accepted;
+                part.sharedMaterials=slots;
+            }
+            var beacon=Shape(263,"Эскиз маяка",m=>{ Beacon(m,false); Beacon(m,true); });
+            outline=Part("Силуэт",guide,beacon,default,accepted).GetComponent<MeshFilter>();
             outlinePaint=outline.GetComponent<MeshRenderer>();
             HidePreview();
         }
@@ -59,13 +69,16 @@ namespace Vysota
             guide.localPosition=WorldQuery.Snap(command.Point);
             var frameMesh=meshes[allowed?260:261];
             if(corners.sharedMesh!=frameMesh) corners.sharedMesh=frameMesh;
-            bool machinery=command.Tool==Tool.Beacon || command.Tool==Tool.Sprinkler;
-            if(outline.gameObject.activeSelf!=machinery) outline.gameObject.SetActive(machinery);
-            if(!machinery) return;
-            var model=meshes[command.Tool==Tool.Beacon?263:262];
-            if(outline.sharedMesh!=model) outline.sharedMesh=model;
+            bool beacon=command.Tool==Tool.Beacon, pump=command.Tool==Tool.Sprinkler;
+            if(outline.gameObject.activeSelf!=beacon) outline.gameObject.SetActive(beacon);
+            if(pumpGuide.activeSelf!=pump) pumpGuide.SetActive(pump);
             var paint=allowed?accepted:refused;
-            if(outlinePaint.sharedMaterial!=paint) outlinePaint.sharedMaterial=paint;
+            if((beacon || pump) && outlinePaint.sharedMaterial!=paint)
+            {
+                outlinePaint.sharedMaterial=paint;
+                previewTint.SetColor("_Guide",paint.GetColor("_Guide"));
+                foreach(var part in pumpParts)part.SetPropertyBlock(previewTint);
+            }
         }
     }
 }

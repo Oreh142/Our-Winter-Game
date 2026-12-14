@@ -285,6 +285,7 @@ namespace Vysota
             sound.Tick(w,p,walk);
             sound.Motor(p.Tractor||p.Flying&&!SkyFishing.Riding(p),p.Tractor?TractorControls.TractorSpeed:FlightControls.AirSpeed,p.Reeling);
             string hint=play&&p.Seat==0?RescueControls.ContextAction(w,p):"";
+            art.ApplyGrip();
             if(!play||art.HideHands)art.HidePreview();
             uiRefresh-=dt;
             if(uiRefresh<=0){uiRefresh=.073f;ui.HudScreen.Refresh(w,p,hint);}

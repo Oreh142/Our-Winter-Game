@@ -147,64 +147,38 @@ namespace Vysota
             }
         }
 
-        static void Machine(Weave m,bool beacon,bool moving)
+        static void Beacon(Weave m,bool moving)
         {
             if(!moving)
             {
                 m.Rim(.013f,.152f,.48f,.441f,Slate,8);
                 m.Rim(.15f,.19f,.444f,.42f,Rust,8);
-                if(!beacon){
-                    // A dark empty barrel, four gauges and a separate rising water surface.
-                    m.Rim(.18f,.49f,.313f,.313f,Sea,12);
-                    m.Rim(.175f,.217f,.366f,.366f,Brass,12);
-                    m.Rim(.474f,.516f,.364f,.364f,Brass,12);
-                    for(int i=0;i<4;i++){
-                        float a=i*Mathf.PI*.5f;
-                        for(int j=0;j<5;j++)
-                            m.Box(Turn(a,.356f,.22f+.061f*j),V(.027f,.013f,j%2==0?.133f:.061f),Wax,58,-90*i);
-                        m.Rod(Turn(a+.7854f,.343f,.18f),Turn(a+.7854f,.343f,.51f),.026f,.026f,Tin,6);
-                    }
-                    m.Rod(V(0,.49f,.19f),V(0,.62f,.32f),.074f,.09f,Rust,8);
-                    m.Rod(V(0,.62f,.32f),V(0,.65f,.345f),.102f,.102f,Ochre,8);
-                }else m.Rim(.176f,.49f,.314f,.299f,Rust,8);
+                m.Rim(.176f,.49f,.314f,.299f,Rust,8);
                 for(int j=0;j<4;j++)
                 {
                     float f=j*1.571f+.785f;
                     m.Rod(Turn(f,.35f,.094f),Turn(f,.188f,.544f),.047f,.035f,Iron,5);
-                    if(beacon)m.Box(Turn(f,.277f,.312f),V(.123f,.143f,.123f),Ochre,147);
+                    m.Box(Turn(f,.277f,.312f),V(.123f,.143f,.123f),Ochre,147);
                 }
                 m.Rim(.45f,.54f,.32f,.316f,Iron,8);
-                m.Rim(.531f,beacon?1.49f:.82f,.11f,.074f,Tin);
-                if(beacon)
+                m.Rim(.531f,1.49f,.11f,.074f,Tin);
+                for(int j=0;j<4;j++)
                 {
-                    for(int j=0;j<4;j++)
-                    {
-                        float y=.73f+j*.163f;
-                        m.Rim(y,y+.089f,.161f,.154f,Vermilion);
-                    }
-                    m.Rim(1.43f,1.58f,.18f,.386f,Cord);
-                    m.Rim(1.59f,1.95f,.206f,.17f,Ember,10,167);
-                    m.Rim(1.94f,2.01f,.354f,.36f,Rust);
-                    m.Rim(2,2.19f,.36f,.06f,Slate);
-                    m.Rim(2.15f,2.42f,.037f,.012f,Tin,5);
+                    float y=.73f+j*.163f;
+                    m.Rim(y,y+.089f,.161f,.154f,Vermilion);
                 }
+                m.Rim(1.43f,1.58f,.18f,.386f,Cord);
+                m.Rim(1.59f,1.95f,.206f,.17f,Ember,10,167);
+                m.Rim(1.94f,2.01f,.354f,.36f,Rust);
+                m.Rim(2,2.19f,.36f,.06f,Slate);
+                m.Rim(2.15f,2.42f,.037f,.012f,Tin,5);
             }
-            else if(beacon)
+            else
             {
                 for(int j=0;j<6;j++)
                     m.Rod(Turn(1.047f*j,.301f,1.555f),Turn(1.047f*j,.271f,1.973f),.027f,.027f,Brass,5);
                 m.Rod(V(0,1.756f,0),V(0,1.756f,.36f),.112f,.143f,Lamp,9,255);
                 m.Rod(V(0,1.756f,.36f),V(0,1.756f,.391f),.11f,.114f,Wax,9,255);
-            }
-            else
-            {
-                m.Rim(.722f,.923f,.144f,.11f,Enamel);
-                m.Rim(.909f,.981f,.135f,.064f,Vermilion);
-                for(int s=-1;s<=1;s+=2)
-                {
-                    m.Rod(Up(.84f),V(.33f*s,.56f*s*.16f+.89f,0),.052f,.042f,Brass);
-                    m.Box(V(.34f*s,.56f*s*.16f+.89f,0),V(.12f,.091f,.129f),Sea);
-                }
             }
         }
     }
