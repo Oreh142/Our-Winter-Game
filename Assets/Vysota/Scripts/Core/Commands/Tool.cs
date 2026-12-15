@@ -14,6 +14,8 @@ namespace Vysota
         Axe,
         WateringCan,
         Sapling,
-        Empty
+        Empty,
+        Hoe,
+        Structure
     }
 }

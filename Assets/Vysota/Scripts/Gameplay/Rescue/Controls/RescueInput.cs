@@ -68,11 +68,7 @@ namespace Vysota
         }
         internal string ContextAction(WorldState w,Worker p)
         {
-            var building=client.WorkshopControls.TablePlacement(w,p);
-            if(building!=null){client.Interactions.Cancel();return building;}
-            var placement=client.HatcheryControls.PenHint(w,p);
-            if(placement!=null){client.Interactions.Cancel();return placement;}
-            if(p.HookedBy!=0)return client.Binding(Control.Jump)+Loc.Get("Rescue.Struggle")+p.Struggles+" / "+RescueLines.EscapeTaps;
+            if(p.HookedBy!=0)return client.Binding(Control.Jump)+Loc.Get("Rescue.Struggle")+p.Struggles+Loc.Get("Simple.Of")+RescueLines.EscapeTaps;
             if(p.DropSpeed>0)return "";
 
             if(p.Car>0&&!CrewActions.Grounded(client.session.World,p)&&client.Inputs.Performed(Control.BailOut)){
@@ -103,7 +99,7 @@ namespace Vysota
             bool wasFlying=p.Flying;
             string tractorHint=client.TractorControls.TractorHint(w,p,true);
             if(p.Tractor||!wasFlying&&tractorHint.Length>0)return tractorHint;
-            if(!wasFlying)return client.Interactions.Aim(w,p);
+            if(!wasFlying)return client.WorksControls.Placement(w,p)??client.Interactions.Aim(w,p);
             string fishing=client.FlightControls.AirAim(w,p);
             if(tractorHint.Length!=0&&p.Hook==0)return tractorHint;
             return fishing;

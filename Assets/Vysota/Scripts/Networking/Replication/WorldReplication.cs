@@ -18,6 +18,7 @@ namespace Vysota.Net
         WorldState installed;
         Vector3 position;
         float yaw, pitch, depth;
+        short steering;
         bool fullBucket;
         public bool NeedSnapshot { get; private set; }
         public uint Revision => revision;
@@ -83,6 +84,7 @@ namespace Vysota.Net
             // Guest motion and crank prediction are overlays. Rebase against the last authoritative pose.
             Vector3 localPosition=previous?.Pos ?? default;
             float localYaw=previous?.Yaw ?? 0, localPitch=previous?.Pitch ?? 0;
+            short localSteering=previous?.Steering??0;
             uint activity=previous?.ActivityRevision??0;
             byte role=previous==null ? (byte)0 : PosePacket.RoleOf(previous);
             bool alive=previous!=null && previous.Hp>0;
@@ -91,11 +93,11 @@ namespace Vysota.Net
                 var player=WorldQuery.Player(installed,localId);
                 float localDepth=player.Depth;
                 bool localBucket=player.FullBucket;
-                player.Pos=position; player.Yaw=yaw; player.Pitch=pitch; player.Depth=depth; player.FullBucket=fullBucket;
+                player.Pos=position; player.Yaw=yaw; player.Pitch=pitch; player.Steering=steering; player.Depth=depth; player.FullBucket=fullBucket;
                 try { EntityDelta.Apply(reader,installed,localId); }
                 catch
                 {
-                    player.Pos=localPosition; player.Yaw=localYaw; player.Pitch=localPitch;
+                    player.Pos=localPosition; player.Yaw=localYaw; player.Pitch=localPitch; player.Steering=localSteering;
                     player.Depth=localDepth; player.FullBucket=localBucket;
                     throw;
                 }
@@ -112,13 +114,13 @@ namespace Vysota.Net
             }
             revision=next;
             var current=WorldQuery.Player(installed,localId);
-            position=current.Pos; yaw=current.Yaw; pitch=current.Pitch;
+            position=current.Pos; yaw=current.Yaw; pitch=current.Pitch; steering=current.Steering;
             depth=current.Depth; fullBucket=current.FullBucket;
             if (alive && current.Hp>0 && !RescueLines.Guided(current) && current.RailSeat==0 &&
                 current.Seat==0 && current.Activity!=Access.Interacting && activity==current.ActivityRevision && role==PosePacket.RoleOf(current))
             {
-                if(!current.Passenger)current.Pos=localPosition;
-                current.Yaw=localYaw; current.Pitch=localPitch;
+                if(!current.Passenger&&!current.OnBus)current.Pos=localPosition;
+                current.Yaw=localYaw; current.Pitch=localPitch; current.Steering=localSteering;
             }
             return installed;
         }

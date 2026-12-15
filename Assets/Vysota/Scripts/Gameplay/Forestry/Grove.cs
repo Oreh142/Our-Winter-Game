@@ -32,7 +32,7 @@ namespace Vysota
         public static int TreeCuts(Site s)=>HardTree(s)?GameRules.Current.Cultivation.HardTreeCuts:GameRules.Current.Cultivation.TreeCuts;
         static bool OrchardClear(WorldState w,V p,float separation)
         {
-            if(FishBreeding.PenBlocked(w,p))return false;
+            if(FishBreeding.PenBlocked(w,p)||IslandPlan.Blocked(w,p,1.29f)||Farm.Near(p,IslandPlan.HomeMill,2.75f))return false;
             foreach(var point in w.Layout.Wells)if(Farm.Near(point.Pos,p,3.11f))return false;
             foreach(var point in w.Layout.Stations)if(Farm.Near(point.Pos,p,3.53f))return false;
             foreach(var s in w.Sites)
@@ -54,6 +54,31 @@ namespace Vysota
             {
                 if(IslandPlots.IslandAt(pos)!=0||w.Layout.Reserved(pos,0)||!OrchardClear(w,pos,2.15f))continue;
                 Farm.Add(w,SiteKind.Tree,pos).Growth=1;
+            }
+        }
+
+        // Clusters alternate with open ground. Leave the approach to each of the four
+        // long vehicle lanes, the tracks and the landing strip unobstructed.
+        internal static void OuterGrove(WorldState w)
+        {
+            var rnd=new System.Random(unchecked(w.Seed*131+5989));
+            float R(float lo,float hi)=>lo+(hi-lo)*(float)rnd.NextDouble();
+            int target=IslandPlan.Rules.OuterTrees;
+            V centre=default;
+            for(int n=0,placed=0;n<target*20&&placed<target;n++)
+            {
+                if(n%4==0)
+                {
+                    float angle=(n*.25f)*2.399963f+R(-.23f,.23f);
+                    centre=new V(Sin(angle),0,Cos(angle))*R(33f,IslandPlots.Radius-4f);
+                }
+                float offset=R(0,PI*2);
+                V at=centre+new V(Sin(offset),0,Cos(offset))*(n%4==0?0:R(2.9f,6.7f));
+                if(at.magnitude<31.6f||at.magnitude>IslandPlots.Radius-2.4f||
+                    Abs(at.x)<3.35f||Abs(at.z)<3.35f||w.Layout.OnTrack(at,5.1f)||w.Layout.Reserved(at,1.5f)||
+                    !OrchardClear(w,at,2.2f)||!Meadow.ClearGround(w,at))continue;
+                Farm.Add(w,SiteKind.Tree,at).Growth=1;
+                placed++;
             }
         }
 
@@ -105,8 +130,8 @@ namespace Vysota
                 if(other.Pos.y<3&&Farm.Near(other.Pos,at,other.Flying?2.55f:1.04f))
                     return other==player?Loc.Get("Tree.StepBack"):Loc.Get("Tree.Worker");
             foreach(var car in w.Cars)if(Farm.Near(car.Pos,at,2.58f))return Loc.Get("Tree.Car");
-            if(w.Tractor!=null&&Farm.Near(at,w.Tractor.Pos,2.68f))return Loc.Get("Tree.Tractor");
-            if(!OrchardClear(w,at,1.42f))return Loc.Get("Tree.MoreSpace");
+            if(w.Works.HasTractor&&w.Tractor!=null&&Farm.Near(at,w.Tractor.Pos,2.68f))return Loc.Get("Tree.Tractor");
+            if(Farm.Near(at,IslandPlan.CartHome,2f)||!OrchardClear(w,at,1.42f))return Loc.Get("Tree.MoreSpace");
             return null;
         }
 
@@ -117,6 +142,7 @@ namespace Vysota
             if (reason != null) return RpcResult.Reject(reason);
             point.y = 0; // Keep the ray's actual X and Z, even between field tiles.
             if (ctx.IsPreview) return RpcResult.Allow(Loc.Get("Tree.Plant") + TreeName(point));
+            Meadow.Clear(ctx.World,point,Vector2.one*.74f);
             Farm.Add(ctx.World,SiteKind.Tree,point);
             ctx.Player.Pack.TryUseHeld(ItemId.Sapling,true);
             return RpcResult.Success(Loc.Get("Tree.Planted") + TreeName(point) + Loc.Get("Tree.Stock") + ctx.Player.Pack[ItemId.Sapling]);
@@ -131,11 +157,11 @@ namespace Vysota
             if(tree.Growth<1)
             {
                 int left=CeilToInt((1-tree.Growth)*TreeSeconds/ForestRate(w,tree));
-                return TreeName(tree.Pos)+Loc.Get("Tree.Growth")+FloorToInt(tree.Growth*100)+"%   •   ~"+left+Loc.Get("Units.Seconds");
+                return TreeName(tree.Pos)+Loc.Get("Tree.Growth")+FloorToInt(tree.Growth*100)+"%    ~"+left+Loc.Get("Units.Seconds");
             }
             if(p.Pack.Held.Id!=ItemId.Axe)return PackInventory.Need(p.Pack,ItemId.Axe);
             int cuts=TreeCuts(tree);
-            string progress=TreeName(tree.Pos)+"   •   "+tree.Cuts+" / "+cuts;
+            string progress=TreeName(tree.Pos)+"    "+tree.Cuts+Loc.Get("Simple.Of")+cuts;
             if(p.AttackCd>0)return progress;
             int timber=Progression.Yield(w,true)+(HardTree(tree)?GameRules.Current.Cultivation.HardTreeTimber:GameRules.Current.Cultivation.TreeTimber);
             int sold=0;

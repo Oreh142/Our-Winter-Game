@@ -7,7 +7,7 @@ namespace Vysota
     {
         static readonly Collider[] close=new Collider[48];
 
-        static float Underside(float distance)=>-18+Min(distance,IslandPlots.Radius)*.525f;
+        static float Underside(float distance)=>-18+Clamp01(distance/IslandPlots.Radius)*16.8f;
 
         static bool Hull(Vector3 at,float margin,out float radial)
         {

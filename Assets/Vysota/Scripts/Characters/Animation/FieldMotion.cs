@@ -40,10 +40,10 @@ namespace Vysota
             hand.ImpactStrength=attacking && !accepted ? .12f/.61f : 1f;
             Pouring=pour;
             watered=false;
-            sowing=cmd is UseRequest use && !pour && use.tool<=Tool.Moon && use.siteId==0;
+            sowing=accepted && cmd is UseRequest use && !pour && use.tool<=Tool.Moon && use.siteId!=0;
             if(sowing)
             {
-                var center=WorldQuery.Snap(((UseRequest)cmd).point);
+                var center=point;
                 for(int i=0;i<grains.Length;i++) grains[i]=center+Turn(i*2.4f,.189f+.047f*i,.145f);
             }
             splash=point+Up(.23f);
@@ -118,7 +118,7 @@ namespace Vysota
 
         void AnimateHand(float move,float swing,Worker worker)
         {
-            bool active=!HideHands && worker!=null && !worker.Tractor && worker.Snag==0 && !RescueLines.Guided(worker) && worker.Hp>0 && !worker.Flying && worker.Seat==0;
+            bool active=!HideHands && worker!=null && !CrewEmotes.Playing(worker) && !worker.OnBus && !worker.Tractor && worker.Snag==0 && !RescueLines.Guided(worker) && worker.Hp>0 && !worker.Flying && worker.Seat==0;
             bool riding=active && OnRail(worker);
             AnimateRailView(riding?worker:null);
             bool show=active && !riding;
@@ -151,7 +151,13 @@ namespace Vysota
         {
             if(OnRail(worker)) return MakeHanging(worker);
             if(worker.Seat>0) return MakeSeated(worker,w);
-            var v=new Puppet { root=Node("Foreman",stage,worker.Pos) };
+            var v=new Puppet { root=Node("Foreman",stage,worker.Pos),born=clock };
+            int seat=BenchSeats.DisplacedFrom(w,worker);
+            if(seat!=0)
+            {
+                v.windStart=w.Layout.Seat(seat).Point(seat);
+                v.impulse=1;
+            }
             v.root.localRotation=Quaternion.Euler(0,worker.Yaw,0);
             Footprint(v.root,.475f);
             v.worker=new WorkerRig(this,v);
@@ -169,6 +175,23 @@ namespace Vysota
             else v.paint.sharedMaterial=p.HurtCd>.78f?hitFlash:fabric;
             if(v.rail!=null){AnimateRail(v,p);return;}
             if(v.seat!=0){AnimateSeat(v,p,w);return;}
+            if(p.OnBus)
+            {
+                var ride=BusTrip.Active(w).Rider(p,routeClock);
+                v.root.SetPositionAndRotation(ride.Position,ride.Rotation);
+                v.worker.Transit(ride.Sit,ride.Walk,routeClock,0,Mathf.DeltaAngle(ride.Rotation.eulerAngles.y,p.Yaw));
+                return;
+            }
+            if(v.impulse>0)
+            {
+                float u=Mathf.Clamp01((clock-v.born)/.4f);
+                float lift=Mathf.Sin(Mathf.PI*u);
+                v.root.localPosition=Vector3.Lerp(v.windStart,p.Pos,u)+Vector3.up*(.34f*lift);
+                v.root.localRotation=Quaternion.Euler(-17*lift,p.Yaw,12*lift);
+                v.worker.Transit(1-Mathf.Clamp01(u*2),lift,clock,0);
+                if(u>=1)v.impulse=0;
+                return;
+            }
             Follow(v,p.Pos,p.Yaw,4.7f);
             v.worker.Walk(v,p,clock);
         }

@@ -18,6 +18,7 @@ namespace Vysota
         internal readonly RescueController RescueControls;
         internal readonly TractorController TractorControls;
         internal readonly WorkshopController WorkshopControls;
+        internal readonly WorksController WorksControls;
         public string PhotoFolder => CrewControls.PhotoFolder;
         public void OpenPhotos() => CrewControls.OpenPhotos();
         public void Skin(bool fan) => CrewControls.Skin(fan);
@@ -29,13 +30,9 @@ namespace Vysota
         internal string Binding(Control control) => Inputs.Label(control);
         public void Companion(MountKind kind,bool train) => FlightControls.Companion(kind,train);
         public void Sell() => FlightControls.Sell();
-        public void ResetPenTool() => HatcheryControls.ResetPenTool();
-        public void BeginPenTool(MountKind kind) => HatcheryControls.BeginPenTool(kind);
         public int Destination => RescueControls.Destination;
         public void Navigate(int island) => RescueControls.Navigate(island);
         public float TractorSpeed => TractorControls.TractorSpeed;
-        public void ResetTableTool() => WorkshopControls.ResetTableTool();
-        public void StartTable(int type) => WorkshopControls.StartTable(type);
         readonly FarmGame owner;
         public GameInput Inputs { get; private set; }
         internal Camera cam;
@@ -73,6 +70,7 @@ namespace Vysota
             this.owner = owner;
             Interactions=new InteractionController(this);
             Interactions.Register<FarmArt>(FieldAction);
+            Interactions.Register(Access.Bus,new BusRide());
             CrewControls = new CrewController(this);
             FlightControls = new FlightController(this);
             GroveControls = new GroveController(this);
@@ -80,6 +78,7 @@ namespace Vysota
             RescueControls = new RescueController(this);
             TractorControls = new TractorController(this);
             WorkshopControls = new WorkshopController(this);
+            WorksControls = new WorksController(this);
             Inputs = new GameInput(controls, GameConfig.Active.Camera.MenuCursorSpeed);
             QualitySettings.vSyncCount=0;
             Application.targetFrameRate=90;
@@ -107,13 +106,19 @@ namespace Vysota
         }
         void Scene()
         {
+            visual.UpdateVehicleView(null,false);
             Interactions.Reset();
-            TractorControls.DisposeTractor();HatcheryControls.ResetPenTool();WorkshopControls.ResetTableTool();ResetSproutTool();voice.Stop();sentSpeech=false;RescueControls.guided=false;
-            if(scenery){scenery.gameObject.SetActive(false);FlightControls.fleet.Dispose();art.Dispose();level.Dispose();UnityEngine.Object.Destroy(scenery.gameObject);}
+            ui.Office.ResetRoute();
+            TractorControls.DisposeTractor();WorksControls?.Forget();ResetPlacement();ResetSproutTool();voice.Stop();sentSpeech=false;RescueControls.guided=false;
+            BuildScenery(loaded??backdrop,loaded==null);
+        }
+        void BuildScenery(WorldState world,bool title)
+        {
+            if(scenery){scenery.gameObject.SetActive(false);FlightControls.fleet?.Dispose();art?.Dispose();level?.Dispose();UnityEngine.Object.Destroy(scenery.gameObject);}
             scenery=new GameObject("Session Objects").transform;
-            level=new FarmLevel(owner.Scenery,scenery,loaded??backdrop,session?.LocalId??0,sound);
+            level=new FarmLevel(owner.Scenery,scenery,world,session?.LocalId??0,session==null&&!title?null:sound);
             if(loaded!=null)loaded.Visibility=level.Visible;
-            level.Tick(loaded??backdrop,0,session?.Host??true,loaded==null);
+            level.Tick(world,0,session?.Host??true,title);
             art=new FarmArt();art.Build(scenery,cam,level);
             FlightControls.fleet=new SkyFleet(level){Eyes=cam};
             Physics.SyncTransforms();
@@ -132,6 +137,7 @@ namespace Vysota
             visual.Title();visual.Seasons(backdrop,null,0);ui.Home();
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
         }
+        public void ResetPlacement()=>WorksControls?.Hide();
         public void ResetSproutTool(){Interactions.Cancel();Trees?.HideSprout();}
         public void Click()=>sound.Click();
         public void Setting(int index,float value)
@@ -146,11 +152,9 @@ namespace Vysota
         }
         string saveDirectory = Application.persistentDataPath;
         string saveFile;
-        public DateTime? SlotDate(int slot)
-        {
-            var path = FarmSave.SlotPath(slot, saveDirectory);
-            return File.Exists(path) ? File.GetLastWriteTime(path) : null;
-        }
+        public DateTime? SlotDate(int slot)=>FarmSave.SlotStamp(slot,saveDirectory);
+        public bool DeleteSlot(int slot,DateTime stamp)=>
+            session==null&&FarmSave.TryDeleteSlot(slot,saveDirectory,stamp);
         public void OpenSlot(Mode mode,int slot)
         {
             var file = FarmSave.SlotPath(slot, saveDirectory);
@@ -168,7 +172,7 @@ namespace Vysota
                     throw new InvalidOperationException(Loc.Get("Save.WrongLayout"));
                 root=Session.Build(mode,Identity);session=root.Resolve<Session>();
                 session.Feedback=text=>ui.Toast(text);
-                session.Start(host,address.Trim(),world);
+                session.Start(host,address.Trim(),world,resume:resume);
                 if(host)Ready();else ui.Wait();
             }catch(Exception ex){
                 string error=ex.GetBaseException().Message;
@@ -193,10 +197,21 @@ namespace Vysota
             Scene();
             notice=loaded.NoticeId;hp=session.Me.Hp;
             wasDead=hp<=0;
-            Teleport(session.Me);
-            visual.Eye(session.Me,0);
             autoSave=25;
             ui.HudScreen.Hud();Resume();
+            if(session.Me.OnBus)
+            {
+                // A slot can open after Tick. Render the cabin before the first frame.
+                Interactions.Sync(loaded,session.Me);
+                ui.HudScreen.SetVisible(false);
+                Interactions.Mode.Draw(this,session.Me);
+                art.Tick(loaded,session.LocalId,0,0);
+            }
+            else
+            {
+                Teleport(session.Me);
+                visual.Eye(session.Me,0);
+            }
             bool fan=PlayerPrefs.GetInt("vysota.fan",session.Me.Fan?1:0)!=0;
             if(fan!=session.Me.Fan)session.Rpc.Skin(fan?1:0);
         }
@@ -211,14 +226,18 @@ namespace Vysota
             ui.CloseSheet();
             Cursor.lockState=CursorLockMode.Locked;Cursor.visible=false;
         }
-        public void Save()
+        public void Save()=>Save(false);
+        void Save(bool automatic)
         {
             if(session==null||!session.Host||loaded==null)return;
-            try{FarmSave.Save(session.World,saveFile);}
-            catch(Exception e){ui.Toast(Loc.Get("Save.Failed")+e.Message);}
+            byte[] digest;
+            try{digest=FarmSave.Save(session.World,saveFile);}
+            catch(Exception e){ui.Toast(Loc.Get("Save.Failed")+e.Message);return;}
+            SavePhoto(saveFile,digest,automatic);
         }
         public void End(bool save=true)
         {
+            CloseWheel();visitors=false;
             if(save)Save();
             root?.Dispose();root=null;session=null;
             Lobby();
@@ -233,6 +252,7 @@ namespace Vysota
         public void Close(){if(!closing)Save();closing=true;}
         public void Dispose()
         {
+            photoRevision++;
             Interactions.Reset();
             voice.Stop();TractorControls.DisposeTractor();root?.Dispose();FlightControls.fleet?.Dispose();art?.Dispose();level?.Dispose();visual?.Dispose();ui?.Dispose();
             Inputs?.Dispose();

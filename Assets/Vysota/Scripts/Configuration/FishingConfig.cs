@@ -11,9 +11,6 @@ namespace Vysota
         [Min(0.0001f)] public int WhaleCount = 3;
         [Min(0.0001f)] public int WhaleXP = 22;
         [Min(0.0001f)] public int SparkXP = 10;
-        [Min(0.0001f)] public int PenPrice = 100;
-        [Min(0.0001f)] public int PenWood = 6;
-        [Min(0.0001f)] public int PenIron = 3;
         [Min(0.0001f)] public int PenPlaces = 2;
         [Min(0.0001f)] public int RoePrice = 5;
         [Min(0.0001f)] public int RoeCapacity = 30;

@@ -7,6 +7,7 @@ namespace Vysota
     [ReplicatedEntity]
     public sealed partial class ParkedCar
     {
+        [NonSerialized] internal Vector3? Wheels;
         [Replicated] private bool _Auto;
         [Replicated] private CarStyle _Style=new();
         [Replicated] private int _BaseIsland; // Reserved in Wire. Always zero.

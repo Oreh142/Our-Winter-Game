@@ -21,9 +21,9 @@ namespace Vysota
             game.StartCoroutine(game.RunReview("RPC",host ? game.HostReview(args[index+2]) : game.client.GuestReview(args[index+2])));
         }
 
-        IEnumerator RunReview(string label,IEnumerator scenario)
+        IEnumerator RunReview(string label,IEnumerator scenario,float timeout=80)
         {
-            float deadline=Time.realtimeSinceStartup+80;
+            float deadline=Time.realtimeSinceStartup+timeout;
             while (true)
             {
                 try
@@ -59,7 +59,7 @@ namespace Vysota
                 if (server.World.Workers.Count>1)
                 {
                     var guest=server.World.Workers[1];
-                    watered |= WorldQuery.Nearest(server.World,SiteKind.Plot,Vector3.zero).Watered && guest.Water==WorldQuery.WaterCapacity-1;
+                    watered |= WorldQuery.Nearest(server.World,SiteKind.Plot,Vector3.zero)?.Watered==true && guest.Water==WorldQuery.WaterCapacity-1;
                     atWell |= watered && guest.WellId!=0;
                     cancelled |= atWell && guest.WellId==0;
                 }
@@ -80,7 +80,18 @@ namespace Vysota
             session.Feedback=text=>ui.Toast(text);
             session.Start(false,address,profile:Guid.NewGuid().ToString("N"));
             ui.Wait();
-            while(loaded==null) yield return null;
+            while(loaded==null||session.Me.OnBus) yield return null;
+            session.Me.Pos=Vector3.back*2;
+            Teleport(session.Me);
+            Select(Tool.Hoe);
+            while(session.Me.Pack.Held.Id!=ItemId.Hoe)yield return null;
+            Perform(Requests.Use(0,Tool.Hoe,Vector3.zero));
+            while(WorldQuery.Nearest(session.World,SiteKind.Tilled,Vector3.zero)==null)yield return null;
+            var soil=WorldQuery.Nearest(session.World,SiteKind.Tilled,Vector3.zero);
+            Select(Tool.Rye);
+            while(session.Me.Pack.Held.Id!=ItemId.RyeSeed)yield return null;
+            Perform(Requests.Use(soil.Id,Tool.Rye,soil.Pos));
+            while(WorldQuery.Nearest(session.World,SiteKind.Plot,Vector3.zero)==null)yield return null;
             Select(Tool.WateringCan);
             while(session.Me.Pack.Held.Id!=ItemId.WateringCan) yield return null;
             var bed=WorldQuery.Nearest(session.World,SiteKind.Plot,Vector3.zero);

@@ -24,7 +24,7 @@ MonoBehaviour:
       m_Key: 
     m_LocalVariables:
       m_Variables: []
-  Radius: 32
+  Radius: 64
   FlightLimit: 134
   references:
     version: 2

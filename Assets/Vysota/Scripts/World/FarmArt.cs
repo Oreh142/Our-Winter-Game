@@ -15,7 +15,8 @@ namespace Vysota
         sealed class Puppet
         {
             public Transform root, body, head, left, right, armL, armR, warning, strip, cap;
-            public Transform rotorL, rotorR, sensor, focus, bolt;
+            public Transform rotorL, rotorR, sensor, focus, bolt, loot;
+            public bool boarding;
             public Transform waterLevel,spray,protest;
             public float angular, wait, impulse, adjust, born;
             public BeastKind kind;
@@ -32,7 +33,7 @@ namespace Vysota
             public MeshRenderer paint;
             public BoxCollider hit;
             public Vector3 velocity;
-            public int seen, variant=-1, status=-1, lastHp;
+            public int seen, variant=-1, status=-1, lastHp, soilCode=-1;
             public float pace, phase, recovery;
             public bool winding;
         }
@@ -40,6 +41,7 @@ namespace Vysota
         readonly Dictionary<int,Puppet> things=new Dictionary<int,Puppet>();
         readonly Dictionary<ulong,Puppet> farmers=new Dictionary<ulong,Puppet>();
         FarmLevel level;
+        public WorksView Works { get; private set; }
         readonly Dictionary<int,Mesh> meshes=new Dictionary<int,Mesh>();
         readonly List<int> retired=new List<int>();
         readonly List<ulong> disconnected=new List<ulong>();
@@ -76,7 +78,7 @@ namespace Vysota
             workerModel=Resources.Load<GameObject>("Field/Worker");
             railCamera=camera;
             wrist=Node("Mitten",camera.transform);
-            hand=new HandRig(wrist);
+            hand=new HandRig(this,wrist);
             var air=Shape(250,"Seed Coat",AirShepherd);
             for(int i=0;i<giants.Length;i++)
             {
@@ -84,6 +86,7 @@ namespace Vysota
                 giant.localScale=Vector3.one*(i==0?6.7f:i==1?3.91f:4.8f);
                 giant.localRotation=Quaternion.Euler(-4,i==0?208:i==1?228:39,8-i*7);
             }
+            Works=new WorksView(level,stage);
             SetupPreview();
             SetupSwipe();
             PrepareEffects();
@@ -99,6 +102,11 @@ namespace Vysota
             UpdateSky();
             var worker=WorldQuery.Player(w,local);
             AnimateHand(walking01,swing01,worker);
+            DrawBus(w,worker);
+            DrawCapybaras(w,worker);
+            Works.Tick(w,worker,clock);
+            ShowRaiders(w);
+            LinkBeds(w);
             foreach(var s in w.Sites)
             {
                 if(s.Kind==SiteKind.Tree) continue;
@@ -129,7 +137,7 @@ namespace Vysota
             }
             foreach(var p in w.Workers)
             {
-                if(p.Id==local && p.Seat==0) continue;
+                if(p.Id==local && p.Seat==0 && !CrewEmotes.Playing(p)) continue;
                 if(!farmers.TryGetValue(p.Id,out var v) || (v.seat+1)/2!=(p.Seat+1)/2 || (v.rail!=null)!=OnRail(p))
                 {
                     if(v!=null)
@@ -152,11 +160,14 @@ namespace Vysota
                 level.Unregister(v.hit);
                 if(v.storm!=null) v.storm.root.gameObject.SetActive(false);
                 // Killing the last machine also clears Incursion in this snapshot.
-                if(v.walker!=null) RetireLeviathan(v,w.Incursion<=0 && v.walker.sawBreach && w.Bosses==v.walker.bossCount);
+                if(v.walker!=null) RetireLeviathan(v,v.boarding||w.Incursion<=0 && v.walker.sawBreach && w.Bosses==v.walker.bossCount);
                 else
                 {
-                    if(v.warning) Breakdown(v);
-                    else Collect(v);
+                    if(!v.boarding)
+                    {
+                        if(v.warning) Breakdown(v);
+                        else Collect(v);
+                    }
                     Object.Destroy(v.root.gameObject);
                 }
                 things.Remove(id);
@@ -175,6 +186,11 @@ namespace Vysota
 
         public void Dispose()
         {
+            if(lastRun!=0)level.Sound?.BusEngine(100,0);
+            ClearRaiders();
+            capyCrew=null;
+            Works?.Dispose();
+            Works=null;
             if(stage) Object.Destroy(stage.gameObject);
             if(wrist) Object.Destroy(wrist.gameObject);
             if(railView!=null && railView.root) Object.Destroy(railView.root.gameObject);
@@ -186,6 +202,7 @@ namespace Vysota
             Object.Destroy(accepted); Object.Destroy(refused);
             Object.Destroy(streak); Object.Destroy(contact); Object.Destroy(patina); Object.Destroy(fabric); Object.Destroy(skin); Object.Destroy(mist); Object.Destroy(hitFlash);
             frame=0;
+            occupiedBeds.Clear();connections.Clear();bedSiteCount=bedSequence=-1;
         }
 
         Mesh Shape(int key,string name,Action<Weave> build)
@@ -244,10 +261,29 @@ namespace Vysota
 
         void UpdateSky()
         {
-            float t=clock*.103f;
-            giants[0].localPosition=V(29+Mathf.Sin(t)*3,13.7f+Mathf.Sin(t*2.1f)*1.1f,51);
-            giants[1].localPosition=V(48+Mathf.Cos(t)*3,18+Mathf.Cos(t*2)*1.2f,62);
-            giants[2].localPosition=V(-37+Mathf.Cos(t)*2,11+Mathf.Sin(t*1.87f),-46);
+            for(int i=0;i<giants.Length;i++)
+            {
+                Vector3 pos=ObserverPosition(i,clock);
+                var giant=giants[i];
+                giant.localPosition=pos;
+                giant.localRotation=Quaternion.Euler(-4,Mathf.Atan2(-pos.x,-pos.z)*Mathf.Rad2Deg,8-i*7);
+            }
+        }
+
+        public static Vector3 ObserverPosition(int index,float seconds)
+        {
+            float t=seconds*.103f;
+            float angle=index switch{0=>29f,1=>55f,_=>219f};
+            float radius=IslandPlots.Radius+(index==0?24:index==1?36:21);
+            var facing=Quaternion.Euler(0,angle,0);
+            float drift=index==0?Mathf.Sin(t)*3:Mathf.Cos(t)*(index==1?3:2);
+            float height=index switch
+            {
+                0=>15.7f+Mathf.Sin(t*2.1f)*1.1f,
+                1=>19+Mathf.Cos(t*2)*1.2f,
+                _=>13+Mathf.Sin(t*1.87f)
+            };
+            return facing*new Vector3(drift,height,radius);
         }
     }
 }

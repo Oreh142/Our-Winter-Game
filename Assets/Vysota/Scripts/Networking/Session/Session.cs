@@ -56,7 +56,7 @@ namespace Vysota.Net
             else builder.Register<Session>(Lifetime.Singleton);
             return builder.Build();
         }
-        public void Start(bool host,string address,WorldState world=null,string profile=null)
+        public void Start(bool host,string address,WorldState world=null,string profile=null,bool resume=false)
         {
             Host=host;
             if(!host&&transport is SocketTransport)
@@ -92,7 +92,12 @@ namespace Vysota.Net
                 for(int i=World.Workers.Count-1;i>0;i--)Farm.Leave(World,World.Workers[i].Id);
                 World.Workers.Clear();
                 if(saved!=null){saved.Id=LocalId;saved.Profile="host";saved.Name=Loc.Get("Net.Foreman");World.Workers.Add(saved);}
-                else Farm.Join(World,LocalId,Loc.Get("Net.Foreman"),"host").Pitch=21;
+                else
+                {
+                    var foreman=Farm.Join(World,LocalId,Loc.Get("Net.Foreman"),"host");
+                    if(resume)foreman.Pitch=21;
+                    else BusTrip.Arrive(World,foreman);
+                }
             }
         }
         void OnMessage(ulong id,byte[] a)
@@ -118,7 +123,9 @@ namespace Vysota.Net
             if(Host){
                 rejected.Remove(id);
                 replication.Remove(id);
-                if(WorldQuery.Player(World,id)!=null){
+                if(WorldQuery.Player(World,id) is Worker leaving){
+                    BusTrip.Depart(World,leaving);
+                    sendAt=0;
                     Farm.Leave(World,id);Feedback?.Invoke(Loc.Get("Net.Left"));
                 }
             }else Failure ??= why;
@@ -151,7 +158,7 @@ namespace Vysota.Net
             else profile="steam:"+sender;
             if(World.Workers.Exists(worker=>worker.Profile==profile)){Reject(sender,Loc.Get("Net.ProfileOnline"));return;}
             var p=Farm.Join(World,sender,Loc.Get("Net.Worker")+World.Workers.Count,profile);
-            p.Pitch=21;p.Pos=new UnityEngine.Vector3((World.Workers.Count%2==0?-1:1)*(World.Workers.Count/2)*1.1f,p.Pos.y,p.Pos.z);
+            BusTrip.Arrive(World,p);
             Send(sender,RpcBus.Frame(WorldId,Welcome,sender));
             replication.Join(sender,World);
             sendAt=0;
@@ -162,7 +169,7 @@ namespace Vysota.Net
         {
             var p=WorldQuery.Player(World,sender);
             if(p==null||p.Hp<=0||RescueLines.Guided(p)||p.RailSeat!=0||p.Flying!=pose.Flying||p.Seat>0||p.Activity==Access.Interacting||pose.ActivityRevision!=p.ActivityRevision||pose.Role!=PosePacket.RoleOf(p))return;
-            if(p.Passenger){p.Yaw=pose.Yaw*.01f;p.Pitch=pose.Pitch*.01f;}
+            if(p.Passenger||p.OnBus){p.Yaw=pose.Yaw*.01f;p.Pitch=pose.Pitch*.01f;}
             else pose.Apply(p);
         }
         // Keep the command tied to the exact entry into a seat, vehicle or other mode.
@@ -248,7 +255,7 @@ namespace Vysota.Net
         {
             if(Me==null||Me.Hp<=0||RescueLines.Guided(Me)||Me.RailSeat!=0||Me.Seat!=0)return;
             var pose=PosePacket.From(Me);
-            if(Me.Passenger)pose.X=pose.Y=pose.Z=0;
+            if(Me.Passenger||Me.OnBus)pose.X=pose.Y=pose.Z=0;
             if(pose.Equals(prev))return;
             prev=pose;
             Send(transport.HostId,RpcBus.Frame(WorldId,Move,pose));

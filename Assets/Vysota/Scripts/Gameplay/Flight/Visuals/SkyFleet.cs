@@ -39,7 +39,8 @@ namespace Vysota
             this.level=level;parent=level.Root;
             filament=new Material(GameConfig.Active.Shaders.Filament);
         }
-        public Transform Vehicle(int slot)=>slot>0&&slot<=garage.Count?garage[slot-1].Root:null;
+        internal SkyMotor Motor(int slot)=>slot>0&&slot<=garage.Count?garage[slot-1].Hull:null;
+        public Transform Vehicle(int slot)=>Motor(slot)?.Root;
         public float Speed(int slot)=>slot>0&&slot<=garage.Count?garage[slot-1].Speed:0;
         Car AddCar(ParkedCar saved)
         {
@@ -61,7 +62,7 @@ namespace Vysota
             // Pos.y measures clearance at touchdown, not the centre of the belly.
             return p.Pos+Vector3.up*(p.Ride==MountKind.Whale?1.52f:.67f);
         }
-        public void Tick(WorldState w,Worker me,float dt,float bank,float speed,float steer=0)
+        public void Tick(WorldState w,Worker me,float dt,float bank,float speed)
         {
             float now=w.Time+(w.Day-1)*WorldQuery.DayLength;
             clock=Abs(clock-now)>1?now:Lerp(clock+dt,now,dt*6);
@@ -96,8 +97,9 @@ namespace Vysota
                 float signed=driver!=null&&Vector3.Dot(goal-tr.position,tr.forward)<-.00001f?-1:1;
                 float rolling=own?speed*signed:Clamp(Vector3.Dot(goal-tr.position,tr.forward)*12,-8,16);
                 c.Roll=Lerp(c.Roll,driver==null?0:rolling,a);
-                float turn=own?steer:Clamp(DeltaAngle(tr.eulerAngles.y,yaw)*16,-33,33)*Sign(c.Roll);
-                c.Steer=Lerp(c.Steer,driver==null||lift>.1f?0:turn,a);
+                // A passenger must see a driver steer even at a standstill or in reverse.
+                float turn=driver?.SteeringAngle??0;
+                c.Steer=driver==null?0:dt<=0?turn:Lerp(c.Steer,turn,a);
                 bool snap=own||driver==null&&!saved.Auto||(goal-tr.position).sqrMagnitude>225;
                 tr.position=snap?pos:Vector3.Lerp(tr.position,pos,a);
                 tr.rotation=Quaternion.Euler((c.Speed*.26f+Sin(clock*2)*1.4f)*lift,

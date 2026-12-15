@@ -25,7 +25,7 @@ namespace Vysota
         {
             string Normalize(string s) => s.Replace("\r\n","\n").Trim();
             var active = Normalize(RpcCatalog.Schema).Split('\n').ToDictionary(s => s.Substring(0,8));
-            var history=Normalize(ContractHistory.V0D+"\n"+ContractHistory.AddedV0E+"\n"+ContractHistory.AddedV0F+"\n"+ContractHistory.AddedV10).Split('\n');
+            var history=Normalize(ContractHistory.V0D+"\n"+ContractHistory.AddedV0E+"\n"+ContractHistory.AddedV0F+"\n"+ContractHistory.AddedV10+"\n"+ContractHistory.AddedV11+"\n"+ContractHistory.AddedV12+"\n"+ContractHistory.AddedV13+"\n"+ContractHistory.AddedV15+"\n"+ContractHistory.AddedV16+"\n"+ContractHistory.AddedV17+"\n"+ContractHistory.AddedV18).Split('\n');
             var retired=ContractHistory.RetiredV10.Split(' ');
             foreach(var key in retired)
                 Check(!active.ContainsKey(key)&&history.Count(s=>s.StartsWith(key,StringComparison.Ordinal))==1,
@@ -33,7 +33,7 @@ namespace Vysota
             foreach (var row in history)
                 if(!retired.Contains(row.Substring(0,8)))Check(active.TryGetValue(row.Substring(0,8),out var value) && value==row,
                     "changed or retired key without migration: "+row);
-            Check(RpcBus.Protocol==0x5610 && FarmSave.CurrentFormat==0x56595310 && history.Length==active.Count+retired.Length,
+            Check(RpcBus.Protocol==0x5618 && FarmSave.CurrentFormat==0x56595318 && history.Length==active.Count+retired.Length,
                 "version the protocol, save and contract history together");
 
             var identity=new BuildIdentity("build","rules");
@@ -46,6 +46,9 @@ namespace Vysota
         {
             var session=new Session(null,new BuildIdentity("solo","rules"));
             session.Start(true,"",Farm.Create(941));
+            Check(session.Me.OnBus,"new solo game starts aboard");
+            Farm.Tick(session.World,BusTrip.Active(session.World).Duration+.1f);
+            Check(!session.Me.OnBus,"solo disembark");
             var me=session.Me;
             var world=session.World;
             var tree=world.Sites.First(t=>t.Kind==SiteKind.Tree);

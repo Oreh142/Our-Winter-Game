@@ -28,16 +28,17 @@ namespace Vysota
         internal TractorDrive gearbox;
         Func<Vector3,float,bool> tractorRoad;
         readonly RaycastHit[] tractorCast=new RaycastHit[16];
-        float tractorLock, tractorLook, tractorPitch, tractorCam, cameraHold;
+        float tractorLock, tractorLook, tractorPitch, tractorCam, cameraHold,workView;
         public float TractorSpeed=>Abs(gearbox?.Speed??0);
 
+        float couplingView;
         internal void DisposeTractor()
         {
             tractor?.Dispose();
             tractor=null;
             gearbox=null;
             tractorRoad=null;
-            tractorLock=0;
+            tractorLock=couplingView=0;
         }
 
         internal void TractorStateChanged(Worker p)
@@ -52,7 +53,7 @@ namespace Vysota
                 gearbox=new TractorDrive(p.Yaw);
                 tractorCam=p.Yaw;
                 tractorPitch=17;
-                tractorLook=cameraHold=0;
+                tractorLook=cameraHold=workView=couplingView=0;
                 client.body.enabled=false;
                 client.visual.Impulse(.31f);
             }
@@ -83,9 +84,13 @@ namespace Vysota
             if(active)
             {
                 var look=client.LookDelta(212,dt);
-                tractorLook=DeltaAngle(0,tractorLook+look.x);
-                tractorPitch=Clamp(tractorPitch-look.y,-2,49);
-                if(Abs(look.x)>.08f) cameraHold=.75f;
+                if(client.visual.OnboardView)client.visual.LookAround(look,dt,TractorSpeed>1);
+                else
+                {
+                    tractorLook=DeltaAngle(0,tractorLook+look.x);
+                    tractorPitch=Clamp(tractorPitch-look.y,-2,49);
+                    if(Abs(look.x)>.08f) cameraHold=.75f;
+                }
             }
             cameraHold=Max(0,cameraHold-dt);
             if(cameraHold<=0 && TractorSpeed>1) tractorLook=LerpAngle(tractorLook,0,1-Exp(-dt*3));
@@ -97,7 +102,7 @@ namespace Vysota
             bool jump=active&&client.Inputs.Pressed(Control.Jump);
             tractorRoad??=OnTractorRoad;
             bool aloft=gearbox.Flying;
-            var stunt=gearbox.Step(p,dt,pedal,turn,shift,handbrake,jump,tractorRoad);
+            var stunt=gearbox.Step(p,dt,pedal,turn,shift,handbrake,jump,tractorRoad,client.session.World);
             if(gearbox.Impact>0) client.visual.Impulse(gearbox.Impact*.72f);
             if(aloft!=gearbox.Flying) client.visual.Impulse(aloft?.51f:.18f);
             if(stunt==TractorTrick.None) return;
@@ -107,9 +112,11 @@ namespace Vysota
 
         internal void TractorView(WorldState w,Worker p,float dt)
         {
+            if(!w.Works.HasTractor){if(tractor!=null)DisposeTractor();return;}
             tractor??=new TractorRig(client.level);
             var tow=w.Tractor.TowCar;
-            tractor.Tick(w,p,gearbox,tow==0?null:client.FlightControls.fleet.Vehicle(tow),dt);
+            float vibration=p!=null&&p.Tractor&&client.visual.OnboardView?GameConfig.Active.Camera.CabinVibration*client.Motion:1;
+            tractor.Tick(w,p,gearbox,tow==0?null:client.FlightControls.fleet.Vehicle(tow),dt,vibration);
             if(p==null || !p.Tractor || gearbox==null) return;
             // Use the direction of travel through a drift. A full trick rotation
             // belongs to the model only, never to the chase camera.
@@ -118,10 +125,23 @@ namespace Vysota
             float fast=Clamp01(TractorSpeed/16f);
             float tilt=gearbox.Slip*.076f*client.Motion;
             float impact=(gearbox.Bounce*.086f+gearbox.Impact*.12f)*client.Motion;
-            var rotation=Quaternion.Euler(tractorPitch,tractorCam+tractorLook,tilt);
+            // The following camera would look through the roof when backing into the open bay.
+            bool backing=client.Inputs.Vector(Control.Move).y<-.25f;
+            bool docking=(backing||couplingView>0)&&Machinery.Bay(w,p,out _,couplingView>0)!=null;
+            couplingView=MoveTowards(couplingView,docking?1:0,dt*1.65f);
+            bool equipped=docking||w.Works.Tool!=Implement.None||w.Works.Puller==p.Id;
+            workView=MoveTowards(workView,equipped?1:0,dt*2.6f);
+            if(client.visual.OnboardView)
+            {
+                client.visual.MountedCamera(tractor.CabinFrame,tractor.DriverCoat);
+                return;
+            }
+            float side=SmoothStep(0,1,couplingView);
+            var rotation=Quaternion.Euler(Min(66,tractorPitch+workView*14),tractorCam+tractorLook+side*117,tilt);
             var anchor=p.Pos+Vector3.up*(1.21f-p.Pos.y*.27f-impact);
+            anchor-=Quaternion.Euler(0,gearbox.Heading,0)*Vector3.forward*(side*1.35f);
             Vector3 back=rotation*Vector3.back;
-            float distance=6.22f+.94f*fast;
+            float distance=6.22f+.94f*fast+2.91f*workView-side*1.65f;
             int hits=Physics.SphereCastNonAlloc(anchor,.19f,back,tractorCast,distance,
                 Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
             for(int i=0;i<hits;i++)
@@ -137,9 +157,29 @@ namespace Vysota
 
         internal string TractorHint(WorldState w,Worker p,bool play)
         {
-            if(!play || p==null || p.Hp<=0 || p.Seat!=0 || p.RailSeat!=0 ||
+            if(!play || !w.Works.HasTractor || p==null || p.Hp<=0 || p.Seat!=0 || p.RailSeat!=0 ||
                 p.DropSpeed>0 || p.WellId!=0 || p.HookedBy!=0) return "";
-            if(p.Tractor) return Loc.Format("Tractor.Controls", client.Binding(Control.Interact), client.Binding(Control.Sprint), client.Binding(Control.Secondary), client.Binding(Control.Jump));
+            bool bay=Machinery.Bay(w,p,out bool aligned)!=null;
+            string hitch=bay?(aligned?Loc.Format("Coop.Couple",client.Binding(Control.Wagon)):Loc.Get("Works.Reverse")):"";
+            if(p.Tractor)
+            {
+                string Key(Control key)=>client.Binding(key);
+                var a=w.Works;
+                string drive=a.Lowered?Loc.Format("Simple.WorkingBrake",Key(Control.Secondary)):
+                    Loc.Format("Simple.TractorMove",Key(Control.Sprint),Key(Control.Secondary),Key(Control.Jump));
+                string controls=Loc.Format("Hud.ChangeView",Key(Control.ChangeView))+"     "+
+                    Loc.Format("Simple.Driving",Key(Control.Interact),Key(Control.Cycle));
+                if(a.Tool!=Implement.None)
+                    controls+="     "+Key(Control.Lower)+"  "+Loc.Get(a.Lowered?"Simple.Lift":"Simple.Drop");
+                if(bay)controls+="     "+hitch;
+                else if(a.Puller==p.Id||Hauling.NearCart(w,p)&&
+                    FarmCommands.Evaluate(w,p.Id,Hauling.Request(w,HaulAction.Hitch)).Allowed)
+                    controls+="     "+Key(Control.Wagon)+"  "+Loc.Get(a.Puller==p.Id?"Cargo.Detach":"Cargo.Pull");
+                if(a.BinCount+a.Bin[3]>0||a.Puller==p.Id&&a.CartCount+a.Cart[3]>0)
+                    controls+=Loc.Format("Simple.Tip",Key(Control.Unload));
+                return drive+"\n"+controls;
+            }
+            if(bay)return hitch;
             var t=w.Tractor;
             if(p.Flying)
             {
@@ -167,7 +207,7 @@ namespace Vysota
                     client.sound.Click();
                     client.uiRefresh=0;
                 }
-                return ok?client.Binding(Control.Secondary)+"   ·   "+text:text;
+                return ok?client.Binding(Control.Secondary)+"    "+text:text;
             }
             return "";
         }

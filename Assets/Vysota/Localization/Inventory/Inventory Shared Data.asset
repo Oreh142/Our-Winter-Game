@@ -382,6 +382,106 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 7203030001
+    m_Key: Item.Flour
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203030002
+    m_Key: Item.Syrup
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203030003
+    m_Key: Item.Feed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203030004
+    m_Key: Item.Lure
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203030005
+    m_Key: Item.Straw
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203030006
+    m_Key: Item.Roe
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203030007
+    m_Key: Item.Fry
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203030008
+    m_Key: Item.School
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105050001
+    m_Key: Item.Hoe
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105050002
+    m_Key: Item.MillKit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105050003
+    m_Key: Item.IncubatorKit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105050004
+    m_Key: Item.CageKit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105050005
+    m_Key: Item.BarnKit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105050006
+    m_Key: Item.ShedKit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105050007
+    m_Key: Item.FenceKit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105050008
+    m_Key: Item.WoodBench
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105050009
+    m_Key: Item.MetalBench
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105050010
+    m_Key: Item.WorkBench
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105050011
+    m_Key: Item.SparkPen
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105050012
+    m_Key: Item.WhalePen
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

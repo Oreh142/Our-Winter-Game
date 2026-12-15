@@ -20,11 +20,18 @@ namespace Vysota
         readonly UniversalRenderPipeline.SingleCameraRequest request;
         readonly Transform disk;
         public readonly RenderTexture Photo;
+        readonly WorksView.Showroom tractor;
         SkyMotor sample;
+        int product=-1;
+        Kit viewedKit;
+        int renderedKits=-1,renderedTool=-1;
+        bool testing;
+        float settle,range;
         float angle=132, pitch=17, target=132, targetPitch=17, clock;
         public bool Turning;
 
-        public TuningRoom()
+        uint renderedStyle;
+        public TuningRoom(bool farm=false,bool tractorStyle=false)
         {
             stage=new SkyMotorParts(null,"Bay 54");
             stage.Root.position=new V(700,0,700);
@@ -73,7 +80,8 @@ namespace Vysota
             static V Ellipse(int i)=>V.Scale(Circle(i*PI/16),At(1.257f,1,2.145f));
             disk=stage.Part("Turntable",stage.Root,V.zero);
 
-            Photo=new RenderTexture(552,344,24,RenderTextureFormat.ARGB32)
+            if(farm||tractorStyle)tractor=new WorksView.Showroom(disk);
+            Photo=new RenderTexture(farm?876:552,farm?405:344,24,RenderTextureFormat.ARGB32)
                 {filterMode=FilterMode.Point,name="Preview"};
             Photo.Create();
             request=new UniversalRenderPipeline.SingleCameraRequest{destination=Photo};
@@ -110,9 +118,40 @@ namespace Vysota
             Light(sample.Root);
         }
 
+        public void FitStyle(FarmWorks works,uint style)
+        {
+            tractor.Fit(0,0,works,0,false);
+            tractor.Style(style);
+            settle=.74f;
+        }
+
+        public void FitTractor(int selection,int installed,FarmWorks a,Kit upgrade=0,bool preview=false)
+        {
+            if(selection==product&&viewedKit==upgrade&&testing==preview&&renderedKits==a.Kits&&renderedTool==installed&&renderedStyle==a.Livery.Installed)return;
+            if(selection!=product||viewedKit!=upgrade)
+            {
+                float yaw=selection switch
+                {
+                    Machinery.Tractor=>126, Machinery.Cart=>72, (int)Implement.Header=>131,
+                    (int)Implement.Plough=>57, _=>46
+                };
+                if(upgrade==Kit.Bin)yaw=42;
+                if(upgrade==Kit.Motor)yaw=118;
+                if(upgrade is Kit.AutoFeed or Kit.Deep)yaw=59;
+                View(yaw,selection==Machinery.Cart||upgrade==Kit.Motor?16:12);
+                if(product<0){angle=target;pitch=targetPitch;}
+                product=selection;
+            }
+            viewedKit=upgrade;testing=preview;renderedKits=a.Kits;renderedTool=installed;
+            tractor.Fit(selection,installed,a,upgrade,preview);
+            tractor.Style(renderedStyle=a.Livery.Installed);
+            settle=1.27f;
+        }
+
         public void View(float yaw,float incline)
         {
             Turning=false;
+            settle=.74f;
             target=yaw;
             targetPitch=incline;
         }
@@ -120,13 +159,20 @@ namespace Vysota
         public void Drag(float dx,float dy)
         {
             Turning=false;
+            settle=.74f;
             target-=dx;
             targetPitch=Clamp(targetPitch-dy,6,35);
         }
 
         public void Tick(float dt)
         {
-            if(sample==null || !camera)return;
+            if(!camera||sample==null&&tractor==null)return;
+            if(tractor!=null)
+            {
+                if(Turning||tractor.Moving)settle=.74f;
+                if(settle<=0&&Photo.IsCreated())return;
+                settle-=dt;
+            }
             clock+=dt;
             if(Turning)target+=dt*27;
             float blend=1-Exp(-14*dt);
@@ -134,10 +180,20 @@ namespace Vysota
             pitch=Lerp(pitch,targetPitch,blend);
             var rot=Quaternion.Euler(0,angle,0);
             disk.localRotation=rot;
-            sample.Root.localRotation=rot;
-            sample.Tick(clock,0,false);
+            if(tractor!=null)tractor.Tick(dt);
+            else
+            {
+                sample.Root.localRotation=rot;
+                sample.Tick(clock,0,false);
+            }
             var tilt=Quaternion.Euler(pitch,0,0);
-            camera.transform.localPosition=V.up*.996f+tilt*(V.back*7.57f);
+            if(tractor!=null)
+            {
+                float d=tractor.Framing(stage.Root.position+V.up*1.22f,tilt,camera.fieldOfView,camera.aspect);
+                range=Max(d,Lerp(range,d,blend));
+                camera.transform.localPosition=V.up*1.22f+tilt*(V.back*range);
+            }
+            else camera.transform.localPosition=V.up*.996f+tilt*(V.back*7.57f);
             camera.transform.localRotation=tilt;
             RenderPipeline.SubmitRenderRequest(camera,request);
         }
@@ -145,6 +201,7 @@ namespace Vysota
         public void Dispose()
         {
             if(camera)camera.targetTexture=null;
+            tractor?.Dispose();
             sample?.Dispose();
             stage.Dispose();
             if(Photo){Photo.Release();Object.Destroy(Photo);}

@@ -14,7 +14,7 @@ namespace Vysota
         // is on the field. A resumed, already lower HP value is never raised.
         internal static int StormFloor(Beast b)
         {
-            if(b.Kind!=BeastKind.Leviathan)return 0;
+            if(b.Kind!=BeastKind.Leviathan||b.Intent is Intent.Withdraw or Intent.Board)return 0;
             // On the way back to the train there is no further salvo to
             // unlock a shield. The last hit must still be able to land.
             if(b.Storm==null && b.Intent==Intent.Hunt && b.Timer<=0)return 0;
@@ -155,7 +155,7 @@ namespace Vysota
                 float first=float.MaxValue;
                 foreach(var p in w.Workers)
                 {
-                    if(p.Hp<=0 || p.HurtCd>0 || p.Flying || p.Tractor || p.RailSeat!=0 || RescueLines.Guided(p))continue;
+                    if(p.Hp<=0 || p.HurtCd>0 || p.OnBus || p.Flying || p.Tractor || p.RailSeat!=0 || RescueLines.Guided(p))continue;
                     float along=Vector3.Dot(p.Pos-from,lane.Direction);
                     float nearest=Mathf.Clamp(along,0,step);
                     if(!Farm.Near(p.Pos,from+lane.Direction*nearest,StormHitRadius))continue;

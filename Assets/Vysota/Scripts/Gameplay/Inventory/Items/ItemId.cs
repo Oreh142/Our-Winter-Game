@@ -24,6 +24,26 @@ namespace Vysota
         Axe = 18,
         Sprinkler = 19,
         Beacon = 20,
-        WateringCan = 21
+        WateringCan = 21,
+        Flour = 22,
+        Syrup = 23,
+        Feed = 24,
+        Lure = 25,
+        Straw = 26,
+        Roe = 27,
+        Fry = 28,
+        School = 29,
+        Hoe = 30,
+        MillKit = 31,
+        IncubatorKit = 32,
+        CageKit = 33,
+        BarnKit = 34,
+        ShedKit = 35,
+        FenceKit = 36,
+        WoodBench = 37,
+        MetalBench = 38,
+        WorkBench = 39,
+        SparkPen = 40,
+        WhalePen = 41
     }
 }

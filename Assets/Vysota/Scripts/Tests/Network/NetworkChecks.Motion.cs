@@ -38,8 +38,8 @@ namespace Vysota
             Check(b.RailSeat==0,"jump off departing train");
             Farm.Tick(w,3);
             Check(!FarmCommands.Preview(w,a.Id,FarmObject.Input(a))&&!FarmCommands.Preview(w,b.Id,grab),"past platform");
-            Farm.Tick(w,1);
-            Check(a.FallTime>0&&c.FallTime==0&&a.Pos.x>32,"staggered release");
+            Farm.Tick(w,(TrainRiders.ReleaseAt(1)+TrainRiders.ReleaseAt(3))*.5f-5.2f);
+            Check(a.FallTime>0&&c.FallTime==0&&a.Pos.x>TrainRiders.RimX,"staggered release at expanded rim");
             Farm.Tick(w,5);
             var save=Wire.Decode<WorldState>(Wire.Encode(w));
             Check(save.Workers[0].FallTime>5,"fall replicated");

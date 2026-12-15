@@ -36,6 +36,14 @@ namespace Vysota
             if(!occupied)p.ActivitySlot=to;
             return "";
         }
+        public static int DisplacedFrom(WorldState w,Worker p)
+        {
+            if(p==null||p.Activity!=0||p.Hp<=0)return 0;
+            foreach(var q in w.Workers)
+                if(q.Bumped==p.Id&&q.Seat>0&&q.SlideLeft>0&&q.SlideLeft<=BumpDuration*(1-ContactAt))
+                    return q.Seat%2==0?q.Seat-1:q.Seat+1;
+            return 0;
+        }
         public static float PushAmount(float t){
             // Plant both feet, shift the torso in, then bounce back without changing seats.
             float windup=Mathf.SmoothStep(0,-.16f,Mathf.InverseLerp(0,.125f,t));
@@ -57,7 +65,20 @@ namespace Vysota
         internal static void BenchTick(WorldState w,float dt){
             foreach(var p in w.Workers){
                 if(p.SlideLeft<=0)continue;
-                p.SlideLeft=p.Seat>0?Mathf.Max(0,p.SlideLeft-dt):0;
+                float before=p.SlideLeft,contact=BumpDuration*(1-ContactAt);
+                p.SlideLeft=p.Seat>0?Mathf.Max(0,before-dt):0;
+                if(p.Bumped!=0&&before>contact&&p.SlideLeft<=contact)
+                {
+                    var other=WorldQuery.Player(w,p.Bumped);
+                    // Only the host rolls, once at contact. A vacated seat is never a hit.
+                    if(other!=null&&BumpingNeighbour(w,other)==p&&other.Hp>0&&
+                        Meadow.Hash(w.Seed,w.Nudges++)%GameRules.Current.Workers.BenchOdds==0)
+                    {
+                        FarmObject.Release(w,other);
+                        // Keep the original target through the rebound for the local stumble.
+                        p.Bumped=other.Id;
+                    }
+                }
                 if(p.SlideLeft==0){p.SlideFrom=0;p.Bumped=0;}
             }
         }

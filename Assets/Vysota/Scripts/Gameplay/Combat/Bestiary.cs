@@ -25,6 +25,7 @@ namespace Vysota
             b.Hurt=GameRules.Current.Combat.HurtTime;
             if(b.Hp>0) return 0;
             w.Beasts.Remove(b);
+            FarmRaid.Recover(w,b);
             var reward = GameRules.Current.Combat.Enemy((int)b.Kind);
             // Unattended beacons credit the farm owner.
             earner ??= w.Workers.Count>0?w.Workers[0]:null;
@@ -38,7 +39,7 @@ namespace Vysota
             if(WorldQuery.Boss(b.Kind))
             {
                 w.Bosses++;
-                if(w.Incursion>0) w.Incursion=w.Beasts.Count==0?0:Mathf.Min(w.Incursion,TrainIncursions.RetreatTime);
+                if(w.Incursion>0) w.Incursion=w.Beasts.Count==0&&!w.Trade.RaidTrip?0:Mathf.Min(w.Incursion,TrainIncursions.RetreatTime);
                 string prize=Loc.Format("Combat.Prize", reward.Money, reward.Iron, reward.Fertilizer);
                 Farm.Announce(w,FarmCommands.Name(b.Kind)+Loc.Get("Combat.Defeated")+prize+PackEconomy.Overflow(extra));
             }
@@ -86,7 +87,7 @@ namespace Vysota
             if(!inReach) return target==null?Loc.Get("Combat.Swing"):Loc.Get("Action.MoveCloser");
             ok=true;
             string name=FarmCommands.Name(target.Kind);
-            if(!act) return name+"  ·  "+target.Hp+"/"+target.MaxHp;
+            if(!act) return name+"    "+target.Hp+Loc.Get("Simple.Of")+target.MaxHp;
             p.AttackCd=GameRules.Current.Combat.SickleCooldown;
             int before=target.Hp;
             int extra=Damage(w,target,Power(p.Pack),p);
@@ -115,13 +116,23 @@ namespace Vysota
             float d=float.MaxValue;
             foreach(var p in w.Workers)
             {
-                if(p.Hp<=0 || p.Flying || p.Tractor || p.RailSeat!=0 || RescueLines.Guided(p)) continue;
+                if(p.Hp<=0 || p.OnBus || p.Flying || p.Tractor || p.RailSeat!=0 || RescueLines.Guided(p)) continue;
                 float sq=Farm.DistanceSq(b.Pos,p.Pos);
-                if(sq>=d) continue;
+                if(sq>=d||w.Incursion>0&&!FarmRaid.Visible(w,b.Pos,p.Pos,sq)) continue;
                 d=sq;
                 prey=p;
             }
-            if(prey==null) return;
+            if(prey==null)
+            {
+                if(w.Incursion>0)FarmRaid.Seek(w,b,dt);
+                return;
+            }
+            if(b.Intent is Intent.Ravage or Intent.Plunder)
+            {
+                b.Intent=Intent.Hunt;
+                if(b.RaidTarget!=FarmRaid.WarehouseTarget)b.RaidTarget=0;
+                b.Timer=b.Radius=0;
+            }
             var ground=prey.Pos;
             ground.y=0;
             var approach=OutsideHouse(ground);
@@ -164,7 +175,7 @@ namespace Vysota
                 case BeastKind.Reaper:
 
                     var dir=delta.sqrMagnitude<.04f?Vector3.forward:delta.normalized;
-                    var end=Vector3.ClampMagnitude(ground+dir*GameRules.Current.Combat.ReaperOverrun,30);
+                    var end=Vector3.ClampMagnitude(ground+dir*GameRules.Current.Combat.ReaperOverrun,IslandPlots.Radius-.5f);
                     b.Aim=Route(approach,end)==end?OutsideHouse(end):approach;
                     break;
                 case BeastKind.Leviathan:
@@ -179,7 +190,7 @@ namespace Vysota
                     else
                     {
                         var heading=delta.sqrMagnitude<.04f?Vector3.back:delta.normalized;
-                        var landing=Vector3.ClampMagnitude(ground+heading*GameRules.Current.Combat.GiantOverrun,30);
+                        var landing=Vector3.ClampMagnitude(ground+heading*GameRules.Current.Combat.GiantOverrun,IslandPlots.Radius-.5f);
                         b.Aim=Route(approach,landing)==landing?OutsideHouse(landing):approach;
 
                     }
@@ -208,7 +219,7 @@ namespace Vysota
                 float dist=away.magnitude;
                 if(dist<GameRules.Current.Combat.CrowdRadius) move+=away.normalized*(GameRules.Current.Combat.CrowdRadius-dist)*GameRules.Current.Combat.CrowdForce;
             }
-            var next=Vector3.ClampMagnitude(b.Pos+move.normalized*(speed*dt),30.5f);
+            var next=Vector3.ClampMagnitude(b.Pos+move.normalized*(speed*dt),IslandPlots.Radius-.5f);
             if(OutsideHouse(next)!=next)
                 next=Vector3.MoveTowards(b.Pos,goal,speed*dt);
             b.Pos=OutsideHouse(next);
@@ -258,7 +269,7 @@ namespace Vysota
             int damage = rush ? kind.RushDamage : kind.Damage;
             foreach(var p in w.Workers)
             {
-                if(p.Hp<=0 || p.HurtCd>0 || p.Flying || p.Tractor || p.RailSeat!=0 || RescueLines.Guided(p)) continue;
+                if(p.Hp<=0 || p.HurtCd>0 || p.OnBus || p.Flying || p.Tractor || p.RailSeat!=0 || RescueLines.Guided(p)) continue;
                 var at=b.Aim;
                 if(rush)
                 {

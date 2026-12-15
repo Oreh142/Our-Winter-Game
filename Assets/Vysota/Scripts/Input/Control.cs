@@ -24,6 +24,21 @@ namespace Vysota
         WinchTurn,
         CursorMove,
         CursorClick,
-        CursorAlternate
+        CursorAlternate,
+        Planner,
+        Office,
+        Lower,
+        Cycle,
+        Unload,
+        Wagon,
+        Rotate,
+        ZoomIn,
+        ZoomOut,
+        Navigate,
+        ScrollWheel,
+        Belt1, Belt2, Belt3, Belt4, Belt5, Belt6, Belt7, Belt8, Belt9,
+        ChangeView,
+        Horn,
+        Emotes
     }
 }

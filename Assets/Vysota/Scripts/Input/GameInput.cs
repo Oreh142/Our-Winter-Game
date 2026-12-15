@@ -17,6 +17,7 @@ namespace Vysota
         ControlContext currentContext;
         Mouse virtualMouse, lastMouse;
         bool menuPointer;
+        int switchedFrame;
         public bool UsingGamepad { get; private set; }
         public bool CursorActive { get; private set; }
         public GameInput(InputActionAsset source, float cursorSpeed)
@@ -55,12 +56,20 @@ namespace Vysota
                 active.Disable();
             }
             currentContext = context;
+            switchedFrame = Time.frameCount;
             active = next;
             active.actionTriggered += TrackDevice;
             active.Enable();
             foreach (Control control in Enum.GetValues(typeof(Control)))
                 bound[(int)control] = active.FindAction(control.ToString());
             if (uiModule && context == ControlContext.UI) uiModule.enabled = true;
+        }
+
+        public int BeltKey()
+        {
+            for(int i=0;i<=(int)Control.Belt9-(int)Control.Belt1;i++)
+                if(Pressed(Control.Belt1+i))return i;
+            return -1;
         }
 
         public bool Pressed(Control action) => bound[(int)action]?.WasPressedThisFrame() == true;
@@ -94,6 +103,16 @@ namespace Vysota
             Control.Primary => UsingGamepad ? "RT" : Loc.Get("Input.LeftButton"),
             Control.Secondary or Control.Remove => UsingGamepad ? "LT" : Loc.Get("Input.RightButton"),
             Control.Inventory => UsingGamepad ? "Y" : "Tab",
+            Control.Planner => UsingGamepad ? "RB" : "B",
+            Control.Office => UsingGamepad ? "View" : "F",
+            Control.Lower => UsingGamepad ? "D-pad <" : "R",
+            Control.Cycle => UsingGamepad ? "D-pad >" : "G",
+            Control.Rotate => UsingGamepad ? "X" : "R",
+            Control.Unload => UsingGamepad ? "D-pad ^" : "U",
+            Control.Emotes => UsingGamepad ? "B" : "G",
+            Control.Horn => UsingGamepad ? "LS" : "H",
+            Control.ChangeView => UsingGamepad ? "RS" : "V",
+            Control.Wagon => UsingGamepad ? "D-pad v" : "T",
             Control.Pause => UsingGamepad ? "Menu" : "Esc",
             _ => action.ToString()
         };
@@ -112,7 +131,14 @@ namespace Vysota
                 UsingGamepad = true;
             else if (change.control.device is Keyboard || change.control.device is Mouse)
             {
-                if (change.control.device is Mouse mouse) lastMouse = mouse;
+                if (change.control.device is Mouse mouse)
+                {
+                    // Enabling a map reports the old mouse position again. It
+                    // must not steal focus from the pad that opened a sheet.
+                    if (UsingGamepad && (change.action.name=="MousePosition" || change.action.name=="Point") &&
+                        (Time.frameCount<=switchedFrame+1 || mouse.delta.ReadValue().sqrMagnitude<.01f)) return;
+                    lastMouse = mouse;
+                }
                 UsingGamepad = false;
             }
         }

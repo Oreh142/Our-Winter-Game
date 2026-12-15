@@ -7,7 +7,7 @@ namespace Vysota
     public sealed class IslandsConfig : ScriptableObject
     {
         public LocalizedString DisplayName = new() { TableReference = "World", TableEntryReference = "World.Home" };
-        [Min(1)] public float Radius = 32f;
+        [Min(1)] public float Radius = 64f;
         [Min(1)] public float FlightLimit = 134f;
     }
 }

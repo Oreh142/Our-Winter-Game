@@ -302,6 +302,31 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 8105060001
+    m_Key: Menu.DeleteSlot
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105060002
+    m_Key: Menu.DeleteWarning
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105060003
+    m_Key: Menu.DeleteCancel
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105060004
+    m_Key: Menu.DeleteConfirm
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105060005
+    m_Key: Menu.DeleteFailed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

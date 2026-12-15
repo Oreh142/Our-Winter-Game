@@ -1,125 +1,206 @@
-using TMPro;
-using Text = TMPro.TMP_Text;
+using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.UI;
+using static Vysota.DeskStyle;
 
 namespace Vysota
 {
     public sealed class WorkshopPresenter
     {
         readonly StationUI owner;
-        internal WorkshopPresenter(StationUI owner) => this.owner = owner;
-
+        readonly List<int> recipes=new();
+        readonly Stack<int> path=new();
+        readonly int[] remembered=new int[4];
+        WorkshopView view;
         internal int activeTable;
+        int station,selected,first;
         float workRefresh;
-        Text workStatus,workHint,workWallet,workLevel,workFee;
-        readonly Text[] workTotals = new Text[7];
-        Text[] workFactors;
-        internal Button[] makePart;
-        internal readonly Button[] buildBench=new Button[4],deploy=new Button[2];
-        static readonly ItemId[] supplies={ItemId.Wood,ItemId.Iron,ItemId.Boards,ItemId.Frame,ItemId.Plate,ItemId.Drive,ItemId.Moon};
+        Worker Player=>owner.game.Play.Me;
+        WorldState World=>owner.game.Play.World;
+        internal WorkshopPresenter(StationUI owner)=>this.owner=owner;
 
         public void ToggleWorkshop()
         {
-            if(owner.page==StationUI.Page.Workshop)owner.game.Resume();
-            else if(owner.page==StationUI.Page.None||owner.page==StationUI.Page.Recipes)OpenTable(0);
+            if(owner.InWorkshop)owner.game.Resume();
+            else if(owner.page==StationUI.Page.None||owner.page==StationUI.Page.Recipes)Catalog();
         }
 
-        internal void OpenTable(int id)
+        public void Catalog(ItemId item=ItemId.None)
         {
-            activeTable=id;
-            workRefresh=0;
-            int current=WorldQuery.FindSite(owner.game.Play.World,id)?.Table??0;
-            owner.Sheet(StationUI.Page.Workshop,Loc.Get("Workshop.Title"));
-            var view = (WorkshopView)owner.view;
-            workStatus = view.WorkStatus;
-            workWallet = view.WorkWallet;
-            for (int i = 0; i < supplies.Length; i++)
+            int code=Find(item);
+            int type=code>0?Production.RecipeTable(code):3;
+            Open(type,code);
+        }
+        public void OpenTable(int id)=>Open(WorldQuery.FindSite(World,id)?.Table??3,0);
+        int Find(ItemId item)
+        {
+            if(item!=ItemId.None)
+                for(int id=1;id<=Production.RecipeCount;id++)if(Production.Recipe(id).Output==item)return id;
+            return 0;
+        }
+        void Open(int type,int code)
+        {
+            owner.Sheet(StationUI.Page.Workshop,Loc.Get("Simple.Catalog"));
+            view=(WorkshopView)owner.view;
+            path.Clear();
+            for(int i=0;i<view.Stations.Length;i++)
             {
-                view.Supplies[i].text = Loc.Item(supplies[i]);
-                workTotals[i] = view.WorkTotals[i];
+                int n=i+1;
+                owner.BindButton(view.Stations[i],Production.TableName(n),()=>{path.Clear();Select(n);});
             }
-            for (int i = 0; i < view.Stations.Length; i++)
+            for(int i=0;i<view.Recipes.Length;i++)
             {
-                int station = i + 1;
-                view.StationNumbers[i].text = station.ToString();
-                view.StationNames[i].text = Production.TableName(station);
-                buildBench[station] = view.BuildBenches[i];
-                owner.BindButton(buildBench[station],Loc.Get("Workshop.PlaceTable"), () => owner.game.StartTable(station));
+                int n=i;
+                owner.BindButton(view.Recipes[i],"",()=>{path.Clear();Choose(recipes[first+n]);});
             }
-            workFactors = new Text[Production.RecipeCount + 1];
-            makePart = new Button[workFactors.Length];
-            for (int i = 1; i < workFactors.Length; i++)
+            for(int i=0;i<view.Ingredients.Length;i++)
             {
-                int code = i;
-                var recipe = Production.Recipe(code);
-                var row = Object.Instantiate(view.RecipeRow,view.RecipeLists[recipe.Station-1],false).GetComponent<RecipeRowView>();
-                row.Product.text = Production.WorkProduct(code);
-                row.Icon.sprite = owner.Stamp(recipe.Product==RecipeProduct.NetworkUpgrade?2:Items.Get(recipe.Output).Icon);
-                workFactors[code] = row.Cost;
-                makePart[code] = row.Create;
-                owner.BindButton(row.Create, current == recipe.Station ? Loc.Get("Workshop.Craft") : Loc.Get("Workshop.GoToTable"), () => Produce(code));
+                int n=i;
+                owner.BindButton(view.Ingredients[i],"",()=>Component(n));
             }
-            workFee=((WorkshopView)owner.view).WorkFee;
+            owner.BindButton(view.Back,"",()=>Choose(path.Count>0?path.Pop():recipes[first-view.Recipes.Length]));
+            owner.BindButton(view.Next,">",()=>Choose(recipes[first+view.Recipes.Length]));
+            owner.BindButton(view.Create,"",()=>Make());
+            owner.BindButton(view.Take,"",()=>Take());
+            Select(type,code);
+        }
 
-            workHint=((WorkshopView)owner.view).WorkHint;
-            workLevel=((WorkshopView)owner.view).WorkLevel;
-            for(int i=0;i<2;i++)
+        void Component(int index)
+        {
+            var inputs=GameRules.Current.Production.Cost(selected);
+            if(index>=inputs.Length||path.Count>=6)return;
+            int code=Find(inputs[index].Id);
+            if(code==0)return;
+            path.Push(selected);Choose(code);
+        }
+        void Choose(int code)=>Select(Production.RecipeTable(code),code);
+        void Select(int type,int code=0)
+        {
+            station=type;
+            recipes.Clear();
+            for(int i=1;i<=Production.RecipeCount;i++)if(Production.RecipeTable(i)==type)recipes.Add(i);
+            if(code==0)code=remembered[type];
+            int index=Mathf.Max(0,recipes.IndexOf(code));
+            selected=remembered[type]=recipes[index];
+            first=index/view.Recipes.Length*view.Recipes.Length;
+            Refresh();
+        }
+        Site Nearest()
+        {
+            Site result=null;
+            float best=float.MaxValue;
+            var p=Player;
+            foreach(var s in World.Sites)
             {
-                Tool selected=i==0?Tool.Sprinkler:Tool.Beacon;
-                deploy[i]=owner.BindButton(((WorkshopView)owner.view).Deploy[i],"",()=>{
-                    owner.game.Select(selected);owner.game.Resume();
-                });
+                if(s.Kind!=SiteKind.Workbench||s.Table!=station)continue;
+                var dist=(s.Pos-p.Pos).sqrMagnitude;
+                if(dist>=best)continue;
+                best=dist;result=s;
             }
-            WorkshopTick(owner.game.Play.World);
+            return result;
         }
-        void Produce(int code)
+        static int Stamp(ItemId id)=>id==ItemId.None?24:Items.Get(id).Icon;
+        bool Available(Site bench)=>bench!=null&&FarmCommands.Preview(World,Player.Id,Requests.Use(bench.Id,Tool.Empty,default));
+        void Make()
         {
-            owner.game.Play.Do(Requests.Produce(activeTable, (byte)code));
-            workRefresh=0;
+            var at=Nearest();
+            if(at==null)return;
+            if(!Available(at)){owner.Office.Track(at.Pos,Production.TableName(station));return;}
+            var cmd=Requests.Produce(at.Id,(byte)selected);
+            var result=FarmCommands.Evaluate(World,Player.Id,cmd);
+            if(result.Allowed)owner.game.Play.Do(cmd);else owner.Toast(result.Hint);
+            Refresh();
         }
-        static string NextStage(IInventoryView bag)
+        void Take()
         {
-            if(bag[ItemId.Sprinkler]+bag[ItemId.Beacon]>0)return Loc.Get("Workshop.PickDevice");
-            if(bag[ItemId.Frame]==0)return Loc.Get("Workshop.CarpentryHelp");
-            if(bag[ItemId.Drive]>0)return Loc.Get("Workshop.AssemblyHelp");
-            return Loc.Get("Workshop.MetalworkHelp");
+            int cell=Player.Pack.Find(Production.Recipe(selected).Output);
+            if(cell<0)return;
+            owner.game.SelectCell(cell);
+            owner.game.Resume();
         }
         public void WorkshopTick(WorldState w)
         {
-            if(owner.page!=StationUI.Page.Workshop||owner.game.Play?.Me==null||!workStatus||Time.unscaledTime<workRefresh)return;
-            workRefresh=Time.unscaledTime+.1f;
-            var p=owner.game.Play.Me;
-            var a=w.Workshop;
-            IInventoryView bag=p.Pack;
-            var table=WorldQuery.FindSite(w,activeTable);
-            bool open=table!=null&&FarmCommands.Preview(w,p.Id,Requests.Use(activeTable, default, default));
-            workStatus.text=open?Loc.Get("Workshop.Working")+Production.TableName(table.Table):
-                activeTable==0?Loc.Get("Workshop.Recipes"):Loc.Get("Workshop.Unavailable");
-            workWallet.text=w.Money+Loc.Get("Units.Rubles");
-            for(int i=0;i<supplies.Length;i++)
-                workTotals[i].text=bag[supplies[i]].ToString();
-            for(int code=1;code<makePart.Length;code++)
+            if(owner.InWorkshop&&view&&Player!=null&&Time.unscaledTime>=workRefresh)Refresh();
+        }
+        void Refresh()
+        {
+            var w=World;
+            var bag=Player.Pack;
+            var at=Nearest();
+            bool here=Available(at);
+            activeTable=here?at.Id:0;
+            workRefresh=Time.unscaledTime+.18f;
+            var recipe=Production.Recipe(selected);
+            var item=recipe.Output;
+            var kind=IslandPlan.Kind(item);
+            int stock=item==ItemId.None?w.Workshop.Rank:bag[item];
+            view.Wallet.text=Money(w.Money);
+            for(int j=0;j<view.Stations.Length;j++)
+                view.Stations[j].image.color=j==station-1?Active:Neutral;
+            for(int j=0;j<view.Recipes.Length;j++)
             {
-                bool here=open&&table.Table==Production.RecipeTable(code);
-                bool craft=here&&FarmCommands.Preview(w,p.Id,Requests.Produce(activeTable, (byte)code));
-                HudPresenter.EnableRecipe(makePart[code],craft);
-                workFactors[code].text=Production.WorkCost(w,code);
-                workFactors[code].color=craft?StationUI.Sky:here?StationUI.Amber:StationUI.Muted;
+                var button=view.Recipes[j];
+                int i=first+j;
+                button.gameObject.SetActive(i<recipes.Count);
+                if(i>=recipes.Count)continue;
+                int code=recipes[i];
+                var output=Production.Recipe(code).Output;
+                int n=output==ItemId.None?w.Workshop.Rank:bag[output];
+                button.image.color=code==selected?Chosen:Neutral;
+                view.Products[j].sprite=owner.Stamp(Stamp(output));
+                view.Labels[j].text=Production.Recipe(code).Label;
+                view.Labels[j].color=code==selected?StationUI.Amber:StationUI.Paper;
+                view.Counts[j].text=n>0?n.ToString():"";
             }
-            var rules = GameRules.Current.Production;
-            bool canBuild=bag[ItemId.Wood]>=rules.TableWood&&bag[ItemId.Iron]>=rules.TableIron&&!p.Flying&&!p.Tractor&&p.Seat==0&&p.Hp>0;
-            for(int n=1;n<=3;n++)HudPresenter.EnableRecipe(buildBench[n],canBuild);
-            for(int i=0;i<2;i++)
+            int slots=view.Recipes.Length;
+            bool pages=recipes.Count>slots;
+            view.Back.gameObject.SetActive(path.Count>0||first>0);
+            if(view.Back.gameObject.activeSelf)Caption(view.Back,path.Count>0?Loc.Get("Simple.Back"):"<",Head);
+            view.Next.gameObject.SetActive(first+slots<recipes.Count);
+            view.Page.text=pages?Loc.Format("FarmUI.Pages",first/slots+1,(recipes.Count+slots-1)/slots):"";
+            view.Icon.sprite=owner.Stamp(Stamp(item));
+            view.Name.text=Production.WorkProduct(selected);
+            view.Description.text=kind!=0?IslandPlan.Description(kind):item switch
             {
-                int stock=i==0?bag[ItemId.Sprinkler]:bag[ItemId.Beacon];
-                deploy[i].GetComponentInChildren<Text>().text=(i==0?Loc.Get("Workshop.Sprinkler"):Loc.Get("Workshop.Beacon"))+"   ×"+stock;
-                HudPresenter.EnableRecipe(deploy[i],stock>0&&!p.Flying&&!p.Tractor&&p.Seat==0);
+                ItemId.Hoe=>Loc.Get("Hoe.How"),
+                ItemId.None=>Loc.Get("Simple.Network"),
+                ItemId.Boards=>Loc.Get("Simple.Boards"),
+                ItemId.Frame=>Loc.Get("Simple.Frame"),
+                ItemId.Plate=>Loc.Get("Simple.Plate"),
+                _=>Loc.Get("Simple.Drive")
+            };
+            view.Stock.text=item==ItemId.None?Loc.Format("Simple.Rank",stock):Loc.Format("Simple.Own",stock);
+            var inputs=GameRules.Current.Production.Cost(selected);
+            int price=recipe.RankPrice*(w.Workshop.Rank+1);
+            bool missing=false;
+            for(int j=0;j<view.Ingredients.Length;j++)
+            {
+                var button=view.Ingredients[j];
+                bool money=j==inputs.Length&&price>0;
+                button.gameObject.SetActive(j<inputs.Length||money);
+                if(j>=inputs.Length&&!money)continue;
+                var id=money?ItemId.None:inputs[j].Id;
+                var have=money?w.Money:bag[id];
+                var need=money?price:inputs[j].Count;
+                missing|=have<need;
+                bool canOpen=Find(id)>0;
+                button.image.color=canOpen?Head:Alt;
+                button.interactable=canOpen;
+                view.Components[j].sprite=owner.Stamp(money?15:Stamp(id));
+                view.Resources[j].text=(money?Loc.Get("Workshop.Rubles"):Loc.Item(id))+(canOpen?"  >":"");
+                view.Amounts[j].text=have+Loc.Get("Simple.Of")+need;
+                view.Amounts[j].color=have<need?StationUI.Amber:StationUI.Sky;
             }
-            workFee.text=Loc.Format("Workshop.Fee", rules.TableWood, rules.TableIron);
-            workHint.text=NextStage(bag);
-            workLevel.text=Loc.Format("Workshop.Level", a.Rank, rules.MachineLimit, GameRules.Current.Progression.MasteryReach);
+            bool usable=item==ItemId.Hoe||kind!=0;
+            bool take=stock>0&&usable&&Player.Activity==0&&!Player.Flying;
+            view.Take.gameObject.SetActive(take);
+            if(take)Caption(view.Take,Loc.Get("Simple.Hold"),Active);
+            var decision=FarmCommands.Evaluate(w,Player.Id,Requests.Produce(activeTable,(byte)selected));
+            bool route=!here&&at!=null;
+            Caption(view.Create,route?Loc.Get("Simple.Find"):Loc.Get("Workshop.Craft"),
+                !take&&!route?Active:Head,route||decision.Allowed);
+            view.Hint.text=route?Production.TableName(station)+"    "+Distance(Player,at.Pos):
+                decision.Allowed?take?Loc.Get("Simple.Set"):"":
+                missing?Loc.Get("Simple.Short"):decision.Hint;
         }
     }
 }

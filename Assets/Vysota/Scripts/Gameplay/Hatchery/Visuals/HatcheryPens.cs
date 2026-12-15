@@ -19,6 +19,7 @@ namespace Vysota
         }
         readonly List<PenView> builtPens=new();
         Transform previewPen;
+        internal Transform PenMarker=>previewPen;
         static float Half => FishBreeding.PenHalf;
         const float Gate = 1.1f;
 
@@ -88,6 +89,7 @@ namespace Vysota
                 while(i<builtPens.Count&&builtPens[i].Id!=pen.Id)RemovePenView(i);
                 if(i>=builtPens.Count)builtPens.Add(MakePen(pen));
                 var view=builtPens[i];
+                if(view.Root.localPosition!=pen.Pos)view.Root.localPosition=pen.Pos;
                 bool big=pen.Kind==MountKind.Whale;
                 int present=big?whales:sparks;
                 if(big)whales-=FishBreeding.PenPlaces;else sparks-=FishBreeding.PenPlaces;

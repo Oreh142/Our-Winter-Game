@@ -10,9 +10,6 @@ namespace Vysota
         public int WhaleCount { get; }
         public int WhaleXP { get; }
         public int SparkXP { get; }
-        public int PenPrice { get; }
-        public int PenWood { get; }
-        public int PenIron { get; }
         public int PenPlaces { get; }
         public int RoePrice { get; }
         public int RoeCapacity { get; }
@@ -40,9 +37,6 @@ namespace Vysota
             WhaleCount = GameRules.Positive(source.WhaleCount, nameof(FishingConfig.WhaleCount), canonical);
             WhaleXP = GameRules.Positive(source.WhaleXP, nameof(FishingConfig.WhaleXP), canonical);
             SparkXP = GameRules.Positive(source.SparkXP, nameof(FishingConfig.SparkXP), canonical);
-            PenPrice = GameRules.Positive(source.PenPrice, nameof(FishingConfig.PenPrice), canonical);
-            PenWood = GameRules.Positive(source.PenWood, nameof(FishingConfig.PenWood), canonical);
-            PenIron = GameRules.Positive(source.PenIron, nameof(FishingConfig.PenIron), canonical);
             PenPlaces = GameRules.Positive(source.PenPlaces, nameof(FishingConfig.PenPlaces), canonical);
             RoePrice = GameRules.Positive(source.RoePrice, nameof(FishingConfig.RoePrice), canonical);
             RoeCapacity = GameRules.Positive(source.RoeCapacity, nameof(FishingConfig.RoeCapacity), canonical);

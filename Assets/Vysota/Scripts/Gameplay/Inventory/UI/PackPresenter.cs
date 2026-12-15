@@ -44,6 +44,8 @@ namespace Vysota
         {
             packCanvas=owner.Canvas.GetComponent<Canvas>();
 
+            var numbers=((RecipesView)owner.view).Shortcuts;
+            for(int i=0;i<numbers.Length;i++)numbers[i].text=(i+1).ToString();
             packGrid=((RecipesView)owner.view).PackGrid;
             for(int i=0;i<pockets.Length;i++)
                 pockets[i]=PocketAt(i);
@@ -181,7 +183,15 @@ namespace Vysota
             var pointer=new Vector2(-1,1);
             if(mouse!=null&&!RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 packGrid,mouse.PointerPosition,PackCamera,out pointer))pointer=new Vector2(-1,1);
+            var numbers=((RecipesView)owner.view).Shortcuts;
+            foreach(var key in numbers)HudPresenter.Active(key.transform.parent,mouse!=null&&!mouse.UsingGamepad);
             int hover=HitCell(pointer);
+            int shortcut=mouse?.BeltKey()??-1;
+            if(grabbed<0&&shortcut>=0&&shortcut<Inventory.Hotbar)
+            {
+                owner.game.SelectCell(hover>=0&&!bag[hover].Empty?hover:shortcut,shortcut);
+                return;
+            }
             if(grabbed<0&&hover>=0&&(!bag[hover].Empty||hover<Inventory.Hotbar)&&mouse!=null)
             {
                 if(bag[hover].Empty)
@@ -218,7 +228,7 @@ namespace Vysota
                     {
                         int n=bag[hover].Id==kind?
                             Mathf.Min(Carry,Items.Get(kind).StackLimit-bag[hover].Count):Carry;
-                        label=label+"  ·  "+Loc.Item(kind)+" ×"+n;
+                        label=label+"    "+Loc.Item(kind)+" ×"+n;
                     }
                 }
                 if(changed||!held)
@@ -259,10 +269,11 @@ namespace Vysota
                         ItemId.Axe=>Loc.Get("Pack.Chop"), ItemId.Sickle=>Loc.Get("Pack.Level")+described.Level+Loc.Get("Pack.Cut"),
                         ItemId.WateringCan=>Loc.Get("Pack.Water"), ItemId.Fertilizer=>Loc.Get("Pack.Feed"),
                         ItemId.Sapling or ItemId.RyeSeed or ItemId.BeetSeed or ItemId.MoonSeed=>Loc.Get("Pack.Plant"),
-                        ItemId.Sprinkler or ItemId.Beacon=>Loc.Get("Pack.Place"),
+                        ItemId.Hoe=>Loc.Get("Simple.Tool"),
+                        ItemId.Sprinkler or ItemId.Beacon or >=ItemId.MillKit and <=ItemId.WhalePen=>Loc.Get("Simple.Kit"),
                         _=>item.Weight==0?Loc.Get("Pack.Weightless"):Loc.Get("Pack.UpTo")+item.StackLimit+Loc.Get("Pack.PerStack")
                     };
-                    itemDescription=Loc.Item(item.Id)+(item.IsTool?"":"   ×"+described.Count)+"   ·   "+action;
+                    itemDescription=Loc.Item(item.Id)+(item.IsTool?"":"   ×"+described.Count)+"    "+action;
                 }
                 packLine.color=StationUI.Amber;
                 packLine.text=itemDescription;

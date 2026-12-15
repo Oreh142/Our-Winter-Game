@@ -160,6 +160,8 @@ MonoBehaviour:
     Prefab: {fileID: 6051408153245994130, guid: 60a7dbfa776016b4aa0628b02cfac01a, type: 3}
   - Id: Credits
     Prefab: {fileID: 204435686153402983, guid: a6a247fa9dd97c040928c1bd14dfe84a, type: 3}
+  - Id: Office
+    Prefab: {fileID: 5666976654752921765, guid: c93d1d54dc9b38d45902c569b86f2d81, type: 3}
   WorldSurface: {fileID: 8657445064388608048}
   DisplayCamera: {fileID: 6340030564602976852}
 --- !u!1 &4116761356288029415

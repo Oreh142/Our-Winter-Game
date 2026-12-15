@@ -14,7 +14,7 @@ namespace Vysota.Net
         public event Action<ulong,byte[]> Received;
         public ulong HostId=>1;
         int port=27480;
-        public string Label=>"TCP   /   "+port;
+        public string Label=>"TCP    "+port;
         ulong next=2;
         TcpListener listener;
         TcpClient pending;

@@ -43,11 +43,12 @@ namespace Vysota
         public void Back()
         {
             if (Menus.Busy) return;
+            if(Managing&&Office.Back())return;
             switch (page)
             {
                 case Page.Title: return;
                 case Page.None: Pause(); return;
-                case Page.Tuning: GarageScreen.Garage(); return;
+                case Page.Tuning: TuningScreen.Back(); return;
                 case Page.Connect: game.CancelJoin(); return;
                 case Page.Pause: game.Resume(); return;
             }

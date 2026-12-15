@@ -17,6 +17,9 @@ namespace Vysota
             var w=Farm.Create(700);
             var a=Farm.Join(w,88,"Anna");
             var b=Farm.Join(w,89,"Paul");
+            FarmChecks.Plant(w,a,Tool.Rye,Vector3.zero);
+            FarmChecks.Plant(w,a,Tool.Beet,Vector3.right*1.5f);
+            FarmChecks.Plant(w,a,Tool.Moon,Vector3.left*1.5f);
             var here=Vector3.back*1.5f;
             var place=Requests.Use(0, Tool.Sprinkler, here);
             Check(!FarmCommands.Preview(w,a.Id,place),"assembly is required");

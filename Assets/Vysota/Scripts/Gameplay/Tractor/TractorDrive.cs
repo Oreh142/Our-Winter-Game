@@ -8,6 +8,7 @@ namespace Vysota
     // carries the visible turn and somersault. Heading never includes trick spin.
     public sealed class TractorDrive
     {
+        public const float FrontLock=31;
         public float Speed {get;private set;}
         public float Steer {get;private set;}
         public float Slip {get;private set;}
@@ -25,8 +26,12 @@ namespace Vysota
         public TractorDrive(float yaw) { Heading=yaw; }
 
         public TractorTrick Step(Worker p,float seconds,int throttle,int turn,bool boost,
-            bool brake,bool hop,Func<Vector3,float,bool> road)
+            bool brake,bool hop,Func<Vector3,float,bool> road,WorldState world=null)
         {
+            var works=world?.Works;
+            bool working=works!=null&&works.Lowered;
+            bool docking=world!=null&&throttle<0&&Machinery.Bay(world,p,out _)!=null;
+            if(working){boost=false;hop=false;}
             Impact=0;
             Bounce=MoveTowards(Bounce,0,seconds*4.3f);
             cooldown=Max(0,cooldown-seconds);
@@ -59,6 +64,8 @@ namespace Vysota
                 {
                     float target=throttle<0?-GameRules.Current.Transport.TractorReverse:throttle>0?(boost?GameRules.Current.Transport.TractorBoostSpeed:GameRules.Current.Transport.TractorSpeed):0;
                     if(brake) target=turn==0?0:Clamp(target,-GameRules.Current.Transport.TractorBrakeReverse,GameRules.Current.Transport.TractorBrakeSpeed);
+                    if(working||docking)target=Clamp(target,-works.Speed,works.Speed);
+                    else if(works!=null&&works.Installed(Kit.Motor)&&target>0)target*=1.19f;
                     float accel=brake&&turn==0?GameRules.Current.Transport.TractorBrakeAcceleration:Speed*target<0?GameRules.Current.Transport.TractorDirectionChange:target==0?GameRules.Current.Transport.TractorCoast:boost?GameRules.Current.Transport.TractorBoostAcceleration:GameRules.Current.Transport.TractorAcceleration;
                     Speed=MoveTowards(Speed,target,dt*accel);
                     Steer=MoveTowards(Steer,turn,dt*(brake?GameRules.Current.Transport.TractorBrakeSteering:GameRules.Current.Transport.TractorSteering));
@@ -67,6 +74,12 @@ namespace Vysota
                     yaw=Repeat(Heading+dt*Steer*Sign(Speed)*roll*arc,360);
                     float skid=Steer*Sign(Speed)*roll*(brake?GameRules.Current.Transport.TractorBrakeSkid:GameRules.Current.Transport.TractorSkid*Clamp01(Abs(Speed)/GameRules.Current.Transport.TractorSkidSpeed));
                     Slip=MoveTowards(Slip,skid,dt*(brake?GameRules.Current.Transport.TractorBrakeSlipRate:GameRules.Current.Transport.TractorSlipRate));
+                    if(working&&works.Assist&&turn==0&&Fieldwork.Guide(world,p.Pos,yaw,out float guide,out float error))
+                    {
+                        float targetYaw=guide+Sign(Speed)*Clamp(error*22,-13,13);
+                        yaw=MoveTowardsAngle(yaw,targetYaw,dt*62);
+                        Slip=MoveTowards(Slip,0,dt*120);
+                    }
                     direction=yaw-Slip;
                 }
                 float a=direction*Deg2Rad;
@@ -129,6 +142,7 @@ namespace Vysota
                 if(!clipped) result=pending;
                 drift=0;
             }
+            p.SteeringAngle=Steer*FrontLock-Slip*.81f;
             return result;
         }
     }

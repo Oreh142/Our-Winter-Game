@@ -5,8 +5,6 @@ namespace Vysota
 {
     public sealed class ProductionRules
     {
-        public int TableWood { get; }
-        public int TableIron { get; }
         public float WorkPulse { get; }
         public int MachineLimit { get; }
 
@@ -19,8 +17,6 @@ namespace Vysota
 
         internal ProductionRules(ProductionConfig source, BinaryWriter canonical)
         {
-            TableWood = GameRules.Positive(source.TableWood, nameof(ProductionConfig.TableWood), canonical);
-            TableIron = GameRules.Positive(source.TableIron, nameof(ProductionConfig.TableIron), canonical);
             WorkPulse = GameRules.Positive(source.WorkPulse, nameof(ProductionConfig.WorkPulse), canonical);
             if (source.Entries == null || source.Entries.Length == 0) throw new InvalidDataException("Production.Entries");
             entries = (WorkshopRecipe[])source.Entries.Clone();

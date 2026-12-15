@@ -22,6 +22,7 @@ namespace Vysota
             Give(ItemId.Sickle,1);
             Give(ItemId.Axe,1);
             Give(ItemId.WateringCan,1);
+            Give(ItemId.Hoe,1);
             Give(ItemId.RyeSeed,rules.StartRye);
             Give(ItemId.BeetSeed,rules.StartBeet);
             Give(ItemId.MoonSeed,rules.StartMoon);
@@ -35,9 +36,10 @@ namespace Vysota
             ItemId.RyeSeed => Tool.Rye, ItemId.BeetSeed => Tool.Beet, ItemId.MoonSeed => Tool.Moon,
             ItemId.Sprinkler => Tool.Sprinkler, ItemId.Beacon => Tool.Beacon,
             ItemId.Axe => Tool.Axe, ItemId.Sickle => Tool.Sickle, ItemId.WateringCan => Tool.WateringCan,
+            ItemId.Hoe => Tool.Hoe, >=ItemId.MillKit and <=ItemId.WhalePen => Tool.Structure,
             ItemId.Sapling => Tool.Sapling, ItemId.Fertilizer => Tool.Fertilizer, _ => Tool.Empty
         };
-        public static bool Placeable(Tool tool) => tool <= Tool.Beacon;
+        public static bool Placeable(Tool tool) => tool <= Tool.Beacon || tool==Tool.Hoe;
         public static string Need(IInventoryView bag, ItemId item)
         {
             int index=bag.Find(item);

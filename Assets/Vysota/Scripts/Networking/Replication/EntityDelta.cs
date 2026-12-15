@@ -410,10 +410,13 @@ namespace Vysota.Net
             FarmLayout.CheckWorld(w);
             ValidateList(w.Workers,localId);
             ValidateList(w.Cars,localId);
+            ValidateList(w.BusRuns,localId);
             ValidateList(w.Sites,localId);
             ValidateList(w.Objects,localId);
             ValidateList(w.Beasts,localId);
             ValidateList(w.Nursery.Pens,localId);
+            ValidateList(w.Works.Buildings,localId);
+            ValidateList(w.Fishery.Batches,localId);
         }
 
         public static void Apply(BinaryReader input, WorldState world, ulong localId) =>

@@ -114,7 +114,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2568945967
     m_Key: Hud.LandToExit
-    m_Flags: 0
+    m_Flags: 1
     m_Metadata:
       m_Items: []
   - m_Id: 2573139968
@@ -300,6 +300,556 @@ MonoBehaviour:
   - m_Id: 2573140415
     m_Key: Units.Seconds
     m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020001
+    m_Key: FarmUI.Wallet
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020002
+    m_Key: FarmUI.Title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020003
+    m_Key: FarmUI.Platform
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020004
+    m_Key: FarmUI.Warehouse
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020005
+    m_Key: FarmUI.Market
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020006
+    m_Key: FarmUI.Machinery
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020007
+    m_Key: FarmUI.Sites
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020008
+    m_Key: FarmUI.All
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020009
+    m_Key: FarmUI.Stored
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020010
+    m_Key: FarmUI.Build
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020011
+    m_Key: FarmUI.Pages
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020012
+    m_Key: FarmUI.Show
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020013
+    m_Key: FarmUI.Off
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020014
+    m_Key: FarmUI.On
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020015
+    m_Key: FarmUI.Idle
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020016
+    m_Key: FarmUI.Drill
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020017
+    m_Key: FarmUI.Header
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020018
+    m_Key: FarmUI.Spread
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020019
+    m_Key: FarmUI.Tank
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020020
+    m_Key: FarmUI.Attachments
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020021
+    m_Key: FarmUI.Condition
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020022
+    m_Key: FarmUI.Current
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020023
+    m_Key: FarmUI.PadMachine
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020024
+    m_Key: FarmUI.Drive
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020025
+    m_Key: FarmUI.Shop
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020026
+    m_Key: FarmUI.Equipment
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020027
+    m_Key: FarmUI.Catalog
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020028
+    m_Key: FarmUI.Cost
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020029
+    m_Key: FarmUI.Shared
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020030
+    m_Key: FarmUI.BackTools
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020031
+    m_Key: FarmUI.KitInfo
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020032
+    m_Key: FarmUI.Island
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020033
+    m_Key: FarmUI.Where
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020034
+    m_Key: FarmUI.Open
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020035
+    m_Key: Coop.Keys
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020036
+    m_Key: Coop.Drop
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020037
+    m_Key: Coop.Transfer
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020038
+    m_Key: Coop.Lower
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020039
+    m_Key: Coop.Wait
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020040
+    m_Key: Coop.Meet
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020041
+    m_Key: Coop.Height
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020042
+    m_Key: Coop.Lead
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020043
+    m_Key: Coop.Cart
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020044
+    m_Key: Coop.ByRail
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020045
+    m_Key: Coop.Auto
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020046
+    m_Key: Coop.NewField
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020047
+    m_Key: Coop.Tractor
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020048
+    m_Key: Coop.ToStation
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020049
+    m_Key: Coop.AddBeet
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020050
+    m_Key: Coop.Hatch
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020051
+    m_Key: Coop.Driving
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020052
+    m_Key: Coop.Desk
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020053
+    m_Key: Coop.Ring
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020054
+    m_Key: Coop.TractorPrompt
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020055
+    m_Key: Coop.TractorMove
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020056
+    m_Key: Coop.TakeFull
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020057
+    m_Key: Coop.GuideLight
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020058
+    m_Key: Coop.Entry
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020059
+    m_Key: Coop.FirstTool
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203020060
+    m_Key: Coop.Couple
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040001
+    m_Key: Simple.Of
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040002
+    m_Key: Simple.Catalog
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040003
+    m_Key: Simple.Back
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040004
+    m_Key: Simple.Network
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040005
+    m_Key: Simple.Boards
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040006
+    m_Key: Simple.Frame
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040007
+    m_Key: Simple.Plate
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040008
+    m_Key: Simple.Drive
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040009
+    m_Key: Simple.Rank
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040010
+    m_Key: Simple.Own
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040011
+    m_Key: Simple.Hold
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040012
+    m_Key: Simple.Find
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040013
+    m_Key: Simple.Set
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040014
+    m_Key: Simple.Short
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040015
+    m_Key: Simple.Both
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040016
+    m_Key: Simple.Guide
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040017
+    m_Key: Simple.Missing
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040018
+    m_Key: Simple.Done
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040019
+    m_Key: Simple.Ready
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040020
+    m_Key: Simple.Per
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040021
+    m_Key: Simple.Seats
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040022
+    m_Key: Simple.Check
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040023
+    m_Key: Simple.Day
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040024
+    m_Key: Simple.Price
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040025
+    m_Key: Simple.Wait
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040026
+    m_Key: Simple.Skips
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040027
+    m_Key: Simple.Kit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040028
+    m_Key: Simple.Tool
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040029
+    m_Key: Simple.Person
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040030
+    m_Key: Simple.Request
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040031
+    m_Key: Simple.EndPlatform
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040032
+    m_Key: Simple.SkipCrop
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040033
+    m_Key: Simple.CropReady
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040034
+    m_Key: Simple.Bid
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040035
+    m_Key: Simple.Ask
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040036
+    m_Key: Simple.Rate
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040037
+    m_Key: Hud.EatNow
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040038
+    m_Key: Simple.Catch
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040039
+    m_Key: Simple.UnloadHere
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040040
+    m_Key: Simple.MoveCart
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040041
+    m_Key: Simple.Shop
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040042
+    m_Key: Simple.Tricks
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040043
+    m_Key: Simple.Driving
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040044
+    m_Key: Simple.Lift
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040045
+    m_Key: Simple.Drop
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040046
+    m_Key: Simple.TractorMove
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040047
+    m_Key: Simple.Tip
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040048
+    m_Key: Hud.ChangeView
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105060001
+    m_Key: Hud.Horn
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105040049
+    m_Key: Simple.WorkingBrake
+    m_Flags: 1
     m_Metadata:
       m_Items: []
   m_Metadata:

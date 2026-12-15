@@ -4,6 +4,13 @@ namespace Vysota
 {
     public sealed class TransportRules
     {
+        public const int BusCapacity=8;
+        public float BusArrival { get; }
+        public float HornRange { get; }
+        public float HornRecovery { get; }
+        public float HornInterval { get; }
+        public float BusPickup { get; }
+        public float BusDeparture { get; }
         public int ReturnDepartureSpeed { get; }
         public int ReturnAltitude { get; }
         public int ReturnClimb { get; }
@@ -89,6 +96,12 @@ namespace Vysota
 
         internal TransportRules(TransportConfig source, BinaryWriter canonical)
         {
+            BusArrival = GameRules.Positive(source.BusArrival, nameof(TransportConfig.BusArrival), canonical);
+            HornRange = GameRules.Positive(source.HornRange, nameof(TransportConfig.HornRange), canonical);
+            HornRecovery = GameRules.Positive(source.HornRecovery, nameof(TransportConfig.HornRecovery), canonical);
+            HornInterval = GameRules.Positive(source.HornInterval, nameof(TransportConfig.HornInterval), canonical);
+            BusPickup = GameRules.Positive(source.BusPickup, nameof(TransportConfig.BusPickup), canonical);
+            BusDeparture = GameRules.Positive(source.BusDeparture, nameof(TransportConfig.BusDeparture), canonical);
             ReturnDepartureSpeed = GameRules.Positive(source.ReturnDepartureSpeed, nameof(TransportConfig.ReturnDepartureSpeed), canonical);
             ReturnAltitude = GameRules.Positive(source.ReturnAltitude, nameof(TransportConfig.ReturnAltitude), canonical);
             ReturnClimb = GameRules.Positive(source.ReturnClimb, nameof(TransportConfig.ReturnClimb), canonical);

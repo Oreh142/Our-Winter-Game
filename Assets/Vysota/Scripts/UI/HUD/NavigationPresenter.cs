@@ -117,26 +117,26 @@ namespace Vysota
                 var c=w.Career;
                 int level=c.Level,free=Progression.Points(c),baseXP=Progression.RankCost(level);
                 int need=Progression.RankCost(level+1)-baseXP;
-                rank.text=Loc.Get("Ledger.Level")+level+"    •    "+Progression.RankTitle(level);
+                rank.text=Loc.Get("Ledger.Level")+level+"    "+Progression.RankTitle(level);
                 schoolPoints.text=Loc.Get("Ledger.Points")+free;
                 xp.text=level==Progression.MaxRank?Loc.Get("Ledger.Max"):Loc.Format("Ledger.Xp", c.XP-baseXP, need, c.XP);
                 xpFill.rectTransform.sizeDelta=new Vector2(level==Progression.MaxRank?990:990f*(c.XP-baseXP)/need,10);
                 for(int i=0;i<5;i++){
                     int grade=c.Skills[i],quota=Progression.Objective(w,i);
-                    pathNumbers[i].text=$"{grade} / {Progression.MaxSkill}";
+                    pathNumbers[i].text=$"{grade}{Loc.Get("Simple.Of")}{Progression.MaxSkill}";
                     pathLabels[i].text=Loc.Get(gainKeys[i])+"   +"+(100f*SkillBonus(i)*grade/(float)Progression.MaxSkill).ToString("0.##")+"%";
                     int tier=Progression.Tier(grade);
                     var rules = GameRules.Current.Progression;
                     int next=tier switch{0=>rules.SkillOne,1=>rules.SkillTwo,2=>rules.SkillThree,_=>rules.SkillFour};
                     string bonus=tier==4?Loc.Get("Ledger.Mastery"):Loc.Format("Ledger.Next", next, TierDescription(i));
-                    if(i==4&&tier<4)bonus+="  ×1 / "+(5-tier);
+                    if(i==4&&tier<4)bonus+="    "+Loc.Format("Simple.Skips",5-tier);
                     perks[i].text=bonus;
                     rungs[i].rectTransform.sizeDelta=new Vector2(276f*grade/Progression.MaxSkill,4);
-                    pathTasks[i].text=$"№{c.Completed[i]+1}    {c.Orders[i]} / {quota}";
+                    pathTasks[i].text=$"№{c.Completed[i]+1}    {c.Orders[i]}{Loc.Get("Simple.Of")}{quota}";
                     taskFill[i].rectTransform.sizeDelta=new Vector2(210f*c.Orders[i]/quota,5);
                     HudPresenter.EnableRecipe(upgrades[i],free>0&&grade<Progression.MaxSkill);
                 }
-                points.text=Loc.Get("Ledger.Assignments")+c.Contracts+"       /       "+
+                points.text=Loc.Get("Ledger.Assignments")+c.Contracts+ "     " +
                     (level<Progression.MaxRank?Loc.Get("Ledger.NextRank")+(level/50+1)*50+"     "+Progression.RankTitle((level/50+1)*50):Loc.Get("Ledger.AllRanks"));
             }
         }

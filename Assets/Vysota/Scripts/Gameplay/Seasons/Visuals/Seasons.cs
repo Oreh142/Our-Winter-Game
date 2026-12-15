@@ -13,7 +13,9 @@ namespace Vysota
         GameObject weather;
         Material flurry,cover;
         Mesh flurryMesh,coverMesh,stepsMesh;
-        float windClock;
+        double windTime,fallDistance;
+        float windClock=>(float)windTime;
+        static readonly Vector4 FallSpeed=new(1.68f,1.07f,.018f,1.33f);
         int weatherSeed;
         ulong weatherPlayer;
         readonly Vector4[] steps=new Vector4[32];
@@ -28,10 +30,13 @@ namespace Vysota
             if(!weather)BuildSeasons(w.Layout);
             Vector4 mix=WorldSeasons.SeasonWeights(p==null?null:w);
             Shader.SetGlobalVector(SeasonId,mix);
-            float elapsed=p==null?Time.unscaledDeltaTime:dt;
-            windClock+=Clamp(elapsed,0,.12f);
+            float elapsed=Clamp(p==null?Time.unscaledDeltaTime:dt,0,.12f);
+            windTime+=elapsed;
+            // A new calendar sample changes velocity only for the next step.
+            // Applying it retroactively to the whole session makes flakes jump.
+            fallDistance+=Vector4.Dot(mix,FallSpeed)*elapsed;
             float gust=Sin(windClock*.47f)+Sin(windClock*.81f+.41f)*.43f;
-            Shader.SetGlobalVector(GustId,new Vector4(windClock,gust,Motion,p==null?.84f:1));
+            Shader.SetGlobalVector(GustId,new Vector4(windClock,gust,(float)fallDistance,p==null?.84f:1));
 
             // A guest may receive a fresh WorldState object for each snapshot.
             // Keep the trail until the actual player or world changes.
@@ -198,67 +203,24 @@ namespace Vysota
                 Drift(At(8.5f+s*2.42f,0,.84f),1.15f,.63f);
                 for(int k=0;k<10;k++)
                 {
-                    Drift(At(s*F(13.93f,14.37f),0,F(-10,-4)),F(.43f,.8f),F(.22f,.61f));
+                    Drift(At(s*F(8.4f,11.9f),0,F(14,15.1f)),F(.43f,.8f),F(.22f,.61f));
                     Drift(At(s*F(7.38f,11.15f),0,14.25f),F(.33f,.88f),F(.3f,.62f));
                 }
             }
             Frost(At(7,2.71f,-.481f),At(10,2.71f,-.481f),20);
             foreach(var well in layout.Wells)
                 Frost(well.World(At(-1.17f,2.2f,-.965f)),well.World(At(1.17f,2.2f,-.965f)),13);
-            void Blossom(V p)
-            {
-                V top=p+V.up*F(.21f,.5f);
-                m.Beam(p,top,.028f,0x80a341,2);
-                int petals=rng.Next(4)==0?0xffb9c0:0xffedbc;
-                for(int n=0;n<5;n++)
-                {
-                    V a=Circle(n*2*PI/5);
-                    V side=V.Cross(a,V.up)*.043f;
-                    m.Triangle(top,top+a*.1f-side+V.up*.033f,top+a*.1f+side+V.up*.033f,petals,3,120);
-                }
-                m.Bulb(top+V.up*.033f,V.one*.047f,0xe3a129,4,3,90);
-            }
-            void Clump(V plant,int j)
-            {
-                Blossom(plant);
-                V q=plant+At(F(-.45f,.35f),.018f,F(-.72f,.14f));
-                V length=Circle(F(0,2*PI))*F(.11f,.18f);
-                V width=V.Cross(length,V.up)*.55f;
-                m.Face(q-length,q-width,q+length,q+width,j%3==0?0xb54d27:0xe89922,4);
-            }
-            for(int j=0;j<60;j++)
-            {
-                if(j%2==0)
-                {
-                    foreach(var well in layout.Wells)
-                        Clump(well.World(Circle(F(2.42f,6.45f))*F(1.27f,1.69f)),j);
-                }
-                else Clump(At(8.5f+(j%4==1?-1:1)*F(1.69f,2.9f),0,F(.18f,.86f)),j);
-            }
             for(int i=0;i<54;i++)
             {
                 float angle=i*2*PI/54;
-                V p=Circle(angle)*F(29.32f,30.67f);
-                if(!layout.OnTrack(p,4))Drift(p,F(.76f,1.88f),F(.43f,.94f));
-            }
-
-            // Free groups on the margins. Keep the cultivated square and parking
-            // lanes clear. These flowers and ground leaves have no colliders.
-            for(int k=0;k<720;k++)
-            {
-                V p=Circle(F(0,2*PI))*F(13,29);
-                if(layout.OnTrack(p,4.5f)||System.Linq.Enumerable.Any(layout.Bays,b=>(b.Pos-p).sqrMagnitude<9))continue;
-                if(Abs(p.x)<12.8f&&p.z> -10.5f&&p.z<14.8f)continue;
-                if(k%3==0)Blossom(p);
-                for(int leaf=0;leaf<3;leaf++)
+                V p=Circle(angle)*F(IslandPlots.Radius-2.68f,IslandPlots.Radius-1.33f);
+                if(!layout.OnTrack(p,4))
                 {
-                    float angle=F(0,2*PI);
-                    V q=p+Circle(angle)*F(.2f,1.04f)+V.up*.015f;
-                    V length=Circle(angle)*F(.075f,.14f);
-                    V width=V.Cross(length,V.up)*.54f;
-                    m.Face(q-length,q-width,q+length,q+width,rng.Next(2)==0?0xcb5c22:0xe99921,4);
+                    float size=F(.76f,1.88f),height=F(.43f,.94f);
+                    if(!BusPier.Reserved(p,Vector2.one*size))Drift(p,size,height);
                 }
             }
+
             return m.Bake("Eaves and Meadow");
         }
     }

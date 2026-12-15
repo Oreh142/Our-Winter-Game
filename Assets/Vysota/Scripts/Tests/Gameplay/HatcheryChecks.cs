@@ -44,13 +44,14 @@ namespace Vysota
             w.Money=99;
             Act(w,p,Requests.BuildPen(1, at),false);
             w.Money=230;
+            p.Pack.TryAdd(ItemId.SparkPen);p.HoldItem(ItemId.SparkPen);
             Act(w,p,Requests.BuildPen(1, new V(float.NaN,0,9)),false);
             Act(w,p,Requests.BuildPen(1, p.Pos),false);
             Act(w,p,Requests.BuildPen(3, at),false);
             Act(w,p,Requests.BuildPen(1, new V(0,0,12)),false);
             Act(w,p,Requests.BuildPen(1, V.zero),false);
             Act(w,p,Requests.BuildPen(1, at));
-            Check(w.Money==130&&p.Pack[ItemId.Wood]==6&&p.Pack[ItemId.Iron]==3&&w.Nursery.Pens.Count==1,"build price");
+            Check(w.Money==230&&p.Pack[ItemId.Wood]==12&&p.Pack[ItemId.Iron]==6&&p.Pack[ItemId.SparkPen]==0&&w.Nursery.Pens.Count==1,"build price");
             Check(!Farm.CanPlace(w,at)&&!Farm.CanPlace(w,at+V.right*3),"blocked plots");
             Act(w,p,Requests.BuildPen(1, at),false);
             Act(w,p,Requests.Stock(2),false);
@@ -83,13 +84,14 @@ namespace Vysota
             Act(w,p,Requests.FeedRoe());
             Check(w.Nursery.Rank==1&&w.Nursery.Roe==1&&FishBreeding.DailyRoe(w)>daily,"feed");
             Act(w,p,Requests.SellRoe());
-            Check(w.Money==135&&w.Nursery.Roe==0,"sale");
+            Check(w.Money==235&&w.Nursery.Roe==0,"sale");
             FishBreeding.HatcheryTick(w,99999);
             Check(w.Nursery.Roe==FishBreeding.RoeCapacity&&w.Nursery.Progress==0,"bounded storage");
             Act(w,p,Requests.FeedRoe());Act(w,p,Requests.FeedRoe());
             Act(w,p,Requests.FeedRoe(),false);
             Check(FishBreeding.DailyRoe(w)*FishBreeding.RoePrice<=50,"economy");
             w=World(out p);
+            p.Pack.TryAdd(ItemId.WhalePen);p.HoldItem(ItemId.WhalePen);
             var remote=new V(-81,0,-6);
             p.Pos=remote-V.forward*6;
             Act(w,p,Requests.BuildPen(2, remote),false);
@@ -100,7 +102,7 @@ namespace Vysota
             Act(w,p,Requests.DismantlePen(id+1),false);
             Act(w,p,Requests.DismantlePen(id));
             Act(w,p,Requests.DismantlePen(id),false);
-            Check(w.Money==180&&w.Nursery.Pens.Count==0&&Farm.CanPlace(w,delta),"dismantle refund");
+            Check(w.Money==230&&p.Pack[ItemId.WhalePen]==1&&w.Nursery.Pens.Count==0&&Farm.CanPlace(w,delta),"dismantle refund");
             Act(w,p,Requests.Stock(2));
             Check(w.Tamed==2&&p.Pack[ItemId.Whale]==3,"first stock");
             Farm.Tick(w,WorldQuery.DayLength*.45f);
@@ -110,11 +112,12 @@ namespace Vysota
             p.Pack.Tier=PackEconomy.MaxPack;
             w.Money=1200;
             p.Pack.SetStock(ItemId.Spark,0);p.Pack.SetStock(ItemId.Whale,0);
-            p.Pack.SetStock(ItemId.Wood,FishBreeding.PenWood*2);
-            p.Pack.SetStock(ItemId.Iron,FishBreeding.PenIron*2);
+            p.Pack.SetStock(ItemId.Wood,0);p.Pack.SetStock(ItemId.Iron,0);
+            p.Pack.TryAdd(ItemId.SparkPen);p.Pack.TryAdd(ItemId.WhalePen);
             PackEconomy.NormalizePack(w,p.Pack);
             for(int i=0;i<2;i++)
             {
+                p.HoldItem(i==0?ItemId.SparkPen:ItemId.WhalePen);
                 var site=at-V.right*9*i;
                 p.Pos=site-V.forward*6;
                 Act(w,p,Requests.BuildPen(1+i, site));
@@ -125,6 +128,7 @@ namespace Vysota
                 w.Nursery.Pens.Add(new FishPen{Id=++w.NextId,Kind=(MountKind)(1+i%2)});
             p.Pack.SetStock(ItemId.Wood,6);p.Pack.SetStock(ItemId.Iron,3);p.Pack.SetStock(ItemId.Spark,9);p.Pack.SetStock(ItemId.Whale,9);
             PackEconomy.NormalizePack(w,p.Pack);
+            p.Pack.TryAdd(ItemId.SparkPen);p.HoldItem(ItemId.SparkPen);
             Act(w,p,Requests.BuildPen(1, at),false);
             for(int i=0;i<18;i++)
             {

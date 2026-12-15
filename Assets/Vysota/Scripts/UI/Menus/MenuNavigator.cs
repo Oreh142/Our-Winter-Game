@@ -104,6 +104,11 @@ namespace Vysota
         {
             button.gameObject.SetActive(true);
             button.GetComponentInChildren<TMPro.TMP_Text>(true).text = label;
+            Listen(button,clicked);
+        }
+
+        protected void Listen(Button button, System.Action clicked)
+        {
             button.onClick.AddListener(() =>
             {
                 if (Menus.Current != this || Menus.Busy || !Group.interactable) return;

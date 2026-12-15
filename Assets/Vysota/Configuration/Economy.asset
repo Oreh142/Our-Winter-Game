@@ -36,6 +36,64 @@ MonoBehaviour:
   MoonPrice: 2
   SparkPrice: 3
   WhalePrice: 6
+  Harvest:
+    StopSeconds: 150
+    StoreCapacity: 80
+    StoreStep: 80
+    UpgradePrice: 60
+    UpgradeWood: 4
+    UpgradeIron: 2
+    FreightStep: 2
+    PlatformLimit: 3
+    PriceSeconds: 70
+    BaseSupply: 36
+    MaxOrder: 48
+    Spread: 16
+    MarketImpact: 4
+    PriceFloor: 38
+    PriceCeiling: 245
+    FeedPrice: 6
+    FlourPrice: 3
+    SyrupPrice: 3
+    LurePrice: 5
+    StrawPrice: 1
+    FryPrice: 10
+    SchoolPrice: 17
+    FlightPremium: 3
+    TractorCost: 65
+    DrillCost: 14
+    HeaderCost: 18
+    SpreaderCost: 12
+    WagonCost: 20
+    PloughCost: 16
+    MaxBeds: 576
+    OuterTrees: 83
+    BloomSeconds: 12
+    TrailPasses: 3
+    TrailFadeDays: 2
+    GarageReach: 5
+    BuildRange: 7
+    BuildLimit: 72
+    WorkingSpeed: 2.5
+    HeaderCapacity: 12
+    TrailerCapacity: 36
+    FieldYield: 2
+    DrillCapacity: 24
+    WidePrice: 45
+    TankerPrice: 32
+    LargeBinPrice: 65
+    TractorPrice: 130
+    TrailerPrice: 70
+    MachineSeconds: 9
+    FeedSeconds: 14
+    Incubation: 90
+    Rearing: 210
+    LowCage: 14
+    DeliveryRange: 8
+    SchoolSpeed: 8
+    TrainingTime: 5
+    AutoFeedPrice: 38
+    DeepPrice: 65
   FirstOrderRye: 4
   FirstOrderBeet: 2
   SecondOrderBeet: 4

@@ -367,6 +367,86 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 4269137324
+    m_Key: Tuning.Factory
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4939086892
+    m_Key: Tuning.Canopy
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7836596101
+    m_Key: Tuning.Rack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6097863305
+    m_Key: Tuning.Open
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7927193056
+    m_Key: Tuning.Guard
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5760098161
+    m_Key: Tuning.Beam
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7555041914
+    m_Key: Tuning.Arc
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7872357530
+    m_Key: Tuning.Grille
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7115277891
+    m_Key: Tuning.Pipes
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4238055500
+    m_Key: Tuning.Stock
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7900348458
+    m_Key: Tuning.Double
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4115156438
+    m_Key: Tuning.Chimney
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6226488819
+    m_Key: Tuning.Stacks
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4895291541
+    m_Key: Tuning.OnTractor
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8224642607
+    m_Key: Tuning.Parked
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6957833392
+    m_Key: Tuning.FittedTractor
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

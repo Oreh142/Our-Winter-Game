@@ -137,6 +137,591 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 7203040001
+    m_Key: Trade.NotHere
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040002
+    m_Key: Trade.Settled
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040003
+    m_Key: Trade.Invalid
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040004
+    m_Key: Trade.Changed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040005
+    m_Key: Trade.Short
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040006
+    m_Key: Trade.Full
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040007
+    m_Key: Trade.Cost
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040008
+    m_Key: Trade.CashLimit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040009
+    m_Key: Trade.NoStock
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040010
+    m_Key: Trade.NoItem
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040011
+    m_Key: Trade.Preview
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040012
+    m_Key: Trade.Receipt
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040013
+    m_Key: Freight.Paid
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040014
+    m_Key: Freight.Left
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040015
+    m_Key: Freight.Max
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040016
+    m_Key: Freight.Arriving
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040017
+    m_Key: Freight.Cost
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040018
+    m_Key: Freight.Need
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040019
+    m_Key: Freight.Expanded
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040020
+    m_Key: Freight.AutoOn
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040021
+    m_Key: Freight.AutoOff
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040022
+    m_Key: Freight.AllHere
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040023
+    m_Key: Freight.Filled
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040024
+    m_Key: Freight.NoGoods
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040025
+    m_Key: Freight.Added
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040026
+    m_Key: Cargo.ToCart
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040027
+    m_Key: Cargo.Hand
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040028
+    m_Key: Cargo.Harness
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040029
+    m_Key: Cargo.Other
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040030
+    m_Key: Cargo.Detach
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040031
+    m_Key: Cargo.EmptyFirst
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040032
+    m_Key: Cargo.Free
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040033
+    m_Key: Cargo.Recall
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040034
+    m_Key: Cargo.Pull
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040035
+    m_Key: Cargo.Alongside
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040036
+    m_Key: Cargo.UnloadAt
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040037
+    m_Key: Cargo.Busy
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040038
+    m_Key: Cargo.Empty
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040039
+    m_Key: Cargo.Full
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040040
+    m_Key: Cargo.Tipped
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040041
+    m_Key: Cargo.Stored
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040042
+    m_Key: Freight.ReturnClock
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040043
+    m_Key: Freight.StopClock
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040044
+    m_Key: Freight.Order
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040045
+    m_Key: Freight.Columns
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040046
+    m_Key: Freight.Previous
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040047
+    m_Key: Freight.Mode
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040048
+    m_Key: Freight.Level
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040049
+    m_Key: Freight.Stage
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040050
+    m_Key: Freight.Calendar
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040051
+    m_Key: Freight.OnlyHand
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040052
+    m_Key: Freight.AutoShort
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040053
+    m_Key: Freight.Modern
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040054
+    m_Key: Freight.Increase
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040055
+    m_Key: Freight.Later
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040056
+    m_Key: Freight.Improve
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040057
+    m_Key: Freight.OrderButton
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040058
+    m_Key: Freight.NeedOnDock
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040059
+    m_Key: Freight.Cycle
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040060
+    m_Key: Freight.Engine
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040061
+    m_Key: Freight.Income
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040062
+    m_Key: Freight.How
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040063
+    m_Key: Freight.Collected
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040064
+    m_Key: Freight.Put
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040065
+    m_Key: Freight.Send
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040066
+    m_Key: Freight.Resume
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040067
+    m_Key: Freight.Suspend
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040068
+    m_Key: Freight.ViewStock
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040069
+    m_Key: Freight.Grant
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040070
+    m_Key: Freight.Guide
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040071
+    m_Key: Trade.Columns
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040072
+    m_Key: Trade.PlaceColumns
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040073
+    m_Key: Trade.Last
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040074
+    m_Key: Trade.Rate
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040075
+    m_Key: Trade.Available
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040076
+    m_Key: Trade.OnlyRoe
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040077
+    m_Key: Trade.Lots
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040078
+    m_Key: Trade.Offer
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040079
+    m_Key: Trade.Buy
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040080
+    m_Key: Trade.Sell
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040081
+    m_Key: Trade.ToStock
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040082
+    m_Key: Trade.FromStock
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040083
+    m_Key: Trade.How
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040084
+    m_Key: Trade.Shared
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040085
+    m_Key: Trade.Stored
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040086
+    m_Key: Trade.StoreInfo
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040087
+    m_Key: Trade.Space
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040088
+    m_Key: Trade.In
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040089
+    m_Key: Trade.Out
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040090
+    m_Key: Trade.See
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040091
+    m_Key: Trade.Approach
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040092
+    m_Key: Trade.Reserved
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040093
+    m_Key: Cargo.List
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040094
+    m_Key: Cargo.Wagon
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040095
+    m_Key: Cargo.Manage
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040096
+    m_Key: Cargo.Loads
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040097
+    m_Key: Cargo.Parked
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040098
+    m_Key: Cargo.Info
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040099
+    m_Key: Cargo.Store
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040100
+    m_Key: Cargo.BinCart
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040101
+    m_Key: Cargo.BinDesk
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040102
+    m_Key: Cargo.CartDesk
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040103
+    m_Key: Cargo.Take
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040104
+    m_Key: Cargo.Give
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040105
+    m_Key: Cargo.Side
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040106
+    m_Key: Trade.ByStore
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040107
+    m_Key: Trade.Forecast
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040108
+    m_Key: Trade.RoeMarket
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7203040109
+    m_Key: Trade.Protected
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105080001
+    m_Key: Trade.Stable
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6211521846
+    m_Key: Train.Ravage
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6511629577
+    m_Key: Train.Plunder
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4556756374
+    m_Key: Train.Spoils
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6869242305
+    m_Key: Train.CropLoss
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4429968603
+    m_Key: Train.Flee
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6858269209
+    m_Key: Train.RaidLeft
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6531332777
+    m_Key: Train.Returned
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

@@ -18,6 +18,8 @@ namespace Vysota
         internal Vector2 Position => ((RectTransform)transform).anchoredPosition;
         internal float Tilt { get; private set; }
         MotionHandle motion;
+        Button pin;
+        Vector2 fixedCorner;
         float lift;
         bool selected, pressed, flying;
 
@@ -31,6 +33,27 @@ namespace Vysota
                 selectOnUp = back ? back : left, selectOnDown = back ? back : right
             };
             Pose(0);
+        }
+
+        // Pin the print by this corner while hovering. The cross is a stationary
+        // sibling of the moving face and receives its own clicks and navigation.
+        internal void Pin(Button button, bool visible)
+        {
+            pin = visible ? button : null;
+            button.gameObject.SetActive(visible);
+            var nav = Click.navigation;
+            nav.selectOnUp = visible ? button : nav.selectOnDown;
+            Click.navigation = nav;
+            if (visible)
+            {
+                var rect = (RectTransform)button.transform;
+                fixedCorner = new Vector2(Face.rect.width * .5f - 23, Face.rect.height * .5f - 23);
+                rect.anchoredPosition = Quaternion.Euler(0, 0, Tilt) * fixedCorner;
+                nav.selectOnDown = Click;
+                nav.selectOnUp = Click;
+                button.navigation = nav;
+            }
+            Pose(lift);
         }
 
         public void OnPointerEnter(PointerEventData data)
@@ -74,9 +97,12 @@ namespace Vysota
         {
             lift = value;
             var cfg = GameConfig.Active.Menu;
-            Face.anchoredPosition = Vector2.up * (cfg.Lift * value);
-            Face.localScale = Vector3.one * Mathf.Lerp(1, cfg.Zoom, value);
+            float zoom = Mathf.Lerp(1, pin ? 1 + (cfg.Zoom - 1) * .3f : cfg.Zoom, value);
+            Face.localScale = Vector3.one * zoom;
             Face.localRotation = Quaternion.Euler(0, 0, Tilt * (1 - value));
+            Face.anchoredPosition = pin
+                ? ((RectTransform)pin.transform).anchoredPosition - (Vector2)(Face.localRotation * (fixedCorner * zoom))
+                : Vector2.up * (cfg.Lift * value);
             Shade.rectTransform.anchoredPosition = new Vector2(3, -6 - value * 11);
             Shade.color = new Color(.05f, .07f, .1f, .48f + value * .2f);
             Caption.color = Color.Lerp(StationUI.Ink, StationUI.C(0xad4127), value);
@@ -86,6 +112,7 @@ namespace Vysota
         {
             motion.TryCancel();
             flying = active;
+            if (pin) pin.gameObject.SetActive(!active);
             if (active) transform.SetAsLastSibling();
             else Pose(1);
         }

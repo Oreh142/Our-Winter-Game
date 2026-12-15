@@ -42,6 +42,7 @@ namespace Vysota
         {
             if(!guide)return;
             if(!guide.gameObject.activeSelf)guide.gameObject.SetActive(true);
+            if(pumpGuide.activeSelf)pumpGuide.SetActive(false);
             guide.localPosition=WorldQuery.Snap(point);
             var marks=meshes[valid?260:261];
             if(corners.sharedMesh!=marks)corners.sharedMesh=marks;

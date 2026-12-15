@@ -39,14 +39,16 @@ namespace Vysota
                 var kind=(MountKind)(n+1);
                 var info=fishCards[n]=new FishCard {Dots=new Image[PetDots]};
 
-                info.Fish=((HatcheryView)owner.view).FishIcons[n].rectTransform;
+                var icon=((HatcheryView)owner.view).FishIcons[n];
+                icon.sprite=owner.Stamp(Items.Get(n==0?ItemId.Spark:ItemId.Whale).Icon);
+                info.Fish=icon.rectTransform;
                 StationUI.BindText(((HatcheryView)owner.view).Species[n],FishBreeding.PetName(kind));
                 info.Stock=((HatcheryView)owner.view).Stocks[n];
                 info.Available=((HatcheryView)owner.view).Capacity[n];
                 for(int i=0;i<PetDots;i++)
                     info.Dots[i]=((HatcheryView)owner.view).ResidentDots[n*PetDots+i];
                 info.Tame=owner.BindButton(((HatcheryView)owner.view).StockFish[n],Loc.Get("Hatchery.TameOne"),()=>SendYard(Requests.Stock((int)kind)));
-                info.Build=owner.BindButton(((HatcheryView)owner.view).BuildPens[n],Loc.Format("Hatchery.BuildPen", FishBreeding.PenPlaces),()=>owner.game.BeginPenTool(kind));
+                info.Build=owner.BindButton(((HatcheryView)owner.view).BuildPens[n],Loc.Format("Hatchery.BuildPen", FishBreeding.PenPlaces),()=>owner.WorkshopScreen.Catalog(kind==MountKind.Spark?ItemId.SparkPen:ItemId.WhalePen));
             }
             yardCost=((HatcheryView)owner.view).YardCost;
             roeCount=((HatcheryView)owner.view).RoeCount;
@@ -83,7 +85,6 @@ namespace Vysota
         }
         public void HatcheryTick(WorldState w)
         {
-            if(owner.game.Play?.Me!=null&&owner.game.Play.Me.Hp<=0)owner.game.ResetPenTool();
             if(owner.page!=StationUI.Page.Hatchery||owner.game.Play?.Me==null||!yardCost)return;
             for(int i=0;i<2;i++)
                 fishCards[i].Fish.anchoredPosition=new Vector2(19,-16+Sin(Time.unscaledTime*2+i*2)*3);
@@ -92,8 +93,7 @@ namespace Vysota
             var h=w.Nursery;
             var p=owner.game.Play.Me;
             bool canWork=!p.Flying&&!p.Tractor&&p.Seat==0&&CrewActions.Grounded(w,p)&&p.Hp>0;
-            bool affordable=FishBreeding.PenAffordable(w,p.Pack);
-            bool canBuild=canWork&&affordable&&h.Pens.Count<FishBreeding.PenLimit;
+            bool canBuild=canWork&&h.Pens.Count<FishBreeding.PenLimit;
             bool Allowed(IServerCall request)=>FarmCommands.Preview(w,p.Id,request);
             yardMaterials.text=Loc.Format("Hatchery.Materials", p.Pack[ItemId.Wood], p.Pack[ItemId.Iron], w.Money);
             for(int i=0;i<2;i++)
@@ -123,7 +123,7 @@ namespace Vysota
             roeProgress.rectTransform.sizeDelta=new Vector2(355*(full?1:h.Progress),10);
             roeCycle.text=full?Loc.Get("Hatchery.StorageFull"):daily<=0?Loc.Get("Hatchery.NeedFish"):
                 Loc.Format("Hatchery.NextHarvest", CeilToInt((1-h.Progress)*WorldQuery.DayLength/daily), daily);
-            roeSale.GetComponentInChildren<Text>().text=Loc.Get("Hatchery.SellAll")+(h.Roe*FishBreeding.RoePrice)+Loc.Get("Units.Rubles");
+            roeSale.GetComponentInChildren<Text>().text=Loc.Get("Hatchery.SellAll")+Market.Quote(w.Trade,ItemId.Roe,h.Roe)+Loc.Get("Units.Rubles");
             roeFeed.GetComponentInChildren<Text>().text=h.Rank>=FishBreeding.BroodRanks?Loc.Get("Hatchery.Upgraded"):
                 Loc.Get("Hatchery.UpgradeCost")+FishBreeding.FeedCost(w)+Loc.Get("Hatchery.Roe");
             HudPresenter.EnableRecipe(roeSale,Allowed(Requests.SellRoe()));
@@ -132,7 +132,7 @@ namespace Vysota
             var nearest=FishBreeding.ClosestPen(w,p);
             bool remove=nearest!=null&&Allowed(Requests.DismantlePen(nearest.Id));
             yardNearby.text=nearest==null?(h.Pens.Count==0?Loc.Get("Hatchery.SearchHint"):Loc.Get("Hatchery.RemoveHint")):
-                FishBreeding.PetName(nearest.Kind)+"   ·   "+(remove?Loc.Get("Hatchery.CanRemove"):Loc.Get("Hatchery.NeedPen"));
+                FishBreeding.PetName(nearest.Kind)+"    "+(remove?Loc.Get("Hatchery.CanRemove"):Loc.Get("Hatchery.NeedPen"));
             bool confirm=remove&&nearest.Id==confirmPen&&Time.unscaledTime<confirmUntil;
             yardRemove.GetComponentInChildren<Text>().text=confirm?Loc.Get("Hatchery.ConfirmRemoval"):Loc.Get("Hatchery.Dismantle");
             HudPresenter.EnableRecipe(yardRemove,remove);

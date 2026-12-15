@@ -34,3 +34,9 @@ MonoBehaviour:
   MaxTimeStep: 0.1
   DawnHealing: 25
   RespawnProtection: 3
+  GestureSeconds: 3.2
+  DanceSeconds: 12
+  CapyFirst: 45
+  CapyInterval: 225
+  CapyFlight: 9
+  CapyStay: 78

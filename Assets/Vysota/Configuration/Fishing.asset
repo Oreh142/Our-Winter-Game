@@ -12,9 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3620a798cad15417a6f7b3d26c3febae, type: 3}
   m_Name: Fishing
   m_EditorClassIdentifier: 
-  PenPrice: 100
-  PenWood: 6
-  PenIron: 3
   PenPlaces: 2
   RoePrice: 5
   RoeCapacity: 30

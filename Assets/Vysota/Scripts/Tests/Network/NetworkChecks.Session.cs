@@ -46,7 +46,8 @@ namespace Vysota
             var keeper=Farm.Join(state,uid,"Quantum");
             state.Day=22;state.Money=1600;keeper.Pack.SetStock(ItemId.Wood,8);keeper.Pack.SetStock(ItemId.Iron,4);
             state.Tamed=1;keeper.Pack.SetStock(ItemId.Spark,1);
-            keeper.Pos=new Vector3(0,0,5);
+            keeper.Pack.TryAdd(ItemId.SparkPen);keeper.HoldItem(ItemId.SparkPen);
+            keeper.Pos=new Vector3(0,0,3);
             FarmCommands.Apply(state,uid,Requests.BuildPen(1, new Vector3(0,0,9)));
             FarmCommands.Apply(state,uid,Requests.Stock(1));
             FarmCommands.Apply(state,uid,Requests.Recall(1, 0));
@@ -86,9 +87,14 @@ namespace Vysota
             using var server=Session.Build(Mode.Socket,build);
             var host=server.Resolve<Session>();
             host.Start(true,address,state);
+            // Keep the tank empty until both players have watered by hand.
+            pump.Tank=0;
             // Return from the photo bench to the plot before testing the host's watering command.
-            var rye=WorldQuery.Nearest(host.World,SiteKind.Plot,Vector3.zero);
-            var beet=host.World.Sites.First(s=>s.Kind==SiteKind.Plot&&s.Crop==Tool.Beet);
+            var rye=FarmChecks.Plant(host.World,host.Me,Tool.Rye,Vector3.zero);
+            var beet=FarmChecks.Plant(host.World,host.Me,Tool.Beet,Vector3.right*1.5f);
+            var extra1=FarmChecks.Plant(host.World,host.Me,Tool.Rye,Vector3.left*1.5f);
+            var extra2=FarmChecks.Plant(host.World,host.Me,Tool.Moon,Vector3.right*3);
+            host.Me.HoldItem(ItemId.WateringCan);
             host.Me.Pos=rye.Pos;
             host.Do(Requests.Use(rye.Id, default, default));
             host.Tick(.02f);
@@ -111,17 +117,24 @@ namespace Vysota
             Check(a.World.Layout.Wells.Count==2&&a.World.Layout.Stations.Count==2&&a.World.Layout.Bays.Count==1,"late join layout");
             Check(a.World.Cars[0].Style.Current(CarParts.Neon)==2&&a.World.Nursery.Roe==3&&
                 a.World.Cars[0].BaseIsland==0&&a.World.Nursery.Rank==1,"late join winter state");
+            Check(a.Me.OnBus,"arriving guest seated");
+            Spin(a,null,300);
+            Check(!a.Me.OnBus,"arriving guest landed");
             int balance=host.World.Money;
             a.Do(Requests.BuyIsland(1));
             Spin(a);
             Check(host.World.Islands==0&&a.World.Islands==0&&host.World.Money==balance&&a.World.Money==balance,
                 "retired purchase rejected for guest");
+            Check(!beet.Watered&&pump.Tank==0,"dry bed reserved for guest");
             a.Me.Pos=new Vector3(2.2f,0,-1.35f);
             a.Do(PackInventory.Select(a.Me.Pack.Find(ItemId.WateringCan)));
             a.Do(Requests.Use(beet.Id, default, default));
             Spin(a);
             Check(WorldQuery.FindSite(host.World,beet.Id).Watered&&WorldQuery.FindSite(a.World,beet.Id).Watered,"client command");
             Check(Vector3.Distance(WorldQuery.Player(host.World,a.LocalId).Pos,a.Me.Pos)<.02f,"pose");
+            host.Me.Water=WorldQuery.WaterCapacity;
+            host.Do(Requests.Use(pump.Id, default, default));
+            Spin(a);
             // Drive new verbs over the real TCP transport. Verify the next peer
             // can reconstruct a half-cut tree, planted sapling and an in-flight pattern.
             void Visit(Vector3 at,IServerCall action){
@@ -179,8 +192,12 @@ namespace Vysota
                 Check(storm.Active&&storm.Phase==3&&storm.Serial==5&&Mathf.Abs(storm.Clock-volley.Storm.Clock)<.25f,
                     "storm late join");
                 Check(WorldQuery.Player(b.World,a.LocalId).Pack.Held.Id==ItemId.Sapling&&b.Me.Pack[ItemId.Boards]==0&&WorldQuery.Player(b.World,a.LocalId).Pack[ItemId.Boards]==2&&WorldQuery.FindSite(b.World,birch.Id).Cuts==1&&
-                    b.World.Sites.Any(t=>t.Pos==plant&&t.Growth>0)&&WorldQuery.FindSite(b.World,pump.Id).Tank==4,
-                    "late client production state");
+                    b.World.Sites.Any(t=>t.Pos==plant&&t.Growth>0)&&WorldQuery.FindSite(b.World,pump.Id).Tank==WorldQuery.WaterCapacity-2&&
+                    WorldQuery.FindSite(b.World,extra1.Id).Watered&&WorldQuery.FindSite(b.World,extra2.Id).Watered,
+                    "late client production state "+WorldQuery.Player(b.World,a.LocalId).Pack.Held.Id+
+                    " tank="+WorldQuery.FindSite(b.World,pump.Id).Tank+" dry="+b.World.Sites.Count(s=>s.Kind==SiteKind.Plot&&!s.Watered)+
+                    " tree="+WorldQuery.FindSite(b.World,birch.Id).Cuts+" planted="+b.World.Sites.Any(t=>t.Pos==plant&&t.Growth>0));
+                Spin(a,b,280);
                 b.Do(PackInventory.StackMove(b.Me.Pack,b.Me.Pack.Find(ItemId.Axe),22));
                 Spin(a,b,24);
                 Check(b.Me.Pack[22].Id==ItemId.Axe&&a.Me.Pack[22].Empty,"separate guest cells");

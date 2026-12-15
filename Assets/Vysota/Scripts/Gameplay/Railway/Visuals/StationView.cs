@@ -23,7 +23,7 @@ namespace Vysota
         {
             var world=frame.World;
             bool active=world.DispatchDepot==ObjectId;
-            Motion.Tick(world.Orders,active?world.Dispatch:0,frame.Delta,frame.Host);
+            Motion.Tick(world.Trade.Departures,active?world.Dispatch:0,frame.Delta,frame.Host);
             // Riders and handrails follow the same interpolated train clock between snapshots.
             if(!frame.Host)foreach(var rider in world.Workers)
             {
@@ -42,7 +42,8 @@ namespace Vysota
             bool visible=Motion.Elapsed<RailTrajectory.Turn-.05f||
                 Motion.Elapsed>WorldQuery.TrainDuration-RailTrajectory.Turn+.05f;
             if(Train.gameObject.activeSelf!=visible)Train.gameObject.SetActive(visible);
-            if(visible)Train.FreightDetails(frame.Seconds,Motion.Speed,active&&(world.Incursion>0||TrainIncursions.Incoming(world)));
+            if(visible)Train.FreightDetails(frame.Seconds,Motion.Speed,active&&(world.Incursion>0||TrainIncursions.Incoming(world)||
+                world.Trade.RaidTrip&&Motion.Elapsed<RailTrajectory.Turn));
         }
         protected override void Released() => Motion=null;
     }

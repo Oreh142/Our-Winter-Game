@@ -47,23 +47,17 @@ namespace Vysota
         // Sell only the owner's surplus. Include incoming goods before choosing what to
         // sell so a full bag can accept a contract crop without allocating a temporary slot.
         static readonly ItemId[] SaleOrder = {
-            ItemId.Wood, ItemId.Rye, ItemId.Beet, ItemId.Iron, ItemId.Moon, ItemId.Spark, ItemId.Whale
+            ItemId.Wood, ItemId.Rye, ItemId.Beet, ItemId.Iron, ItemId.Moon, ItemId.Spark, ItemId.Whale,
+            ItemId.Straw, ItemId.Flour, ItemId.Syrup, ItemId.Feed, ItemId.Lure
         };
 
-        static (int keep,int price) Quote(WorldState w, IInventoryView bag, ItemId id)
+        static int Reserve(WorldState w,IInventoryView bag,ItemId id) => id switch
         {
-            var e = GameRules.Current.Economy;
-            return id switch {
-                ItemId.Wood => (bag.Tier == 1 ? e.SecondPackWood : 4,e.WoodPrice),
-                ItemId.Iron => (bag.Tier == 1 ? e.SecondPackIron : 3,e.IronPrice),
-                ItemId.Rye => (FarmCommands.Required(w,Tool.Rye),e.RyePrice),
-                ItemId.Beet => (FarmCommands.Required(w,Tool.Beet),e.BeetPrice),
-                ItemId.Moon => (FarmCommands.Required(w,Tool.Moon),e.MoonPrice),
-                ItemId.Spark => (0,e.SparkPrice),
-                ItemId.Whale => (0,e.WhalePrice),
-                _ => throw new ArgumentOutOfRangeException(nameof(id))
-            };
-        }
+            ItemId.Wood => bag.Tier==1?GameRules.Current.Economy.SecondPackWood:4,
+            ItemId.Iron => bag.Tier==1?GameRules.Current.Economy.SecondPackIron:3,
+            ItemId.Rye or ItemId.Beet or ItemId.Moon => Freight.Missing(w,(int)id-1),
+            _ => 0
+        };
 
         static bool Settle(WorldState w, IInventory bag, ReadOnlySpan<ItemStack> incoming,
             bool sellAll, bool act, out int income)
@@ -73,6 +67,8 @@ namespace Vysota
             Span<ItemStack> gains = incoming.Length <= Inventory.Size
                 ? stackalloc ItemStack[incoming.Length] : new ItemStack[incoming.Length];
             long over = bag.Load - PackCapacity(bag), proceeds = 0;
+            Span<ItemStack> sales = stackalloc ItemStack[SaleOrder.Length];
+            int saleCount=0;
             int spent = 0, added = 0;
             foreach (var item in incoming)
             {
@@ -85,14 +81,15 @@ namespace Vysota
             foreach (var id in SaleOrder)
             {
                 if (over <= 0) break;
-                var (keep,price) = Quote(w,bag,id);
+                int keep = Reserve(w,bag,id);
                 long stock = bag[id];
                 for (int i = 0; i < added; i++) if (gains[i].Id == id) stock += gains[i].Count;
                 long quantity = Math.Min(Math.Max(stock - keep,0),over);
                 if (quantity > int.MaxValue) return false;
                 int sell = (int)quantity;
                 over -= sell;
-                proceeds += (long)sell * price;
+                if(sell!=0)sales[saleCount++]=new ItemStack(id,sell);
+                proceeds += Market.Quote(w.Trade,id,sell);
                 for (int i = 0; i < added && sell > 0; i++)
                 {
                     if (gains[i].Id != id) continue;
@@ -108,7 +105,11 @@ namespace Vysota
             bool ok = act ? bag.TryExchange(costs[..spent],gains[..kept]) : bag.CanExchange(costs[..spent],gains[..kept]);
             if (!ok) return false;
             income = (int)proceeds;
-            if (act) w.Money += income;
+            if (act)
+            {
+                w.Money += income;
+                for(int i=0;i<saleCount;i++)Market.Record(w.Trade,sales[i].Id,sales[i].Count);
+            }
             return true;
         }
 
@@ -144,7 +145,9 @@ namespace Vysota
             var id = big ? ItemId.Whale : ItemId.Spark;
             string name = Loc.Item(id);
             if (bag.Load < PackCapacity(bag) && bag.TryAdd(id)) return name + Loc.Get("Fishing.Stored");
-            int value = Quote(w,bag,id).price;
+            int value = Market.Price(w.Trade,id);
+            if(w.Money>int.MaxValue-value)return Loc.Get("Trade.CashLimit");
+            Market.Record(w.Trade,id,1);
             w.Money += value;
             return name + Loc.Get("Fishing.AutoSold") + value + Loc.Get("Units.Rubles");
         }

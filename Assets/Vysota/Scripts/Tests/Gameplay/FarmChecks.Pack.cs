@@ -61,13 +61,17 @@ namespace Vysota
             p.Pack.SetStock(ItemId.Whale,25);
             p.Pack.SetCrops(0,0,0);
             p.Pos=Vector3.zero;
+            Plant(w,p,Tool.Rye,Vector3.zero);
+            Plant(w,p,Tool.Rye,Vector3.left*1.5f);
+            Plant(w,p,Tool.Beet,Vector3.right*1.5f);
+            int sale=w.Money+Market.Quote(w.Trade,ItemId.Whale,6);
             foreach(var s in w.Sites.ToArray())
             {
                 if(s.Kind!=SiteKind.Plot || s.Crop==Tool.Moon) continue;
                 s.Growth=1;
                 Act(w,p,Requests.Use(s.Id, default, default));
             }
-            Check(p.Pack[ItemId.Whale]==19 && w.Money==77 && p.Pack.Load==32 && FarmCommands.Ready(w,p.Pack),"prioritise contract");
+            Check(p.Pack[ItemId.Whale]==19 && w.Money==sale && sale<77 && p.Pack.Load==32 && FarmCommands.Ready(w,p.Pack),"prioritise contract");
             // Stress each tier and the rolling contract quantities with old over-cap balances.
             for(int i=0;i<100;i++)
             {

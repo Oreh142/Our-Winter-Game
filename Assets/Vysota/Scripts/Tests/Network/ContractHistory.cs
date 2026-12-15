@@ -3,6 +3,156 @@ namespace Vysota
     // Append a new version on schema changes. Old names and IDs remain reserved.
     internal static class ContractHistory
     {
+        public const string AddedV18 = @"61e99049 field/WorldState/CapyClock float
+66c36a11 field/Worker/Emote byte
+ab4873d1 field/WorldState/CapySpot global::UnityEngine.Vector3
+e6f38003 server/CrewEmotes/PerformEmote static int choice
+e7344348 field/Worker/EmoteTime float";
+        public const string AddedV17 = @"5b0884e2 field/Beast/Loot int
+6cbdbda5 field/FarmTrade/Raiders int
+b899e351 field/Beast/RaidTarget int
+caf78330 field/FarmWorks/Livery global::Vysota.CarStyle";
+        public const string AddedV16 = @"10cda426 field/WorldState/Nudges int
+29742ca5 server/CarHorn/Honk static
+66e6bdc1 entity/TrailTile int
+69b58980 field/HornBlast/Frightened ulong
+83682f70 field/HornBlast/Car int
+8bbed458 field/HornBlast/Origin global::UnityEngine.Vector3
+9f26fe77 field/WorldState/Trails global::System.Collections.Generic.List<global::Vysota.TrailTile>
+a8599084 field/WorldState/Horns global::System.Collections.Generic.List<global::Vysota.HornBlast>
+bb1ee3b6 field/TrailTile/Wear global::Vysota.TrackedInts
+ceb140d4 entity/HornBlast int
+e61404de field/HornBlast/Start float";
+        public const string AddedV15 = "7f201198 field/Worker/Steering short";
+        public const string AddedV13 = @"9976034d field/FarmWorks/Equipment int
+ca95996e field/FarmWorks/Meadow global::Vysota.TrackedInts";
+        public const string AddedV12 = @"06b4f343 field/Worksite/Pos global::UnityEngine.Vector3
+08567174 field/FarmTrade/Demand global::Vysota.TrackedInts
+088562c4 field/FarmWorks/DriverRevision int
+0ac134e4 field/FieldState/Watered int
+0e2846f9 field/Worksite/Kind global::Vysota.BuildingKind
+145231db field/Brood/Pilot ulong
+1477895c field/FieldState/SourceEnd int
+14f5815a field/FarmWorks/HomeMill global::Vysota.MillState
+152c9dd2 field/Brood/Facility int
+16fd9ff9 field/Brood/Contract int
+192e3b60 field/MillState/Blocked bool
+19d37b82 server/Freight/SetAutoLoad static bool enabled
+1b9d9fc0 field/Brood/Progress float
+2170384d field/MillState/Revision int
+236313f1 field/FieldState/Straw int
+23854d34 field/FarmTrade/Supply global::Vysota.TrackedInts
+26cd693c field/Brood/Winch float
+2aae1421 field/FishFarm/Batches global::System.Collections.Generic.List<global::Vysota.Brood>
+2c0aea56 field/FieldState/Irrigation float
+362d639e field/FarmTrade/Revision int
+38daa3be entity/MillState component
+399881db field/FarmTrade/LastAmount int
+39c61223 server/Machinery/OperateMachine static global::Vysota.MachineAction action, int value, int revision
+3b172801 server/Market/Exchange static global::Vysota.CounterAction operation, global::Vysota.ItemId item, int quantity, int quote, int revision
+3cbd46e6 field/FishFarm/PremiumDay int
+438fa465 field/FarmWorks/Cart global::Vysota.TrackedInts
+44119c59 entity/FishFarm component
+44c194d4 field/Brood/BookingDay int
+49741d23 field/FarmTrade/Stock global::Vysota.TrackedInts
+4bab7861 field/FarmWorks/Harvested int
+4f96258f field/FarmTrade/EmptyTrip bool
+4f96c1f4 field/FieldState/Manure int
+4fb95188 field/Brood/Premium bool
+50488b34 field/MillState/Remaining int
+50d55147 field/FarmTrade/LastPay int
+5dc05b96 field/WorldState/Fishery global::Vysota.FishFarm
+6062a276 field/FishFarm/Lines int
+60c2ba7d field/FishFarm/Sold int
+6282dee9 entity/Worksite int
+63cc355d field/FarmWorks/FirstCrop bool
+641ee64d field/Brood/Lamp bool
+64d35cae server/Freight/UpgradePlatform static int expected
+65072f9c server/NurseryCycle/RaiseFish static int id, global::Vysota.BroodAction action, global::Vysota.FishLine line, int other, int expected, int revision, int quote
+68a589c2 field/FarmTrade/Departures int
+6925b938 field/FieldState/AutoWater bool
+69c6ff4b field/FishFarm/LastPay int
+6a38c00f entity/FarmWorks component
+6e536498 field/FarmWorks/CartRevision int
+6f158648 field/FarmTrade/LastItem global::Vysota.ItemId
+6fcf3162 field/FarmWorks/Water int
+7107d3d8 field/FarmWorks/Assist bool
+7536f7b2 field/Brood/Followers int
+78190a60 server/Milling/ProcessGrain static int id, global::Vysota.MillJob job, int number, int revision, int ledger
+795e8f3b field/Worksite/Grant bool
+7dc4030e field/FarmWorks/Seed global::Vysota.TrackedInts
+7e5a6af1 field/FarmTrade/Engine int
+84de080a field/FishFarm/Grown int
+8525a8a5 server/Freight/LoadOrder static int expected, bool send
+86861031 field/Brood/DistanceTime float
+8721d1d5 field/FarmTrade/MarketRemaining float
+890b102f field/FarmTrade/Level int
+8c962ef6 field/FishFarm/Adopted int
+8d255a20 field/FarmWorks/Bin global::Vysota.TrackedInts
+8dcb187b field/FarmWorks/Puller ulong
+8f83d32d field/FarmWorks/Tool global::Vysota.Implement
+8f90b35b field/MillState/Job global::Vysota.MillJob
+8fcf9ae8 field/FarmWorks/Grants int
+90d83c68 field/WorldState/Trade global::Vysota.FarmTrade
+9630c420 field/FarmWorks/Sown int
+96de3a3f entity/FarmTrade component
+9ba76105 field/MillState/Seconds float
+9c86afb1 field/FarmTrade/Outgoing int
+9ca8ec63 field/FarmTrade/LastTrade int
+9cdcf5d6 field/FarmTrade/Hold bool
+9ee849e8 field/FarmWorks/CartYaw float
+a04a834b entity/Brood int
+a1af538e field/Brood/Revision int
+a7e316ed field/FarmWorks/Fertilizer int
+a80d7381 field/Brood/Deep bool
+a87ce225 field/Worksite/Batch int
+aa33568d field/Worksite/Field global::Vysota.FieldState
+ad272d82 field/FarmWorks/Grain int
+addd59b2 field/FarmWorks/Kits int
+ade63892 server/Construction/Rebuild static int id, global::UnityEngine.Vector3 point, int turn, int revision, bool demolish
+b2b85eeb field/Brood/Stage global::Vysota.LifeStage
+b3a47da9 field/FarmWorks/FromCart bool
+b50c2a55 field/FarmWorks/Pour float
+bbba3d83 field/FieldState/Pass global::Vysota.TrackedInts
+bedea4fe field/FarmTrade/Period int
+c271fc87 server/Fieldwork/Flood static int id, int revision
+c4752086 server/Construction/Blueprint static global::Vysota.BuildingKind kind, global::UnityEngine.Vector3 point, int turn, int revision
+c6e5cf4c field/FarmWorks/Buildings global::System.Collections.Generic.List<global::Vysota.Worksite>
+cd9aca09 field/FishFarm/Delivered int
+cdf96f09 field/Worksite/Mill global::Vysota.MillState
+cf9ab1e6 server/Hauling/Haul static global::Vysota.HaulAction action, int revision
+d12de638 field/Worksite/Turn int
+d65a7c19 field/FarmWorks/Processed int
+d9d0d1b9 field/FieldState/Growth global::Vysota.TrackedInts
+e3c0f06a field/FarmWorks/Starter bool
+e6321398 field/FarmWorks/PourAt global::UnityEngine.Vector3
+e8135b9d field/Brood/Line global::Vysota.FishLine
+e83dcf12 field/Brood/Center global::UnityEngine.Vector3
+ecfb694e field/Brood/JoinTime float
+edd437f5 field/FarmTrade/Dwell float
+ef233fab field/FieldState/Revision int
+efba92e4 field/WorldState/Works global::Vysota.FarmWorks
+f09df991 field/FarmWorks/Lowered bool
+f134f272 field/FarmWorks/GrowthClock float
+f20a9e0e field/FarmTrade/Trend global::Vysota.TrackedInts
+f2ba4fb7 field/FarmTrade/BarnSlots int
+f3bf50eb field/Brood/Lesson bool
+f66bc008 field/FarmWorks/CartAt global::UnityEngine.Vector3
+f7e69b5c field/FieldState/Crop global::Vysota.TrackedInts
+fb7d03a2 entity/FieldState component
+fb943122 field/Worksite/Revision int
+fe43ebfc field/FarmWorks/LayoutRevision int";
+
+        public const string AddedV11 = @"064a2058 field/BusTrip/Facing float
+1f0e9367 field/BusTrip/Passengers int
+3ace3cfe field/WorldState/BusRuns global::System.Collections.Generic.List<global::Vysota.BusTrip>
+6a871566 field/BusTrip/Elapsed float
+78cf1150 entity/BusTrip int
+c193e60e field/BusTrip/Stop global::UnityEngine.Vector3
+c62805a7 field/BusTrip/Fan bool
+ca56f652 field/BusTrip/Pickup bool
+de513189 field/BusTrip/Yaw float";
+
         public const string AddedV10 = @"0146fb0f server/FarmObject/Interact entity int entityId, int zone, int action, int slot
 188a1e74 field/InteractionBinding/Zone int
 2a81301b server/FishBreeding/MountAtPen static int penId

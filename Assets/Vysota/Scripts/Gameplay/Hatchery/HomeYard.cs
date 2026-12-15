@@ -12,7 +12,7 @@ namespace Vysota
         internal static bool Contains(FarmAnchor gate,MountKind kind,UnityEngine.Vector3 point,float margin)
         {
             var p=gate.Local(point);
-            float half=(kind==MountKind.Whale?7:5)+margin;
+            float half=(kind==MountKind.Whale?3.75f:2.45f)+margin;
             return UnityEngine.Mathf.Abs(p.x)<half && UnityEngine.Mathf.Abs(p.z)<half;
         }
     }

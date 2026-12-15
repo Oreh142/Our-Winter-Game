@@ -5,9 +5,6 @@ namespace Vysota
 {
     public static class FishBreeding
     {
-        public static int PenPrice => GameRules.Current.Fishing.PenPrice;
-        public static int PenWood => GameRules.Current.Fishing.PenWood;
-        public static int PenIron => GameRules.Current.Fishing.PenIron;
         public static int PenLimit => GameRules.Current.Fishing.PenLimit;
         public static int PenPlaces => GameRules.Current.Fishing.PenPlaces;
         public static int RoePrice => GameRules.Current.Fishing.RoePrice;
@@ -69,7 +66,7 @@ namespace Vysota
             }
             else w.Tamed|=(byte)kind;
             p.Ride=kind;
-            Farm.Announce(w,Loc.Get("Hatchery.Companion")+PetName(kind)+"   "+CountPets(w,kind)+" / "+PetCapacity(w,kind));
+            Farm.Announce(w,Loc.Get("Hatchery.Companion")+PetName(kind)+"   "+CountPets(w,kind)+Loc.Get("Simple.Of")+PetCapacity(w,kind));
             return "";
         }
 
@@ -92,7 +89,6 @@ namespace Vysota
             }
             return nearest;
         }
-        public static bool PenAffordable(WorldState w,IInventoryView bag)=>w.Money>=PenPrice&&bag[ItemId.Wood]>=PenWood&&bag[ItemId.Iron]>=PenIron;
         static string PenSite(WorldState w,Worker p,Vector3 center)
         {
             int island=IslandPlots.IslandAt(center);
@@ -131,27 +127,9 @@ namespace Vysota
         [ServerRpc]
         internal static RpcResult BuildPen(RpcContext ctx, int species, Vector3 point)
         {
-            string message = ResolveBuildPen(ctx.World, ctx.Player, species, point, !ctx.IsPreview, out bool ok);
-            return new RpcResult(ok, message);
-        }
-
-        static string ResolveBuildPen(WorldState w, Worker p, int species, Vector3 point, bool act, out bool ok)
-        {
-            ok=false;
-            var h=w.Nursery;
-            if(species!=1&&species!=2)return Loc.Get("Hatchery.SelectSpecies");
-            if(!CrewActions.Grounded(w,p)||!Farm.Finite(point.x)||!Farm.Finite(point.z))return Loc.Get("Pen.SelectGround");
-            if(h.Pens.Count>=PenLimit)return Loc.Get("Pen.Max");
-            if(!PenAffordable(w,p.Pack))return Loc.Get("Pen.Cost");
-            var at=WorldQuery.Snap(point);
-            var issue=PenSite(w,p,at);
-            if(issue!=null)return issue;
-            ok=true;
-            if(!act)return Loc.Get("Pen.Place")+PetName((MountKind)species);
-            p.Pack.TryRemove(ItemId.Wood,PenWood);p.Pack.TryRemove(ItemId.Iron,PenIron);w.Money-=PenPrice;
-            h.Pens.Add(new FishPen{Id=++w.NextId,Kind=(MountKind)species,Pos=at});
-            Farm.Announce(w,Loc.Get("Pen.Built")+PetName((MountKind)species)+Loc.Get("Pen.Places"));
-            return "";
+            if(species!=1&&species!=2)return RpcResult.Reject(Loc.Get("Hatchery.SelectSpecies"));
+            return Construction.Blueprint(ctx,species==1?BuildingKind.SparkHome:BuildingKind.WhaleHome,
+                point,0,ctx.World.Works.LayoutRevision);
         }
 
         [ServerRpc]
@@ -166,22 +144,8 @@ namespace Vysota
         [ServerRpc]
         internal static RpcResult DismantlePen(RpcContext ctx, int penId)
         {
-            string message = ResolveDismantlePen(ctx.World, ctx.Player, penId, !ctx.IsPreview, out bool ok);
-            return new RpcResult(ok, message);
-        }
-
-        static string ResolveDismantlePen(WorldState w, Worker p, int penId, bool act, out bool ok)
-        {
-            ok=false;
-            var h=w.Nursery;
-            var pen=ClosestPen(w,p);
-            if(pen==null||pen.Id!=penId)return Loc.Get("Pen.ApproachOwn");
-            if(PetCapacity(w,pen.Kind)-PenPlaces<CountPets(w,pen.Kind))
-                return Loc.Get("Pen.Occupied");
-            ok=true;
-            if(!act)return Loc.Get("Pen.Remove");
-            h.Pens.Remove(pen);w.Money+=PenPrice/2;
-            return Loc.Get("Pen.Removed");
+            if(ClosestPen(ctx.World,ctx.Player)?.Id!=penId)return RpcResult.Reject(Loc.Get("Pen.ApproachOwn"));
+            return Construction.Pack(ctx.World,ctx.Player,PlanTarget.Find(ctx.World,penId),!ctx.IsPreview);
         }
 
         [ServerRpc]
@@ -196,10 +160,11 @@ namespace Vysota
             ok=false;
             var h=w.Nursery;
             if(h.Roe<1)return Loc.Get("Hatchery.NoRoe");
-            int earned=h.Roe*RoePrice;
+            int earned=Market.Quote(w.Trade,ItemId.Roe,h.Roe);
+            if(w.Money>int.MaxValue-earned)return Loc.Get("Trade.CashLimit");
             ok=true;
-            if(act){w.Money+=earned;h.Roe=0;}
-            return (act?Loc.Get("Hatchery.Sold"):Loc.Get("Hatchery.Sell"))+"   ·   +"+earned+Loc.Get("Units.Rubles");
+            if(act){Market.Record(w.Trade,ItemId.Roe,h.Roe);w.Money+=earned;h.Roe=0;}
+            return (act?Loc.Get("Hatchery.Sold"):Loc.Get("Hatchery.Sell"))+"    +"+earned+Loc.Get("Units.Rubles");
         }
 
         [ServerRpc]

@@ -8,6 +8,25 @@ namespace Vysota
     public sealed class BusMotion : SceneryMotion
     {
         Vector3 origin;
+        int runId;
+        public float Clock { get; private set; }
+
+        internal override void Tick(WorldState world,float seconds,float dt,bool host)
+        {
+            var run=BusTrip.Active(world);
+            if(run==null)
+            {
+                runId=0;
+                Sample(seconds);
+                return;
+            }
+            // The old single-mesh postcard and the detailed cabin never draw together.
+            if(gameObject.activeSelf)gameObject.SetActive(false);
+            if(host||runId!=run.Id||Abs(run.Elapsed-Clock)>.38f)Clock=run.Elapsed;
+            else Clock=Clamp(Lerp(Clock+dt,run.Elapsed,dt*5),run.Elapsed-.14f,run.Elapsed+.13f);
+            runId=run.Id;
+        }
+        internal override void Dispose() => runId=0;
         static V Route(float s) => At(17-.59f*s,8.4f+Sin(s*.23f)*.39f-.010f*s*s,44-.13f*s+Sin(s*.082f)*2.3f);
         internal override void Collect(FarmLayout layout) => origin=transform.localPosition-Route(Daylight.Postcard-22);
         public override void Sample(float time)

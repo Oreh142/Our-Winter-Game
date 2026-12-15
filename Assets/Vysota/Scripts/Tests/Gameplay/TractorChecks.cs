@@ -24,6 +24,7 @@ namespace Vysota
         static void OccupancyAndScore()
         {
             var w=Farm.Create(721);
+            w.Works.Equipment=FarmWorks.TractorKey;
             var a=Farm.Join(w,91,"Driver");
             var b=Farm.Join(w,92,"Relief");
             var drive=Requests.Tractor(default);
@@ -93,6 +94,7 @@ namespace Vysota
         static void Freight()
         {
             var w=Farm.Create(127);
+            w.Works.Equipment=FarmWorks.TractorKey;
             var a=Farm.Join(w,41,"Aviator");
             var b=Farm.Join(w,42,"Passenger");
             var tow=Requests.Tow(default);
@@ -105,6 +107,8 @@ namespace Vysota
             FarmCommands.Apply(w,a.Id,tow);
             Check(w.Tractor.TowCar==1&&w.Tractor.Pos.y<a.Pos.y,"attach");
             a.Pos=new Vector3(42,6,0);
+            Check(FarmCommands.Preview(w,a.Id,tow),"unload on expanded acreage");
+            a.Pos=new Vector3(IslandPlots.Radius+4,6,0);
             Check(!FarmCommands.Preview(w,a.Id,tow),"released over empty sky");
             a.Pos=new Vector3(81,6,-10.5f);
             TractorActions.TractorTick(w,.12f);

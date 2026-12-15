@@ -21,7 +21,7 @@ namespace Vysota
             w.Money=10000;
             var before=Wire.Encode(w);
             V[] retired={new(-81,0,-10.5f),new(81,0,-10.5f),new(-45,0,69),new(45,0,69),new(-40.5f,0,-76.5f),new(40.5f,0,-76.5f)};
-            Require(IslandPlots.IslandAt(V.zero)==0&&IslandPlots.IslandAt(V.right*32)<0,"rim");
+            Require(IslandPlots.IslandAt(V.zero)==0&&IslandPlots.IslandAt(V.right*32)==0&&IslandPlots.IslandAt(V.right*IslandPlots.Radius)<0,"rim");
             for(int i=0;i<retired.Length;i++)
             {
                 var pos=retired[i];

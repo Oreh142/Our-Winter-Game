@@ -18,6 +18,7 @@ namespace Vysota
         public uint Fittings {get;}
         bool OpenTop=>roof==2;
         readonly SkyMotorParts kit;
+        readonly SteeringRig column;
         CountryMesh m=>kit.Draw;
         public Transform Root=>kit.Root;
         readonly Transform body, rack, bumper, pennant;
@@ -48,6 +49,7 @@ namespace Vysota
             Turbines();
             CustomBody();
             body=kit.Part("Body",Root,V.zero);
+            column=new SteeringRig(kit,body,false);
             kit.Windows(body,panes);
             if(roof==0)
             {
@@ -67,7 +69,11 @@ namespace Vysota
         void Coachwork()
         {
             m.Box(At(0,.40f,0),At(1.27f,.32f,3.90f),Black,Rough);
-            m.Box(At(0,.799f,0),At(1.596f,.146f,3.99f),Body);
+            // Leave the front footwell open below the rotating wheel and elbows.
+            m.Box(At(0,.799f,-1.0375f),At(1.596f,.146f,1.915f),Body);
+            m.Box(At(0,.799f,1.3275f),At(1.596f,.146f,1.335f),Body);
+            for(int side=-1;side<=1;side+=2)
+                m.Box(At(side*.759f,.799f,.29f),At(.078f,.146f,.74f),Body);
             m.Box(At(0,.858f,1.47f),At(1.54f,.086f,1.05f),BodyLight);
             m.Box(At(0,.861f,-1.64f),At(1.55f,.10f,.72f),BodyLight);
             m.Box(At(0,.59f,-1.86f),At(1.58f,.52f,.28f),BodyShade);

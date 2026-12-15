@@ -10,7 +10,7 @@ namespace Vysota
         [Min(0.0001f)] public int HardTreeTimber = 3;
         [Min(0.0001f)] public int TreeTimber = 2;
         [Min(0.0001f)] public int TreeExperience = 6;
-        [Min(0.0001f)] public int FelledSaplings = 1;
+        [Min(0.0001f)] public int FelledSaplings = 3;
         [Min(0.0001f)] public float WinterTreeRate = .85f;
         [Min(0.0001f)] public float SpringTreeRate = 1.35f;
         [Min(0.0001f)] public float SummerTreeRate = 1.12f;

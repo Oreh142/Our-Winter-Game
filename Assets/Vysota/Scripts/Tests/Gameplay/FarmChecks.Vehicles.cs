@@ -102,7 +102,7 @@ namespace Vysota
             Refuse(w,p,Requests.Flight(0, default));
             Refuse(w,q,Requests.Flight(0, default));
             foreach(var invalid in new[]{new Vector3(0,.09f,0),new Vector3(0,-.09f,0),
-                new Vector3(31,0,0),new Vector3(0,0,21),new Vector3(8,0,4)})
+                new Vector3(IslandPlots.Radius-1,0,0),new Vector3(0,0,21),new Vector3(8,0,4)})
             {
                 p.Pos=invalid;
                 Check(!CrewActions.Grounded(w,p),"unsafe landing");

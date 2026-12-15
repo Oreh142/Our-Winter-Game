@@ -38,6 +38,7 @@ namespace Vysota
         readonly List<TimberStand> falling=new();
         int groveFrame;
         Transform seedPreview;
+        internal Transform SeedMarker=>seedPreview;
         MeshFilter previewRing,previewTree;
 
         const float TimberHeight=6.61f;

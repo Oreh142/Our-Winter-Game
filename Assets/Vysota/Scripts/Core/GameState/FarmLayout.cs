@@ -68,14 +68,21 @@ namespace Vysota
 
         public static void CheckWorld(WorldState w)
         {
-            if(w?.Layout==null || w.Sites==null || w.Workers==null || w.Cars==null)
+            if(w?.Layout==null || w.BusRuns==null || w.Sites==null || w.Workers==null || w.Cars==null)
                 throw new System.IO.InvalidDataException("Missing homestead layout");
+            if(w.Trade==null)throw new System.IO.InvalidDataException("Missing trade ledger");
+            w.Trade.Validate();
+            WorksValidation.Check(w);
             var layout=w.Layout;
             layout.Validate();
             FarmObject.Validate(w);
             if(FarmObject.Find(w,w.DispatchDepot)?.State is not RailwayStation||
                 w.Cars.Count<1||w.Cars.Count>Math.Min(layout.Bays.Count,CrewActions.FleetLimit))
                 throw new System.IO.InvalidDataException("Invalid homestead objects");
+            foreach(var run in w.BusRuns)
+                if(run==null||run.Id<=0||run.Id>w.NextId||!Farm.Finite(run.Elapsed)||run.Elapsed<0||
+                    !Farm.Finite(run.Yaw)||!Farm.Finite(run.Facing)||!Farm.Finite(run.Stop.y)||IslandPlots.IslandAt(run.Stop)!=0||run.Passengers is <0 or >TransportRules.BusCapacity)
+                    throw new System.IO.InvalidDataException("Invalid bus route");
             foreach(var p in w.Workers)
                 if(p.Seat<0||p.Seat>2*layout.Benches.Count||p.SlideFrom<0||p.SlideFrom>2*layout.Benches.Count||
                     p.RailSeat<0||p.RailSeat>4||!p.ValidInteraction(w))

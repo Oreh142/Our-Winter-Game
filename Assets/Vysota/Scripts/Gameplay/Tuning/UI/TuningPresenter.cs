@@ -26,12 +26,22 @@ namespace Vysota
         bool comparing,turnDrag,previewDirty;
         float lockFitting;
 
+        bool Tractor=>tuningSlot==CarParts.Tractor;
+        bool service;
+        int kits;
+        public void Back()
+        {
+            if(Tractor)owner.Office.Open(OfficeTab.Machines);
+            else owner.GarageScreen.Garage();
+        }
+
         public void OpenTuning(int slot)
         {
             var world=owner.game.Play?.World;
-            if(world==null||slot<1||slot>world.Cars.Count)return;
+            if(world==null||(slot==CarParts.Tractor?!world.Works.HasTractor:slot<1||slot>world.Cars.Count))return;
+            tuningSlot=slot;
             owner.Sheet(StationUI.Page.Tuning,Loc.Get("Garage.Tune"));
-            room=new TuningRoom();
+            room=new TuningRoom(tractorStyle:Tractor);
             Button Key(int control, string caption, System.Action click)
             {
                 var key=owner.BindButton(((TuningView)owner.view).Actions[control],caption,click);
@@ -45,7 +55,9 @@ namespace Vysota
             {
                 int j=i;
 
-                styleGroups[i]=Key(2+i*2,CarParts.TypeName(i),()=>PickGroup(j));
+                string title=Tractor&&i==CarParts.Spoiler?Loc.Get("Tuning.Pipes"):
+                    Tractor&&i==CarParts.Trim?Loc.Get("Tuning.Guard"):CarParts.TypeName(i);
+                styleGroups[i]=Key(2+i*2,title,()=>PickGroup(j));
                 groupTick[i]=((TuningView)owner.view).GroupTick[i];
                 styleOptions[i]=Key(3+i*2,"",()=>TryFitting(j));
 
@@ -65,11 +77,12 @@ namespace Vysota
             compareButton=Key(21,Loc.Get("Tuning.Compare"),CompareFitting);
             compareText=compareButton.GetComponentInChildren<Text>();
 
-            Key(22,Loc.Get("Tuning.ToGarage"),owner.GarageScreen.Garage);
+            Key(22,Loc.Get("Tuning.ToGarage"),Back);
             fitting=((TuningView)owner.view).Fitting;
             fitButton=Key(23,Loc.Get("Tuning.Install"),PurchaseFitting);
             fitPrice=fitButton.GetComponentInChildren<Text>();
-            tuningSlot=slot;
+            previousCar.gameObject.SetActive(!Tractor);
+            nextCar.gameObject.SetActive(!Tractor);
             fittingGroup=0;
             lockFitting=0;
             turnDrag=false;
@@ -77,9 +90,10 @@ namespace Vysota
             TuningTick(world);
         }
 
-        CarStyle CurrentStyle()=>owner.game.Play.World.Cars[tuningSlot-1].Style;
+        CarStyle CurrentStyle()=>Tractor?owner.game.Play.World.Works.Livery:owner.game.Play.World.Cars[tuningSlot-1].Style;
         void SwitchCar(int delta)
         {
+            if(Tractor)return;
             int total=owner.game.Play.World.Cars.Count;
             tuningSlot=1+(tuningSlot-1+delta+total)%total;
             PickGroup(fittingGroup);
@@ -93,7 +107,7 @@ namespace Vysota
             switch(group)
             {
                 case CarParts.Roof: room.View(121,26);break;
-                case CarParts.Spoiler: room.View(37,14);break;
+                case CarParts.Spoiler: room.View(Tractor?138:37,14);break;
                 case CarParts.Lights: room.View(162,10);break;
                 case CarParts.Rims: room.View(106,8);break;
                 case CarParts.Neon: room.View(137,13);break;
@@ -153,7 +167,9 @@ namespace Vysota
             seenCollection=style.Collection;
             seenCash=w.Money;
             seenCars=w.Cars.Count;
-            styleCar.text=Loc.Get("Tuning.Car")+tuningSlot;
+            service=Tractor&&Machinery.Servicing(w,owner.game.Play.Me);
+            kits=w.Works.Kits;
+            styleCar.text=Tractor?Loc.Get("Hud.Tractor").Trim():Loc.Get("Tuning.Car")+tuningSlot;
             styleCash.text=Loc.Get("Tuning.Money")+seenCash+Loc.Get("Units.Rubles");
             previousCar.interactable=nextCar.interactable=seenCars>1;
             var options=CarParts.Menu[fittingGroup];
@@ -172,11 +188,13 @@ namespace Vysota
                 bool owned=style.Owns(fittingGroup*8+i);
                 StyleButton(button,i==fittingIndex);
                 optionTick[i].enabled=i==fittingIndex;
-                fittingNames[i].text=row.Name;
+                int id=fittingGroup*8+i;
+                fittingNames[i].text=CarParts.Label(id,Tractor);
                 fittingNames[i].color=current?StationUI.Sky:StationUI.Paper;
-                fittingStates[i].text=current?Loc.Get("Tuning.OnCar"):owned?Loc.Get("Tuning.Stored"):row.Price+Loc.Get("Units.Rubles");
+                fittingStates[i].text=current?Loc.Get(Tractor?"Tuning.OnTractor":"Tuning.OnCar"):owned?Loc.Get("Tuning.Stored"):row.Price+Loc.Get("Units.Rubles");
                 fittingStates[i].color=current?StationUI.Sky:owned?StationUI.Muted:StationUI.Amber;
-                fittingSwatch[i].color=row.Color!=0?StationUI.C(row.Color):current?StationUI.Sky:owned?StationUI.C(0x708c81):StationUI.C(0x526264);
+                int color=CarParts.Swatch(id,Tractor);
+                fittingSwatch[i].color=color!=0?StationUI.C(color):current?StationUI.Sky:owned?StationUI.C(0x708c81):StationUI.C(0x526264);
             }
             var option=options[fittingIndex];
             var command=CarParts.Command(tuningSlot,fittingGroup,fittingIndex);
@@ -188,43 +206,44 @@ namespace Vysota
             HudPresenter.EnableRecipe(compareButton,!installed);
             compareText.text=comparing?Loc.Get("Tuning.Try"):Loc.Get("Tuning.Compare");
             spinText.text=room.Turning?Loc.Get("Tuning.Stop"):Loc.Get("Tuning.Rotate");
-            fitting.text=comparing?Loc.Get("Tuning.Equipped")+options[onCar].Name:
-                (installed?Loc.Get("Tuning.Equipped"):Loc.Get("Tuning.Preview"))+option.Name;
+            string fitted=Loc.Get(Tractor?"Tuning.FittedTractor":"Tuning.Equipped");
+            fitting.text=comparing?fitted+CarParts.Label(fittingGroup*8+onCar,Tractor):
+                (installed?fitted:Loc.Get("Tuning.Preview"))+CarParts.Label(fittingGroup*8+fittingIndex,Tractor);
             fitPrice.text=installed?Loc.Get("Tuning.Installed"):comparing?Loc.Get("Tuning.Comparing"):
                 !canFit?decision.Hint:
                 price>0?Loc.Get("Tuning.BuyAndInstall")+price+Loc.Get("Units.Rubles"):Loc.Get("Tuning.Install");
-            room.Fit(comparing?style.Installed:style.TryOn(command.group*8+command.choice));
+            uint look=comparing?style.Installed:style.TryOn(command.group*8+command.choice);
+            if(Tractor)room.FitStyle(w.Works,look);
+            else room.Fit(look);
             previewDirty=false;
         }
 
         public void TuningTick(WorldState w)
         {
             if(owner.page!=StationUI.Page.Tuning||room==null)return;
-            if(w==null||tuningSlot<1||tuningSlot>w.Cars.Count){DisposeTuning();owner.Back();return;}
-            var mouse=owner.game.Inputs;
-            if(mouse!=null)
-            {
-                if(mouse.Pressed(Control.Primary))
-                {
-                    var surface=owner.Canvas.GetComponent<Canvas>();
-                    turnDrag=RectTransformUtility.RectangleContainsScreenPoint(tuningImage.rectTransform,
-                        mouse.PointerPosition,surface.worldCamera);
-                }
-                if(!mouse.Held(Control.Primary)) turnDrag=false;
-                if(turnDrag)
-                {
-                    var delta=mouse.Vector(Control.Look);
-                    if(delta.sqrMagnitude>.01f)
-                    {
-                        if(room.Turning)previewDirty=true;
-                        room.Drag(delta.x*.49f,delta.y*.18f);
-                    }
-                }
-            }
-            var style=w.Cars[tuningSlot-1].Style;
+            if(w==null||(Tractor?!w.Works.HasTractor:tuningSlot<1||tuningSlot>w.Cars.Count)){DisposeTuning();owner.Back();return;}
+            if(DragPreview(owner,tuningImage,room,ref turnDrag))previewDirty=true;
+            var style=CurrentStyle();
+            if(Tractor&&(kits!=w.Works.Kits||service!=Machinery.Servicing(w,owner.game.Play.Me)))previewDirty=true;
             if(previewDirty||seenStyle!=style.Installed||seenCollection!=style.Collection||seenCash!=w.Money||seenCars!=w.Cars.Count)
                 RefreshFittings(w,style);
             room.Tick(Mathf.Min(.09f,Time.unscaledDeltaTime));
+        }
+
+        internal static bool DragPreview(StationUI ui,RawImage photo,TuningRoom bay,ref bool dragging)
+        {
+            var mouse=ui.game.Inputs;
+            if(mouse==null)return false;
+            if(mouse.Pressed(Control.Primary))
+                dragging=RectTransformUtility.RectangleContainsScreenPoint(photo.rectTransform,
+                    mouse.PointerPosition,ui.Canvas.GetComponent<Canvas>().worldCamera);
+            if(!mouse.Held(Control.Primary))dragging=false;
+            if(!dragging)return false;
+            var delta=mouse.Vector(Control.Look);
+            if(delta.sqrMagnitude<=.01f)return false;
+            bool stopped=bay.Turning;
+            bay.Drag(delta.x*.49f,delta.y*.18f);
+            return stopped;
         }
 
         public void DisposeTuning()

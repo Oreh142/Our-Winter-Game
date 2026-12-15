@@ -29,5 +29,11 @@ namespace Vysota
         [Min(0.0001f)] public float MaxTimeStep = .1f;
         [Min(0.0001f)] public int DawnHealing = 25;
         [Min(0.0001f)] public float RespawnProtection = 3f;
+        [Min(0.1f)] public float GestureSeconds = 3.2f;
+        [Min(0.1f)] public float DanceSeconds = 12f;
+        [Min(0.1f)] public float CapyFirst = 45f;
+        [Min(0.1f)] public float CapyInterval = 225f;
+        [Min(0.1f)] public float CapyFlight = 9f;
+        [Min(0.1f)] public float CapyStay = 78f;
     }
 }

@@ -61,7 +61,7 @@ namespace Vysota
                 float until=StormCombat.StormWarning(phase)+step*fired-s.Clock;
                 fraction=fired==total?1:(until/(fired==0?StormCombat.StormWarning(phase):step));
                 string title=phase==1?Loc.Get("Combat.Ring"):phase==2?Loc.Get("Combat.Wall"):Loc.Get("Combat.Vortex");
-                stormTitle.text=total==1?title:$"{title}   {Mathf.Min(fired+1,total)}/{total}";
+                stormTitle.text=total==1?title:$"{title}   {Mathf.Min(fired+1,total)}{Loc.Get("Simple.Of")}{total}";
                 stormAction.text=fired==total?Loc.Get("Combat.BetweenRockets"):
                     (phase==1?Loc.Get("Combat.GreenDiamonds"):phase==2?Loc.Get("Combat.BetweenRows"):Loc.Get("Combat.FollowGap"))+Loc.Format("Combat.Timer", until);
             }

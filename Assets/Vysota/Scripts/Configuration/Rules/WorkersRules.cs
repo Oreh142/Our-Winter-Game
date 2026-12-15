@@ -15,6 +15,7 @@ namespace Vysota
         public int Health { get; }
         public float SlideDuration { get; }
         public float BumpDuration { get; }
+        public int BenchOdds { get; }
         public float ContactAt { get; }
         public int EscapeTaps { get; }
         public float RunCombat { get; }
@@ -38,6 +39,7 @@ namespace Vysota
             Health = GameRules.Positive(source.Health, nameof(WorkersConfig.Health), canonical);
             SlideDuration = GameRules.Positive(source.SlideDuration, nameof(WorkersConfig.SlideDuration), canonical);
             BumpDuration = GameRules.Positive(source.BumpDuration, nameof(WorkersConfig.BumpDuration), canonical);
+            BenchOdds = GameRules.Positive(source.BenchOdds, nameof(WorkersConfig.BenchOdds), canonical);
             ContactAt = GameRules.Positive(source.ContactAt, nameof(WorkersConfig.ContactAt), canonical);
             EscapeTaps = GameRules.Positive(source.EscapeTaps, nameof(WorkersConfig.EscapeTaps), canonical);
             RunCombat = GameRules.Positive(source.RunCombat, nameof(WorkersConfig.RunCombat), canonical);

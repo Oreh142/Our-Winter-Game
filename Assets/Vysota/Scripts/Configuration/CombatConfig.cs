@@ -31,6 +31,10 @@ namespace Vysota
         [Min(0.0001f)] public float ApproachTime = 8f;
         [Min(0.0001f)] public float IncursionLength = 85f;
         [Min(0.0001f)] public float EscortLength = 40f;
+        [Min(.1f)] public float RaidSight = 19f;
+        [Min(.1f)] public float RaidSpeed = 4.5f;
+        [Min(.1f)] public float RaidDelay = 2.2f;
+        [Min(1)] public int RaidCash = 2;
         [Min(0.0001f)] public float RetreatTime = 3f;
         [Min(0.0001f)] public int MiteHealth = 24;
         [Min(0.0001f)] public int WispHealth = 31;

@@ -27,10 +27,10 @@ namespace Vysota
 
         static bool ClearLanding(WorldState w,Vector3 at,int island,int car)
         {
-            if(IslandPlots.IslandAt(at)!=island || !CrewActions.FlatGround(w,at) || FishBreeding.PenBlocked(w,at)) return false;
+            if(IslandPlots.IslandAt(at)!=island || !CrewActions.FlatGround(w,at) || FishBreeding.PenBlocked(w,at) || IslandPlan.Blocked(w,at,2,true)) return false;
             foreach(var site in w.Sites)
             {
-                if(site.Kind==SiteKind.Plot) continue;
+                if(site.Kind is SiteKind.Plot or SiteKind.Tilled) continue;
                 if(Farm.Near(at,site.Pos,2.15f)) return false;
             }
             for(int i=0;i<w.Cars.Count;i++)
@@ -126,6 +126,8 @@ namespace Vysota
             }
             else { t.Pos=TractorHome; t.Yaw=180; }
             t.TowCar=0;
+            w.Works.Lowered=false;
+            w.Works.LastDriver=0;
             FinishTricks(w);
             p.Exit();
             p.Pitch=0;
@@ -135,6 +137,7 @@ namespace Vysota
 
         static string TractorTow(WorldState w,Worker p,Vector3 landing,bool act,out bool ok)
         {
+            if(!w.Works.HasTractor){ok=false;return Loc.Get("TractorShop.First");}
             ok=false;
             var t=w.Tractor;
             if(!p.Flying || p.Passenger || p.Car<=0 || p.Car>w.Cars.Count || p.Ride!=MountKind.Car)
@@ -166,6 +169,7 @@ namespace Vysota
 
         public static string TractorAction(WorldState w,Worker p,Vector3 landing,bool act,out bool ok)
         {
+            if(!w.Works.HasTractor){ok=false;return Loc.Get("TractorShop.First");}
             ok=false;
             if(p==null || p.Hp<=0 || p.RailSeat!=0 || p.Seat!=0) return Loc.Get("Tractor.CannotBoard");
             var t=w.Tractor;
@@ -182,6 +186,7 @@ namespace Vysota
                 if(point!=Vector3.zero) p.Pos=CrewActions.GroundPoint(point);
                 return "";
             }
+            if(w.Works.Puller==p.Id)return Loc.Get("TractorShop.Unhook");
             if(t.TowCar!=0) return Loc.Get("Tractor.Suspended");
             if(TractorDriver(w)!=null) return Loc.Get("Tractor.Occupied");
             if(!Farm.Near(t.Pos,p.Pos,TractorReach)||Abs(p.Pos.y-t.Pos.y)>2) return Loc.Get("Tractor.Approach");
@@ -196,6 +201,7 @@ namespace Vysota
 
         public static void TractorTick(WorldState w,float dt)
         {
+            if(!w.Works.HasTractor)return;
             var t=w.Tractor??=new TractorState();
             if(t.Combo>0 && (t.ComboTime=Max(0,t.ComboTime-dt))<=0) FinishTricks(w);
             if(t.TowCar!=0)

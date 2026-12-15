@@ -10,8 +10,9 @@ namespace Vysota
     internal sealed partial class TractorRig
     {
         const int Black=0x171c24, Rubber=0x282831, Tread=0x343239, Steel=0x505860, Chrome=0xb8c6bd,
-            Paint=0xd34329, Hot=0xff6436, Oxide=0x783428, Primer=0x994323, Cream=0xf3da9b,
+            Oxide=0x783428, Cream=0xf3da9b,
             Shadow=0xac8554, Blue=0x286868, Mint=0x6da998, Lamp=0xffed9b, Orange=0xff9b23;
+        int Paint=0xd34329,Hot=0xff6436,Primer=0x994323;
         CountryMesh m=>kit.Draw;
         static V WheelPoint(int i)=>At((i%2==0?-1:1)*(i<2?.788f:.757f),
             i<2?.651f:.403f,i<2?-.875f:1.077f);
@@ -31,8 +32,9 @@ namespace Vysota
                 kit.Round(edge+offset*.043f,edge+offset*.062f,r*.583f,r*.558f,Cream,n);
                 kit.Round(edge+offset*.063f,edge+offset*.073f,r*.472f,r*.469f,Shadow,n);
             }
+            RimDetail(r,half,outward);
             V cap=outward*(half+.076f);
-            kit.Round(cap,cap+outward*.063f,r*.349f,r*.235f,Paint,10);
+            kit.Round(cap,cap+outward*.063f,r*.349f,r*.235f,rims==0?Paint:Swatch(CarParts.Rims),10);
             kit.Round(cap+outward*.064f,cap+outward*.093f,r*.17f,r*.167f,Oxide,8);
             kit.Round(cap+outward*.093f,cap+outward*.1f,r*.093f,r*.09f,Chrome,6);
             for(int i=0;i<8;i++)
@@ -57,6 +59,21 @@ namespace Vysota
                         normal*(rear?.057f:.041f),i%4==1?Rubber:Tread,Rough);
                 }
             }
+        }
+
+        void Intake()
+        {
+            // A louvred scoop and cylindrical air cleaner distinguish the stronger engine.
+            m.Box(At(0,1.545f,1.08f),At(.71f,.089f,.616f),Oxide);
+            m.Box(At(0,1.64f,1.06f),At(.681f,.172f,.598f),Orange);
+            m.Box(At(0,1.643f,1.365f),At(.583f,.116f,.026f),Black);
+            for(int i=-3;i<=3;i++)m.Box(At(.076f*i,1.644f,1.386f),At(.023f,.11f,.03f),Chrome);
+            V stack=At(.306f,1.456f,.436f);
+            kit.Round(stack,stack+V.up*.53f,.091f,.092f,Black,9);
+            kit.Round(stack+V.up*.29f,stack+V.up*.68f,.14f,.143f,Steel,10);
+            for(int i=0;i<4;i++)
+                kit.Round(stack+V.up*(.303f+i*.118f),stack+V.up*(.332f+i*.118f),.154f,.154f,Chrome,10);
+            kit.Round(stack+V.up*.68f,stack+V.up*.75f,.18f,.121f,Orange,10);
         }
 
         void Bonnet()
@@ -125,7 +142,7 @@ namespace Vysota
                 m.Beam(p,p-V.right*(s*.17f),.069f,Steel);
                 kit.Round(p-V.forward*.112f,p+V.forward*.049f,.099f,.14f,Black,10);
                 kit.Round(p+V.forward*.05f,p+V.forward*.084f,.142f,.136f,Chrome,10);
-                kit.Round(p+V.forward*.084f,p+V.forward*.099f,.114f,.093f,Lamp,10,1);
+                kit.Round(p+V.forward*.084f,p+V.forward*.099f,.114f,.093f,lamps==0?Lamp:Swatch(CarParts.Lights),10,1);
                 m.Box(p+V.forward*.104f,At(.024f,.131f,.014f),Cream,Grain,.55f);
             }
 
@@ -196,14 +213,16 @@ namespace Vysota
             m.Box(At(0,1.054f,-.83f),At(.621f,.035f,.561f),Shadow);
             m.Box(At(0,1.255f,-1.168f),At(.627f,.44f,.115f),Rubber);
             m.Box(At(0,1.341f,-1.169f),At(.631f,.039f,.12f),Shadow);
-            V hub=At(0,1.486f,-.278f);
-            kit.Round(At(0,.896f,-.033f),hub,.061f,.033f,Steel,7);
-            V Rim(float a)=>hub+At(.198f*Cos(a),.099f*Sin(a),.165f*Sin(a));
-            for(int i=0;i<16;i++) m.Beam(Rim(i*PI/8),Rim((i+1)*PI/8),.033f,Black);
-            m.Beam(Rim(0),Rim(PI),.042f,Steel);
-            m.Box(hub,At(.095f,.071f,.084f),Primer);
+            kit.Round(At(0,.896f,-.033f),SteeringRig.TractorHub,.061f,.033f,Steel,7);
             m.Beam(At(.33f,.82f,-.518f),At(.309f,1.29f,-.459f),.028f,Chrome);
             m.Box(At(.309f,1.29f,-.459f),V.one*.072f,Hot);
+            Accessories();
+            if(roof==2)
+            {
+                m.Beam(At(-.58f,2.37f,-1.313f),At(.58f,2.37f,-1.313f),.11f,Cream);
+                m.Box(At(.431f,2.424f,-1.24f),At(.29f,.079f,.285f),Steel);
+                return;
+            }
             m.Box(At(0,2.366f,-.726f),At(1.431f,.097f,1.626f),Cream);
             m.Box(At(0,2.423f,-.726f),At(1.312f,.054f,1.491f),Paint);
             m.Box(At(0,2.338f,-.716f),At(1.452f,.032f,1.649f),Primer);
@@ -217,20 +236,16 @@ namespace Vysota
             kit.Round(LightPos-V.up*.081f,LightPos,.122f,.113f,Black);
         }
 
-        static void Rider(Weave shape)
+        static void Coat(Weave shape)
         {
             FarmArt.FlightCoat(shape);
-            shape.Rim(.526f,.578f,.218f,.196f,Hot,10,54);
+            shape.Rim(.526f,.578f,.218f,.196f,0xff6436,10,54);
+        }
+
+        static void Rider(Weave shape)
+        {
             for(int s=-1;s<=1;s+=2)
             {
-                V shoulder=At(.254f*s,.439f,0), elbow=At(.322f*s,.202f,.217f), palm=At(.197f*s,.286f,.519f);
-                shape.Oval(shoulder,At(.118f,.127f,.109f),Dye.Ochre,8);
-                shape.Rod(shoulder,elbow,.117f,.089f,Dye.Ochre,8);
-                shape.Rod(V.Lerp(shoulder,elbow,.26f),V.Lerp(shoulder,elbow,.49f),.115f,.114f,Cream,8);
-                shape.Oval(elbow,V.one*.093f,Dye.Brass);
-                shape.Rod(elbow,palm,.093f,.069f,Dye.Brass,8);
-                shape.Rod(V.Lerp(elbow,palm,.62f),V.Lerp(elbow,palm,.79f),.081f,.081f,Blue,8);
-                shape.Oval(palm,V.one*.076f,Dye.Cord,7,5);
                 V hip=At(.129f*s,-.023f,0),knee=At(.207f*s,-.04f,.344f),ankle=At(.203f*s,-.25f,.473f);
                 shape.Rod(hip,knee,.119f,.094f,Dye.Sea,8);
                 shape.Oval(knee,V.one*.099f,Dye.Sea,7,4);

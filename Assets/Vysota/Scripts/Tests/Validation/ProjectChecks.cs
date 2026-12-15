@@ -93,9 +93,58 @@ namespace Vysota
                     mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord1) &&
                     part.GetComponent<MeshRenderer>().sharedMaterial, "Island FBX " + part.name);
             }
+            CheckHorizon(view);
             var planted = grove.TreePositions.ToArray();
             var trees = Farm.Create(1978,planted,view.Layout).Sites.Where(s=>s.Kind==SiteKind.Tree).Select(s=>s.Pos);
-            Require(trees.SequenceEqual(planted), "Grove positions must be on free land");
+            Require(trees.Take(planted.Length).SequenceEqual(planted), "Grove positions must be on free land");
+            var outer=trees.Skip(planted.Length).ToArray();
+            Require(outer.Length==IslandPlan.Rules.OuterTrees&&outer.All(p=>p.magnitude>31&&p.magnitude<IslandPlots.Radius),
+                "Expanded grove must stay on the outer meadow");
+        }
+
+        // Check render bounds, including the sides of the bus, not just pivots.
+        static void CheckHorizon(FarmScenery view)
+        {
+            float radius=IslandPlots.Radius;
+            void Outside(Renderer part)
+            {
+                var bounds=part.bounds;
+                var point=bounds.ClosestPoint(Vector3.up*bounds.center.y);
+                Require(point.sqrMagnitude>(radius+4)*(radius+4),"Backdrop above playable land: "+part.name);
+            }
+            var islands=view.transform.Find("Background Islands").GetComponentsInChildren<MeshRenderer>();
+            Require(islands.Length>0,"Distant islands");
+            foreach(var part in islands)Outside(part);
+            var shapes=view.GetComponentsInChildren<SceneryMotion>(true)
+                .Where(m=>m is BalloonMotion or BusMotion).ToArray();
+            Require(shapes.Any(m=>m is BalloonMotion)&&shapes.Any(m=>m is BusMotion),"Background traffic");
+            foreach(var motion in shapes)
+            {
+                var part=motion.GetComponent<Renderer>();
+                var t=motion.transform;
+                var position=t.localPosition;
+                var rotation=t.localRotation;
+                bool active=motion.gameObject.activeSelf;
+                try
+                {
+                    for(float time=0;time<=WorldQuery.DayLength;time+=.25f)
+                    {
+                        motion.Sample(time);
+                        if(motion.gameObject.activeSelf)Outside(part);
+                    }
+                }
+                finally
+                {
+                    t.SetLocalPositionAndRotation(position,rotation);
+                    motion.gameObject.SetActive(active);
+                }
+            }
+            for(int i=0;i<3;i++)
+                for(float time=0;time<=WorldQuery.DayLength;time+=.25f)
+                {
+                    var pos=FarmArt.ObserverPosition(i,time);
+                    Require(new Vector2(pos.x,pos.z).magnitude>radius+16&&pos.y>10,"Wanderer inside the island");
+                }
         }
 
         static void CheckShader(Shader shader, string key)

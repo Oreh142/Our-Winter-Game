@@ -27,7 +27,7 @@ namespace Vysota
 
         public static int NextLeviathan(WorldState w)
         {
-            int trip=w.Dispatch>0?w.Orders:w.Orders+1;
+            int trip=w.Dispatch>0&&!w.Trade.EmptyTrip?w.Orders:w.Orders+1;
             if(trip<=3) return 3;
             while(!Infected(w,trip)) trip++;
             return trip;
@@ -37,7 +37,7 @@ namespace Vysota
 
         static bool Approaching(WorldState w) => w.Dispatch>0 && w.Dispatch<=ApproachTime;
         internal static bool TrainBusy(WorldState w) => w.Incursion>0 || Approaching(w);
-        public static bool Incoming(WorldState w) => Approaching(w) && Infected(w,w.Orders);
+        public static bool Incoming(WorldState w) => Approaching(w) && !w.Trade.EmptyTrip && Infected(w,w.Orders);
         static BeastKind Passenger(int arrival) => arrival==1?BeastKind.Bell:
             arrival==2?BeastKind.Reaper:BeastKind.Leviathan;
 
@@ -55,10 +55,20 @@ namespace Vysota
                 return message+Mathf.CeilToInt(w.Dispatch)+Loc.Get("Units.Seconds");
             }
             if(w.Incursion<=0) return "";
+            foreach(var visitor in w.Beasts)
+                if(visitor.Intent==Intent.Ravage)return Loc.Get("Train.Ravage");
+            foreach(var visitor in w.Beasts)
+                if(visitor.Intent==Intent.Plunder)return Loc.Get("Train.Plunder");
             var leader=Leader(w);
-            if(leader==null) return Loc.Get("Train.Escort");
+            if(leader==null)
+            {
+                float left=w.Incursion-EscortExit;
+                return w.Trade.Passenger(0)!=0&&left>RetreatTime?
+                    Loc.Get("Train.Incursion")+Mathf.CeilToInt(left)+Loc.Get("Units.Seconds"):Loc.Get("Train.Escort");
+            }
             if(w.Incursion<=RetreatTime) return FarmCommands.Name(leader.Kind)+Loc.Get("Train.LeaderRetreat");
-            if(w.Incursion>EscortExit && w.Incursion<=EscortExit+RetreatTime && w.Beasts.Count>1)
+            if(w.Beasts.TrueForAll(b=>b.Intent is Intent.Withdraw or Intent.Board))return Loc.Get("Train.Flee");
+            if(w.Incursion>EscortExit && w.Incursion<=EscortExit+RetreatTime)
                 return Loc.Get("Train.SmallRetreat");
             return Loc.Get("Train.Incursion")+Mathf.CeilToInt(w.Incursion)+Loc.Get("Units.Seconds");
         }
@@ -67,21 +77,29 @@ namespace Vysota
         {
             if(w.Incursion>0)
             {
-                float before=w.Incursion;
-                w.Incursion=Mathf.Max(0,before-dt);
-                if(w.Incursion<=.001f)
+                // Never erase an enemy on the farm. Finish the visible climb
+                // before the last surviving passenger starts the empty return trip.
+                w.Incursion=Mathf.Max(.001f,w.Incursion-dt);
+                int boarded=0;
+                for(int i=w.Beasts.Count-1;i>=0;i--)
                 {
-                    bool escaped=Leader(w)!=null;
-                    w.Beasts.Clear();
+                    var b=w.Beasts[i];
+                    if(b.Intent!=Intent.Board||b.Timer>0)continue;
+                    int ticket=((int)b.Kind+1)|(b.Loot==0?0:8);
+                    w.Trade.Raiders|=ticket<<(4*b.RaidTarget);
+                    w.Beasts.RemoveAt(i);
+                    boarded++;
+                }
+                if(w.Beasts.Count==0)
+                {
                     w.Incursion=0;
-                    if(escaped) Farm.Announce(w,Loc.Get("Train.PlatformClear"));
+                    if(w.Trade.RaidTrip)
+                    {
+                        Freight.Depart(w,w.DispatchDepot,null,false);
+                        Farm.Announce(w,Loc.Get("Train.RaidLeft"));
+                    }
                 }
-                else if(w.Beasts.Count==0) w.Incursion=0;
-                else if(before>EscortExit && w.Incursion<=EscortExit)
-                {
-                    if(w.Beasts.RemoveAll(b=>!WorldQuery.Boss(b.Kind))>0)
-                        Farm.Announce(w,Loc.Get("Train.EscortLeft"));
-                }
+                else if(boarded>0&&Leader(w)!=null)Farm.Announce(w,Loc.Get("Train.EscortLeft"));
             }
             if(w.Dispatch<=0) return;
             float last=w.Dispatch;
@@ -92,6 +110,7 @@ namespace Vysota
             }
             if(w.Dispatch>.0005f) return;
             w.Dispatch=0;
+            w.Trade.Raiders=0;
             if(w.BossOrder>=w.Orders) return;
             w.BossOrder=w.Orders;
             if(!Infected(w,w.Orders))
@@ -123,18 +142,13 @@ namespace Vysota
         // Both the entry motion and the exit have their entire state in the snapshot.
         internal static bool InTransit(WorldState w,Beast b,float dt)
         {
-            bool leaving=w.Incursion>0 && (w.Incursion<=RetreatTime ||
-                (!WorldQuery.Boss(b.Kind) && w.Incursion<=EscortExit+RetreatTime));
-            if(leaving)
+            float deadline=w.Incursion;
+            // A leader waiting on the flatcar still gives the escorts their
+            // normal window. Only a defeated leader triggers an immediate recall.
+            if(!WorldQuery.Boss(b.Kind)&&(w.Trade.Passenger(0)!=0||Leader(w)!=null))deadline-=EscortExit;
+            if(b.Intent is Intent.Withdraw or Intent.Board||w.Incursion>0&&deadline<=RetreatTime)
             {
-                b.Intent=Intent.Hunt;
-                b.Timer=0;
-                var frame=RailTrajectory.Station(w,w.DispatchDepot);
-                var exit=frame.World(new Vector3(frame.Local(b.Pos).x<0?-10.5f:5.2f,0,0));
-                var target=Combat.Route(b.Pos,exit);
-                var delta=target-b.Pos;
-                b.Yaw=Mathf.Atan2(delta.x,delta.z)*Mathf.Rad2Deg;
-                b.Pos=Vector3.MoveTowards(b.Pos,target,dt*(WorldQuery.Boss(b.Kind)?9:12));
+                FarmRaid.Return(w,b,dt,deadline);
                 return true;
             }
             if(b.Intent!=Intent.Hunt || b.Timer<=0) return false;

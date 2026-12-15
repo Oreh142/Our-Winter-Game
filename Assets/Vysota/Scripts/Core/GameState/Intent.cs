@@ -4,6 +4,10 @@ namespace Vysota
     {
         Hunt,
         Windup,
-        Recover
+        Recover,
+        Ravage,
+        Plunder,
+        Withdraw,
+        Board
     }
 }

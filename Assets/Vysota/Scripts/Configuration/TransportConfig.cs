@@ -5,6 +5,12 @@ namespace Vysota
     [CreateAssetMenu(menuName = "Vysota/Rules/Transport")]
     public sealed class TransportConfig : ScriptableObject
     {
+        [Min(1)] public float BusArrival = 6.6f;
+        [Min(1)] public float HornRange = 26f;
+        [Min(1)] public float HornRecovery = 4.5f;
+        [Min(1)] public float HornInterval = 1.1f;
+        [Min(1)] public float BusPickup = 4.3f;
+        [Min(1)] public float BusDeparture = 3.75f;
         [Min(0.0001f)] public int ReturnDepartureSpeed = 13;
         [Min(0.0001f)] public int ReturnAltitude = 17;
         [Min(0.0001f)] public int ReturnClimb = 10;

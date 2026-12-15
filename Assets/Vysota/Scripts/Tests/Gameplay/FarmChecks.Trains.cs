@@ -47,7 +47,7 @@ namespace Vysota
             int last=w.NextId;
             for(int i=0;i<3;i++) p.Pack.SetStock(PackInventory.Crop(i),FarmCommands.Required(w,(Tool)i));
             Check(!TrainIncursions.CanDispatch(w,p.Pack) && !FarmCommands.Preview(w,p.Id,Requests.Interact(w.DispatchDepot,1,RailwayStation.Send,0)),"depot closed");
-            p.Enter(1,1,1,Access.Flying);
+            p.HurtCd=120; // remain visible until the forced retreat
             Farm.Tick(w,4.5f);
             Check(w.Day==2 && w.Beasts.Count==3 && w.Beasts.TrueForAll(b=>b.Pos.y==0),"dawn preserves incursion");
             Farm.Tick(w,33.5f);
@@ -58,7 +58,8 @@ namespace Vysota
             Check(TrainIncursions.Alert(w).Contains(Loc.Get("Train.LeaderRetreat")),"withdrawal signal");
             Farm.Tick(w,2f);
             Check(w.Incursion==0 && w.Beasts.Count==0 && w.Bosses==0 && w.Kills==0 && w.Money==0,"timeout without reward");
-            p.Exit();
+            Check(w.Trade.RaidTrip&&w.Dispatch>0,"infected departure");
+            Farm.Tick(w,w.Dispatch+.05f);
             Check(TrainIncursions.CanDispatch(w,p.Pack),"open after escape");
             Act(w,p,Requests.Interact(w.DispatchDepot,1,RailwayStation.Send,0));
             Farm.Tick(w,40.2f);

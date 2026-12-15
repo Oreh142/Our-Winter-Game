@@ -5,6 +5,7 @@ namespace Vysota
     [CreateAssetMenu(menuName = "Vysota/Rules/Economy")]
     public sealed class EconomyConfig : ScriptableObject
     {
+        public HarvestConfig Harvest = new();
         [Min(0.0001f)] public int FirstOrderRye = 4;
         [Min(0.0001f)] public int FirstOrderBeet = 2;
         [Min(0.0001f)] public int SecondOrderBeet = 4;

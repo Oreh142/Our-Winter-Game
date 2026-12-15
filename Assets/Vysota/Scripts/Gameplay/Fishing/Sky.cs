@@ -12,7 +12,9 @@ namespace Vysota
 
         // Orbits are evaluated on all peers from the same clock. Only catches and
         // the active lines need to be replicated, never a stream of fish transforms.
-        public static Vector3 FishAt(WorldState w,int id,float advance=0)
+        public static Vector3 FishAt(WorldState w,int id,float advance=0)=>
+            Orbit(w,id,advance)+CarHorn.Scatter(w,id,advance);
+        internal static Vector3 Orbit(WorldState w,int id,float advance)
         {
             float t=w.Time-WorldQuery.NightAt+advance;
             bool big=Giant(id);
@@ -72,7 +74,7 @@ namespace Vysota
             if(w.Phase!=Phase.Night)return Loc.Get("Fishing.AtNight");
             if(input==FishingInput.Cast){
                 int id=fish;
-                if(p.Hook!=0||!InSky(w,id)||Angler(w,id)!=null)return Loc.Get("Fishing.Escaped");
+                if(p.Hook!=0||!InSky(w,id)||CarHorn.Fleeing(w,id)||Angler(w,id)!=null)return Loc.Get("Fishing.Escaped");
                 if((FishAt(w,id)-p.Pos).sqrMagnitude>GameRules.Current.Fishing.CastRange*GameRules.Current.Fishing.CastRange)return Loc.Get("Fishing.Closer");
                 ok=true;
                 if(act){p.Hook=id;p.Bite=Progression.BiteDelay(w,id);p.Reeling=false;p.Tension=p.Pull=0;}
@@ -86,6 +88,7 @@ namespace Vysota
         internal static void AirTick(WorldState w,float dt)
         {
             CrewActions.SyncCars(w);
+            CarHorn.Tick(w);
             if(w.Phase!=Phase.Night)w.Caught=0;
             foreach(var p in w.Workers)
             {
@@ -111,7 +114,7 @@ namespace Vysota
                     ++p.Landed;
                     Progression.Earn(w,Discipline.Fishing,giant?GameRules.Current.Fishing.WhaleXP:GameRules.Current.Fishing.SparkXP,p);
                     ClearLine(p);
-                    Farm.Announce(w,p.Name+"  ·  "+PackEconomy.AddCatch(w,p.Pack,giant));
+                    Farm.Announce(w,p.Name+"    "+PackEconomy.AddCatch(w,p.Pack,giant));
                 }
             }
         }

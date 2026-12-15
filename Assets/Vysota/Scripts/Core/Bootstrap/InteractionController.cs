@@ -88,7 +88,7 @@ namespace Vysota
                 client.uiRefresh=0;
             }
             string prefix=gesture==InteractionGesture.Hold?Loc.Get("Input.Hold"):"";
-            return (offer.Decision.Allowed?prefix+client.Binding(button)+"   ·   ":"")+offer.Decision.Hint;
+            return (offer.Decision.Allowed?prefix+client.Binding(button)+"    ":"")+offer.Decision.Hint;
         }
 
         static Control Button(InteractionButton button) => button switch

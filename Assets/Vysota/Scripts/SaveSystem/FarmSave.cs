@@ -5,10 +5,10 @@ using UnityEngine;
 
 namespace Vysota.Net
 {
-    public static class FarmSave
+    public static partial class FarmSave
     {
         const int PreviousFormat = 0x5659530E;
-        public const int CurrentFormat = 0x56595310;
+        public const int CurrentFormat = 0x56595318;
 
         // Offline bags and reconnect keys never enter the replicated world.
         sealed class SaveData
@@ -28,18 +28,69 @@ namespace Vysota.Net
                 slot == 1 ? "sovhoz.vys" : $"sovhoz-{slot}.vys");
         }
 
-        public static void Save(WorldState world,string file=null)
+        public static System.DateTime? SlotStamp(int slot,string directory)
+        {
+            string file=SlotPath(slot,directory);
+            return File.Exists(file)?File.GetLastWriteTimeUtc(file):null;
+        }
+
+        // A confirmation only applies to the version the player saw. Remove the
+        // normal working files first and the live slot last. Preserve historical
+        // pre-migration backups, which are never used to populate an empty slot.
+        public static bool TryDeleteSlot(int slot,string directory,System.DateTime stamp)
+        {
+            string file=SlotPath(slot,directory);
+            try
+            {
+                // A locked or read-only farm must keep its recovery files, too.
+                using(File.Open(file,FileMode.Open,FileAccess.ReadWrite,FileShare.None))
+                {
+                    if(SlotStamp(slot,directory)!=stamp)return false;
+                    File.Delete(file+".new");
+                    File.Delete(file+".bak");
+                }
+                if(SlotStamp(slot,directory)!=stamp)return false;
+                File.Delete(file);
+                ClearPhoto(file);
+                return !File.Exists(file);
+            }
+            catch(IOException){return false;}
+            catch(System.UnauthorizedAccessException){return false;}
+        }
+
+        // The rolling .bak changes at every autosave. Preserve the original bytes of a
+        // legacy slot separately on its first replacement, never while listing/loading.
+        static void KeepLegacySlot(string file)
+        {
+            int format;
+            using(var input=new BinaryReader(File.OpenRead(file)))
+            {
+                if(input.BaseStream.Length<sizeof(int)+32)return;
+                format=input.ReadInt32();
+            }
+            if(format<PreviousFormat||format>=CurrentFormat)return;
+            string backup=file+".pre-"+(format&255).ToString("X2")+".bak";
+            if(!File.Exists(backup))File.Copy(file,backup);
+        }
+
+        public static byte[] Save(WorldState world,string file=null)
         {
             file??=PathName;
             var body=Wire.Encode(new SaveData {
                 World=world, Profiles=world.Workers.ConvertAll(p=>p.Profile).ToArray(), Absent=world.Absent
             });
             using var hash=SHA256.Create();
+            byte[] digest=hash.ComputeHash(body);
             using(var b=new BinaryWriter(File.Create(file+".new"))){
-                b.Write(CurrentFormat);b.Write(hash.ComputeHash(body));b.Write(body);
+                b.Write(CurrentFormat);b.Write(digest);b.Write(body);
             }
-            if(File.Exists(file))File.Replace(file+".new",file,file+".bak");
+            if(File.Exists(file))
+            {
+                KeepLegacySlot(file);
+                File.Replace(file+".new",file,file+".bak");
+            }
             else File.Move(file+".new",file);
+            return digest;
         }
         static void ImportLayout(WorldState w,FarmLayout scene)
         {
@@ -125,9 +176,14 @@ namespace Vysota.Net
             foreach(var entry in saved.Absent)
                 if(entry?.Pack==null||string.IsNullOrEmpty(entry.Profile)||!keys.Add(entry.Profile))
                     throw new InvalidDataException(Loc.Get("Save.StoredPack"));
-            if(format!=CurrentFormat)ImportLayout(w,scene);
-            FarmLayout.CheckWorld(w);
+            if(format<0x56595310)ImportLayout(w,scene);
             w.Absent=saved.Absent;
+            // Format 13 already has equipment and a living meadow. Replaying the old
+            // conversion would drop paid implements and reseed cleared ground.
+            if(format<0x56595313)HomesteadMigration.Import(w);
+            else if(format==0x56595313&&(w.Works==null||w.Works.Equipment>31||w.Works.Tool>Implement.Tank))
+                throw new InvalidDataException(incompatible);
+            FarmLayout.CheckWorld(w);
             return w;
         }
     }

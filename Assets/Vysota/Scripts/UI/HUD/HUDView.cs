@@ -7,6 +7,7 @@ namespace Vysota
     public sealed class HUDView : StationScreen
     {
         public TMP_Text Day;
+        public TMP_Text FreightClock, OfficeKeys, FieldHelp, FarmMarker, FarmTask;
         public TMP_Text Route;
         public TMP_Text Trick;
         public Image StuntFill;
@@ -17,6 +18,7 @@ namespace Vysota
         public TMP_Text Water;
         public RectTransform Manifest;
         public TMP_Text[] Counters;
+        public Image[] Crops;
         public RectTransform BossPanel;
         public TMP_Text BossName;
         public Image BossHealth;
@@ -29,8 +31,10 @@ namespace Vysota
         public RectTransform Crosshair;
         public TMP_Text PhotoKeys;
         public RectTransform Strip;
+        public TMP_Text InventoryKey;
         public Sprite ActiveSlot, SlotBackground;
         public Image[] Slots;
+        public TMP_Text[] Shortcuts;
         public TMP_Text[] Items;
         public Image[] Icons;
         public TMP_Text Selection;

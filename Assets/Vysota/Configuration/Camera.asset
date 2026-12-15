@@ -18,6 +18,22 @@ MonoBehaviour:
   InteractionHold: 0.6
   Motion: 0.8
   Title: 56
+  DriverFov: 74
+  TractorDriverFov: 76
+  CarSteeringLock: 52
+  TractorSteeringLock: 62
+  CabinVibration: 0.15
+  HoodFov: 62
+  CarSeat: {x: -0.338, y: 1.23, z: 0.086}
+  CarHood: {x: 0, y: 1.18, z: 1.24}
+  TractorSeat: {x: 0, y: 1.982, z: -1.02}
+  TractorHood: {x: 0, y: 1.927, z: 0.81}
+  CarSight: 5
+  TractorSight: 10
+  AlbumPitch: 42
+  AlbumYaw: 22
+  AlbumFov: 47
+  AlbumDistance: 32
   OnFoot: 68
   Flight: 62
   Tractor: 62

@@ -12,8 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ec2efab1bbe53b48654dffb76610efd, type: 3}
   m_Name: Production
   m_EditorClassIdentifier: 
-  TableWood: 2
-  TableIron: 1
   WorkPulse: 0.82
   Entries:
   - Id: 0
@@ -202,6 +200,298 @@ MonoBehaviour:
     - Item: 3
       Count: 1
     Output: 0
+  - Id: 8
+    Station: 2
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName:
+        m_TableCollectionNameGuid: 3b270e135d742414b920b68f02d64135
+      m_LocaleOverride:
+        m_Code:
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 8105050001
+        m_Key:
+      m_LocalVariables:
+        m_Variables: []
+    RankPrice: 0
+    Product: 0
+    Quantity: 1
+    Experience: 2
+    Ingredients:
+    - Item: 4
+      Count: 1
+    - Item: 5
+      Count: 1
+    Output: 30
+  - Id: 9
+    Station: 3
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName:
+        m_TableCollectionNameGuid: 3b270e135d742414b920b68f02d64135
+      m_LocaleOverride:
+        m_Code:
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 8105050002
+        m_Key:
+      m_LocalVariables:
+        m_Variables: []
+    RankPrice: 0
+    Product: 0
+    Quantity: 1
+    Experience: 2
+    Ingredients:
+    - Item: 13
+      Count: 1
+    - Item: 15
+      Count: 1
+    - Item: 12
+      Count: 2
+    Output: 31
+  - Id: 10
+    Station: 3
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName:
+        m_TableCollectionNameGuid: 3b270e135d742414b920b68f02d64135
+      m_LocaleOverride:
+        m_Code:
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 8105050003
+        m_Key:
+      m_LocalVariables:
+        m_Variables: []
+    RankPrice: 0
+    Product: 0
+    Quantity: 1
+    Experience: 2
+    Ingredients:
+    - Item: 12
+      Count: 2
+    - Item: 14
+      Count: 2
+    Output: 32
+  - Id: 11
+    Station: 3
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName:
+        m_TableCollectionNameGuid: 3b270e135d742414b920b68f02d64135
+      m_LocaleOverride:
+        m_Code:
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 8105050004
+        m_Key:
+      m_LocalVariables:
+        m_Variables: []
+    RankPrice: 0
+    Product: 0
+    Quantity: 1
+    Experience: 2
+    Ingredients:
+    - Item: 13
+      Count: 1
+    - Item: 14
+      Count: 2
+    Output: 33
+  - Id: 12
+    Station: 1
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName:
+        m_TableCollectionNameGuid: 3b270e135d742414b920b68f02d64135
+      m_LocaleOverride:
+        m_Code:
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 8105050005
+        m_Key:
+      m_LocalVariables:
+        m_Variables: []
+    RankPrice: 0
+    Product: 0
+    Quantity: 1
+    Experience: 2
+    Ingredients:
+    - Item: 13
+      Count: 1
+    - Item: 12
+      Count: 4
+    Output: 34
+  - Id: 13
+    Station: 3
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName:
+        m_TableCollectionNameGuid: 3b270e135d742414b920b68f02d64135
+      m_LocaleOverride:
+        m_Code:
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 8105050006
+        m_Key:
+      m_LocalVariables:
+        m_Variables: []
+    RankPrice: 0
+    Product: 0
+    Quantity: 1
+    Experience: 2
+    Ingredients:
+    - Item: 13
+      Count: 1
+    - Item: 12
+      Count: 4
+    - Item: 14
+      Count: 2
+    Output: 35
+  - Id: 14
+    Station: 1
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName:
+        m_TableCollectionNameGuid: 3b270e135d742414b920b68f02d64135
+      m_LocaleOverride:
+        m_Code:
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 8105050007
+        m_Key:
+      m_LocalVariables:
+        m_Variables: []
+    RankPrice: 0
+    Product: 0
+    Quantity: 1
+    Experience: 2
+    Ingredients:
+    - Item: 12
+      Count: 1
+    Output: 36
+  - Id: 15
+    Station: 1
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName:
+        m_TableCollectionNameGuid: 3b270e135d742414b920b68f02d64135
+      m_LocaleOverride:
+        m_Code:
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 8105050008
+        m_Key:
+      m_LocalVariables:
+        m_Variables: []
+    RankPrice: 0
+    Product: 0
+    Quantity: 1
+    Experience: 2
+    Ingredients:
+    - Item: 4
+      Count: 2
+    - Item: 5
+      Count: 1
+    Output: 37
+  - Id: 16
+    Station: 2
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName:
+        m_TableCollectionNameGuid: 3b270e135d742414b920b68f02d64135
+      m_LocaleOverride:
+        m_Code:
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 8105050009
+        m_Key:
+      m_LocalVariables:
+        m_Variables: []
+    RankPrice: 0
+    Product: 0
+    Quantity: 1
+    Experience: 2
+    Ingredients:
+    - Item: 4
+      Count: 2
+    - Item: 5
+      Count: 1
+    Output: 38
+  - Id: 17
+    Station: 3
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName:
+        m_TableCollectionNameGuid: 3b270e135d742414b920b68f02d64135
+      m_LocaleOverride:
+        m_Code:
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 8105050010
+        m_Key:
+      m_LocalVariables:
+        m_Variables: []
+    RankPrice: 0
+    Product: 0
+    Quantity: 1
+    Experience: 2
+    Ingredients:
+    - Item: 4
+      Count: 2
+    - Item: 5
+      Count: 1
+    Output: 39
+  - Id: 18
+    Station: 1
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName:
+        m_TableCollectionNameGuid: 3b270e135d742414b920b68f02d64135
+      m_LocaleOverride:
+        m_Code:
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 8105050011
+        m_Key:
+      m_LocalVariables:
+        m_Variables: []
+    RankPrice: 0
+    Product: 0
+    Quantity: 1
+    Experience: 2
+    Ingredients:
+    - Item: 12
+      Count: 4
+    - Item: 5
+      Count: 1
+    Output: 40
+  - Id: 19
+    Station: 3
+    DisplayName:
+      m_TableReference:
+        m_TableCollectionName:
+        m_TableCollectionNameGuid: 3b270e135d742414b920b68f02d64135
+      m_LocaleOverride:
+        m_Code:
+      m_EnableFallback: 1
+      m_TableEntryReference:
+        m_KeyId: 8105050012
+        m_Key:
+      m_LocalVariables:
+        m_Variables: []
+    RankPrice: 0
+    Product: 0
+    Quantity: 1
+    Experience: 2
+    Ingredients:
+    - Item: 13
+      Count: 1
+    - Item: 14
+      Count: 2
+    - Item: 12
+      Count: 2
+    Output: 41
   MachineLimit: 3
   references:
     version: 2

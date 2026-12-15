@@ -12,7 +12,7 @@ namespace Vysota
         void IInteractionMode.Enter(FarmClient client,Worker p) => FlightState(p);
         void IInteractionMode.Sync(FarmClient client,Worker p) => FlightState(p);
         void IInteractionMode.Input(FarmClient client,Worker p,float dt,bool play) => Fly(p,dt,play);
-        void IInteractionMode.Draw(FarmClient client,Worker p) { client.visual.Chase(p,AirSpeed,bank,fleet.Vehicle(p.Car),roadLook,p.Car>0&&client.Play.World.Tractor.TowCar==p.Car); }
+        void IInteractionMode.Draw(FarmClient client,Worker p) { client.visual.Chase(p,AirSpeed,bank,fleet.Motor(p.Car),roadLook,p.Car>0&&client.Play.World.Tractor.TowCar==p.Car); }
         string IInteractionMode.Hint(FarmClient client,Worker p) => client.RescueControls.ContextAction(client.Play.World,p);
         void IInteractionMode.Exit(FarmClient client,Worker p) { if(p!=null)FlightState(p); }
         internal FlightController(FarmClient client)
@@ -79,9 +79,17 @@ namespace Vysota
             float accel=brake||!active?GameRules.Current.Transport.BrakeDeceleration:pedal*roadSpeed<0?GameRules.Current.Transport.ReverseAcceleration:pedal==0?GameRules.Current.Transport.CoastDeceleration:GameRules.Current.Transport.Acceleration;
             roadSpeed=MoveTowards(roadSpeed,pedal,dt*accel);
             steer=MoveTowards(steer,move.x*Lerp(GameRules.Current.Transport.CarParkedSteer,GameRules.Current.Transport.CarFastSteer,Clamp01(Abs(roadSpeed)/GameRules.Current.Transport.SteeringSpeed)),dt*GameRules.Current.Transport.SteeringRate);
-            roadLook=DeltaAngle(0,roadLook+look.x);
-            if(Abs(look.x)<.005f&&Abs(roadSpeed)>.5f)roadLook=LerpAngle(roadLook,0,1-Exp(-dt*3));
-            p.Pitch=Clamp(p.Pitch-look.y,-6,52);
+            if(client.visual.OnboardView)
+            {
+                client.visual.LookAround(look,dt,Abs(roadSpeed)>.5f);
+                roadLook=0;
+            }
+            else
+            {
+                roadLook=DeltaAngle(0,roadLook+look.x);
+                if(Abs(look.x)<.005f&&Abs(roadSpeed)>.5f)roadLook=LerpAngle(roadLook,0,1-Exp(-dt*3));
+                p.Pitch=Clamp(p.Pitch-look.y,-6,52);
+            }
             bank=Lerp(bank,-steer*roadSpeed*.013f,1-Exp(-dt*6));
             float distance=roadSpeed*dt;
             int n=Max(1,CeilToInt(Abs(distance)/GameRules.Current.Transport.CarStepDistance));
@@ -110,7 +118,17 @@ namespace Vysota
                     driving=false;steer=0;
                     roadLook=MoveTowardsAngle(roadLook,0,dt*185);
                     float turn=p.Ride==MountKind.Spark?GameRules.Current.Transport.SparkTurn:p.Ride==MountKind.Whale?GameRules.Current.Transport.WhaleTurn:1;
-                    p.Yaw=Repeat(p.Yaw+look.x*turn,360);p.Pitch=Clamp(p.Pitch-look.y,-18,53);
+                    if(p.Passenger&&client.visual.OnboardView)
+                    {
+                        // The seat follows the car. Turning the passenger's head never turns the vehicle.
+                        client.visual.LookAround(look,dt,false);
+                    }
+                    else
+                    {
+                        p.Yaw=Repeat(p.Yaw+look.x*turn,360);
+                        if(client.visual.OnboardView)client.visual.LookAround(look,dt,true,true);
+                        else p.Pitch=Clamp(p.Pitch-look.y,-18,53);
+                    }
                     // A gentle pan follows the fish while the player is winding. Mouse input wins.
                     if(active&&p.Hook!=0&&look.sqrMagnitude<.0001f){
                         Vector3 aim=SkyFishing.FishAt(client.session.World,p.Hook)-p.Pos;
@@ -131,6 +149,8 @@ namespace Vysota
                     float cruise=p.Ride switch{
                         MountKind.Spark=>fast?GameRules.Current.Transport.SparkBoostSpeed:GameRules.Current.Transport.SparkCruiseSpeed,MountKind.Whale=>fast?GameRules.Current.Transport.WhaleBoostSpeed:GameRules.Current.Transport.WhaleCruiseSpeed,_=>p.Hook!=0?GameRules.Current.Transport.FishingCruiseSpeed:fast?GameRules.Current.Transport.AircraftBoostSpeed:GameRules.Current.Transport.AircraftCruiseSpeed
                     };
+                    if(!fast&&client.session.World.Fishery.For(p.Id) is Brood school)
+                        cruise=Min(cruise,SchoolFlight.Pace(school)*.94f);
                     var wanted=Quaternion.Euler(0,p.Yaw,0)*Vector3.ClampMagnitude(new Vector3(x,y*GameRules.Current.Transport.VerticalThrottle,z),1)*cruise;
                     velocity=Vector3.MoveTowards(velocity,wanted,dt*(p.Ride==MountKind.Whale?GameRules.Current.Transport.WhaleAcceleration:p.Ride==MountKind.Spark?GameRules.Current.Transport.SparkAcceleration:GameRules.Current.Transport.AircraftAcceleration));
                     if(!p.Passenger){
@@ -140,6 +160,11 @@ namespace Vysota
                         if(wasHigh&&CrewActions.Grounded(client.session.World,p)){client.visual.Impulse(.31f);client.uiRefresh=0;}
                     }
                 }
+            }
+            if(p.AtWheel)
+            {
+                p.SteeringAngle=driving?steer:-bank*2;
+                if(active&&client.Inputs.Pressed(Control.Horn))client.session.Rpc.Honk();
             }
             bool winding=active&&p.Hook!=0&&client.Inputs.Held(Control.Primary);
             if(winding!=reelHeld){
@@ -154,6 +179,11 @@ namespace Vysota
             bool ready=Time.unscaledTime>=flightLock;
             if(ready&&CrewActions.Grounded(client.session.World,p)&&client.Inputs.Pressed(Control.Interact)){SwitchDrive();return "";}
             if(p.Hook==0&&CrewActions.Grounded(client.session.World,p))return p.Passenger&&CrewActions.Driver(w,p.Car)==null?Loc.Get("Flight.WaitDriver"):SkyFishing.Riding(p)?client.Binding(Control.Jump)+Loc.Get("Flight.TakeOff"):"";
+            if(w.Fishery.For(p.Id)!=null)
+            {
+                if(client.Inputs.Pressed(Control.Secondary))client.ui.Office.Open(OfficeTab.Fish,w.Fishery.For(p.Id).Facility);
+                return Loc.Format("Coop.GuideLight",client.Binding(Control.Sprint),client.Binding(Control.Office));
+            }
             if(p.Hook==0&&p.Pos.y<0)return Loc.Get("Flight.BelowIsland");
             if(w.Phase!=Phase.Night)return ShowFlightKeys?Loc.Get("Fishing.AtNight"):"";
             if(p.Hook!=0){
@@ -166,7 +196,7 @@ namespace Vysota
             }
             float best=.275f;
             for(int i=1;i<=SkyFishing.SchoolSize;i++){
-                if(!SkyFishing.InSky(w,i)||SkyFishing.Angler(w,i)!=null)continue;
+                if(!SkyFishing.InSky(w,i)||CarHorn.Fleeing(w,i)||SkyFishing.Angler(w,i)!=null)continue;
                 var at=SkyFishing.FishAt(w,i);
                 if((at-p.Pos).sqrMagnitude>41*41)continue;
                 var v=client.cam.WorldToViewportPoint(at);

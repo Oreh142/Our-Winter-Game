@@ -39,8 +39,12 @@ namespace Vysota
         public static bool FlatGround(WorldState w,Vector3 at)
         {
             if(!Farm.Finite(at.x)||!Farm.Finite(at.z))return false;
-            if(at.x*at.x+at.z*at.z>900f)return false;
-            if(w.Layout.OnTrack(at)) return false;
+            if(!Farm.Near(at,Vector3.zero,IslandPlots.Radius-1.5f))return false;
+            foreach(var station in w.Layout.Stations)
+            {
+                var local=station.Local(at);
+                if(Mathf.Abs(local.z-RailTrajectory.TrackOffset)<2.1f&&Mathf.Abs(local.x)<25.5f)return false;
+            }
             if(at.x>=5.5f && at.x<=11.5f && at.z>=1 && at.z<=7) return false;
             if(at.x>=7.3f && at.x<=9.7f && at.z>=-.41f && at.z<1) return false;
             return true;
@@ -146,6 +150,11 @@ namespace Vysota
         // retain bought vehicles and the last valid landing of each driver.
         public static void ResetCrew(WorldState w)
         {
+            w.BusRuns.Clear();
+            Hauling.Park(w);
+            SchoolFlight.Restore(w);
+            w.Works.Lowered=false;
+            w.Works.LastDriver=0;
             for(int i=0;i<w.Cars.Count;i++)
             {
                 var c=w.Cars[i];
@@ -158,7 +167,8 @@ namespace Vysota
             foreach(var p in w.Workers)
             {
                 if(p.Tractor)TractorActions.ParkTractor(w,p);
-                var pos=p.RailSeat>0||p.DropSpeed>0||p.HookedBy!=0?Farm.Spawn:p.Pos;
+                var pos=p.OnBus||p.RailSeat>0||p.DropSpeed>0||p.HookedBy!=0?Farm.Spawn:p.Pos;
+                CrewEmotes.Stop(p);
                 p.Speaking=false;p.DropSpeed=p.Grace=p.LineTime=0;p.Snag=p.HookedBy=0;p.Struggles=0;
                 p.FallTime=0;
                 if(p.Seat>0) pos=w.Layout.Seat(p.Seat).Exit(p.Seat);
@@ -168,7 +178,7 @@ namespace Vysota
                     pos=SideExit(w,car.Pos,car.Yaw,p.Passenger);
                 }
                 else if(p.Flying && !Grounded(w,p)) pos=Farm.Spawn;
-                if(!FlatGround(w,pos)) pos=Farm.Spawn;
+                if(!FlatGround(w,pos)&&!BusPier.Walkable(pos)) pos=Farm.Spawn;
                 FarmObject.Release(w,p);
                 float grace=p.HurtCd;
                 Release(p,pos);
@@ -179,6 +189,8 @@ namespace Vysota
         internal static void Stand(WorldState w,Worker p)
         {
             if(p.Seat<=0) return;
+            var neighbour=BenchSeats.BumpingNeighbour(w,p);
+            if(neighbour!=null)neighbour.Bumped=0;
             p.Pos=w.Layout.Seat(p.Seat).Exit(p.Seat);
             p.Exit();
             p.SlideFrom=0;p.SlideLeft=0;p.Bumped=0;
@@ -194,6 +206,7 @@ namespace Vysota
             ok=true;
             if(act)
             {
+                foreach(var q in w.Workers)if(q.Bumped==p.Id)q.Bumped=0;
                 p.Enter(w.Objects[w.Layout.Slots<Bench>()[(seat-1)/2]].Id,Vysota.Bench.Sit,seat,Access.Bench);
                 p.Pos=w.Layout.Seat(seat).Point(seat);
                 p.Yaw=w.Layout.Seat(seat).Yaw;
@@ -279,10 +292,10 @@ namespace Vysota
             if(!act) return Loc.Get("Car.Relocate");
             w.Cars[slot-1].Pos=bay.Pos;
             w.Cars[slot-1].Yaw=bay.Yaw;
-            return Loc.Get("Car.Number")+slot+"   ·   "+IslandPlots.Home;
+            return Loc.Get("Car.Number")+slot+"    "+IslandPlots.Home;
         }
 
-        [ServerRpc(Access = Access.Crew)]
+        [ServerRpc(Access = Access.Crew | Access.Bus)]
         internal static RpcResult Skin(RpcContext ctx, int skin)
         {
             if (skin is < 0 or > 1) return RpcResult.Reject(Loc.Get("Crew.SelectLook"));
@@ -292,7 +305,7 @@ namespace Vysota
             return RpcResult.Success();
         }
 
-        [ServerRpc(Access = Access.Alive)]
+        [ServerRpc(Access = Access.Alive | Access.Bus)]
         internal static RpcResult Voice(RpcContext ctx, bool speaking)
         {
             if (!ctx.Player.Fan) return RpcResult.Reject("");

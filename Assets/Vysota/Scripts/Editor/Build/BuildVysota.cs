@@ -13,7 +13,7 @@ namespace Vysota
         static void Build(bool review)
         {
             InterfaceChecks.Run();
-            var dir=Path.GetFullPath(review?"Builds/Review07":"Builds/Windows-0.7.0");
+            var dir=Path.GetFullPath(review?"Builds/Review106":"Builds/Windows-0.10.6");
             Directory.CreateDirectory(dir);
             var options=new BuildPlayerOptions {
                 target=BuildTarget.StandaloneWindows64,
@@ -26,6 +26,8 @@ namespace Vysota
             if(r.summary.result!=BuildResult.Succeeded)throw new Exception(r.summary.result.ToString());
             File.Copy("steam_appid.txt",Path.Combine(dir,"steam_appid.txt"),true);
             if(!review){
+                foreach(var path in Directory.GetFiles("Docs","*.txt",SearchOption.TopDirectoryOnly))
+                    File.Copy(path,Path.Combine(dir,Path.GetFileName(path)),true);
                 string licenses=Path.Combine(dir,"Licenses");
                 Directory.CreateDirectory(licenses);
                 foreach(var path in Directory.GetFiles("Vendor")){

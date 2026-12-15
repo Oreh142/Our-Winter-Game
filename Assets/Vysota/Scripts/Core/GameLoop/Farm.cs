@@ -43,15 +43,6 @@ namespace Vysota
             layout.Validate();
             var w=new WorldState { Seed=seed,Layout=layout };
             w.Cars.Add(new ParkedCar {Pos=layout.Bays[0].Pos,Yaw=layout.Bays[0].Yaw});
-            // A complete first order, partly grown. Put an unwatered bed straight ahead.
-            Add(w, SiteKind.Plot, Vector3.zero).Crop=Tool.Rye;
-            var starter=Add(w, SiteKind.Plot,new Vector3(-WorldQuery.Grid,0,0));
-            starter.Crop=Tool.Rye;
-            starter.Watered=true;
-            starter.Growth=GameRules.Current.Cultivation.StarterGrowth;
-            Add(w, SiteKind.Plot,new Vector3(WorldQuery.Grid,0,0)).Crop=Tool.Beet;
-            Add(w, SiteKind.Plot,new Vector3(WorldQuery.Grid*2,0,0)).Crop=Tool.Moon;
-
             // The closest wood and iron stay fixed so every seed is viable. Each
             // extra pair occupies its own strip away from the walk back to the well.
             var rnd=new System.Random(seed);
@@ -71,6 +62,8 @@ namespace Vysota
             }
             Production.CreateHomeTables(w);
             Forestry.SeedGrove(w,grove);
+            Forestry.OuterGrove(w);
+            Meadow.Seed(w);
             FarmObject.Spawn(w);
             w.DispatchDepot=w.Objects[layout.Slots<RailwayStation>()[0]].Id;
             return w;
@@ -104,6 +97,8 @@ namespace Vysota
             if(p==null) return;
             FarmObject.Release(w,p);
             RescueLines.CutLines(w,p);
+            if(w.Works.Puller==id)Hauling.Park(w);
+            SchoolFlight.Release(w,id);
             if(p.Tractor)TractorActions.ParkTractor(w,p);
             CrewActions.HandOver(w,p);
             if (p.Profile != null) w.Absent.Add(new StoredPack { Profile=p.Profile, Pack=p.Pack });
@@ -125,18 +120,24 @@ namespace Vysota
         internal static bool Near(Vector3 a,Vector3 b,float reach) => DistanceSq(a,b)<=reach*reach;
         internal static bool Finite(float n) => !float.IsNaN(n) && !float.IsInfinity(n);
 
-        public static bool CanPlace(WorldState w,Vector3 point)
+        public static bool CanPlace(WorldState w,Vector3 point)=>CanPlace(w,point,false);
+        internal static bool CanPlace(WorldState w,Vector3 point,bool byTractor)
         {
             var a=WorldQuery.Snap(point);
             if(!Finite(a.x)||!Finite(a.z))return false;
-            if(FishBreeding.PenBlocked(w,a))return false;
+            if(FishBreeding.PenBlocked(w,a)||IslandPlan.Blocked(w,a,.71f))return false;
             foreach(var site in w.Sites)
                 if(site.Kind==SiteKind.Workbench&&Near(site.Pos,a,1.95f))return false;
-            if(IslandPlots.IslandAt(a)!=0)return false;
-            if(Near(a,TractorActions.TractorHome,2.6f))return false;
-            if(Mathf.Abs(a.x)>12f||a.z< -10||a.z>13) return false;
-            if(a.x>=4.5f && a.z>=0f && a.z<=7.5f) return false; // house and porch
+            if(IslandPlots.IslandAt(a)!=0||BusPier.Reserved(a,Vector2.one*.71f))return false;
+            if(Near(a,TractorActions.TractorHome,2.6f)||Near(a,IslandPlan.CartHome,1.85f))return false;
+            if(!Near(a,Vector3.zero,IslandPlots.Radius-1.5f))return false;
+            if(a.x>=4.5f && a.x<=12.5f && a.z>=-1 && a.z<=7.5f) return false;
+            if(Near(a,new Vector3(-17.7f,0,11.25f),3))return false;
             if(w.Layout.Reserved(a,.7f)||Near(a,Spawn,.9f))return false;
+            foreach(var rail in w.Layout.Stations)
+                if(Mathf.Abs(rail.Local(a).z-RailTrajectory.TrackOffset)<2.5f)return false;
+            if((!byTractor&&w.Works.HasTractor&&Near(w.Tractor.Pos,a,1.65f))||(w.Works.HasCart&&Near(w.Works.CartAt,a,1.33f)))return false;
+            foreach(var car in w.Cars)if(Near(car.Pos,a,2.25f))return false;
             foreach(var s in w.Sites)if(Near(s.Pos,a,1.35f))return false;
             return true;
         }
@@ -185,17 +186,29 @@ namespace Vysota
             {
                 float step=Mathf.Min(dt,GameRules.Current.World.MaxTimeStep);
                 dt-=step;
+                float previousTime=w.Time;
                 Clock(w,step);
+                BusTrip.Tick(w,step);
                 BenchSeats.BenchTick(w,step);
                 RescueLines.AutoTick(w,step);
                 SkyFishing.AirTick(w,step);
                 RescueLines.LineTick(w,step);
                 TractorActions.TractorTick(w,step);
+                Fieldwork.Tick(w,step);
+                Trails.Tick(w,previousTime);
+                Meadow.Tick(w,previousTime);
+                CapyVisits.Tick(w,step);
+                Hauling.Tick(w,step);
+                Milling.Tick(w,step);
+                NurseryCycle.Tick(w,step);
                 FishBreeding.HatcheryTick(w,step);
+                Market.Tick(w,step);
                 TrainIncursions.TrainTick(w,step);
+                Freight.Tick(w,step);
                 TrainRiders.TrackRiders(w,step);
                 foreach(var p in w.Workers)
                 {
+                    CrewEmotes.Tick(p,step);
                     p.HurtCd=Mathf.Max(0,p.HurtCd-step);
                     p.AttackCd=Mathf.Max(0,p.AttackCd-step);
                     if(p.Hp>0) continue;

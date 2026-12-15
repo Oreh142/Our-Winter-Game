@@ -53,12 +53,13 @@ namespace Vysota
 
         // The first part of the fall runs parallel to the freight car. Then
         // the last grip gives way, the boots slip sideways and gravity takes over.
-        public static float ReleaseAt(int seat)=>Sqrt((32-RailTrajectory.Platform-RailOffset(seat))/RailTrajectory.AccelerationFactor);
+        public static float RimX => Sqrt(Max(1,IslandPlots.Radius*IslandPlots.Radius-Pow(RailTrajectory.Track-1.79f,2)));
+        public static float ReleaseAt(int seat)=>Sqrt((RimX-RailTrajectory.Platform-RailOffset(seat))/RailTrajectory.AccelerationFactor);
         public static Vector3 FallingBody(float t,int seat)
         {
             float release=Max(0,t-1.72f);
             float start=ReleaseAt(seat);
-            float x=32+RailTrajectory.AccelerationFactor*(2*start+t)*t-.92f*release*release;
+            float x=RimX+RailTrajectory.AccelerationFactor*(2*start+t)*t-.92f*release*release;
             return new Vector3(x,.74f-.39f*Min(t,1.72f)-4.9f*release*release,
                 RailTrajectory.Track-1.79f-.44f*Min(t,1.72f)-2.14f*release);
         }
@@ -70,7 +71,7 @@ namespace Vysota
                 if(p.FallTime==0){
                     var local=Footboard(TrainX(w,p.RailDepot),p.RailSeat);
                     p.Pos=RailTrajectory.Place(frame,local);
-                    if(local.x<32)continue;
+                    if(local.x<RimX)continue;
                     p.FallTime=Max(.001f,WorldQuery.TrainDuration-w.Dispatch-ReleaseAt(p.RailSeat));
                 }else p.FallTime+=dt;
                 if(p.FallTime<ReturnTime){

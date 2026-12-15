@@ -57,7 +57,29 @@ namespace Vysota
                 FarmCommands.Apply(w,friend.Id,bad);
                 Test(key==style.Installed&&w.Money==balance,"invalid purchase");
             }
+            var paint=CarParts.Command(CarParts.Tractor,CarParts.Paint,3);
+            Test(!FarmCommands.Preview(w,owner.Id,paint),"cannot paint before purchase");
+            w.Works.Equipment=FarmWorks.TractorKey;
+            w.Tractor.Pos=TractorActions.TractorHome;
+            Test(!FarmCommands.Preview(w,owner.Id,paint),"must be at garage");
+            owner.Pos=w.Tractor.Pos+UnityEngine.Vector3.left*3;
+            w.Money=0;
+            Test(!FarmCommands.Preview(w,owner.Id,paint),"cannot borrow a car unlock");
+            w.Money=8200;
+            for(int group=0;group<8;group++)
+            {
+                var choice=CarParts.Command(CarParts.Tractor,group,1);
+                Test(FarmCommands.Preview(w,owner.Id,choice)&&w.Works.Livery.Current(group)==0,"preview only");
+                int cash=w.Money;
+                FarmCommands.Apply(w,owner.Id,choice);
+                FarmCommands.Apply(w,owner.Id,CarParts.Command(CarParts.Tractor,group,0));
+                FarmCommands.Apply(w,owner.Id,choice);
+                Test(w.Money==cash-CarParts.Menu[group][1].Price&&w.Works.Livery.Current(group)==1&&
+                    style.Installed==key,"independent tractor refit");
+            }
             var copy=Wire.Decode<WorldState>(Wire.Encode(w));
+            Test(copy.Works.Livery.Collection==w.Works.Livery.Collection&&
+                copy.Works.Livery.Installed==w.Works.Livery.Installed,"tractor snapshot");
             Test(copy.Cars[0].Style.Installed==key&&copy.Cars[0].Style.Collection==style.Collection,"snapshot");
             Test(copy.Cars[1].Style.Installed==0&&copy.Cars[1].Style.Collection==0,"second car");
             copy.Money=0;

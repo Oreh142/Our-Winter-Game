@@ -109,6 +109,18 @@ namespace Vysota
             return tr;
         }
 
+        // Replace a private mesh without replacing its renderer, children or bindings.
+        internal void Rebuild(Transform part)
+        {
+            var filter=part.GetComponent<MeshFilter>();
+            var old=filter.sharedMesh;
+            var fresh=Draw.Bake(part.name);
+            filter.sharedMesh=fresh;
+            meshes.Remove(old);
+            meshes.Add(fresh);
+            Object.Destroy(old);
+        }
+
         // Polygonal cylinders, rims and lenses with an arbitrary axis.
         public void Round(V a,V b,float r,float R,int paint,int count=10,float glow=0,bool cap=true,int tile=Grain)
         {

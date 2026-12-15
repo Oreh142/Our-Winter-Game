@@ -1,4 +1,5 @@
 using UnityEngine;
+using static Vysota.Dye;
 
 namespace Vysota
 {
@@ -10,7 +11,7 @@ namespace Vysota
         {
             // Normalized position of the Release marker in the Plant action.
             const float ReleaseProgress=.625f;
-            readonly GameObject model, can, wrench, sickle, sapling, forester;
+            readonly GameObject model, can, wrench, sickle, sapling, forester, hoe;
             readonly GameObject[] packets, trim;
             readonly SpriteRenderer carried;
             readonly Renderer sicklePaint;
@@ -25,7 +26,32 @@ namespace Vysota
             int quality, applied=-1;
             float progress, lowered, lastTime, lastStrength;
 
-            public HandRig(Transform wrist)
+            // Match the imported axe's grip and local Z handle. Both hands use this mesh.
+            static void HandHoe(Weave m)
+            {
+                Vector3 Shaft(float z)=>V(0,0,z);
+                m.Rod(Shaft(-.147f),Shaft(.306f),.017f,.013f,Wood,9);
+                m.Rod(Shaft(-.15f),Shaft(-.121f),.019f,.019f,Brass,8);
+                m.Rod(Shaft(.211f),Shaft(.253f),.018f,.016f,Enamel,8);
+                for(int i=0;i<3;i++)
+                    m.Rod(Shaft(.248f+i*.009f),Shaft(.254f+i*.009f),.018f,.018f,Brass,8);
+                m.Rod(Shaft(.274f),Shaft(.311f),.024f,.024f,Slate,8);
+                m.Rod(Shaft(.292f),V(-.072f,0,.286f),.017f,.022f,Iron);
+                m.Box(V(0,0,.314f),V(.018f,.018f,.008f),Brass);
+                // Flared steel blade with a bright bevel, visible from either side.
+                Vector3 P(float x,float side,float y,float z)=>V(-x,y*side,z);
+                void Plate(float x,float dx,float y,float dy,float z,float dz,int tint)
+                {
+                    m.Quad(P(x,1,y,z),P(dx,1,dy,dz),P(dx,-1,dy,dz),P(x,-1,y,z),tint,0,true);
+                }
+                Plate(.055f,.096f,.018f,.084f,.284f,.275f,Slate);
+                Plate(.096f,.165f,.084f,.093f,.275f,.245f,Iron);
+                Plate(.165f,.181f,.093f,.089f,.245f,.237f,Tin);
+                Plate(.181f,.184f,.089f,.087f,.237f,.235f,Wax);
+                m.Rod(V(-.055f,0,.286f),V(-.121f,0,.266f),.013f,.004f,Slate);
+            }
+
+            public HandRig(FarmArt art,Transform wrist)
             {
                 this.wrist=wrist;
                 model=Object.Instantiate(Resources.Load<GameObject>("Field/Hands"),wrist,false);
@@ -50,12 +76,13 @@ namespace Vysota
                 sickle=Item("Sickle");
                 sapling=Item("Sapling");
                 forester=Item("Forester");
+                hoe=art.Part("Hoe",tools,art.Shape(1890,"Garden hoe",HandHoe),forester.transform.localPosition,art.skin).gameObject;
                 packets=new[]{Item("Rye"),Item("Beet"),Item("Moon")};
                 trim=new[]{Item("Trim1"),Item("Trim2"),Item("Trim3")};
                 sicklePaint=sickle.GetComponent<Renderer>();
                 Spout=can.transform.Find("Spout");
                 SeedLip=tools.Find("SeedLip");
-                foreach(var prop in new[]{can,wrench,sickle,sapling,forester})prop.SetActive(false);
+                foreach(var prop in new[]{can,wrench,sickle,sapling,forester,hoe})prop.SetActive(false);
                 foreach(var prop in packets)prop.SetActive(false);
                 foreach(var decoration in trim)decoration.SetActive(false);
                 carried=CarriedSprite(wrist);
@@ -65,9 +92,9 @@ namespace Vysota
             }
 
             GameObject Prop(Tool tool) => tool switch {
-                Tool.Sickle=>sickle, Tool.WateringCan=>can, Tool.Axe=>forester, Tool.Sapling=>sapling,
+                Tool.Sickle=>sickle, Tool.WateringCan=>can, Tool.Axe=>forester, Tool.Hoe=>hoe, Tool.Sapling=>sapling,
                 Tool.Rye or Tool.Beet or Tool.Moon=>packets[(int)tool],
-                Tool.Sprinkler or Tool.Beacon=>wrench, _=>null
+                Tool.Sprinkler or Tool.Beacon or Tool.Structure=>wrench, _=>null
             };
 
             // All handheld meshes share the same socket, rest axes and texture atlas.
@@ -88,9 +115,9 @@ namespace Vysota
                 }
                 motion=tool switch {
                     Tool.Sickle when attack=>sweep,
-                    Tool.WateringCan=>water, Tool.Axe=>chop, Tool.Sapling=>plant,
+                    Tool.WateringCan=>water, Tool.Axe or Tool.Hoe=>chop, Tool.Sapling=>plant,
                     Tool.Rye or Tool.Beet or Tool.Moon=>scatter,
-                    Tool.Sprinkler or Tool.Beacon=>fasten, _=>reap
+                    Tool.Sprinkler or Tool.Beacon or Tool.Structure=>fasten, _=>reap
                 };
                 progress=swing;
                 quality=held.Level;

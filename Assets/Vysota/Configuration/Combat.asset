@@ -16,6 +16,10 @@ MonoBehaviour:
   ApproachTime: 8.0
   IncursionLength: 85.0
   EscortLength: 40.0
+  RaidSight: 19
+  RaidSpeed: 4.5
+  RaidDelay: 2.2
+  RaidCash: 2
   RetreatTime: 3.0
   MiteHealth: 24
   WispHealth: 31

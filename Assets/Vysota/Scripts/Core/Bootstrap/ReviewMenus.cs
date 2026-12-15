@@ -264,7 +264,10 @@ namespace Vysota
             yield return rendered;
             At(Page.Slots);
             var slots = (SlotsView)menus.Current.Screen;
-            Check(slots.Cards.Length==3 && slots.Cards.All(c=>c.Caption.text.Contains(Loc.Get("Menu.EmptySlot"))), "empty slots");
+            Check(slots.Cards.Length==3 && slots.Cards.All(c=>c.Caption.text.Contains(Loc.Get("Menu.EmptySlot")))
+                && slots.Delete.All(b=>!b.gameObject.activeSelf), "empty slots");
+            var stock=slots.Cards.Select(card=>card.Photo.texture).ToArray();
+            var stockCrops=slots.Cards.Select(card=>card.Photo.uvRect).ToArray();
             Shot("07-solo");
             Click(slots.Close);
             yield return deal;
@@ -277,6 +280,7 @@ namespace Vysota
             yield return flip;
             At(Page.None);
             Check(session?.Me!=null && !ui.Blocked && saveFile==FileFor(1),"first start");
+            Check(session.Me.OnBus&&Interactions.Mode is BusRide,"new solo flight");
             int firstSeed=loaded.Seed;
             ui.Back();
             yield return wait;
@@ -318,6 +322,13 @@ namespace Vysota
             At(Page.Title);
             Check(SlotDate(1).HasValue && !SlotDate(2).HasValue && !SlotDate(3).HasValue,"save on leave");
             var first=File.ReadAllBytes(FileFor(1));
+            var firstStamp=SlotDate(1);
+            string PhotoFile(int slot)=>FarmSave.PhotoPath(FileFor(slot));
+            var winter=FarmSave.ReadPhoto(FileFor(1));
+            Check(winter!=null,"photo on pause and leave");
+            File.WriteAllBytes(Path.Combine(path,"winter.png"),winter);
+            // Simulate a pre-album farm without touching the .vys file.
+            File.Delete(PhotoFile(1));
             // Create a second and third farm through different routes, then resume
             // each from the other route. The first file is also the legacy slot.
             var seeds = new int[] { firstSeed, 0, 0 };
@@ -337,13 +348,28 @@ namespace Vysota
                 for(int i=0;i<3;i++)
                     Check(slots.Cards[i].Caption.text.Contains(Loc.Get("Menu.EmptySlot")) == !File.Exists(FileFor(i+1)), "slot state");
                 bool resume=File.Exists(FileFor(slot));
-                if(slot==2 && host) Shot("09-slots");
+                for(int i=0;i<3;i++)
+                {
+                    var image=slots.Cards[i].Photo;
+                    if(File.Exists(FileFor(i+1)))
+                        Check(image.texture && image.texture!=stock[i] &&
+                            Mathf.Abs(image.texture.width*image.uvRect.width-image.texture.height)<1,"square photograph "+i);
+                    else Check(image.texture==stock[i]&&image.uvRect==stockCrops[i],"original empty card "+i);
+                }
+                if(slot==2 && host)
+                {
+                    Shot("09-slots");
+                    Check(!File.Exists(PhotoFile(1))&&SlotDate(1)==firstStamp,"legacy preview is read only");
+                    FarmSave.WritePhoto(FileFor(1),first.Skip(4).Take(32).ToArray(),winter);
+                }
                 if(slot==1 && !host) Shot("10-occupied");
                 Click(slots.Cards[slot-1].Click);
                 yield return flip;
                 if(host)
                 {
                     At(Page.Room);
+                    Check(((RoomView)menus.Current.Screen).Photo.texture==slots.Cards[slot-1].Photo.texture,"same room photo");
+                    if(resume)Shot("room-"+slot);
                     if(!resume)
                     {
                         yield return rendered;
@@ -361,15 +387,41 @@ namespace Vysota
                 }
                 At(Page.None);
                 Check(session?.Me!=null && session.Host && Mode==(host ? Mode.Socket : Mode.Solo) && saveFile==FileFor(slot), "selected mode and file");
+                Check(session.Me.OnBus==!resume&&loaded.BusRuns.Count==(resume?0:1),"flight only for empty slots");
                 Check(!ui.Canvas.GetComponentInChildren<DeckView>(true),"deck cleanup");
                 if(resume) Check(loaded.Seed==seeds[slot-1],"resumed farm");
                 else seeds[slot-1]=loaded.Seed;
+                if(!resume)
+                {
+                    loaded.Day=(slot==2?2:3)*WorldSeasons.DaysPerSeason+1;
+                    loaded.Time=slot==2?129:WorldQuery.SunsetAt+3;
+                    if(slot==3)loaded.Works.Buildings.Add(new Worksite{Id=++loaded.NextId,Kind=BuildingKind.Shed,Pos=new Vector3(0,0,-24)});
+                    for(int z=-8;z<=-3;z++)
+                    for(int x=-5;x<=3;x++)
+                    {
+                        var pos=new Vector3(x,0,z)*WorldQuery.Grid;
+                        if(!Farm.CanPlace(loaded,pos))continue;
+                        loaded.Sites.Add(new Site{Id=++loaded.NextId,Kind=SiteKind.Plot,Pos=pos,Crop=slot==2?Tool.Rye:Tool.Beet,Watered=true,Growth=1});
+                    }
+                    yield return wait;
+                }
                 if(slot==2 && !host)
                 {
+                    var previous=FarmSave.ReadPhoto(FileFor(2));
+                    Check(previous!=null&&!previous.SequenceEqual(winter),"separate summer farm photo");
+                    loaded.Time=119;
+                    loaded.Works.Equipment|=FarmWorks.TractorKey;
+                    loaded.Tractor.Pos=TractorActions.TractorHome;
                     autoSave=0;
                     yield return null;
                     yield return wait;
                     Check(File.Exists(FileFor(2)+".bak"),"autosave backup");
+                    deadline=Time.realtimeSinceStartup+3;
+                    byte[] updated;
+                    while((updated=FarmSave.ReadPhoto(FileFor(2)))==null && Time.realtimeSinceStartup<deadline)
+                        yield return null;
+                    Check(updated!=null&&!updated.SequenceEqual(previous),"autosave updates photo");
+                    File.WriteAllBytes(Path.Combine(path,"summer.png"),updated);
                 }
                 End(!resume);
                 yield return wait;
@@ -387,10 +439,154 @@ namespace Vysota
             At(Page.Title);
             Check(session==null && ui.toast.gameObject.activeSelf && File.ReadAllBytes(FileFor(3)).Length==3 &&
                 File.ReadAllBytes(FileFor(1)).SequenceEqual(first), "corrupt slot");
+            // Delete only isolated review files. A click in the corner must never
+            // also launch a game or make the underlying room controls clickable.
+            Click(((TitleView)menus.Current.Screen).Play.Click);
+            yield return deal;
+            Click(((PlayView)menus.Current.Screen).Solo.Click);
+            yield return deal;
+            yield return rendered;
+            At(Page.Slots);
+            slots=(SlotsView)menus.Current.Screen;
+            Check(slots.Delete.All(b=>b.gameObject.activeInHierarchy),"occupied slot pins");
+            var pin=slots.Delete[1];
+            var corner=Point(pin);
+            var second=File.ReadAllBytes(FileFor(2));
+            var third=File.ReadAllBytes(FileFor(3));
+            MouseAt(corner);
+            yield return wait;
+            yield return rendered;
+            Check(Vector2.Distance(corner,Point(pin))<.1f && slots.Cards[1].Click.navigation.selectOnUp==pin,
+                "pin moved away from pointer");
+            Shot("11-slots-pins");
+            MouseAt(corner,true);
+            yield return null;
+            MouseAt(corner);
+            yield return flip;
+            yield return rendered;
+            At(Page.Reset);
+            var question=(ResetView)menus.Current.Screen;
+            Check(question.Heading.text.Contains("2") && events.currentSelectedGameObject==question.Cancel.gameObject
+                && !slots.Cards[1].Click.IsInteractable() && session==null,"delete confirmation focus");
+            Check(question.Photo.texture==slots.Cards[1].Photo.texture,"same delete photo");
+            Shot("12-confirm");
+            Click(question.Cancel);
+            MouseAt(new Vector2(3,3));
+            yield return flip;
+            At(Page.Slots);
+            Check(File.ReadAllBytes(FileFor(2)).SequenceEqual(second) &&
+                events.currentSelectedGameObject==slots.Cards[1].gameObject,"cancel deletion");
+            InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.DpadUp));
+            yield return null;
+            InputSystem.QueueStateEvent(pad,new GamepadState());
+            yield return wait;
+            Check(events.currentSelectedGameObject==pin.gameObject,"gamepad selects cross");
+            InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.South));
+            yield return null;
+            InputSystem.QueueStateEvent(pad,new GamepadState());
+            yield return flip;
+            At(Page.Reset);
+            Check(events.currentSelectedGameObject==((ResetView)menus.Current.Screen).Cancel.gameObject,"safe default");
+            Click(((ResetView)menus.Current.Screen).Close);
+            yield return flip;
+            At(Page.Slots);
+            Check(File.ReadAllBytes(FileFor(2)).SequenceEqual(second),"close deletion");
+            Click(pin);
+            yield return flip;
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.Escape));
+            yield return null;
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());
+            yield return flip;
+            At(Page.Slots);
+            Check(File.ReadAllBytes(FileFor(2)).SequenceEqual(second),"escape deletion");
+            Click(pin);
+            yield return flip;
+            question=(ResetView)menus.Current.Screen;
+            File.SetLastWriteTimeUtc(FileFor(2),File.GetLastWriteTimeUtc(FileFor(2)).AddMinutes(3));
+            Click(question.Create);
+            yield return wait;
+            At(Page.Reset);
+            Check(!question.Create.IsInteractable() && File.ReadAllBytes(FileFor(2)).SequenceEqual(second),
+                "a newer save survived");
+            Click(question.Cancel);
+            yield return flip;
+            Click(pin);
+            yield return flip;
+            Click(((ResetView)menus.Current.Screen).Create);
+            yield return flip;
+            yield return rendered;
+            At(Page.Slots);
+            Check(!pin.gameObject.activeSelf && !File.Exists(FileFor(2)) && !File.Exists(FileFor(2)+".bak")
+                && slots.Cards[1].Caption.text.Contains(Loc.Get("Menu.EmptySlot")) && slots.Cards[1].Click.IsInteractable()
+                && File.ReadAllBytes(FileFor(1)).SequenceEqual(first) && File.ReadAllBytes(FileFor(3)).SequenceEqual(third),
+                "just the requested slot became free");
+            Check(!File.Exists(PhotoFile(2))&&slots.Cards[1].Photo.texture==stock[1]&&
+                slots.Cards[1].Photo.uvRect==stockCrops[1]&&FarmSave.ReadPhoto(FileFor(1)).SequenceEqual(winter),
+                "photo removed, stock illustration restored, neighbour photo intact");
+            Shot("13-slot-free");
+            Click(slots.Cards[1].Click);
+            yield return flip;
+            Check(session?.Me?.OnBus==true,"empty slot starts a new farm");
+            Save(true);
+            End(true);
+            var latest=FarmSave.ReadPhoto(FileFor(2));
+            yield return wait;
+            Check(latest!=null&&FarmSave.ReadPhoto(FileFor(2)).SequenceEqual(latest),
+                "exit photo written before returning, survives an unfinished autosave");
+            At(Page.Title);
+            Click(((TitleView)menus.Current.Screen).Play.Click);
+            yield return deal;
+            Click(((PlayView)menus.Current.Screen).Host.Click);
+            yield return deal;
+            At(Page.Slots);
+            slots=(SlotsView)menus.Current.Screen;
+            Check(slots.Delete[1].gameObject.activeSelf,"new save in reused slot");
+            var fresh=File.ReadAllBytes(FileFor(2));
+            // Move from each tilted print to its corner, then press and release
+            // the mouse at that exact screen position, including on slot one.
+            foreach(int index in new[]{2,0})
+            {
+                var cross=slots.Delete[index];
+                Vector2 at=Point(cross);
+                MouseAt(Point(slots.Cards[index].Click));
+                yield return wait;
+                MouseAt(at);
+                yield return wait;
+                Check(Vector2.Distance(at,Point(cross))<.1f,"stationary corner "+index);
+                MouseAt(at,true);
+                yield return null;
+                MouseAt(at);
+                yield return flip;
+                At(Page.Reset);
+                question=(ResetView)menus.Current.Screen;
+                Check(question.Heading.text==Loc.Format("Menu.DeleteSlot",index+1)&&session==null,
+                    "correct confirmation for tilted card "+index);
+                MouseAt(Point(question.Create));
+                yield return wait;
+                MouseAt(Point(question.Create),true);
+                yield return null;
+                MouseAt(Point(question.Create));
+                yield return flip;
+                At(Page.Slots);
+                Check(!cross.gameObject.activeSelf&&!File.Exists(FileFor(index+1))&&!File.Exists(FileFor(index+1)+".bak")
+                    &&File.ReadAllBytes(FileFor(2)).SequenceEqual(fresh),"host slot deletion "+index);
+                if(index==2)Check(File.ReadAllBytes(FileFor(1)).SequenceEqual(first),"first file unchanged");
+            }
+            Check(!File.Exists(PhotoFile(1))&&!File.Exists(PhotoFile(3))&&FarmSave.ReadPhoto(FileFor(2))!=null,
+                "only the reused slot has a picture");
+            Shot("14-host-outer-free");
+            Debug.Log("Island photos passed | legacy, three farms, host, autosave, confirmation, delete and reuse");
+            Click(slots.Close);
+            yield return deal;
+            Click(((PlayView)menus.Current.Screen).Close);
+            yield return deal;
+            At(Page.Title);
+            Debug.Log("Slot deletion checked on all three cards with mouse, gamepad, cancel, close, escape, changed file, neighbours, fresh start and host");
             for(int i=1;i<=FarmSave.SlotCount;i++)
             {
                 File.Delete(FileFor(i));
                 File.Delete(FileFor(i)+".bak");
+                File.Delete(FarmSave.PhotoPath(FileFor(i)));
             }
             Directory.Delete(saveDirectory);
             Click(((TitleView)menus.Current.Screen).Quit.Click);

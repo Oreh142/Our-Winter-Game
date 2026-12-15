@@ -8,7 +8,7 @@ namespace Vysota.Net
     // IDs scope calls to a network object. Only explicitly registered methods can be invoked.
     public sealed class RpcBus
     {
-        public const ushort Protocol=0x5610;
+        public const ushort Protocol=0x5618;
         readonly Dictionary<(uint,ushort), Action<ulong,byte[]>> routes=new();
 
         public void Register<T>(uint key, ushort method, Action<ulong,T> receive)

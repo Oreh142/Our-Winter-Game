@@ -4,13 +4,31 @@ namespace Vysota
 {
     public static partial class FarmChecks
     {
+        internal static Site Plant(WorldState w,Worker p,Tool crop,Vector3 pos)
+        {
+            var old=p.Pos;
+            p.Pos=pos+Vector3.back*1.5f;
+            p.HoldItem(ItemId.Hoe);
+            var till=Requests.Use(0,Tool.Hoe,pos);
+            Check(FarmCommands.Preview(w,p.Id,till),"prepare bed "+pos);
+            FarmCommands.Apply(w,p.Id,till);
+            var bed=WorldQuery.FindSite(w,w.NextId);
+            Check(bed.Kind==SiteKind.Tilled,"prepared bed");
+            Act(w,p,Requests.Use(0,crop,pos));
+            Check(bed.Kind==SiteKind.Plot&&bed.Crop==crop,"sown bed");
+            p.Pos=old;
+            return bed;
+        }
+
         static void CheckHarvest()
         {
             var w=Farm.Create(7);
             var a=Farm.Join(w,1,"A");
             var b=Farm.Join(w,2,"B");
             Check(a==Farm.Join(w,1,"A"),"duplicate connection");
-            var bed=w.Sites.Find(s=>s.Kind==SiteKind.Plot);
+            a.HoldItem(ItemId.RyeSeed);
+            Check(!FarmCommands.Preview(w,a.Id,Requests.Use(0,Tool.Rye,Vector3.zero)),"requires hoe");
+            var bed=Plant(w,a,Tool.Rye,Vector3.zero);
             a.HoldItem(ItemId.WateringCan);b.HoldItem(ItemId.WateringCan);
             var cmd=Requests.Use(bed.Id, default, default);
             Check(FarmCommands.Hint(w,a.Id,cmd).Contains(Loc.Get("Pack.Water")),"first hint");
@@ -25,7 +43,12 @@ namespace Vysota
             a.HoldItem(ItemId.Sickle);b.HoldItem(ItemId.Sickle);
             FarmCommands.Apply(w,b.Id,cmd);
             FarmCommands.Apply(w,a.Id,cmd);
-            Check(b.Pack[ItemId.Rye]==2&&b.Pack[ItemId.RyeSeed]==10&&a.Pack[ItemId.Rye]==0&&WorldQuery.FindSite(w,bed.Id)==null,"double harvest");
+            Check(b.Pack[ItemId.Rye]==2&&b.Pack[ItemId.RyeSeed]==10&&a.Pack[ItemId.Rye]==0&&WorldQuery.FindSite(w,bed.Id)==bed&&bed.Kind==SiteKind.Tilled,"double harvest");
+            var level=Requests.Remove(bed.Id,bed.Pos);
+            Check(!FarmCommands.Preview(w,b.Id,level),"level requires hoe");
+            a.HoldItem(ItemId.Hoe);
+            Act(w,a,level);
+            Check(WorldQuery.FindSite(w,bed.Id)==null&&Farm.CanPlace(w,bed.Pos),"restore turf");
             a.Pos=WorldQuery.Well;
             FillCan(w,a);
             Check(a.Water==6,"fill");
@@ -48,6 +71,7 @@ namespace Vysota
                 }
                 p.Pos=old;
             }
+            Plant(w,p,Tool.Rye,Vector3.zero);
             Fabricate(1,1,1,2,3,4,5);
             Act(w,p,Requests.Use(0, Tool.Sprinkler, new Vector3(0,0,-1.5f)));
             var spr=w.Sites.Find(s=>s.Kind==SiteKind.Sprinkler);
@@ -86,7 +110,7 @@ namespace Vysota
             p.Pack.SetStock(ItemId.Beet,1);
             Act(w,p,Requests.Craft(Tool.Fertilizer));
             var tile=new Vector3(0,0,1.5f);
-            Act(w,p,Requests.Use(0, Tool.Moon, tile));
+            Plant(w,p,Tool.Moon,tile);
             var bed=w.Sites.Find(s=>s.Pos==tile);
             Check(bed.Growth==0&&p.Pack[ItemId.Fertilizer]==4,"fertilizer remains in storage");
             p.HoldItem(ItemId.Fertilizer);
@@ -101,6 +125,10 @@ namespace Vysota
         {
             var w=Farm.Create(983);
             var p=Farm.Join(w,22,"A");
+            Plant(w,p,Tool.Rye,Vector3.zero);
+            Plant(w,p,Tool.Rye,Vector3.left*1.5f);
+            Plant(w,p,Tool.Beet,Vector3.right*1.5f);
+            Plant(w,p,Tool.Moon,Vector3.right*3);
             for(int day=0;day<2;day++)
             {
                 if(day==1)

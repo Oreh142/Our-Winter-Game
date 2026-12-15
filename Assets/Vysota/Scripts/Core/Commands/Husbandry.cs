@@ -4,11 +4,12 @@ namespace Vysota
 {
     public static partial class FarmCommands
     {
-        static readonly string[] NameKeys={"Item.Rye","Item.Beet","Item.Moon","Item.Sprinkler","Item.Beacon","Item.Bread","Item.Sickle","Item.Fertilizer","Item.Backpack","Item.Axe","Item.WateringCan","Item.Sapling","Item.EmptyHand"};
+        static readonly string[] NameKeys={"Item.Rye","Item.Beet","Item.Moon","Item.Sprinkler","Item.Beacon","Item.Bread","Item.Sickle","Item.Fertilizer","Item.Backpack","Item.Axe","Item.WateringCan","Item.Sapling","Item.EmptyHand","Item.Hoe","Build.Title"};
         static readonly string[] CostKeys={
             "Craft.OneSeed", "Craft.OneSeed", "Craft.OneSeed", "Craft.UseWorkshop", "Craft.UseWorkshop",
             "Craft.DefaultBreadCost", "Craft.DefaultSickleCost", "Craft.DefaultFertilizerCost", "Craft.PackTiers"
         };
+        public static string CropObject(Tool crop)=>crop==Tool.Beet?Loc.Get("Field.BeetObject"):Name(crop).ToLowerInvariant();
         public static string Name(Tool t) => (int)t<NameKeys.Length ? Loc.Get(NameKeys[(int)t]):"?";
         public static string Cost(Tool t) => t switch {
             Tool.Bread => Loc.Format("Craft.BreadCost", GameRules.Current.Economy.BreadRye),
@@ -32,6 +33,7 @@ namespace Vysota
             {
                 Access.Interacting => Loc.Get("Worker.FinishFirst"),
                 Access.Hooked => Loc.Get("Worker.BreakFree"),
+                Access.Bus => Loc.Get("Worker.WaitLanding"),
                 Access.Falling => Loc.Get("Worker.WaitLanding"),
                 Access.Line => Loc.Get("Worker.ReelFirst"),
                 Access.Well => Loc.Get("Worker.ReleaseWinch"),
@@ -110,10 +112,45 @@ namespace Vysota
             {
                 if(remove) return Loc.Get("Field.SelectSite");
                 if(!Farm.Near(p.Pos,WorldQuery.Snap(point),WorldQuery.Reach)) return Loc.Get("Action.MoveCloser");
-                return Place(w,p.Pack,tool,WorldQuery.Snap(point),act,out ok);
+                if(tool is Tool.Sprinkler or Tool.Beacon)
+                {
+                    var kind=tool==Tool.Sprinkler?BuildingKind.Sprinkler:BuildingKind.Beacon;
+                    var built=Construction.Install(w,p,kind,WorldQuery.Snap(point),0,act);
+                    ok=built.Allowed;
+                    return built.Hint;
+                }
+                if(tool<=Tool.Moon)return Loc.Get("Hoe.NeedBed");
+                if(tool!=Tool.Hoe)return Loc.Get("Field.SelectTool");
+                if(p.Pack.Held.Id!=ItemId.Hoe)return PackInventory.Need(p.Pack,ItemId.Hoe);
+                var at=WorldQuery.Snap(point);
+                if(!CrewActions.Grounded(w,p)||IslandPlots.IslandAt(p.Pos)!=0||!Farm.CanPlace(w,at))return Loc.Get("Field.NeedOpenLand");
+                if(w.Visibility?.Invoke(p,typeof(Site),0,0,at+Vector3.up*.13f)==false)return Loc.Get("Action.Obstructed");
+                if(Fieldwork.BedsFull(w))return Loc.Get("Hoe.Limit");
+                ok=true;
+                if(!act)return Loc.Get("Hoe.Till");
+                Fieldwork.Till(w,at);
+                return Loc.Get("Hoe.Ready");
             }
             if(!Farm.Near(p.Pos,s.Pos,WorldQuery.Reach)) return Loc.Get("Action.MoveCloser");
             if(w.Visibility?.Invoke(p,typeof(Site),s.Id,0,s.Pos+Vector3.up*.35f)==false)return Loc.Get("Action.Obstructed");
+            if(s.Kind==SiteKind.Tilled)
+            {
+                if(remove)
+                {
+                    if(p.Pack.Held.Id!=ItemId.Hoe)return PackInventory.Need(p.Pack,ItemId.Hoe);
+                    ok=true;
+                    if(!act)return Loc.Get("Hoe.Level");
+                    w.Sites.Remove(s);
+                    return Loc.Get("Hoe.Leveled");
+                }
+                if(tool>Tool.Moon)return Loc.Get("Hoe.ChooseSeed");
+                var seed=PackInventory.Seed((int)tool);
+                if(!p.Pack.TryUseHeld(seed,act))return PackInventory.Need(p.Pack,seed);
+                ok=true;
+                if(!act)return Loc.Get("Field.Plant")+CropObject(tool);
+                Fieldwork.Sow(s,tool);
+                return Loc.Get("Field.Planted")+Name(tool);
+            }
             if(s.Kind==SiteKind.Tree)return Loc.Get("Tree.Chop");
             if(s.Kind==SiteKind.Workbench)return Production.TableAction(w,p,s,remove,act,out ok);
             if(remove)
@@ -123,19 +160,17 @@ namespace Vysota
                     var refund=PackInventory.Seed((int)s.Crop);
                     if(!p.Pack.CanExchange(default,stackalloc ItemStack[]{new(refund)}))return Loc.Get("Pack.NeedSlot");
                     ok=true;
-                    if(!act) return Loc.Get("Field.RemoveCrop");
+                    bool level=p.Pack.Held.Id==ItemId.Hoe;
+                    if(!act)return Loc.Get(level?"Hoe.LevelCrop":"Field.RemoveCrop");
                     p.Pack.TryAdd(refund);
-                    w.Sites.Remove(s);
-                    return Loc.Get("Field.SeedReturned");
+                    if(level)w.Sites.Remove(s);
+                    else Fieldwork.Clear(s);
+                    return Loc.Get(level?"Hoe.Leveled":"Field.SeedBack");
                 }
                 if(s.Kind!=SiteKind.Beacon && s.Kind!=SiteKind.Sprinkler) return Loc.Get("Field.CannotDismantle");
-                var machine=s.Kind==SiteKind.Beacon?ItemId.Beacon:ItemId.Sprinkler;
-                if(!p.Pack.CanExchange(default,stackalloc ItemStack[]{new(machine)}))return Loc.Get("Pack.NeedSlot");
-                ok=true;
-                if(!act) return Loc.Get("Field.ReturnDevice");
-                p.Pack.TryAdd(machine);
-                w.Sites.Remove(s);
-                return Loc.Get("Field.DeviceReturned");
+                var packed=Construction.Pack(w,p,PlanTarget.Find(w,s.Id),act);
+                ok=packed.Allowed;
+                return packed.Hint;
             }
             switch(s.Kind)
             {
@@ -150,9 +185,9 @@ namespace Vysota
                             new(PackInventory.Crop(i),rules.HarvestYield),new(PackInventory.Seed(i),rules.SeedYield)
                         },act,out int sale))return Loc.Get("Pack.FreeSlot");
                         ok=true;
-                        if(!act) return Loc.Get("Field.Harvest")+crop;
+                        if(!act) return Loc.Get("Field.Harvest")+CropObject(s.Crop);
                         Progression.Earn(w,Discipline.Field,GameRules.Current.Cultivation.CropExperience+i,p);
-                        w.Sites.Remove(s);
+                        Fieldwork.Clear(s);
                         return Loc.Format("Field.Yield", crop, GameRules.Current.Cultivation.HarvestYield, GameRules.Current.Cultivation.SeedYield)+PackEconomy.Overflow(sale);
                     }
                     if(p.Pack.Held.Id==ItemId.Fertilizer)
@@ -161,13 +196,13 @@ namespace Vysota
                         if(s.Growth>=growth)return Loc.Get("Field.TooLateToFeed");
                         ok=p.Pack.TryUseHeld(ItemId.Fertilizer,act);
                         if(act&&ok)s.Growth=growth;
-                        return act?Loc.Get("Field.Fertilized"):Loc.Get("Field.Fertilize")+crop;
+                        return act?Loc.Get("Field.Fertilized"):Loc.Get("Field.Fertilize")+CropObject(s.Crop);
                     }
-                    if(s.Watered) return crop+"  ·  "+(int)(s.Growth*100)+Loc.Get("Field.WateredPercent");
+                    if(s.Watered) return crop+"  "+(int)(s.Growth*100)+Loc.Get("Field.WateredPercent");
                     if(p.Pack.Held.Id!=ItemId.WateringCan)return PackInventory.Need(p.Pack,ItemId.WateringCan);
                     if(p.Water<1) return Loc.Get("Field.GetWater");
                     ok=true;
-                    if(!act) return Loc.Get("Field.Water")+crop;
+                    if(!act) return Loc.Get("Field.Water")+CropObject(s.Crop);
                     p.Water--;
                     s.Watered=true;
                     return Loc.Get("Field.Watered");
@@ -193,31 +228,6 @@ namespace Vysota
 
                 default: return Loc.Get("Action.None");
             }
-        }
-
-        static string Place(WorldState w,IInventory bag,Tool tool,Vector3 tile,bool act,out bool ok)
-        {
-            ok=false;
-            if(!Farm.CanPlace(w,tile)) return Loc.Get("Field.NeedOpenLand");
-            if(tool<=Tool.Moon)
-            {
-                int i=(int)tool;
-                var seed=PackInventory.Seed(i);
-                if(!bag.TryUseHeld(seed,act))return PackInventory.Need(bag,seed);
-                ok=true;
-                if(!act) return Loc.Get("Field.Plant")+Name(tool);
-                var s=Farm.Add(w,SiteKind.Plot,tile);
-                s.Crop=tool;
-                return Loc.Get("Field.Planted")+Name(tool);
-            }
-            if(tool!=Tool.Beacon && tool!=Tool.Sprinkler) return Loc.Get("Field.SelectTool");
-            bool beacon=tool==Tool.Beacon;
-            foreach(var p in w.Workers) if(!p.Flying && Farm.Near(tile,p.Pos,1f)) return Loc.Get("Field.Occupied");
-            if(!Production.TakeMachine(bag,tool,act,out string reason))return reason;
-            ok=true;
-            if(!act) return Loc.Get("Field.Place")+Name(tool);
-            Farm.Add(w,beacon?SiteKind.Beacon:SiteKind.Sprinkler,tile);
-            return beacon?Loc.Get("Field.Built")+Name(tool):Loc.Get("Field.EmptyTank");
         }
     }
 }

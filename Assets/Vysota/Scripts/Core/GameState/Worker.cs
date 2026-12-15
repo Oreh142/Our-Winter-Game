@@ -45,20 +45,37 @@ namespace Vysota
         [Replicated] private Access _Activity;
         [Replicated] private int _OwnerId,_ActivityAction,_ActivitySlot;
         [Replicated] private uint _ActivityRevision;
+        // Signed front-wheel deflection in tenths of a degree. Cosmetic only.
+        [Replicated] private short _Steering;
+        [Replicated] private byte _Emote;
+        [Replicated] private float _EmoteTime;
+        [NonSerialized] internal Vector3? DanceOrigin;
+
+        [System.NonSerialized] internal Vector3? TrackStart;
+        public bool AtWheel=>Tractor||Flying&&Car>0&&!Passenger;
+        public float SteeringAngle
+        {
+            get=>Steering*.1f;
+            set=>Steering=AtWheel?(short)Mathf.RoundToInt(Mathf.Clamp(value,-90,90)*10):(short)0;
+        }
 
         public int WellId => Activity==Access.Well?OwnerId:0;
         public int RailDepot => Activity==Access.Rail?OwnerId:0;
         public int RailSeat => Activity==Access.Rail?ActivitySlot:0;
         public int Seat => Activity==Access.Bench?ActivitySlot:0;
         public bool Tractor => Activity==Access.Tractor;
+        public bool OnBus => Activity==Access.Bus;
         public bool Flying => Activity==Access.Flying;
 
         public void Enter(int owner,int action,int slot=0,Access mode=Access.Interacting)
         {
+            CrewEmotes.Stop(this);
             OwnerId=owner;
             ActivityAction=action;
             ActivitySlot=slot;
             Activity=mode;
+            Steering=0;
+            TrackStart=null;
             ActivityRevision++;
         }
         public void Exit()
@@ -68,6 +85,8 @@ namespace Vysota
         internal bool ValidInteraction(WorldState w)
         {
             if(Activity==0)return OwnerId==0&&ActivitySlot==0&&ActivityAction==0;
+            if(OnBus)return ActivitySlot is >=1 and <=TransportRules.BusCapacity && ActivityAction>0 &&
+                w.BusRuns.Exists(run=>!run.Pickup&&run.Id==OwnerId&&ActivityAction<=run.Passengers);
             if(Activity==Access.Tractor)return OwnerId==1&&ActivitySlot==1;
             if(Activity==Access.Flying)return Car==0||Car>0&&Car<=w.Cars.Count&&Car==OwnerId;
             var instance=FarmObject.Find(w,OwnerId);

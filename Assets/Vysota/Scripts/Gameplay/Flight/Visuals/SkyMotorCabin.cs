@@ -16,12 +16,19 @@ namespace Vysota
         }
         readonly Occupant pilot=new Occupant(), guest=new Occupant();
 
+        internal Transform CabinFrame=>body;
+        internal Transform DriverHead=>pilot.head;
+        internal Transform PassengerHead=>guest.head;
+
         // All coordinates in car space. The lettering and accessories on the luggage
         // rack remain on their original suspended rig, independent of the window frame.
         void Interior()
         {
             const int leather=0x653a2d, inset=0x955342, piping=0xbb8558;
-            m.Box(At(0,.876f,-.098f),At(1.51f,.047f,2.33f),Black);
+            m.Box(At(0,.876f,-.673f),At(1.51f,.047f,1.18f),Black);
+            m.Box(At(0,.876f,.867f),At(1.51f,.047f,.4f),Black);
+            m.Box(At(0,.685f,.29f),At(1.51f,.042f,.76f),Black);
+            m.Box(At(0,.781f,.661f),At(1.48f,.184f,.034f),Rubber);
             if(!OpenTop)m.Box(At(0,1.39f,-.143f),At(1.267f,.036f,1.299f),Steel);
             m.Box(At(0,.933f,-.959f),At(1.394f,.16f,.168f),leather);
             m.Box(At(0,1.022f,-.971f),At(1.365f,.027f,.146f),piping);
@@ -30,6 +37,8 @@ namespace Vysota
             for(int s=-1;s<=1;s+=2)
             {
                 float x=s*.338f;
+                m.Box(At(x,.756f,.071f),At(.539f,.107f,.309f),leather);
+                m.Box(At(s*.72f,.78f,.29f),At(.036f,.206f,.74f),Rubber);
                 m.Box(At(x,.952f,-.116f),At(.574f,.203f,.139f),leather);
                 m.Box(At(x,1.048f,-.116f),At(.551f,.025f,.144f),piping);
                 for(int j=-2;j<=2;j++)
@@ -66,22 +75,14 @@ namespace Vysota
                 m.Beam(at-V.forward*.021f,at+At(.018f*i,.027f,-.021f),.009f,Orange);
             }
 
-            // Two-spoke steering wheel, tilted toward the driver.
-            V center=At(-.338f,.985f,.527f);
-            V Rim(float a)=>center+At(.171f*Cos(a),.15f*Sin(a),.078f*Sin(a));
-            for(int j=0;j<16;j++)
-                m.Beam(Rim(PI*j/8),Rim(PI*(j+1)/8),.022f,j%8==3?Chrome:Black);
-            kit.Round(center,At(-.338f,.882f,.722f),.034f,.039f,Black,8);
-            m.Beam(Rim(0),Rim(PI),.042f,Steel);
-            m.Box(center,At(.117f,.069f,.052f),Black);
-            m.Box(center+V.back*.031f,At(.035f,.048f,.017f),Red);
+            kit.Round(SteeringRig.CarHub,At(-.338f,.882f,.722f),.034f,.039f,Black,8);
             // Rear-view mirror and small amber ornament.
             m.Beam(At(0,1.403f,.505f),At(0,1.323f,.446f),.022f,Chrome);
             m.Box(At(0,1.324f,.447f),At(.231f,.079f,.036f),Black);
             m.Box(At(0,1.324f,.427f),At(.201f,.055f,.013f),Tint);
-            m.Beam(At(0,1.301f,.446f),At(0,1.222f,.435f),.009f,Old);
-            m.Block(At(0,1.198f,.435f),At(.026f,.026f,0),At(-.026f,.026f,0),V.forward*.01f,Orange,Grain,.47f);
-            m.Box(At(0,1.198f,.448f),At(.021f,.021f,.012f),Bone);
+            m.Beam(At(0,1.301f,.446f),At(0,1.28f,.435f),.009f,Old);
+            m.Block(At(0,1.25f,.435f),At(.026f,.026f,0),At(-.026f,.026f,0),V.forward*.01f,Orange,Grain,.47f);
+            m.Box(At(0,1.25f,.448f),At(.021f,.021f,.012f),Bone);
         }
 
         static void Jacket(Weave mesh,bool driver)
@@ -90,11 +91,12 @@ namespace Vysota
             mesh.Rim(.067f,.116f,.179f,.128f,Dye.Sea,10);
             mesh.Rim(.044f,.081f,.182f,.179f,Dye.Vermilion,10,69);
             mesh.Box(At(0,-.017f,.168f),At(.025f,.15f,.023f),Dye.Brass);
+            if(driver)return;
             for(int i=-1;i<=1;i+=2)
             {
                 V shoulder=At(i*.203f,-.017f,.018f);
                 V elbow=At(i*.255f,-.086f,.211f);
-                V hand=driver?At(i*.162f,.032f,.389f):At(i*.114f,-.081f,.311f);
+                V hand=At(i*.114f,-.081f,.311f);
                 mesh.Oval(shoulder,At(.081f,.098f,.093f),Dye.Ochre,8,4,55);
                 mesh.Rod(shoulder,elbow,.09f,.071f,Dye.Ochre,7,38);
                 mesh.Rod(V.Lerp(shoulder,elbow,.31f),V.Lerp(shoulder,elbow,.53f),.09f,.084f,Dye.Sand,7);
@@ -104,14 +106,11 @@ namespace Vysota
                 mesh.Oval(hand+At(-i*.028f,.032f,-.024f),At(.031f,.032f,.041f),Dye.Wood,6,4);
             }
             // The passenger holds a folded route map.
-            if(!driver)
+            for(int i=-1;i<=1;i+=2)
             {
-                for(int i=-1;i<=1;i+=2)
-                {
-                    mesh.Box(At(i*.069f,-.023f,.33f),At(.15f,.174f,.011f),Dye.Sand,42,i*17);
-                    mesh.Box(At(i*.069f,.037f,.323f),At(.118f,.019f,.009f),Dye.Sea,22,i*17);
-                    mesh.Box(At(i*.069f,.009f,.323f),At(.088f,.01f,.009f),Dye.Rust,22,i*17);
-                }
+                mesh.Box(At(i*.069f,-.023f,.33f),At(.15f,.174f,.011f),Dye.Sand,42,i*17);
+                mesh.Box(At(i*.069f,.037f,.323f),At(.118f,.019f,.009f),Dye.Sea,22,i*17);
+                mesh.Box(At(i*.069f,.009f,.323f),At(.088f,.01f,.009f),Dye.Rust,22,i*17);
             }
         }
 

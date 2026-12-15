@@ -80,7 +80,8 @@ namespace Vysota
 
         void Telegraph(Puppet v,Beast b)
         {
-            bool imminent=b.Intent==Intent.Windup;
+            bool raiding=b.Intent is Intent.Ravage or Intent.Plunder;
+            bool imminent=b.Intent==Intent.Windup||raiding&&b.Timer>0;
             if(imminent && !v.winding)
             {
                 v.windStart=b.Pos;
@@ -88,7 +89,7 @@ namespace Vysota
             }
             v.focus.gameObject.SetActive(imminent);
             v.warning.gameObject.SetActive(imminent);
-            bool corridor=v.strip && (v.walker==null || (b.Aim-b.Pos).sqrMagnitude>.1f);
+            bool corridor=!raiding && v.strip && (v.walker==null || (b.Aim-b.Pos).sqrMagnitude>.1f);
             if(v.strip)
             {
                 v.cap.gameObject.SetActive(imminent && corridor);
@@ -115,6 +116,11 @@ namespace Vysota
                     if(delta.sqrMagnitude>.0001f) v.strip.rotation=Quaternion.LookRotation(delta);
                 }
             }
+            if(v.winding&&!imminent&&b.Intent is Intent.Plunder or Intent.Withdraw)
+            {
+                v.recovery=1;
+                effects.Flurry(v.warning.position,Mote.Scrap,9,2.5f,2.1f);
+            }
             if(v.winding && b.Intent==Intent.Recover)
             {
                 v.recovery=1;
@@ -128,6 +134,33 @@ namespace Vysota
         {
             if(v.walker!=null) FollowLeviathan(v,b);
             else Follow(v,b.Pos,b.Yaw,2.3f);
+            v.boarding=b.Intent==Intent.Board;
+            if(v.boarding)
+            {
+                v.root.localPosition=b.Pos;
+                v.velocity=Vector3.zero;
+            }
+            if(b.Loot!=0&&!v.loot)
+            {
+                // A strapped crate rides on the outer shoulder of the escaping machine.
+                v.loot=Part("Stolen cargo",v.body,Shape(2871,"Salvage",m=>
+                {
+                    m.Box(Vector3.zero,V(.46f,.43f,.41f),Wood);
+                    for(int i=-1;i<=1;i++)
+                        m.Box(Up(.134f*i),V(.49f,.111f,.436f),Ochre);
+                    for(int s=-1;s<=1;s+=2)
+                        m.Box(V(s*.148f,0,0),V(.05f,.468f,.449f),Tar);
+                    m.Box(V(0,0,-.235f),V(.198f,.164f,.029f),Wax);
+                    m.Box(V(0,0,-.258f),V(.063f,.111f,.023f),Vermilion);
+                }),b.Kind switch
+                {
+                    BeastKind.Leviathan=>V(1.18f,.78f,-1.41f),
+                    BeastKind.Bell=>V(.62f,.62f,-.706f),
+                    BeastKind.Reaper=>V(.52f,.74f,-.54f),
+                    _=>V(.18f,.24f,-.409f)
+                });
+                if(WorldQuery.Boss(b.Kind))v.loot.localScale=Vector3.one*1.46f;
+            }
             Telegraph(v,b);
             if(v.walker!=null) { AnimateLeviathan(v,b); return; }
             float dt=Mathf.Min(.1f,Time.deltaTime);

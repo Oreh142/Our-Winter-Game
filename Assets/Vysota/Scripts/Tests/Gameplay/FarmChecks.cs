@@ -55,7 +55,7 @@ namespace Vysota
                     for(int k=0;k<j;k++) Check((s.Pos-a.Sites[k].Pos).sqrMagnitude>=2,"sites overlap");
                 }
                 Check(!Farm.CanPlace(a,WorldQuery.Well)&&!Farm.CanPlace(a,new Vector3(8,0,3)),"overlap");
-                Check(!Farm.CanPlace(a,new Vector3(-13,0,2)),"field edge");
+                Check(Farm.CanPlace(a,new Vector3(-40,0,2)) && !Farm.CanPlace(a,new Vector3(-IslandPlots.Radius,0,2)),"expanded field edge");
                 Check(!Farm.CanPlace(a,SkyFishing.AirPad),"parking spot occupied");
                 Check(!Farm.CanPlace(a,TractorActions.TractorHome),"tractor reserve");
                 Check(Farm.CanPlace(a,new Vector3(4.49f,0,-8)),"free site");

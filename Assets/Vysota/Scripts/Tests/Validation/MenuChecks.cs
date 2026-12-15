@@ -34,6 +34,9 @@ namespace Vysota
                     Check(deck.GetComponent<CanvasGroup>() && deck.InitialSelection, name + " focus");
                     if (deck is TitleView title) Check(title.InitialSelection == title.Play.Click, "primary");
                     else Check(deck.Close && deck.Heading && deck.Close.navigation.selectOnUp, name + " back");
+                    if (deck is SlotsView slots)
+                        Check(slots.Delete.Length == count && slots.Delete.Select((b,i) => b && b.GetComponent<Image>().raycastTarget &&
+                            b.transform.parent == cards[i].transform && !b.gameObject.activeSelf).All(ok => ok), "slot pins");
                     for (int i = 0; i < cards.Length; i++)
                     {
                         var card = cards[i];

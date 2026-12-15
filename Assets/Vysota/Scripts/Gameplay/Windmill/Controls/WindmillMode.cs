@@ -13,7 +13,7 @@ namespace Vysota
         }
 
         public override string Hint(FarmClient client,Worker p) =>
-            client.Inputs.Label(Control.Primary)+" / "+client.Inputs.Label(Control.Secondary)+Loc.Get("Mill.Controls")+
+            client.Inputs.Label(Control.Primary)+Loc.Get("Simple.Both")+client.Inputs.Label(Control.Secondary)+Loc.Get("Mill.Controls")+
             client.Inputs.Label(Control.Interact)+Loc.Get("Input.Finish");
     }
 }

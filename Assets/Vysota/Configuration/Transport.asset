@@ -12,6 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 933c58364ea75d2592a7614175bc6726, type: 3}
   m_Name: Transport
   m_EditorClassIdentifier: 
+  BusArrival: 6.6
+  HornRange: 26
+  HornRecovery: 4.5
+  HornInterval: 1.1
+  BusPickup: 4.3
+  BusDeparture: 3.75
   ReturnDepartureSpeed: 13
   ReturnAltitude: 17
   ReturnClimb: 10

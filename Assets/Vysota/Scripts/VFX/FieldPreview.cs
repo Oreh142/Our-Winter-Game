@@ -57,6 +57,18 @@ namespace Vysota
             HidePreview();
         }
 
+        public void PreviewStructure(BuildingKind kind,Vector3 pos,int turn,bool allowed)
+        {
+            Works.Plan(kind,pos,turn,allowed,allowed?accepted:refused);
+        }
+
+        internal void HideOverlays(System.Action<Transform> hide)
+        {
+            hide(wrist);
+            hide(guide);
+            Works.HideOverlays(hide);
+        }
+
         public void HidePreview()
         {
             if(guide && guide.gameObject.activeSelf) guide.gameObject.SetActive(false);
@@ -66,10 +78,11 @@ namespace Vysota
         {
             if(!guide) return;
             if(!guide.gameObject.activeSelf) guide.gameObject.SetActive(true);
-            guide.localPosition=WorldQuery.Snap(command.point);
+            guide.localPosition=WorldQuery.Snap(command.point)+(command.siteId!=0?Up(.176f):Vector3.zero);
             var frameMesh=meshes[allowed?260:261];
             if(corners.sharedMesh!=frameMesh) corners.sharedMesh=frameMesh;
             bool beacon=command.tool==Tool.Beacon, pump=command.tool==Tool.Sprinkler;
+            if(beacon&&outline.sharedMesh!=meshes[263])outline.sharedMesh=meshes[263];
             if(outline.gameObject.activeSelf!=beacon) outline.gameObject.SetActive(beacon);
             if(pumpGuide.activeSelf!=pump) pumpGuide.SetActive(pump);
             var paint=allowed?accepted:refused;

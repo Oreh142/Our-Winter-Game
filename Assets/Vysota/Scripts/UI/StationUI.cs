@@ -32,10 +32,14 @@ namespace Vysota
         internal string Key(Control control) => game.Inputs.Label(control);
 
         int motion;
-        internal enum Page{Workshop,Tuning,Hatchery,Atlas,Ledger,Garage,None,Title,Link,Options,Pause=11,Recipes,Connect,Reset,Play,Slots,Room,Credits}
+        internal enum Page{Workshop,Tuning,Hatchery,Atlas,Ledger,Garage,None,Title,Link,Options,Pause=11,Recipes,Connect,Reset,Play,Slots,Room,Credits,Office}
         Page gameplayPage;
         internal Page page => Menus.Current?.Page ?? gameplayPage;
         public bool Blocked=>page!=Page.None;
+        public bool InWorkshop=>page==Page.Workshop;
+        public bool Managing=>page==Page.Office;
+        public bool PausesSolo=>Blocked&&!Managing;
+        public readonly OfficePresenter Office;
 
         public readonly CombatHudPresenter CombatHudScreen;
         public readonly GaragePresenter GarageScreen;
@@ -52,6 +56,7 @@ namespace Vysota
         public StationUI(IStationActions owner, UIRootView prefab)
         {
             game = owner;
+            Office=new OfficePresenter(this);
             CombatHudScreen = new CombatHudPresenter(this);
             GarageScreen = new GaragePresenter(this);
             HatcheryScreen = new HatcheryPresenter(this);
@@ -130,13 +135,14 @@ namespace Vysota
 
         void ResetTools()
         {
-            game.ResetPenTool(); game.ResetTableTool(); game.ResetSproutTool();
+            game.ResetPlacement();game.ResetSproutTool();
         }
         internal void Sheet(Page next,string title)
         {
             ResetTools();
             Menus.Reset();
             if(page==Page.Tuning)TuningScreen.DisposeTuning();
+            if(page==Page.Office)Office.CloseBay();
             Remove(ref sheet);gameplayPage=next;
             if(toast)toast.gameObject.SetActive(false);
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
@@ -144,13 +150,14 @@ namespace Vysota
             var veil=sheet.GetComponent<Image>();veil.color=C(0x0d151a,.58f);
 
             BindText(view.Heading,title);
-            BindButton(view.Close,"X",Back);
+            BindButton(view.Close,"X",next==Page.Office?game.Resume:Back);
 
             Fade(sheet);
         }
         public void CloseSheet()
         {
             if(page==Page.Tuning)TuningScreen.DisposeTuning();
+            if(page==Page.Office)Office.CloseBay();
             Menus.Reset();
             Remove(ref sheet);gameplayPage=Page.None;
             if(hud)hud.gameObject.SetActive(true);
@@ -166,7 +173,7 @@ namespace Vysota
                 message.enableAutoSizing=true;message.fontSizeMin=12;message.fontSizeMax=17;
             }
             toast.SetAsLastSibling();toast.gameObject.SetActive(true);
-            bool inMenu=page==Page.Workshop||page==Page.Recipes||page==Page.Garage||page==Page.Atlas||page==Page.Ledger||page==Page.Tuning||page==Page.Hatchery;
+            bool inMenu=Managing||page==Page.Workshop||page==Page.Recipes||page==Page.Garage||page==Page.Atlas||page==Page.Ledger||page==Page.Tuning||page==Page.Hatchery;
             float height=inMenu?32f:44f;
             toast.sizeDelta=new Vector2(Mathf.Clamp(text.Length*10.4f+62,234,760),height);
             message.rectTransform.sizeDelta=new Vector2(736,height-2);

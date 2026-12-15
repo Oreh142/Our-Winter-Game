@@ -5,7 +5,6 @@ namespace Vysota
 {
     public static class Production
     {
-        public static string TableCost => Loc.Format("Workshop.TableCost", GameRules.Current.Production.TableWood, GameRules.Current.Production.TableIron);
         public static int MachineLimit => GameRules.Current.Production.MachineLimit;
         public static string TableName(int n)=>n switch
         {
@@ -32,17 +31,9 @@ namespace Vysota
             foreach (var input in GameRules.Current.Production.Cost(id))
                 Ingredient(Loc.Item(input.Id),input.Count);
             Ingredient(Loc.Get("Workshop.Rubles"),r.RankPrice * (w.Workshop.Rank + 1));
-            return string.Join("  ·  ", ingredients);
+            return string.Join(", ", ingredients);
         }
 
-        static bool TableSpace(WorldState w,V at)
-        {
-            if(FishBreeding.PenBlocked(w,at)||Farm.Near(w.Tractor.Pos,at,2.25f))return false;
-            foreach(var car in w.Cars)if(Farm.Near(at,car.Pos,2.6f))return false;
-            foreach(var p in w.Workers)if(p.Pos.y<2.2f&&Farm.Near(p.Pos,at,1.18f))return false;
-            foreach(var s in w.Sites)if(Farm.Near(s.Pos,at,s.Kind==SiteKind.Tree?2f:1.39f))return false;
-            return true;
-        }
         static Site CreateTable(WorldState w,int type,V at)
         {
             var s=Farm.Add(w,SiteKind.Workbench,at);
@@ -78,35 +69,17 @@ namespace Vysota
             if(!Farm.Near(table.Pos,p.Pos,WorldQuery.Reach))return Loc.Get("Action.MoveCloser");
             if(!remove){ok=true;return TableName(table.Table);}
             if(PublicTable(w,table))return Loc.Get("Workshop.Permanent");
-            if(p.Pack.Load+GameRules.Current.Production.TableWood+GameRules.Current.Production.TableIron>PackEconomy.PackCapacity(p.Pack))return Loc.Format("Workshop.MakeSpace", GameRules.Current.Production.TableWood+GameRules.Current.Production.TableIron);
-            ReadOnlySpan<ItemStack> refund=stackalloc ItemStack[]{
-                new(ItemId.Wood,GameRules.Current.Production.TableWood),new(ItemId.Iron,GameRules.Current.Production.TableIron)
-            };
-            ok=act?p.Pack.TryExchange(default,refund):p.Pack.CanExchange(default,refund);
-            if(!ok)return Loc.Get("Pack.FreeSlot");
-            if(!act)return Loc.Get("Workshop.Dismantle")+TableCost;
-            w.Sites.Remove(table);
-            return Loc.Get("Workshop.Dismantled")+TableCost;
+            var result=Construction.Pack(w,p,PlanTarget.Find(w,table.Id),act);
+            ok=result.Allowed;
+            return result.Hint;
         }
 
         [ServerRpc]
         internal static RpcResult BuildTable(RpcContext ctx, int tableType, V point)
         {
-            var w=ctx.World;
-            var p=ctx.Player;
-            var cost=GameRules.Current.Production;
-            if (tableType<1 || tableType>3) return RpcResult.Reject(Loc.Get("Workshop.Select"));
-            if (p.Pack[ItemId.Wood]<cost.TableWood || p.Pack[ItemId.Iron]<cost.TableIron)
-                return RpcResult.Reject(Loc.Get("Workshop.Requires")+TableCost);
-            V at=WorldQuery.Snap(point);
-            if (!Farm.Finite(at.x) || !Farm.Finite(at.z) || !Farm.Near(at,p.Pos,WorldQuery.Reach))
-                return RpcResult.Reject(Loc.Get("Action.MoveCloser"));
-            if (!Farm.CanPlace(w,at) || !TableSpace(w,at)) return RpcResult.Reject(Loc.Get("Workshop.NeedGround"));
-            if (ctx.IsPreview) return RpcResult.Allow(Loc.Get("Workshop.Place")+TableName(tableType));
-            p.Pack.TryRemove(ItemId.Wood,cost.TableWood);
-            p.Pack.TryRemove(ItemId.Iron,cost.TableIron);
-            CreateTable(w,tableType,at);
-            return RpcResult.Success(TableName(tableType)+Loc.Get("Workshop.Placed"));
+            if(tableType<1||tableType>3)return RpcResult.Reject(Loc.Get("Workshop.Select"));
+            return Construction.Blueprint(ctx,(BuildingKind)((int)BuildingKind.WoodTable+tableType-1),
+                point,0,ctx.World.Works.LayoutRevision);
         }
 
         internal static string ProduceAt(WorldState w, Worker p, Site table, byte recipeCode, bool act, out bool ok)

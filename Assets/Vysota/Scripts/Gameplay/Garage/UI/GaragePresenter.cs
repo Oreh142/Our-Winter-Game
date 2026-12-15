@@ -22,7 +22,11 @@ namespace Vysota
         internal void Garage()
         {
             owner.Sheet(StationUI.Page.Garage,Loc.Get("Garage.Title"));
-            identity=((GarageView)owner.view).Identity;
+            var garage=(GarageView)owner.view;
+            owner.BindButton(garage.Farm,Loc.Get("TractorShop.OpenFleet"),
+                ()=>owner.Office.Open(OfficeTab.Machines,0,(int)owner.game.Play.World.Works.Tool));
+            garage.Tip.text=Loc.Get("TractorShop.Here");
+            identity=garage.Identity;
             count=((GarageView)owner.view).Count;
             locationName=((GarageView)owner.view).LocationName;
 
@@ -46,13 +50,18 @@ namespace Vysota
         }
         internal void GarageStatus(WorldState w,Worker p)
         {
-            count.text=Loc.Get("Garage.Cars")+w.Cars.Count+" / "+w.Layout.Bays.Count+Loc.Get("Garage.Workers")+w.Workers.Count;
+            var view=(GarageView)owner.view;
+            float height=506-42*(8-Mathf.Clamp(w.Cars.Count,4,8));
+            view.Panel.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,height);
+            view.Shadow.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,height+10);
+            count.text=Loc.Get("Garage.Cars")+w.Cars.Count+Loc.Get("Simple.Of")+w.Layout.Bays.Count+Loc.Get("Garage.Workers")+w.Workers.Count;
             identity.text=Loc.Get("Garage.Money")+w.Money+Loc.Get("Units.Rubles");
             locationName.text=IslandPlots.Home;
             for(int i=0;i<8;i++){
                 var pilot=CrewActions.Driver(w,i+1);
                 var guest=CrewActions.Passenger(w,i+1);
                 bool owned=i<w.Cars.Count;
+                HudPresenter.Active(((GarageView)owner.view).Lines[i],owned);
                 var c=owned?w.Cars[i]:null;
                 bool auto=owned&&c.Auto;
                 bool empty=owned&&pilot==null&&guest==null&&!auto;
@@ -61,7 +70,7 @@ namespace Vysota
                 string address=owned?IslandPlots.Home:"";
                 label.text=!owned?"—":auto?Loc.Get("Garage.Autopilot")+address:
                     empty?(IslandPlots.IslandAt(c.Pos)==0?IslandPlots.Home:Loc.Get("Garage.Sky"))+"   "+Mathf.RoundToInt(Vector3.Distance(c.Pos,p.Pos))+Loc.Get("Units.Metres"):
-                    pilot==null?Loc.Get("Garage.WaitDriver"):(CrewActions.Grounded(w,pilot)?Loc.Get("Garage.OnGround"):Loc.Get("Garage.Airborne"))+(guest==null?"   1/2":"   2/2");
+                    pilot==null?Loc.Get("Garage.WaitDriver"):(CrewActions.Grounded(w,pilot)?Loc.Get("Garage.OnGround"):Loc.Get("Garage.Airborne"))+Loc.Format("Simple.Seats",guest==null?1:2);
                 HudPresenter.Active(tuneCar[i],owned);
                 HudPresenter.Active(sendHome[i],empty);
                 if(empty)HudPresenter.EnableRecipe(sendHome[i],w.Tractor.TowCar!=i+1&&

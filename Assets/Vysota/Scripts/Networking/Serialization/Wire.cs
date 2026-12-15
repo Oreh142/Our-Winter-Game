@@ -145,7 +145,8 @@ namespace Vysota.Net
         {
             var worker=new Worker();
             var fields=Fields(typeof(Worker)).Where(f=>!Name(f).StartsWith("Activity",StringComparison.Ordinal)
-                &&Name(f)!="OwnerId").ToDictionary(Name);
+                &&Name(f)!="OwnerId"&&Name(f)!=nameof(Worker.Steering)
+                &&Name(f)!=nameof(Worker.Emote)&&Name(f)!=nameof(Worker.EmoteTime)).ToDictionary(Name);
             var retired=new Dictionary<string,Type> {
                 {"Flying",typeof(bool)},{"Tractor",typeof(bool)},{"Seat",typeof(int)},
                 {"RailSeat",typeof(int)},{"RailDepot",typeof(int)},{"WellId",typeof(int)}
@@ -221,18 +222,30 @@ namespace Vysota.Net
                 t=state.GetType();
             }
             else result=Activator.CreateInstance(t);
-            if(legacy!=0)
+            if(legacy is 14 or 15)
             {
                 if(t==typeof(FarmLayout))return ReadLayout(b,d,legacy);
                 if(t==typeof(Worker))return ReadWorker(b,d,legacy);
             }
             foreach(var f in Fields(t))
             {
+                if(legacy is >=14 and <=22&&(
+                    t==typeof(FarmWorks)&&Name(f)==nameof(FarmWorks.Livery)||
+                    t==typeof(Beast)&&Name(f) is nameof(Beast.RaidTarget) or nameof(Beast.Loot)||
+                    t==typeof(FarmTrade)&&Name(f)==nameof(FarmTrade.Raiders)))continue;
+                if(legacy is >=14 and <=23&&t==typeof(Worker)&&Name(f) is nameof(Worker.Emote) or nameof(Worker.EmoteTime))continue;
+                if(legacy is >=14 and <=23&&t==typeof(WorldState)&&Name(f) is nameof(WorldState.CapySpot) or nameof(WorldState.CapyClock))continue;
+                if(legacy is >=14 and <=21&&t==typeof(WorldState)&&
+                    Name(f) is nameof(WorldState.Nudges) or nameof(WorldState.Horns) or nameof(WorldState.Trails))continue;
+                if(legacy is >=14 and <=20&&t==typeof(Worker)&&Name(f)==nameof(Worker.Steering))continue;
+                if(legacy is >=14 and <=18&&t==typeof(FarmWorks)&&Name(f) is "Meadow" or "Equipment")continue;
+                if(legacy is >=14 and <=17 && t==typeof(WorldState) && Name(f) is "Trade" or "Works" or "Fishery")continue;
+                if(legacy is >=14 and <=16&&t==typeof(WorldState)&&Name(f)=="BusRuns")continue;
                 if(legacy==14&&t==typeof(WorldState)&&Name(f)=="Objects")continue;
-                if(legacy!=0&&t==typeof(MechanicPlacement)&&Name(f) is "Settings" or "Bindings" or "Points")continue;
+                if(legacy is 14 or 15&&t==typeof(MechanicPlacement)&&Name(f) is "Settings" or "Bindings" or "Points")continue;
                 f.SetValue(result,Read(b,f.FieldType,d+1,legacy));
             }
-            if(legacy!=0&&result is MechanicPlacement placement)
+            if(legacy is 14 or 15&&result is MechanicPlacement placement)
             {
                 placement.Settings=MechanicCatalog.Create(placement.Kind);
                 placement.Settings.DefaultBindings(placement.Bindings);

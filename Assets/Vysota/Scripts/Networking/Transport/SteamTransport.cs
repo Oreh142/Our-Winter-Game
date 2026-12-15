@@ -12,7 +12,7 @@ namespace Vysota.Net
         public event Action<ulong,string> Lost;
         public event Action<ulong,byte[]> Received;
         public ulong HostId{get;private set;}
-        public string Label=>"Steam   /   "+HostId;
+        public string Label=>"Steam    "+HostId;
         const int Port=17480;
         bool active,host;
         HSteamListenSocket listen;

@@ -6,7 +6,10 @@ namespace Vysota
 {
     public sealed class GarageView : StationScreen
     {
-        public TMP_Text Identity;
+        public TMP_Text Identity,Tip;
+        public Button Farm;
+        public RectTransform[] Lines;
+        public RectTransform Shadow;
         public TMP_Text Count;
         public TMP_Text LocationName;
         public TMP_Text[] Numbers;

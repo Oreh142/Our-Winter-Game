@@ -57,8 +57,8 @@ namespace Vysota
             try { bad.Validate();throw new Exception("duplicate action"); }
             catch(InvalidOperationException) {}
             var overlapping=FarmLayout.Standard();
-            overlapping.Objects.Add(Well.Place(FarmAnchor.At(Vector3.zero)));
-            try { Farm.Create(1,layout:overlapping);throw new Exception("occupied starter plot"); }
+            overlapping.Objects.Add(Well.Place(FarmAnchor.At(Farm.Spawn)));
+            try { Farm.Create(1,layout:overlapping);throw new Exception("occupied spawn"); }
             catch(InvalidOperationException) {}
         }
 

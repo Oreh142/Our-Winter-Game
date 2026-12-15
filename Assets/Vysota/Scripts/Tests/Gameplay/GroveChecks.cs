@@ -47,7 +47,7 @@ namespace Vysota
             Farm.Tick(w,Forestry.ChopInterval+.07f);
             FarmCommands.Apply(w,p.Id,cut);
             FarmCommands.Apply(w,q.Id,cut);
-            Require(WorldQuery.FindSite(w,first.Id)==null&&p.Pack[ItemId.Sapling]==5&&p.Pack[ItemId.Wood]==wood+5,"one harvest");
+            Require(WorldQuery.FindSite(w,first.Id)==null&&p.Pack[ItemId.Sapling]==7&&p.Pack[ItemId.Wood]==wood+5,"one harvest");
             Require(!FarmCommands.Preview(w,q.Id,cut),"stale id");
 
             V spot=new(-7.13f,0,7.38f);
@@ -63,7 +63,7 @@ namespace Vysota
             FarmCommands.Apply(w,p.Id,Wire.RoundTrip(sow));
             FarmCommands.Apply(w,q.Id,sow);
             var young=w.Sites.Find(s=>s.Kind==SiteKind.Tree&&s.Pos==spot);
-            Require(young!=null&&young.Pos!=WorldQuery.Snap(spot)&&p.Pack[ItemId.Sapling]==4,"free placement race");
+            Require(young!=null&&young.Pos!=WorldQuery.Snap(spot)&&p.Pack[ItemId.Sapling]==6,"free placement race");
             p.HoldItem(ItemId.Axe);
             Require(!Farm.CanPlace(w,spot)&&!FarmCommands.Preview(w,p.Id,Chop(young.Id)),"immature and occupied");
             Farm.Tick(w,10);

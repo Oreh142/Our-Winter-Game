@@ -21,6 +21,8 @@ namespace Vysota
         bool VoiceOn { get; }
         string VoiceStatus { get; }
         System.DateTime? SlotDate(int slot);
+        Texture2D SlotPhoto(int slot);
+        bool DeleteSlot(int slot, System.DateTime stamp);
         void OpenSlot(Mode mode, int slot);
         void Join(Mode mode, string address);
         void Click();
@@ -37,10 +39,7 @@ namespace Vysota
         void OpenPhotos();
         void Skin(bool fan);
         void ToggleVoice();
-        void BeginPenTool(MountKind kind);
-        void StartTable(int type);
-        void ResetPenTool();
-        void ResetTableTool();
+        void ResetPlacement();
         void ResetSproutTool();
         void SelectCell(int index, int shortcut = -1);
     }

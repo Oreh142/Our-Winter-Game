@@ -13,12 +13,14 @@ namespace Vysota
         public TMP_Text Balance;
         public RectTransform PackGrid;
         public PackCellView[] Cells;
+        public TMP_Text[] Shortcuts;
         public TMP_Text PackLine;
         public RectTransform PackGhost;
         public TMP_Text PackCost;
         public Button Improve;
         public Button Trade;
-        public Button Workshop;
+        public Button Workshop,Office;
+        public Image[] Pictures,Companions;
         public TMP_Text[] ItemNames;
         public TMP_Text[] Descriptions;
         public TMP_Text[] Need;

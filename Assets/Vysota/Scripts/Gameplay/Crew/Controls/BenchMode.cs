@@ -43,6 +43,12 @@ namespace Vysota
             }
             if(p.Seat!=0&&client.Inputs.Pressed(Control.Primary))client.CrewControls.Photograph();
         }
+        public override void Exit(FarmClient client,Worker p)
+        {
+            if(p==null||BenchSeats.DisplacedFrom(client.Play.World,p)==0)return;
+            client.sound.Creak();
+            client.visual.Impulse(.44f);
+        }
         public override void Draw(FarmClient client,Worker p) =>
             client.visual.Portrait(client.Play.World.Layout.Seat(p.Seat),photoYaw,photoPitch,photoDistance);
         public override string Hint(FarmClient client,Worker p) => "";

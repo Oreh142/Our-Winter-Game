@@ -7,7 +7,7 @@ namespace Vysota
     {
         public static int EscapeTaps => GameRules.Current.Workers.EscapeTaps;
         public static bool Guided(Worker p)=>p.WellId>0||p.HookedBy!=0||p.DropSpeed>0;
-        static bool Unoccupied(Worker p)=>p!=null&&p.Hp>0&&p.Activity!=Access.Interacting&&!p.Tractor&&p.RailSeat==0&&p.WellId==0&&
+        static bool Unoccupied(Worker p)=>p!=null&&p.Hp>0&&!p.OnBus&&p.Activity!=Access.Interacting&&!p.Tractor&&p.RailSeat==0&&p.WellId==0&&
             p.Seat==0&&p.HookedBy==0&&p.Snag==0&&p.Hook==0;
 
         public static bool Catchable(Worker q)=>Unoccupied(q)&&!q.Flying&&q.Grace<=0;

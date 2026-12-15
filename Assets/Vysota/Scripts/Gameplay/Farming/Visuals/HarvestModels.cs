@@ -8,28 +8,56 @@ namespace Vysota
     {
         static int CropHue(Tool crop) => crop==Tool.Beet ? Root : crop==Tool.Moon ? Pool : Ochre;
 
-        static void Soil(Weave m,bool wet,Tool crop)
+        static void Furrows(Weave m,bool wet,int links,int dirt,int edge)
         {
-            int dirt=wet?0x382832:0x824736, edge=wet?0x553734:0xa9613e;
-            m.Box(Up(.038f),V(1.31f,.105f,1.31f),dirt);
-            for(int i=-2;i<=2;i++)
+            float half=WorldQuery.Grid*.5f;
+            float back=(links&BackBank)!=0?-half:-half+.062f;
+            float front=(links&FrontBank)!=0?half:half-.062f;
+            float left=(links&LeftBank)!=0?-half:-half+.03f;
+            float right=(links&RightBank)!=0?half:half-.03f;
+            float z=(front+back)*.5f;
+            m.Box(V((left+right)*.5f,.023f,z),V(right-left,.092f,front-back),dirt);
+            for(int i=0;i<6;i++)
             {
-                float x=i*.242f;
-                m.Rod(V(x,.06f,-.6f),V(x,.06f,.6f),.118f,.116f,edge,7);
+                float x=half*(i-2.5f)/3;
+                m.Rod(V(x,.046f,back),V(x,.046f,front),half*.16f,half*.16f,edge,8);
+                if(wet&&i<5)m.Box(V(x+half/6,.09f,z),V(.046f,.012f,front-back),Enamel,52);
                 for(int j=-1;j<=1;j++)
                 {
-                    float off=Mathf.Sin(55*i+j*13);
-                    m.Box(V(x+off*.05f,.168f,j*.386f+off*.08f),V(.065f,.02f,.096f),
-                        (i+j)%2==0?dirt:(wet?Slate:Wood),0,off*32);
+                    float off=Mathf.Sin(i*3.72f+j*5.45f);
+                    m.Box(V(x+off*.044f,.148f,j*.398f+off*.09f),V(.055f,.029f,.094f),
+                        (i+j)%2==0?dirt:(wet?0x68524a:0xbd7951),0,off*33);
                 }
-                if(wet && i!=2)
-                    m.Box(V(x+.121f,.116f,0),V(.05f,.009f,1.15f),Enamel,55);
             }
-            for(int side=-1;side<=1;side+=2)
+        }
+
+        static void Soil(Weave m,bool wet,Tool crop,int links)
+        {
+            int dirt=wet?0x382832:0x824736, edge=wet?0x553734:0xa9613e;
+            if(links!=0)Furrows(m,wet,links,dirt,edge);
+            else
             {
-                m.Box(V(side*.678f,.095f,0),V(.053f,.14f,1.36f),Wood);
-                m.Box(V(0,.082f,side*.678f),V(1.34f,.13f,.055f),Sand);
+                m.Box(Up(.038f),V(1.31f,.105f,1.31f),dirt);
+                for(int i=-2;i<=2;i++)
+                {
+                    float x=i*.242f;
+                    m.Rod(V(x,.06f,-.6f),V(x,.06f,.6f),.118f,.116f,edge,7);
+                    for(int j=-1;j<=1;j++)
+                    {
+                        float off=Mathf.Sin(55*i+j*13);
+                        m.Box(V(x+off*.05f,.168f,j*.386f+off*.08f),V(.065f,.02f,.096f),
+                            (i+j)%2==0?dirt:(wet?Slate:Wood),0,off*32);
+                    }
+                    if(wet && i!=2)
+                        m.Box(V(x+.121f,.116f,0),V(.05f,.009f,1.15f),Enamel,55);
+                }
+                for(int side=-1;side<=1;side+=2)
+                {
+                    m.Box(V(side*.678f,.095f,0),V(.053f,.14f,1.36f),Wood);
+                    m.Box(V(0,.082f,side*.678f),V(1.34f,.13f,.055f),Sand);
+                }
             }
+            if(crop==Tool.Empty)return;
             var stake=V(-.58f,0,-.56f);
             m.Rod(stake,stake+Up(.45f),.028f,.028f,Wood,4);
             m.Box(stake+Up(.381f),V(.195f,.132f,.025f),Sand);

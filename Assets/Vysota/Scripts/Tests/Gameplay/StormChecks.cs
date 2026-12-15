@@ -36,7 +36,7 @@ namespace Vysota
             Check(b.Storm.Phase==3 && b.Storm.Clock==0 && b.Storm.Serial==3,"last seal");
             w.Incursion=3.01f;
             Farm.Tick(w,.1f);
-            Check(b.Storm==null && b.Intent==Intent.Hunt,"no attacks on departure");
+            Check(b.Storm==null && b.Intent==Intent.Withdraw,"no attacks on departure");
 
             for(int phase=1;phase<=3;phase++) CheckPhase(phase);
             CheckCover();

@@ -9,7 +9,14 @@ namespace Vysota
         public static int Required(WorldState w,Tool crop)
         {
             int i=(int)crop;
-            if(i>2) return 0;
+            if((uint)i>=3)return 0;
+            int baseCount=Contract(w,i);
+            int extra=w.Trade.Engine*GameRules.Current.Harvest.FreightStep;
+            return baseCount==0&&w.Orders==0 ? 0 : baseCount+extra;
+        }
+
+        static int Contract(WorldState w,int i)
+        {
             if(w.Orders==0) return i==0?GameRules.Current.Economy.FirstOrderRye:i==1?GameRules.Current.Economy.FirstOrderBeet:0;
             if(w.Orders==1) return i==1?GameRules.Current.Economy.SecondOrderBeet:GameRules.Current.Economy.SecondOrderOther;
             uint h=unchecked((uint)(w.Seed*31+w.Orders*7919+i*9311));
@@ -19,7 +26,7 @@ namespace Vysota
         }
         public static bool Ready(WorldState w,IInventoryView bag)
         {
-            for(int i=0;i<3;i++) if(bag[PackInventory.Crop(i)]<Required(w,(Tool)i)) return false;
+            for(int i=0;i<3;i++) if(bag[PackInventory.Crop(i)]<Freight.Missing(w,i)) return false;
             return true;
         }
         public static string Order(WorldState w,IInventoryView bag)
@@ -28,7 +35,7 @@ namespace Vysota
             for(int i=0;i<3;i++)
             {
                 int need=Required(w,(Tool)i);
-                if(need>0) s+=(s.Length>0?"  ·  ":"")+Name((Tool)i)+" "+bag[PackInventory.Crop(i)]+"/"+need;
+                if(need>0) s+=(s.Length>0?"    ":"")+Name((Tool)i)+" "+(bag[PackInventory.Crop(i)]+w.Trade.Stored(PackInventory.Crop(i)))+Loc.Get("Simple.Of")+need;
             }
             return s;
         }
@@ -50,7 +57,7 @@ namespace Vysota
             bool need=false;
             for(int i=0;i<3;i++)
             {
-                int deficit=Required(w,(Tool)i)-bag[PackInventory.Crop(i)];
+                int deficit=Freight.Missing(w,i)-bag[PackInventory.Crop(i)];
                 if(deficit<=0) continue;
                 foreach(var s in w.Sites)
                 {
@@ -62,7 +69,7 @@ namespace Vysota
                 if(deficit>0 && !need) { need=true; missing=(Tool)i; }
             }
             if(dry) return Loc.Get("Goals.Water");
-            if(need) return Loc.Get("Goals.Plant")+Name(missing);
+            if(need) return Loc.Get("Goals.Plant")+CropObject(missing);
             if(w.Phase==Phase.Night) return Loc.Get("Goals.Fish");
             return Loc.Get("Goals.Gather");
         }
@@ -75,25 +82,11 @@ namespace Vysota
             if(w.Incursion>0) return Loc.Get("Orders.Blocked");
             var bag=p.Pack;
             if(!Ready(w,bag)) return Loc.Get("Orders.NeedCrops")+Order(w,bag);
+            int reward=Freight.Reward(w);
+            if(w.Money>int.MaxValue-reward-100)return Loc.Get("Trade.CashLimit");
             ok=true;
-            int reward=Math.Max(GameRules.Current.Economy.FreightFloor+Math.Min(GameRules.Current.Economy.FreightGrowthCap,w.Orders*GameRules.Current.Economy.FreightGrowth),
-                 GameRules.Current.Economy.FreightBase+Required(w,Tool.Rye)+Required(w,Tool.Beet)+GameRules.Current.Economy.MoonFreight*Required(w,Tool.Moon));
-            // Winter orders include a fixed heating allowance, other seasons favour one crop.
-            int season=WorldSeasons.SeasonIndex(w);
-            int premium=season==0?GameRules.Current.Economy.WinterPremium:Required(w,(Tool)(season-1))/GameRules.Current.Economy.PremiumUnits;
-            reward=Progression.FreightPay(w,reward+premium,act);
             if(!act) return Loc.Get("Orders.Submit")+reward+Loc.Get("Units.Rubles");
-            for(int j=0;j<3;j++)
-            {
-                int need=Required(w,(Tool)j);
-                if(need>0)bag.TryRemove(PackInventory.Crop(j),need);
-            }
-            Progression.Earn(w,Discipline.Freight,GameRules.Current.Economy.FreightXP,p);
-            w.DispatchDepot=depot;
-            w.Orders++;
-            w.Money+=reward;
-            w.Dispatch=WorldQuery.TrainDuration;
-            Farm.Announce(w,Loc.Get("Orders.Number")+w.Orders+Loc.Get("Orders.Sent")+(int)WorldQuery.TrainDuration+Loc.Get("Units.Seconds"));
+            Freight.Depart(w,depot,p,true);
             return Loc.Get("Orders.Dispatched")+reward+Loc.Get("Units.Rubles");
         }
     }

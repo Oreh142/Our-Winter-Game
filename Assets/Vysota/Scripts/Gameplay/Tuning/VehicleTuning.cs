@@ -6,12 +6,14 @@ namespace Vysota
         {
             ok=false;
             if(p==null||p.Hp<=0)return Loc.Get("Tuning.WaitReturn");
-            if(slot<1||slot>w.Cars.Count)return Loc.Get("Car.NotFound");
+            bool tractor=slot==CarParts.Tractor;
+            if(tractor&&!w.Works.HasTractor)return Loc.Get("TractorShop.First");
+            if(tractor&&!Machinery.Servicing(w,p))return Loc.Get("Tuning.Parked");
+            if(!tractor&&(slot<1||slot>w.Cars.Count))return Loc.Get("Car.NotFound");
             if((uint)group>=8||(uint)choice>=8)return Loc.Get("Tuning.Missing");
             int id=group*8+choice;
             if(!CarParts.Valid(id))return Loc.Get("Tuning.Missing");
-            var car=w.Cars[slot-1];
-            var style=car.Style??new CarStyle();
+            var style=tractor?w.Works.Livery:w.Cars[slot-1].Style;
             if(style.Current(group)==choice)return Loc.Get("Tuning.AlreadyInstalled");
             var part=CarParts.Menu[group][choice];
             int cost=style.Owns(id)?0:part.Price;
@@ -21,8 +23,8 @@ namespace Vysota
             w.Money-=cost;
             if(choice!=0)style.Collection|=1UL<<id;
             style.Installed=style.TryOn(id);
-            car.Style=style;
-            return Loc.Get("Car.Number")+slot+"   •   "+part.Name;
+            if(tractor)return Loc.Get("Hud.Tractor")+CarParts.Label(id,true);
+            return Loc.Get("Car.Number")+slot+"    "+part.Name;
         }
 
         [ServerRpc(Access = Access.Free)]

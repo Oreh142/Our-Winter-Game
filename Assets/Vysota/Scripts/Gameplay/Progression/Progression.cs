@@ -76,8 +76,8 @@ namespace Vysota
             if(!act)return Loc.Get("Skills.Invest");
             int old=Tier(c.Skills[branch]);
             c.Skills[branch]+=Math.Min(count==10?10:1,Math.Min(Points(c),MaxSkill-c.Skills[branch]));
-            if(Tier(c.Skills[branch])>old)return Loc.Get("Skills.Mastery")+c.Skills[branch]+" / "+MaxSkill;
-            return Loc.Get("Skills.Upgraded")+c.Skills[branch]+" / "+MaxSkill;
+            if(Tier(c.Skills[branch])>old)return Loc.Get("Skills.Mastery")+c.Skills[branch]+Loc.Get("Simple.Of")+MaxSkill;
+            return Loc.Get("Skills.Upgraded")+c.Skills[branch]+Loc.Get("Simple.Of")+MaxSkill;
         }
 
         [ServerRpc(Access = Access.Free)]

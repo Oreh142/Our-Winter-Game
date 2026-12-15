@@ -342,6 +342,186 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 8105120001
+    m_Key: TractorShop.Cart
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120002
+    m_Key: TractorShop.Owned
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120003
+    m_Key: TractorShop.First
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120004
+    m_Key: TractorShop.Clear
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120005
+    m_Key: TractorShop.Buy
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120006
+    m_Key: TractorShop.Parked
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120007
+    m_Key: TractorShop.Delivered
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120008
+    m_Key: TractorShop.Ready
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120009
+    m_Key: TractorShop.BuyCart
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120010
+    m_Key: TractorShop.BuyHeader
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120011
+    m_Key: TractorShop.BuyFirst
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120012
+    m_Key: TractorShop.Unhook
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120013
+    m_Key: TractorShop.Bare
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120014
+    m_Key: TractorShop.Open
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120015
+    m_Key: TractorShop.CartHelp
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120016
+    m_Key: TractorShop.Fitted
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120017
+    m_Key: TractorShop.Own
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120018
+    m_Key: TractorShop.Shared
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120019
+    m_Key: TractorShop.Equipped
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120020
+    m_Key: TractorShop.Width
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120021
+    m_Key: TractorShop.Ownership
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120022
+    m_Key: TractorShop.OpenFleet
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120023
+    m_Key: TractorShop.Here
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120024
+    m_Key: TractorShop.StepAway
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120025
+    m_Key: TractorShop.AskClear
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120026
+    m_Key: TractorShop.Furrow
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120027
+    m_Key: TractorShop.Try
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120028
+    m_Key: TractorShop.Drag
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120029
+    m_Key: TractorShop.Now
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120030
+    m_Key: TractorShop.Separate
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120031
+    m_Key: TractorShop.PickPlough
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120032
+    m_Key: TractorShop.DragView
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120033
+    m_Key: TractorShop.Empty
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120034
+    m_Key: TractorShop.Hitch
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120035
+    m_Key: TractorShop.Stock
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8105120036
+    m_Key: TractorShop.PloughExtra
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

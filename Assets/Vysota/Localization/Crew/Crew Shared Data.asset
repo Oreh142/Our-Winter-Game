@@ -307,6 +307,81 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 8645805466
+    m_Key: Crew.Emotes
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10610898213
+    m_Key: Crew.Cinema
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10189126277
+    m_Key: Crew.Salute
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9932411470
+    m_Key: Crew.Like
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8331558339
+    m_Key: Crew.Call
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8745420067
+    m_Key: Crew.Tecktonik
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11441466758
+    m_Key: Crew.Gallop
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9182797158
+    m_Key: Crew.Pick
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12179588774
+    m_Key: Crew.Stationary
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9936654961
+    m_Key: Crew.Mobile
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9827042638
+    m_Key: Crew.Mouse
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10959372361
+    m_Key: Crew.Pad
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9713050699
+    m_Key: Crew.Stop
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10557056117
+    m_Key: Crew.Capy
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8052513105
+    m_Key: Crew.StopMoving
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

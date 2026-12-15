@@ -75,7 +75,7 @@ namespace Vysota
             Invoke(Requests.ChopTree(tree.Id),false);
             bag.TryAdd(ItemId.Axe);
             bag.TryRemove(ItemId.Sickle);
-            var plot=w.Sites.First(x=>x.Kind==SiteKind.Plot);
+            var plot=new Site{Id=++w.NextId,Kind=SiteKind.Plot};w.Sites.Add(plot);
             plot.Growth=1;a.Pos=plot.Pos;
             Invoke(Requests.Use(plot.Id, default, default),false);
             var beast=new Beast{Id=++w.NextId,Pos=a.Pos,Hp=10,MaxHp=10};
@@ -133,7 +133,7 @@ namespace Vysota
             var swap=PackInventory.Equip(bag,35,axe);
             Run(swap,true);Run(swap,false);
             Run(chop,true);
-            var plot=w.Sites.First(x=>x.Kind==SiteKind.Plot);
+            var plot=new Site{Id=++w.NextId,Kind=SiteKind.Plot};w.Sites.Add(plot);
             p.Pos=plot.Pos;
             Run(Requests.Use(plot.Id, default, default),false);
             plot.Growth=1;
@@ -143,6 +143,9 @@ namespace Vysota
             int seed=bag.Find(ItemId.RyeSeed);
             Run(PackInventory.StackMove(bag,seed,34,true),true);
             var plant=Requests.Use(0, Tool.Rye, new UnityEngine.Vector3(0,0,-1.5f));
+            Run(plant,false);
+            Run(PackInventory.Select(bag.Find(ItemId.Hoe)),true);
+            Run(Requests.Use(0,Tool.Hoe,plant.point),true);
             Run(plant,false);
             Run(PackInventory.Select(seed),true);
             int stock=bag[seed].Count;

@@ -25,17 +25,27 @@ namespace Vysota
             Require(maps.Count == contexts.Length, "Input Actions → three maps");
             foreach (string context in contexts)
                 Require(input.actionsAsset.FindActionMap(context) != null, "Input Actions → " + context);
+            var vehicle=input.actionsAsset.FindActionMap(nameof(ControlContext.Vehicle));
+            var emotes=input.actionsAsset.FindActionMap(nameof(ControlContext.Character)).FindAction(nameof(Control.Emotes),true);
+            Require(emotes.bindings.Any(b=>b.path=="<Keyboard>/g")&&emotes.bindings.Any(b=>b.path=="<Gamepad>/buttonEast")
+                &&vehicle.FindAction(nameof(Control.Emotes))==null,"Emotes on foot only");
+            var change=vehicle.FindAction(nameof(Control.ChangeView),true);
+            Require(change.bindings.Any(b=>b.path=="<Keyboard>/v")&&change.bindings.Any(b=>b.path=="<Gamepad>/rightStickPress"),
+                "Driver camera bindings");
+            foreach(var map in maps.Where(m=>m==vehicle||m.name==nameof(ControlContext.Character)))
+                Require(map.FindAction(nameof(Control.Unload),true).bindings.Any(b=>b.path=="<Keyboard>/u")&&
+                    map.bindings.All(b=>b.path!="<Keyboard>/v"||b.action==nameof(Control.ChangeView)),"Unload without changing the view");
             Require(input.point.action.actionMap.name == nameof(ControlContext.UI) &&
                 input.leftClick.action.actionMap == input.point.action.actionMap &&
                 input.submit.action.actionMap == input.point.action.actionMap &&
                 input.cancel.action.actionMap == input.point.action.actionMap, "UIRoot → UI map");
             var config=GameConfig.Active;
             Require(config && config.Audio && config.Camera,"GameConfig → client");
-            Require(config.ItemIcons.Length >= 28 && System.Array.TrueForAll(config.ItemIcons,sprite=>sprite),
+            Require(config.ItemIcons.Length >= 62 && System.Array.TrueForAll(config.ItemIcons,sprite=>sprite),
                     "GameConfig → ItemIcons");
             foreach(var item in Items.All)Require((uint)item.Icon<config.ItemIcons.Length,"Item icon "+item.Id);
             var screens = new SerializedObject(root).FindProperty("screens");
-            var expected = new HashSet<string>("Title Play Slots Room Credits Link Connect Reset Options Pause HUD Recipes Workshop Atlas Ledger Garage Tuning Hatchery Well Toast".Split(' '));
+            var expected = new HashSet<string>("Title Play Slots Room Credits Link Connect Reset Options Pause HUD Recipes Workshop Atlas Ledger Garage Tuning Hatchery Well Toast Office".Split(' '));
             for (int i = 0; i < screens.arraySize; i++)
             {
                 var entry = screens.GetArrayElementAtIndex(i);
@@ -50,9 +60,18 @@ namespace Vysota
                     Require(screen && screen.GetType().Name == id + "View", path);
                     if(screen is HUDView hud)
                         Require(hud.Slots.Length==Inventory.Hotbar && hud.Items.Length==Inventory.Hotbar &&
-                            hud.Icons.Length==Inventory.Hotbar,"HUD → hotbar");
+                            hud.Icons.Length==Inventory.Hotbar && hud.Shortcuts.Length==Inventory.Hotbar,"HUD → hotbar");
+                    if(screen is OfficeView office)
+                    {
+                        foreach(OfficeBody body in new[]{office.Desk,office.Bay})
+                            Require(body.Panel&&body.Tip&&body.Rows.Length==7&&body.Tasks.Length==4&&
+                                body.Names.Length==7&&body.Metrics.Length==7&&body.Stamps.Length==7&&body.Selection.Length==7,
+                                "Office lists");
+                        var b=office.Bay;
+                        Require(b.Photo&&b.Detail&&b.Mode&&b.Heading&&b.Upgrades&&b.Compare&&b.Rotate&&b.Left&&b.Right,"Tractor showroom");
+                    }
                     if(screen is RecipesView recipes)
-                        Require(recipes.Cells.Length==Inventory.Size+1,"Recipes → storage, hotbar and drag");
+                        Require(recipes.Cells.Length==Inventory.Size+1&&recipes.Shortcuts.Length==Inventory.Hotbar,"Recipes → storage, hotbar and drag");
                     foreach (var field in screen.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly))
                     {
                         var value = field.GetValue(screen);

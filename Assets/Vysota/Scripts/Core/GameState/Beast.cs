@@ -19,5 +19,7 @@ namespace Vysota
         [Replicated] private int _MaxHp;
         [Replicated] private Intent _Intent;
         [Replicated] private LeviathanStorm _Storm;
+        [Replicated] private int _RaidTarget;
+        [Replicated] private int _Loot;
     }
 }

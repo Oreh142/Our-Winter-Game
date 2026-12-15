@@ -32,7 +32,7 @@ Shader "Vysota/SeasonAir"
                 float4 season=_VysotaSeasons;
                 float night=_ShaftSun.w;
                 float2 seed=i.seed;
-                float t=floor(_SeasonWind.x*24)*.04166667;
+                float t=_SeasonWind.x;
                 float pace=seed.x*5.07;
                 float wave=t*(.96+seed.y)+pace;
                 float phase=wave+i.cell.y*4;
@@ -44,10 +44,10 @@ Shader "Vysota/SeasonAir"
                 float3 origin=_WorldSpaceCameraPos+float3(0,2,0);
                 float density=dot(season,float4(.93,.186,.075,.385));
                 float alpha=saturate((density-seed.y)*54)*_SeasonWind.w;
-                float fall=dot(season,float4(1.68,1.07,.018,1.33));
+                float fallDistance=_SeasonWind.z;
                 float flutter=.34+.51*autumn+.49*summer;
                 float3 drift=float3(t*(.59+.25*seed.x)+flutter*cos(wave)+gust*.51,
-                    -t*fall*(.79+seed.x*.44)+flutter*.61*sin(phase*.93),
+                    -fallDistance*(.79+seed.x*.44)+flutter*.61*sin(phase*.93),
                     .18*t+flutter*.66*cos(phase*.69));
                 float3 offset=(frac(i.cell+(drift-origin)/extent+.5)-.5)*extent;
                 float3 world=origin+offset;

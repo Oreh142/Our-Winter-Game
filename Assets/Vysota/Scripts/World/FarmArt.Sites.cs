@@ -10,7 +10,7 @@ namespace Vysota
         Puppet MakeSite(Site s)
         {
             if(s.Kind==SiteKind.Workbench)return MakeTable(s);
-            bool plot=s.Kind==SiteKind.Plot;
+            bool plot=s.Kind is SiteKind.Plot or SiteKind.Tilled;
             bool beacon=s.Kind==SiteKind.Beacon;
             var size=plot?V(1.37f,.29f,1.37f):beacon?V(.81f,2.15f,.81f):V(.92f,.93f,.92f);
             var v=Entity(s.Kind.ToString(),s.Id,s.Pos,size);
@@ -47,12 +47,30 @@ namespace Vysota
 
         void Tend(Puppet v,Site site)
         {
+            if(site.Kind is SiteKind.Workbench or SiteKind.Sprinkler or SiteKind.Beacon)
+                if(v.root.position!=site.Pos)v.root.position=site.Pos;
             if(site.Kind==SiteKind.Workbench){AnimateTable(v,site);return;}
-            if(site.Kind==SiteKind.Plot)
+            if(site.Kind==SiteKind.Tilled)
             {
+                if(v.status!=6)
+                {
+                    if(v.resource==SiteKind.Plot)Collect(v);
+                    v.resource=SiteKind.Tilled;
+                    v.status=6;v.variant=-1;
+                    v.sprout.sharedMesh=null;
+                    v.hit.size=V(1.38f,.24f,1.38f);
+                    v.hit.center=Up(.12f);
+                }
+                MatchSoil(v,site);
+            }
+            else if(site.Kind==SiteKind.Plot)
+            {
+                if(v.resource==SiteKind.Tilled)Assemble(site);
+                v.resource=SiteKind.Plot;
                 int status=(int)site.Crop*2+(site.Watered?1:0);
                 int variant=(int)site.Crop*2+(site.Growth>=1?1:0);
                 if(status!=v.status || variant!=v.variant) UpdateBed(v,site,status,variant);
+                MatchSoil(v,site);
                 float scale=(.22f+site.Growth*.78f)*(1+v.impulse*.145f*S(17*v.impulse));
                 v.head.localScale=V(.612f+scale*.388f,scale,.612f+scale*.388f);
                 v.head.localRotation=Quaternion.Euler(0,site.Id*83,Mathf.Sin(clock*2.9f+v.phase)*2.8f);
@@ -116,7 +134,6 @@ namespace Vysota
                 v.impulse=1;
             }
             v.status=status; v.variant=variant;
-            v.skin.sharedMesh=Shape(30+status,"Soil",m=>Soil(m,s.Watered,s.Crop));
             v.sprout.sharedMesh=Shape(40+variant,"Crop",m=>CropModel(m,s.Crop,s.Growth>=1));
         }
     }

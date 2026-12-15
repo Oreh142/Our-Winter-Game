@@ -46,7 +46,7 @@ namespace Vysota
                 var yard=yards[i];
                 bool big=yard.Kind==MountKind.Whale;
                 int present=big?whales:sparks;
-                if(yard.Lamps.gameObject.activeSelf!=(present>0))yard.Lamps.gameObject.SetActive(present>0);
+                if(yard.Zones[0].enabled!=(present>0))yard.Zones[0].enabled=present>0;
                 for(int j=0;j<yard.Places.Length;j++)
                     SwimInPen(ref residents[i][j],big,j<present,yard.Places[j],j,yard);
                 if(big)whales-=yard.Places.Length;
@@ -76,7 +76,7 @@ namespace Vysota
             Transform tr=fish.Root;
             if(!tr.gameObject.activeSelf) tr.gameObject.SetActive(true);
             float phase=swimClock*(big?.293f:.533f)+(big?PI:0)+index*PI;
-            float radius=big?1.17f:1.54f;
+            float radius=big?.68f:.93f;
             float y=big?2.49f+.241f*Cos(phase*2):1.64f+.18f*Sin(phase*2);
             tr.position=place.TransformPoint(At(Cos(phase)*radius,y,Sin(phase)*radius));
             tr.rotation=place.rotation*Quaternion.Euler(Sin(phase*2)*4,-phase*Rad2Deg,big?4:8);

@@ -10,6 +10,7 @@ namespace Vysota
         {
             Menus.Reset();
             TuningScreen.DisposeTuning();
+            Office.CloseBay();
             if (rootView) Object.Destroy(rootView.gameObject);
         }
     }

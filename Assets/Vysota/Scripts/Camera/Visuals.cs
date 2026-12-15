@@ -132,6 +132,29 @@ namespace Vysota
             eyeFov=Lerp(eyeFov,GameConfig.Active.Camera.OnFoot+(Max(0,speed-.55f)*14+2.7f*punch)*Motion,1-Exp(-dt*9));
             camera.fieldOfView=Clamp(eyeFov+action.Fov*Motion,1,179);
         }
+        readonly RaycastHit[] sight=new RaycastHit[16];
+        bool followEmote;
+        int emoteFrame=-1;
+        byte lastEmote;
+        float previousPhase;
+        public void EmoteCamera(Worker p,CharacterController body,float pace)
+        {
+            // Show the face at rest. Once moving keep the world aligned with WASD.
+            if(Time.frameCount!=emoteFrame+1||lastEmote!=p.Emote||previousPhase>p.EmoteTime)followEmote=false;
+            lastEmote=p.Emote;
+            previousPhase=p.EmoteTime;
+            emoteFrame=Time.frameCount;
+            if(pace>.04f)followEmote=true;
+            var center=p.Pos+Vector3.up*(followEmote?1.15f:.98f);
+            var direction=Quaternion.Euler(0,p.Yaw,0)*(followEmote?
+                new Vector3(.28f,.32f,-1):new Vector3(.12f,.135f,1)).normalized;
+            float distance=followEmote?3.36f:2.85f;
+            int count=Physics.SphereCastNonAlloc(center,.14f,direction,sight,distance,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+            for(int i=0;i<count;i++)
+                if(sight[i].collider!=body)distance=Min(distance,Max(.55f,sight[i].distance-.04f));
+            camera.transform.SetPositionAndRotation(center+direction*distance,Quaternion.LookRotation(-direction));
+            camera.fieldOfView=Clamp(2*Atan(1.38f/distance)*Rad2Deg,followEmote?62:52,92);
+        }
         public void Wake(){wake=1;previousYaw=0;lean=hurt=0;}
         static float Ease(float start,float end,float value)=>SmoothStep(0,1,InverseLerp(start,end,value));
         public void Rail(Worker p,float yaw,float pitch,float speed,Quaternion rotation)
@@ -169,8 +192,9 @@ namespace Vysota
         }
         int cargoCar;
         float cargoHold,cargoZoom;
-        public void Chase(Worker p,float speed,float bank,Transform vehicle,float roadLook,bool towed=false)
+        public void Chase(Worker p,float speed,float bank,SkyMotor motor,float roadLook,bool towed=false)
         {
+            var vehicle=motor?.Root;
             var shake=Shake();
             var tr=camera.transform;
             float viewYaw=p.Yaw+roadLook;
@@ -191,6 +215,12 @@ namespace Vysota
             var dir=vehicle?vehicle.forward:Quaternion.Euler(0,p.Yaw,0)*Vector3.forward;
             Shader.SetGlobalVector("_MotorPos",new Vector4(anchor.x,anchor.y,anchor.z,riding?0:1));
             Shader.SetGlobalVector("_MotorFacing",dir);
+            if(OnboardView&&vehicle&&!riding)
+            {
+                MountedCamera(motor.CabinFrame,p.Passenger?motor.PassengerHead:motor.DriverHead);
+                Shader.SetGlobalFloat("_ChaseCloud",SmoothStep(0,1,InverseLerp(3,-1,anchor.y)));
+                return;
+            }
             float idle=riding?Sin(Time.time*1.66f)*.21f:Sin(Time.time*2.85f)*.087f;
             var goal=anchor+boom+Vector3.up*(Lerp(1.02f,-1.65f,wide)+Motion*idle)+shake*.064f;
             // Never put the chase camera through the island while approaching from below.
@@ -232,6 +262,7 @@ namespace Vysota
         }
         public void Dispose()
         {
+            if(album)Object.Destroy(album.gameObject);
             ReleaseSeasons();
             if(camera)camera.targetTexture=null;
             if(target){target.Release();Object.Destroy(target);}

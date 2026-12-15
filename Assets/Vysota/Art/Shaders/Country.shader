@@ -3,6 +3,7 @@ Shader "Vysota/Country"
     Properties
     {
         [Toggle] _Island ("Island FBX", Float) = 0
+        [Toggle] _Plants ("Live meadow", Float) = 0
         _Loom ("Material grain", 2D) = "white" {}
         _Meadow ("Meadow", 2D) = "white" {}
         _Sun ("Sunlight", Vector) = (1,1,1,1)
@@ -30,6 +31,7 @@ Shader "Vysota/Country"
                 float4 _Sun;
                 float4 _Ambient;
                 float _Island;
+                float _Plants;
             CBUFFER_END
             float4 _VysotaSun, _VysotaAmbient;
             struct Input {
@@ -52,7 +54,7 @@ Shader "Vysota/Country"
                 Output o;
                 // FBX carries two pairs of UVs. Live vehicle meshes use a single float4.
                 if (_Island > .5) a.uv.zw = a.swatch;
-                bool daylight = _Island > .5 && _VysotaAmbient.w > 0;
+                bool daylight = (_Island > .5 || _Plants > .5) && _VysotaAmbient.w > 0;
                 float4 sun = daylight ? _VysotaSun : _Sun;
                 float3 ambient = daylight ? _VysotaAmbient.rgb : _Ambient.rgb;
                 float3 world = TransformObjectToWorld(a.pos);
@@ -60,8 +62,8 @@ Shader "Vysota/Country"
                 // use a separate 32 px atlas and must retain their own colours.
                 uint width,height;
                 _Loom.GetDimensions(width,height);
-                float exposed=width==256 && daylight ? 1 : 0;
-                if(exposed>.5&&a.uv.z==5&&world.y>0&&world.y<.61)
+                float exposed=(width==256 || _Plants > .5) && daylight ? 1 : 0;
+                if(_Plants<.5&&exposed>.5&&a.uv.z==5&&world.y>0&&world.y<.61)
                     world.y*=1-.59*_VysotaSeasons.x;
                 // Only grass tips, leaves and pennants move. Quantize the breeze at 14 fps.
                 float breeze = floor(_Time.y * 14.0) * (1.0 / 14.0);

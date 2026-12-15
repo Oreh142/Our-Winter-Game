@@ -12,25 +12,32 @@ namespace Vysota
         static readonly V Stack=At(-.311f,2.341f,.497f);
         static readonly V LightPos=At(.425f,2.508f,-1.201f);
         readonly SkyMotorParts kit;
-        readonly Transform hinge, chassis, cabin, driver, hood, light, exhaust;
+        readonly SteeringRig column;
+        readonly Transform hinge, chassis, cabin, driver, coat, hood, light, exhaust, intake;
         readonly Transform[] wheels=new Transform[4], straps=new Transform[4];
         readonly CrewHead head;
         readonly BoxCollider collider;
         public Transform Root=>kit.Root;
-        float clock, speed, slip, steer, pitch, bounce, rear, front, sway, towed;
+        internal Transform CabinFrame=>cabin;
+        internal Transform DriverCoat=>coat;
+        float clock, speed, slip, steer, frontAngle, pitch, bounce, rear, front, sway, towed;
         bool first=true, attached, planted;
         V priorCar, lag;
 
         readonly FarmLevel level;
-        public TractorRig(FarmLevel level)
+        public TractorRig(FarmLevel level):this(level.Root,level) { }
+
+        internal TractorRig(Transform parent,FarmLevel level=null)
         {
             this.level=level;
-            var parent=level.Root;
             kit=new SkyMotorParts(parent,"Tractor 54");
-            collider=Root.gameObject.AddComponent<BoxCollider>();
-            level.Register<TractorState>(collider,1);
-            collider.center=At(0,1.106f,0);
-            collider.size=At(2.014f,2.171f,3.34f);
+            if(level!=null)
+            {
+                collider=Root.gameObject.AddComponent<BoxCollider>();
+                level.Register<TractorState>(collider,1);
+                collider.center=At(0,1.106f,0);
+                collider.size=At(2.014f,2.171f,3.34f);
+            }
             hinge=new GameObject("Center of Mass").transform;
             hinge.SetParent(Root,false);
             hinge.localPosition=V.up*1.1f;
@@ -40,15 +47,12 @@ namespace Vysota
             Bonnet();
             Cab();
             cabin=kit.Part("Hood and Cab",chassis,V.zero);
+            column=new SteeringRig(kit,cabin,true);
             for(int i=0;i<4;i++)
             {
                 Wheel(i<2,i%2==0?-1:1);
                 wheels[i]=kit.Part("Wheel",chassis,WheelPoint(i));
             }
-            driver=kit.CrewPart(cabin,"Operator",At(0,1.199f,-.803f),Rider);
-            hood=kit.CrewPart(driver,"Hood",V.up*.569f,FarmArt.FlightHood);
-            head=new CrewHead(hood,kit.CrewPart);
-            driver.gameObject.SetActive(false);
             kit.Round(V.zero,V.up*.172f,.099f,.086f,Orange,10,.53f);
             kit.Round(V.up*.172f,V.up*.19f,.086f,.073f,Hot,10,.79f);
             m.Box(At(0,.09f,.082f),At(.086f,.131f,.049f),Lamp,Grain,1);
@@ -56,6 +60,16 @@ namespace Vysota
             light=kit.Part("Beacon Light",cabin,LightPos);
             m.Box(V.forward*.047f,At(.114f,.016f,.138f),Steel);
             exhaust=kit.Part("Exhaust Cap",cabin,Stack+At(0,.012f,-.049f));
+            Intake();
+            intake=kit.Part("High torque intake",cabin,V.zero);
+            intake.gameObject.SetActive(false);
+            if(level==null)return;
+            driver=kit.CrewPart(cabin,"Operator",At(0,1.199f,-.803f),Rider);
+            // Keep the arms on the steering wheel when the seat camera hides the collar and head.
+            coat=kit.CrewPart(driver,"Coat",V.zero,Coat);
+            hood=kit.CrewPart(coat,"Hood",V.up*.569f,FarmArt.FlightHood);
+            head=new CrewHead(hood,kit.CrewPart);
+            driver.gameObject.SetActive(false);
             // One unit of braided strap along local +Y, shared by all four corners.
             m.Box(V.up*.5f,At(.041f,1,.041f),Rubber);
             for(int j=0;j<8;j++)
@@ -70,11 +84,18 @@ namespace Vysota
             PrepareDust(parent);
         }
 
-        public void Tick(WorldState w,Worker me,TractorDrive input,Transform tow,float dt)
+        internal void Motor(bool fitted)
+        {
+            if(intake.gameObject.activeSelf!=fitted)intake.gameObject.SetActive(fitted);
+        }
+
+        public void Tick(WorldState w,Worker me,TractorDrive input,Transform tow,float dt,float vibration)
         {
             SkyMotorParts.SyncLight();
             dt=Clamp(dt,0,.12f);
             clock+=dt;
+            Style(w.Works.Livery.Installed);
+            Motor(w.Works.Installed(Kit.Motor));
             var t=w.Tractor;
             var worker=TractorActions.TractorDriver(w);
             bool own=worker!=null&&worker==me&&input!=null;
@@ -117,7 +138,9 @@ namespace Vysota
             speed=own?input.Speed:Lerp(speed,estimate,1-Exp(-dt*8));
             float skid=Abs(vel.z)>.7f?Clamp(Atan2(-vel.x,Abs(vel.z))*Rad2Deg,-50,50):0;
             slip=own?input.Slip:Lerp(slip,worker!=null?skid:0,mix);
-            steer=own?input.Steer:Lerp(steer,Clamp(slip/24,-1,1),mix);
+            float turn=worker?.SteeringAngle??0;
+            frontAngle=snap||worker==null||dt<=0?turn:Lerp(frontAngle,turn,mix);
+            steer=own?input.Steer:Clamp(frontAngle/TractorDrive.FrontLock,-1,1);
             pitch=own?worker.Pitch:LerpAngle(pitch,worker?.Pitch??0,mix);
             bool ground=pos.y<.086f&&!carrying;
             bool landing=ground&&!planted&&!first;
@@ -126,6 +149,8 @@ namespace Vysota
             else bounce=MoveTowards(bounce,0,dt*4.8f);
             float drive=Clamp01(Abs(speed)/15);
             float rumble=worker==null?0:.01f*Sin(clock*33)+drive*.015f*Sin(clock*18);
+            // A vibration that reads well from outside is harsh inside the cab.
+            rumble*=vibration;
             float tilt=slip*.11f+drive*steer*2.14f;
             hinge.localRotation=Quaternion.Euler(pitch+3*towed*Sin(clock*2.51f),0,sway*6.69f);
             cabin.localPosition=V.up*(rumble-.123f*Sin(PI*bounce));
@@ -138,13 +163,14 @@ namespace Vysota
                 hood.localRotation=Quaternion.Euler(-3+Sin(clock*3.46f)*4,-slip*.48f+steer*12,-tilt);
                 driver.localRotation=Quaternion.Euler(4+3*Sin(clock*6.2f)*drive,steer*4,-tilt*.87f);
             }
+            column.Pose(frontAngle,worker==null?null:driver);
             light.localRotation=Quaternion.Euler(0,clock*(worker==null?35:390+drive*253),0);
             exhaust.localRotation=Quaternion.Euler(worker==null?0:-14-18*drive-11*Sin(clock*29),0,0);
             rear=Repeat(rear+dt*speed*Rad2Deg/.651f,360);
             front=Repeat(front+dt*speed*Rad2Deg/.403f,360);
             for(int i=0;i<4;i++)
             {
-                wheels[i].localRotation=Quaternion.Euler(0,i<2?0:steer*31-slip*.81f,0)*
+                wheels[i].localRotation=Quaternion.Euler(0,i<2?0:frontAngle,0)*
                     Quaternion.AngleAxis(i<2?rear:front,V.right);
             }
             if(carrying) Bind(tow);
@@ -177,7 +203,7 @@ namespace Vysota
             if(effects) Object.Destroy(effects.gameObject);
             if(marks) Object.Destroy(marks);
             if(shade) Object.Destroy(shade);
-            level.Unregister(collider);
+            level?.Unregister(collider);
             kit.Dispose();
         }
     }

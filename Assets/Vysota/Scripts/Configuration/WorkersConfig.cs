@@ -16,6 +16,7 @@ namespace Vysota
         [Min(0.0001f)] public int Health = 100;
         [Min(0.0001f)] public float SlideDuration = .91f;
         [Min(0.0001f)] public float BumpDuration = 1.52f;
+        [Min(1)] public int BenchOdds = 4;
         [Min(0.0001f)] public float ContactAt = .305f;
         [Min(0.0001f)] public int EscapeTaps = 6;
         [Min(0.0001f)] public float RunCombat = 6.45f;

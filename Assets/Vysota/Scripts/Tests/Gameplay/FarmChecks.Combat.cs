@@ -12,7 +12,7 @@ namespace Vysota
             Check(w.Phase==Phase.Sunset && TrainIncursions.Alert(w)=="","first sunset");
             Farm.Tick(w,WorldQuery.NightAt-WorldQuery.SunsetAt);
             Check(w.Phase==Phase.Night && w.Beasts.Count==0 && SkyFishing.InSky(w,1),"first quiet night");
-            var moon=w.Sites.Find(s=>s.Kind==SiteKind.Plot && s.Crop==Tool.Moon);
+            var moon=Plant(w,p,Tool.Moon,Vector3.zero);
             moon.Watered=true;
             Farm.Tick(w,51.5f);
             Check(moon.Growth<1,"night crop not yet ready");

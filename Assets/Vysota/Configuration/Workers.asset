@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   SlideDuration: 0.91
   BumpDuration: 1.52
+  BenchOdds: 4
   ContactAt: 0.305
   EscapeTaps: 6
   RunCombat: 6.45

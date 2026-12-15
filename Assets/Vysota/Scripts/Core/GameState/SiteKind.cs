@@ -10,6 +10,7 @@ namespace Vysota
         Sprinkler,
         Beacon,
         Tree,
-        Workbench
+        Workbench,
+        Tilled
     }
 }

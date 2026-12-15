@@ -15,6 +15,7 @@ namespace Vysota
         public CultivationRules Cultivation { get; }
         public WaterRules Water { get; }
         public EconomyRules Economy { get; }
+        public HarvestRules Harvest { get; }
         public TransportRules Transport { get; }
         public WorkersRules Workers { get; }
         public FishingRules Fishing { get; }
@@ -37,7 +38,8 @@ namespace Vysota
         {
             using var bytes = new MemoryStream();
             using var canonical = new BinaryWriter(bytes);
-            canonical.Write(3); // Canonical rules schema.
+            canonical.Write(8); // Canonical rules schema.
+            canonical.Write(TransportRules.BusCapacity);
             canonical.Write(Inventory.Size);
             canonical.Write(Inventory.Hotbar);
             foreach (var item in System.Linq.Enumerable.OrderBy(Items.All,item => item.Id))
@@ -56,6 +58,7 @@ namespace Vysota
             Water = new WaterRules(config.Water, canonical);
             if (!config.Economy) throw new InvalidDataException("Missing GameConfig.Economy");
             Economy = new EconomyRules(config.Economy, canonical);
+            Harvest = new HarvestRules(config.Economy.Harvest, canonical);
             if (!config.Transport) throw new InvalidDataException("Missing GameConfig.Transport");
             Transport = new TransportRules(config.Transport, canonical);
             if (!config.Workers) throw new InvalidDataException("Missing GameConfig.Workers");

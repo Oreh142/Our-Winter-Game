@@ -11,10 +11,11 @@ namespace Vysota
                 shortcut==index?PackInventory.Select(index):PackInventory.Equip(bag,index,shortcut);
             if(!FarmCommands.Preview(session.World,session.LocalId,cmd))return;
             scrollSlot=cmd is SelectSlotRequest select ? select.slot : ((EquipSlotRequest)cmd).slot;
+            WorksControls.Choosing(bag,index,scrollSlot,shortcut<0);
             scrollUntil=Time.unscaledTime+.26f;
             session.Do(cmd);
             sound.Click();uiRefresh=0;
-            WorkshopControls.ResetTableTool();HatcheryControls.ResetPenTool();
+            ResetPlacement();
         }
 
         public void Select(Tool tool)
@@ -41,7 +42,8 @@ namespace Vysota
             session.Do(command);
             if(command is not CraftRequest&&(ok||command is AttackRequest)){
                 swing=.001f;
-                var point=target?.Pos??Vector3.zero;
+                var point=target?.Pos??(command is UseRequest aim?WorldQuery.Snap(aim.point):Vector3.zero);
+                if(ok&&session.Me.Pack.Held.Id==ItemId.Hoe)art.ForestBurst(point,0);
                 art.UseTool(command,pour,kind==SiteKind.Sprinkler?point+Vector3.up*.44f:point,ok);
             }
             uiRefresh=0;
@@ -69,7 +71,7 @@ namespace Vysota
             if(!hit||b!=null)art.HidePreview();
             if(!hit)return "";
             if(b!=null&&cmd.tool!=Tool.Sickle)return PackInventory.Need(p.Pack,ItemId.Sickle);
-            if(b!=null)return $"{Binding(Control.Primary)}   {FarmCommands.Name(b.Kind)}   {b.Hp}/{b.MaxHp}";
+            if(b!=null)return $"{Binding(Control.Primary)}   {FarmCommands.Name(b.Kind)}   {b.Hp}{Loc.Get("Simple.Of")}{b.MaxHp}";
             if(s?.Kind==SiteKind.Workbench){art.HidePreview();return WorkshopControls.TableHint(w,p,s);}
             if(s==null&&!PackInventory.Placeable(cmd.tool))
             {
@@ -78,18 +80,25 @@ namespace Vysota
             }
             var decision=FarmCommands.Evaluate(w,p.Id,cmd);
             bool valid=decision.Allowed;
-            if(s==null&&(WorldQuery.Snap(cmd.point)-p.Pos).sqrMagnitude<20)art.Preview(cmd,valid);
+            bool soil=s?.Kind is SiteKind.Tilled or SiteKind.Plot;
+            if((s==null||soil)&&(WorldQuery.Snap(cmd.point)-p.Pos).sqrMagnitude<20)
+                art.Preview(cmd,valid||soil&&cmd.tool==Tool.Hoe);
             else art.HidePreview();
-            var use = s == null || s.Kind is SiteKind.Plot or SiteKind.Stump or SiteKind.Sprinkler
+            var use = s == null || s.Kind is SiteKind.Tilled or SiteKind.Plot or SiteKind.Stump or SiteKind.Sprinkler
                 ? Control.Primary : Control.Interact;
-            string hint=(valid?Binding(use)+"   ·   ":"")+decision.Hint;
+            string hint=(valid?Binding(use)+"   ":"")+decision.Hint;
             if(Interactions.Trigger(use,InteractionGesture.Press,valid&&(use!=Control.Primary||!swingSickle)))Perform(cmd);
-            else if(s?.Kind is SiteKind.Plot or SiteKind.Sprinkler or SiteKind.Beacon)
+            else if(s?.Kind is SiteKind.Plot or SiteKind.Sprinkler or SiteKind.Beacon||s?.Kind==SiteKind.Tilled&&cmd.tool==Tool.Hoe)
             {
                 var remove=Requests.Remove(cmd.siteId,cmd.point);
                 var preview=FarmCommands.Evaluate(w,p.Id,remove);
                 if(Interactions.Trigger(Control.Secondary,InteractionGesture.Hold,preview.Allowed,cmd.siteId))Perform(remove);
-                hint+="   ·   "+(preview.Allowed?Loc.Get("Input.Hold")+Binding(Control.Secondary)+Loc.Get("Input.Remove"):preview.Hint);
+                if(preview.Allowed)
+                {
+                    string extra=Loc.Get("Input.Hold")+Binding(Control.Secondary)+"   "+preview.Hint;
+                    hint=s.Kind==SiteKind.Tilled||cmd.tool==Tool.Hoe?extra:hint+"     "+extra;
+                }
+                else if(Inputs.Held(Control.Secondary))hint=preview.Hint;
             }
             return hint;
         }

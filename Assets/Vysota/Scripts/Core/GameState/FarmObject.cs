@@ -83,7 +83,7 @@ namespace Vysota
         public static void Release(WorldState world,Worker worker)
         {
             if(worker.Activity==0||worker.Flying||worker.Tractor)return;
-            Find(world,worker.OwnerId)?.State.Released(world,worker);
+            if(!worker.OnBus)Find(world,worker.OwnerId)?.State.Released(world,worker);
             worker.Exit();
         }
 

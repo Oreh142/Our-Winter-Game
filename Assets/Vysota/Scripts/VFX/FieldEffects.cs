@@ -64,7 +64,7 @@ namespace Vysota
 
         void Assemble(Site s)
         {
-            bool field=s.Kind==SiteKind.Plot;
+            bool field=s.Kind is SiteKind.Plot or SiteKind.Tilled;
             var pos=s.Pos+Up(.098f);
             effects.Flurry(pos,Mote.Dirt,field?11:6,1.53f,2.1f);
             if(!field)
@@ -82,7 +82,7 @@ namespace Vysota
                 effects.Flurry(point,Mote.Leaf,8,1.74f,2.71f);
                 effects.Flurry(point,Mote.Pollen,9,1.31f,2.22f);
             }
-            else effects.Flurry(point,Mote.Scrap,6,1.74f,2.97f);
+            else if(v.resource!=SiteKind.Tilled)effects.Flurry(point,Mote.Scrap,6,1.74f,2.97f);
             effects.Flurry(point,Mote.Dirt,5,1.25f,1.8f);
         }
 

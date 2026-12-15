@@ -148,6 +148,11 @@ namespace Vysota
                     float fold=Mathf.Clamp01(collapse*1.49f-.036f*(i%4));
                     foot=Vector3.Lerp(foot,root.position+outward*1.546f+Up(.063f),fold);
                 }
+                if(v.boarding)
+                {
+                    var tucked=Vector3.Scale(leg.rest,V(.34f,0,.54f));
+                    foot=root.TransformPoint(tucked);
+                }
                 var hip=v.body.TransformPoint(leg.socket);
                 float bend=Mathf.Max(.093f,1-.512f*strike-.869f*collapse);
                 // Stagger adjacent pivots so the eight blades stay legible head-on.

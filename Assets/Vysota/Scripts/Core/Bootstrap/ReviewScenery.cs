@@ -53,6 +53,8 @@ namespace Vysota
             {
                 if(!valid)throw new InvalidOperationException("Scenery review: "+detail);
             }
+            InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
+            saveDirectory=System.IO.Directory.CreateDirectory(System.IO.Path.Combine(Application.temporaryCachePath,Guid.NewGuid().ToString("N"))).FullName;
             var estate=owner.Scenery;
             var well=estate.All<WellRigView>()[0];
             var balloon=estate.All<BalloonMotion>()[0];
@@ -70,6 +72,7 @@ namespace Vysota
                 autoSave=float.PositiveInfinity;
                 var world=Play.World;
                 var p=Play.Me;
+                while(p.OnBus)yield return null;
                 var sessionRoot=scenery;
                 var bench=estate.All<BenchView>()[0];
                 foreach(var view in new MechanicView[]{well,station,bench,yard})
@@ -108,11 +111,15 @@ namespace Vysota
                 Inputs.UseReviewDevices(keyboard,pad);
                 p.Yaw=p.Pitch=0;
                 while(Time.unscaledTime<=suppressInput)yield return null;
+                // Let the new input context and first-person view settle after leaving the well.
+                yield return null;
+                yield return null;
+                Check(Interactions.Aim(world,p).Contains(Loc.Get("Mill.Start")),"mill in view "+p.Pos+" "+p.Yaw+" "+p.Pitch);
                 InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.E));
                 yield return null;
                 InputSystem.QueueStateEvent(keyboard,new KeyboardState());
                 for(int frame=0;frame<60&&Quaternion.Angle(rest,mill.Sails.localRotation)<.1f;frame++)yield return null;
-                Check(Quaternion.Angle(rest,mill.Sails.localRotation)>=.1f,"mill movement");
+                Check(Quaternion.Angle(rest,mill.Sails.localRotation)>=.1f,"mill movement "+p.Pos+" "+Interactions.Aim(world,p)+" page "+ui.page+" mode "+Interactions.Mode);
                 cam.transform.SetPositionAndRotation(p.Pos+Vector3.up*1.5f,Quaternion.identity);
                 Check(Interactions.Aim(world,p).Contains(Loc.Get("Mill.Stop")),"mill stop hint");
                 InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));
@@ -190,8 +197,14 @@ namespace Vysota
                 Play.Do(Requests.Flight(0,default));
                 yield return null;
                 Check(!p.Flying&&Interactions.Mode==null,"leave car");
-                p.Pos=world.Tractor.Pos+Vector3.left*2.85f;
+                p.Pos=TractorActions.TractorHome+Vector3.left*2.85f;
+                world.Money+=Machinery.Cost(0);
+                Play.Do(Machinery.Request(world,MachineAction.Buy,0));
+                Check(world.Works.HasTractor,"tractor at garage");
                 p.Yaw=90;p.Pitch=7;Teleport(p);
+                yield return null;
+                // The rig and its collider are created only after buying the tractor.
+                Physics.SyncTransforms();
                 yield return null;
                 string tractor=Interactions.Aim(world,p);
                 Check(tractor.Contains(Loc.Get("Tractor.Drive")),"tractor aim "+tractor);
@@ -227,12 +240,18 @@ namespace Vysota
                 Trees.ShowSprout(Vector3.zero,false);
                 Trees.HideSprout();
                 Pens.PreviewPen(Vector3.zero,true);
-                ResetPenTool();
+                Pens.HidePenPlan();
                 Check(!sessionRoot.Find("Tree Preview").gameObject.activeSelf&&
                     !sessionRoot.Find("Fence Preview").gameObject.activeSelf,"hide previews");
+                // Home fish use a small perch. The old fenced yard and its lamps
+                // stay hidden. The interaction zone exists only while a fish is home.
+                Check(!yard.Zones[0].enabled,"empty perch");
                 world.Tamed=(byte)yard.Kind;
                 yield return null;
-                Check(yard.Lamps.gameObject.activeSelf&&start!=balloon.transform.position&&rotation!=sails.localRotation,"moving parts");
+                var perch=Array.Find(sessionRoot.GetComponentsInChildren<Transform>(true),
+                    t=>t.name=="Fish perch" && Vector3.Distance(t.position,yard.transform.position)<.1f);
+                Check(perch&&perch.gameObject.activeInHierarchy&&yard.Zones[0].enabled&&!yard.Lamps.gameObject.activeSelf,"home fish");
+                Check(start!=balloon.transform.position&&rotation!=sails.localRotation,"moving parts");
                 End(false);
                 yield return null;
                 Check(mill.Sails.localRotation==rest,"reset mill on title");

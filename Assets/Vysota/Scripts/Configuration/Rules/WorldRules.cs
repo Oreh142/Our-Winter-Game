@@ -24,6 +24,12 @@ namespace Vysota
         public int DawnHealing { get; }
         public float RespawnProtection { get; }
 
+        public float GestureSeconds { get; }
+        public float DanceSeconds { get; }
+        public float CapyFirst { get; }
+        public float CapyInterval { get; }
+        public float CapyFlight { get; }
+        public float CapyStay { get; }
         internal WorldRules(WorldConfig source, BinaryWriter canonical)
         {
             StartWood = GameRules.Positive(source.StartWood, nameof(WorldConfig.StartWood), canonical);
@@ -45,6 +51,12 @@ namespace Vysota
             MaxTimeStep = GameRules.Positive(source.MaxTimeStep, nameof(WorldConfig.MaxTimeStep), canonical);
             DawnHealing = GameRules.Positive(source.DawnHealing, nameof(WorldConfig.DawnHealing), canonical);
             RespawnProtection = GameRules.Positive(source.RespawnProtection, nameof(WorldConfig.RespawnProtection), canonical);
+            GestureSeconds = GameRules.Positive(source.GestureSeconds, nameof(WorldConfig.GestureSeconds), canonical);
+            DanceSeconds = GameRules.Positive(source.DanceSeconds, nameof(WorldConfig.DanceSeconds), canonical);
+            CapyFirst = GameRules.Positive(source.CapyFirst, nameof(WorldConfig.CapyFirst), canonical);
+            CapyInterval = GameRules.Positive(source.CapyInterval, nameof(WorldConfig.CapyInterval), canonical);
+            CapyFlight = GameRules.Positive(source.CapyFlight, nameof(WorldConfig.CapyFlight), canonical);
+            CapyStay = GameRules.Positive(source.CapyStay, nameof(WorldConfig.CapyStay), canonical);
         }
     }
 }

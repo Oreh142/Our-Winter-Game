@@ -30,6 +30,12 @@ namespace Vysota
             ("FieldModel", FieldModelChecks.Run),
             ("Tuning", TuningChecks.Run),
             ("Hatchery", HatcheryChecks.Run),
+            ("Routes", HarvestChecks.Routes),
+            ("Raid", HarvestChecks.Raid),
+            ("Vibe", HarvestChecks.Vibe),
+            ("Harvest", HarvestChecks.Run),
+            ("HarvestTCP", HarvestNetwork),
+            ("Bus", Bus),
             ("Network", Network)
         };
 
@@ -63,7 +69,7 @@ namespace Vysota
             var timer = System.Diagnostics.Stopwatch.StartNew();
             foreach (var group in Groups)
             {
-                if (!full && !(local ? group.Name != "Network" : names.Contains(group.Name, compare))) continue;
+                if (!full && !(local ? group.Name is not ("Network" or "Bus" or "HarvestTCP") : names.Contains(group.Name, compare))) continue;
                 long start = timer.ElapsedMilliseconds;
                 group.Run();
                 times.Add($"{group.Name} {timer.ElapsedMilliseconds - start}ms");

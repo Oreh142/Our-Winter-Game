@@ -7,6 +7,7 @@ namespace Vysota
     [ReplicatedEntity]
     public sealed partial class TractorState
     {
+        [NonSerialized] internal Vector3? Wheels;
         [Replicated] private Vector3 _Pos=TractorActions.TractorHome;
         [Replicated] private float _Yaw=180;
         [Replicated] private float _ComboTime;

@@ -86,6 +86,10 @@ namespace Vysota
             Command(w,p,Job(a.Home[2],7),false);
             var build=Requests.BuildTable(2, free);
             p.Pos=free+V.back*2;
+            Command(w,p,build,false);
+            Craft(16);
+            p.Pos=free+V.back*2;
+            p.HoldItem(ItemId.MetalBench);
             Command(w,p,build);
             Command(w,p,build,false);
             var field=WorldQuery.FindSite(w,w.NextId);
@@ -94,17 +98,25 @@ namespace Vysota
             var loaded=Wire.Decode<WorldState>(Wire.Encode(w));
             Check(Wire.Encode(w).SequenceEqual(Wire.Encode(loaded)),"snapshot idempotence");
             Command(w,p,Requests.Remove(field.Id, default));
-            Check(p.Pack[ItemId.Wood]==3&&p.Pack[ItemId.Iron]==1&&Farm.CanPlace(w,free),"field table refund");
+            Check(p.Pack[ItemId.MetalBench]==1&&p.Pack[ItemId.Wood]==1&&p.Pack[ItemId.Iron]==0&&Farm.CanPlace(w,free),"field table refund");
             Command(w,p,Job(field.Id,3),false);
 
             q.Pack.Tier=PackEconomy.MaxPack;
-            q.Pack.SetStock(ItemId.Wood,66);
+            q.Pack.SetStock(ItemId.Wood,51); // five new processed goods at three units each
             q.Pack.SetStock(ItemId.Spark,1);
             q.Pack.SetStock(ItemId.Whale,1);
             q.Pack.SetCrops(1,1,1);
-            foreach (var item in Items.All) if (q.Pack[item.Id]==0) q.Pack.SetStock(item.Id,3);
+            foreach (var item in Items.All) if (item.Id<=ItemId.School&&q.Pack[item.Id]==0) q.Pack.SetStock(item.Id,3);
             Check(q.Pack.Load==72,"components changed cargo capacity");
-            foreach (var item in Items.All) Check(q.Pack.Find(item.Id)>=0,"missing item "+item.Id);
+            foreach (var item in Items.All)
+            {
+                if(item.Id<=ItemId.School)Check(q.Pack.Find(item.Id)>=0,"missing item "+item.Id);
+                else
+                {
+                    var fresh=new Inventory();
+                    Check(fresh.TryAdd(item.Id)&&fresh.Find(item.Id)>=0&&fresh.Load==0,"carried item "+item.Id);
+                }
+            }
 #if UNITY_EDITOR
             Debug.Log("Vysota workshop checks passed");
 #endif

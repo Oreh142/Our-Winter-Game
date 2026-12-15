@@ -28,6 +28,10 @@ namespace Vysota
         public float ApproachTime { get; }
         public float IncursionLength { get; }
         public float EscortLength { get; }
+        public float RaidSight { get; }
+        public float RaidSpeed { get; }
+        public float RaidDelay { get; }
+        public int RaidCash { get; }
         public float RetreatTime { get; }
         public int MiteHealth { get; }
         public int WispHealth { get; }
@@ -97,6 +101,10 @@ namespace Vysota
             ApproachTime = GameRules.Positive(source.ApproachTime, nameof(CombatConfig.ApproachTime), canonical);
             IncursionLength = GameRules.Positive(source.IncursionLength, nameof(CombatConfig.IncursionLength), canonical);
             EscortLength = GameRules.Positive(source.EscortLength, nameof(CombatConfig.EscortLength), canonical);
+            RaidSight = GameRules.Positive(source.RaidSight, nameof(CombatConfig.RaidSight), canonical);
+            RaidSpeed = GameRules.Positive(source.RaidSpeed, nameof(CombatConfig.RaidSpeed), canonical);
+            RaidDelay = GameRules.Positive(source.RaidDelay, nameof(CombatConfig.RaidDelay), canonical);
+            RaidCash = GameRules.Positive(source.RaidCash, nameof(CombatConfig.RaidCash), canonical);
             RetreatTime = GameRules.Positive(source.RetreatTime, nameof(CombatConfig.RetreatTime), canonical);
             MiteHealth = GameRules.Positive(source.MiteHealth, nameof(CombatConfig.MiteHealth), canonical);
             WispHealth = GameRules.Positive(source.WispHealth, nameof(CombatConfig.WispHealth), canonical);

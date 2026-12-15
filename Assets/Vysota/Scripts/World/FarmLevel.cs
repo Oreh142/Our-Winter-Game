@@ -77,7 +77,7 @@ namespace Vysota
                 foreach(var candidate in view.Zones)
                     if(candidate.Key==zone){part=candidate;break;}
                 if(!part||!part.isActiveAndEnabled)return false;
-                if(part.Hits.Length!=0)
+                if(part.Hits.Length!=0 && view is not FishYardView)
                 {
                     foreach(var collider in part.Hits)
                         if(collider.enabled&&collider.gameObject.activeInHierarchy&&
