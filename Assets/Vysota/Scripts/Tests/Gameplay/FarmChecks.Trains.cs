@@ -10,21 +10,22 @@ namespace Vysota
             for(int seed=-50;seed<50;seed++)
             {
                 var w=Farm.Create(seed);
-                Check(TrainIncursions.NextLeviathan(w)==3 && TrainIncursions.Infected(w,1) && TrainIncursions.Infected(w,2) && TrainIncursions.Infected(w,3),"first three trains");
+                Check(TrainIncursions.NextLeviathan(w)==3 && TrainIncursions.NextInfected(w)==1 && TrainIncursions.Infected(w,1) && TrainIncursions.Infected(w,2) && TrainIncursions.Infected(w,3),"first three trains");
                 w.Orders=3;
-                shortWait|=TrainIncursions.NextLeviathan(w)==6;
-                longWait|=TrainIncursions.NextLeviathan(w)==7;
+                Check(TrainIncursions.NextLeviathan(w) is 10 or 11,"alternating leaders");
+                shortWait|=TrainIncursions.NextInfected(w)==6;
+                longWait|=TrainIncursions.NextInfected(w)==7;
                 for(int n=0;n<128;n++)
                 {
-                    int next=TrainIncursions.NextLeviathan(w);
+                    int next=TrainIncursions.NextInfected(w);
                     Check(next>=w.Orders+3 && next<=w.Orders+5 && TrainIncursions.Infected(w,next),"seeded gap");
                     w.Orders=next;
                     w.Dispatch=WorldQuery.TrainDuration;
-                    Check(TrainIncursions.NextLeviathan(w)==next,"in-flight order counted");
+                    Check(TrainIncursions.NextInfected(w)==next,"in-flight order counted");
                     w.Dispatch=0;
                 }
                 w.BossOrder=w.Orders=424242;
-                int nextOrder=TrainIncursions.NextLeviathan(w);
+                int nextOrder=TrainIncursions.NextInfected(w);
                 Check(nextOrder>424242 && nextOrder<=424247,"late order");
             }
             Check(shortWait && longWait,"varying schedules");

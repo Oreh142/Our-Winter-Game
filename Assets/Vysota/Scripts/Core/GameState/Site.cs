@@ -16,6 +16,6 @@ namespace Vysota
         [Replicated] private int _Table;
         [Replicated] private bool _Watered;
         [Replicated] private float _Growth; // 0..1, ripe at 1
-        [Replicated] private float _Cooldown; // depleted stump/scrap, or beacon pulse
+        [Replicated] private float _Cooldown; // queued supply, workbench, sprinkler or beacon
     }
 }

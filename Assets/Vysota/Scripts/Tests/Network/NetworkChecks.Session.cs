@@ -48,7 +48,9 @@ namespace Vysota
             state.Tamed=1;keeper.Pack.SetStock(ItemId.Spark,1);
             keeper.Pack.TryAdd(ItemId.SparkPen);keeper.HoldItem(ItemId.SparkPen);
             keeper.Pos=new Vector3(0,0,3);
-            FarmCommands.Apply(state,uid,Requests.BuildPen(1, new Vector3(0,0,9)));
+            var penRequest=Requests.BuildPen(1,new Vector3(0,0,9));
+            Check(FarmCommands.Preview(state,uid,penRequest),"winter pen: "+FarmCommands.Hint(state,uid,penRequest));
+            FarmCommands.Apply(state,uid,penRequest);
             FarmCommands.Apply(state,uid,Requests.Stock(1));
             FarmCommands.Apply(state,uid,Requests.Recall(1, 0));
             FarmCommands.Apply(state,uid,CarParts.Command(1,CarParts.Neon,2));

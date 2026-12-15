@@ -6,6 +6,7 @@ namespace Vysota
         Wisp,
         Bell,
         Reaper,
-        Leviathan
+        Leviathan,
+        Vacuum
     }
 }

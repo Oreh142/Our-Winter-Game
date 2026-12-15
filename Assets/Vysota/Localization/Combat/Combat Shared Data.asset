@@ -152,6 +152,66 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 12061803803
+    m_Key: Enemy.Vacuum
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13364196085
+    m_Key: Combat.VacuumPhase
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13955354626
+    m_Key: Combat.FilterGuard
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14017981948
+    m_Key: Combat.Suction
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15655641789
+    m_Key: Combat.Blast
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14008171074
+    m_Key: Combat.Cyclone
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14370720603
+    m_Key: Combat.Cooling
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12553753038
+    m_Key: Combat.StrikeFilter
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16268641732
+    m_Key: Combat.AvoidSuction
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13873171689
+    m_Key: Combat.JumpWave
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16013175224
+    m_Key: Combat.BetweenJets
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13340096498
+    m_Key: Combat.VacuumGuard
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

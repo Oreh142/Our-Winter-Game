@@ -25,6 +25,17 @@ namespace Vysota
         [Min(0.0001f)] public float LateStompTime = 1.7f;
         [Min(0.0001f)] public float CrowdRadius = 1.4f;
         [Min(0.0001f)] public float CrowdForce = .8f;
+        [Min(0.0001f)] public int VacuumHealth = 510;
+        [Min(0.0001f)] public float VacuumPull = 2.6f;
+        [Min(0.0001f)] public float VacuumStop = 2.15f;
+        [Min(0.0001f)] public float VacuumCone = 27.0f;
+        [Min(0.0001f)] public float VacuumWave = 1.35f;
+        [Min(0.0001f)] public float VacuumHeight = 0.38f;
+        [Min(0.0001f)] public float VacuumBand = 0.44f;
+        [Min(0.0001f)] public float VacuumSpin = 3.4f;
+        [Min(0.0001f)] public float VacuumJet = 20.0f;
+        [Min(0.0001f)] public int VacuumBonus = 2;
+        public EnemyPhase VacuumBlast;
         public EnemyDefinition[] Enemies;
         public StormPhaseDefinition[] Entries;
         [Min(0.0001f)] public float StormHitRadius = .48f;

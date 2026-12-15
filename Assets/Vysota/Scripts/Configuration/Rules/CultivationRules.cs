@@ -33,6 +33,9 @@ namespace Vysota
         public float FieldMasteryBonus { get; }
         public int BeaconDamage { get; }
         public float BeaconCooldown { get; }
+        public int StumpCount { get; }
+        public int ScrapCount { get; }
+        public float SupplySpacing { get; }
         public float StumpRegrowth { get; }
         public float ScrapRegrowth { get; }
         public float FertilizedGrowth { get; }
@@ -68,6 +71,9 @@ namespace Vysota
             FieldMasteryBonus = GameRules.Positive(source.FieldMasteryBonus, nameof(CultivationConfig.FieldMasteryBonus), canonical);
             BeaconDamage = GameRules.Positive(source.BeaconDamage, nameof(CultivationConfig.BeaconDamage), canonical);
             BeaconCooldown = GameRules.Positive(source.BeaconCooldown, nameof(CultivationConfig.BeaconCooldown), canonical);
+            StumpCount = GameRules.Positive(source.StumpCount, nameof(CultivationConfig.StumpCount), canonical);
+            ScrapCount = GameRules.Positive(source.ScrapCount, nameof(CultivationConfig.ScrapCount), canonical);
+            SupplySpacing = GameRules.Positive(source.SupplySpacing, nameof(CultivationConfig.SupplySpacing), canonical);
             StumpRegrowth = GameRules.Positive(source.StumpRegrowth, nameof(CultivationConfig.StumpRegrowth), canonical);
             ScrapRegrowth = GameRules.Positive(source.ScrapRegrowth, nameof(CultivationConfig.ScrapRegrowth), canonical);
             FertilizedGrowth = GameRules.Positive(source.FertilizedGrowth, nameof(CultivationConfig.FertilizedGrowth), canonical);

@@ -27,6 +27,16 @@ namespace Vysota
             bool fish=args.Contains("-nursery");
             bool escort=args.Contains("-escort");
             bool layout=args.Contains("-layout");
+            if(args.Contains("-vacuum"))
+            {
+                game.StartCoroutine(game.RunReview("VACUUM",review.VacuumFight(args.Contains("-clip")),145));
+                return;
+            }
+            if(args.Contains("-forage"))
+            {
+                game.StartCoroutine(game.RunReview("FORAGE",review.Supplies()));
+                return;
+            }
             if(args.Contains("-vibe"))
             {
                 game.StartCoroutine(game.RunReview("VIBE",review.Vibe(),150));

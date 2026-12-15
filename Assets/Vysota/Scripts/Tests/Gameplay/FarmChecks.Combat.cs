@@ -54,7 +54,7 @@ namespace Vysota
 
         static void CheckRoutes()
         {
-            foreach(var kind in new[]{BeastKind.Mite,BeastKind.Wisp,BeastKind.Bell,BeastKind.Reaper,BeastKind.Leviathan})
+            foreach(var kind in new[]{BeastKind.Mite,BeastKind.Wisp,BeastKind.Bell,BeastKind.Reaper,BeastKind.Leviathan,BeastKind.Vacuum})
             foreach(var goal in new[]{new Vector3(12,0,-18),new Vector3(5.2f,0,-.8f),new Vector3(8.5f,0,7.4f)})
             {
                 var w=Farm.Create(3);

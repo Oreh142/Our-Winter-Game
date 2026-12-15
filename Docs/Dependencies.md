@@ -2,11 +2,15 @@
 
 When adding, updating or removing a library, sync this list with the [UPM manifest](../Packages/manifest.json) and [resolved packages](../Packages/packages-lock.json). Record the package ID, version, purpose, usage and installation method. Check redistribution terms. [BuildVysota.Windows](../Assets/Vysota/Scripts/Editor/Build/BuildVysota.cs) copies `*.LICENSE` and `*.OFL.txt` from [Vendor](../Vendor) into the release.
 
+Procedural stumps and scrap use the existing meadow grid, Site replication and pooled effects.
+
 The action wheel uses uGUI geometry and the existing HUD font. The worker uses procedural poses on the existing rig. The capybaras use shared Weave meshes and a locally synthesized 24 kHz mono loop.
 
 Tractor customization, raid navigation and the riding animation use existing models, materials and simulation code. No external assets or packages were added.
 
-The 0.10.6 first-person farm uses the existing Unity Input System, uGUI, TextMesh Pro, Localization, URP and simulation assemblies. The tractor bay reuses the car tuning renderer and the farm meshes. The plough, soil, meadow and item icons use project geometry and materials. Slot deletion uses the existing confirmation screen and local save API. The driver and hood cameras reuse existing model transforms, the gameplay camera and Input System action maps. The pier and worn paths reuse CountryMesh. The car horn is a locally synthesized mono AudioClip at 24 kHz. The steering wheel and articulated sleeves reuse SkyMotorParts, Weave and Unity transform math. Local farm photographs use the URP single-camera render request, Unity Image Conversion and SHA-256 from the standard library. No packages, third-party asset packs, licenses or network services were added. The Windows player retains all notices from Vendor under Licenses.
+The Vacuum encounter uses the existing Weave meshes, pooled steam, Unity audio synthesis and the combat HUD. No external model, sound or package is required.
+
+The 0.10.8 first-person farm uses the existing Unity Input System, uGUI, TextMesh Pro, Localization, URP and simulation assemblies. The tractor bay reuses the car tuning renderer and the farm meshes. The plough, soil, meadow and item icons use project geometry and materials. Slot deletion uses the existing confirmation screen and local save API. The driver and hood cameras reuse existing model transforms, the gameplay camera and Input System action maps. The pier and worn paths reuse CountryMesh. The car horn is a locally synthesized mono AudioClip at 24 kHz. The steering wheel and articulated sleeves reuse SkyMotorParts, Weave and Unity transform math. Local farm photographs use the URP single-camera render request, Unity Image Conversion and SHA-256 from the standard library. No packages, third-party asset packs, licenses or network services were added. The Windows player retains all notices from Vendor under Licenses.
 
 ## Runtime and editor
 

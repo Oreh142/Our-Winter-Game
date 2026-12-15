@@ -32,6 +32,11 @@ namespace Vysota
             }
             v.body=Part("Base",v.root,null);
             v.skin=v.body.GetComponent<MeshFilter>();
+            if(FieldSupplies.Resource(s))
+            {
+                bool timber=s.Kind==SiteKind.Stump;
+                v.skin.sharedMesh=Shape(timber?56:54,"Supplies",m=>Salvage(m,timber));
+            }
             if(plot)
             {
                 v.head=Part("Shoots",v.root,null,Up(.117f));
@@ -82,11 +87,6 @@ namespace Vysota
                     v.hit.center=Up(height*.5f);
                 }
             }
-            else if(site.Kind==SiteKind.Stump || site.Kind==SiteKind.Scrap)
-            {
-                int state=(site.Kind==SiteKind.Stump?2:0)+(site.Cooldown>0?1:0);
-                if(v.status!=state) UpdateResource(v,state);
-            }
             else if(site.Kind==SiteKind.Sprinkler)AnimateTank(v,site);
             else if(site.Kind==SiteKind.Beacon)
             {
@@ -108,17 +108,6 @@ namespace Vysota
                 v.body.localScale=V(1+lift,.06f+.94f*spring,1+lift);
                 if(site.Kind==SiteKind.Beacon) v.head.localScale=v.body.localScale;
             }
-        }
-
-        void UpdateResource(Puppet v,int state)
-        {
-            if(v.status!=-1 && (state&1)!=0)
-            {
-                effects.Flurry(v.root.position+Up(.35f),state>=2?Mote.Chip:Mote.Scrap,8,1.85f,2.9f);
-                effects.Flurry(v.root.position+Up(.41f),state>=2?Mote.Leaf:Mote.Spark,5,2.4f,2.2f);
-            }
-            v.status=state;
-            v.skin.sharedMesh=Shape(54+state,"Supplies",m=>Salvage(m,state>=2,(state&1)!=0));
         }
 
         void UpdateBed(Puppet v,Site s,int status,int variant)

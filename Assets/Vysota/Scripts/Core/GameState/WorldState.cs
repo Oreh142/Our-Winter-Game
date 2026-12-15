@@ -49,5 +49,7 @@ namespace Vysota
         [Replicated] private List<TrailTile> _Trails=new();
         [Replicated] private UnityEngine.Vector3 _CapySpot;
         [Replicated] private float _CapyClock;
+        // Harvested records are timers only. They do not occupy a tile or accept commands.
+        [Replicated] private List<Site> _SupplyReturns=new();
     }
 }

@@ -77,7 +77,13 @@ namespace Vysota
         void Collect(Puppet v)
         {
             Vector3 point=v.root.position+Up(.33f);
-            if(v.resource==SiteKind.Plot)
+            if(v.resource is SiteKind.Stump or SiteKind.Scrap)
+            {
+                bool timber=v.resource==SiteKind.Stump;
+                effects.Flurry(point,timber?Mote.Chip:Mote.Scrap,8,1.85f,2.9f);
+                effects.Flurry(point+Up(.08f),timber?Mote.Leaf:Mote.Spark,5,2.4f,2.2f);
+            }
+            else if(v.resource==SiteKind.Plot)
             {
                 effects.Flurry(point,Mote.Leaf,8,1.74f,2.71f);
                 effects.Flurry(point,Mote.Pollen,9,1.31f,2.22f);

@@ -34,6 +34,9 @@ namespace Vysota
         [Min(0.0001f)] public float FieldMasteryBonus = .35f;
         [Min(0.0001f)] public int BeaconDamage = 10;
         [Min(0.0001f)] public float BeaconCooldown = 2.25f;
+        [Min(1)] public int StumpCount = 6;
+        [Min(1)] public int ScrapCount = 6;
+        [Min(1)] public float SupplySpacing = 5f;
         [Min(0.0001f)] public float StumpRegrowth = 135f;
         [Min(0.0001f)] public float ScrapRegrowth = 175f;
         [Min(0.0001f)] public float FertilizedGrowth = .5f;

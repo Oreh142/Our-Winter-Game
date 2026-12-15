@@ -128,7 +128,7 @@ namespace Vysota
             }
         }
 
-        static void Salvage(Weave m, bool timber, bool spent)
+        static void Salvage(Weave m, bool timber)
         {
             if(timber)
             {
@@ -139,7 +139,6 @@ namespace Vysota
                     m.Rod(v,Turn(a,.51f,.03f),.116f,.049f,Cord,5);
                 }
                 m.Rim(-.05f,.26f,.41f,.31f,Cord,9);
-                if(spent) { m.Rim(.26f,.267f,.26f,.26f,Wood); return; }
                 m.Rim(.21f,.63f,.341f,.296f,Wood,9);
                 for(int j=0;j<9;j++)
                 {
@@ -162,7 +161,6 @@ namespace Vysota
             {
                 for(int j=0;j<5;j++)
                     m.Box(Turn(j*1.44f,.25f,.058f+j*.012f),V(.45f,.086f,.21f),j%2==0?Rust:Slate,0,j*29,j*4);
-                if(spent) return;
                 m.Box(V(-.06f,.35f,0),V(.59f,.5f,.44f),Enamel,0,0,11);
                 for(int j=0;j<6;j++)
                     m.Box(V(-.05f-j*.014f,.219f+j*.055f,-.225f),V(.39f,.024f,.034f),Ink,0,0,11);

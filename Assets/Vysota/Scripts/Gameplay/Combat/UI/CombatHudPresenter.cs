@@ -24,11 +24,36 @@ namespace Vysota
             stormTimer=((HUDView)owner.view).StormTimer;
         }
 
+        void VacuumHud(Beast b)
+        {
+            int phase=VacuumCombat.Phase(b);
+            bool open=VacuumCombat.Overheated(b);
+            var hud=owner.HudScreen;
+            bool guarded=VacuumCombat.Guarded(b);
+            hud.bossName.text=guarded?Loc.Format("Combat.VacuumGuard",phase,b.Hp):
+                Loc.Format("Combat.VacuumPhase",phase,b.Hp);
+            Color tint=open?StationUI.C(0x71f5cf):phase==1?StationUI.Sky:phase==2?StationUI.Amber:StationUI.C(0xff7650);
+            hud.bossHealth.color=guarded?StationUI.Sky:tint;
+            HudPresenter.Active(stormHint,open||b.Intent==Intent.Windup);
+            if(!open&&b.Intent!=Intent.Windup)return;
+            stormTitle.color=stormTimer.color=tint;
+            stormTitle.text=open?Loc.Get("Combat.Cooling"):phase==1?Loc.Get("Combat.Suction"):
+                phase==2?Loc.Get("Combat.Blast"):Loc.Get("Combat.Cyclone");
+            float warning=VacuumCombat.Warning(b);
+            float seconds=open||warning<=0?b.Timer:warning;
+            var pattern=VacuumCombat.Pattern(b);
+            float window=open?pattern.Recovery:warning>0?pattern.Windup:VacuumCombat.Duration(b);
+            stormAction.text=VacuumCombat.Hint(b)+Loc.Format("Combat.Timer",seconds);
+            stormTimer.rectTransform.sizeDelta=new Vector2(Mathf.Clamp01(seconds/window)*424,3);
+        }
+
         internal void StormHud(Beast b)
         {
             bool giant=b.Kind==BeastKind.Leviathan;
-            HudPresenter.Active(stormTicks,giant);
-            if(!giant){owner.HudScreen.bossHealth.color=StationUI.Rust;return;}
+            bool vacuum=b.Kind==BeastKind.Vacuum;
+            HudPresenter.Active(stormTicks,giant||vacuum);
+            if(vacuum){VacuumHud(b);return;}
+            if(!giant){HudPresenter.Active(stormHint,false);owner.HudScreen.bossHealth.color=StationUI.Rust;return;}
             var s=b.Storm;
             int phase=s?.Phase??StormCombat.StormPhase(b);
             owner.HudScreen.bossName.text=Loc.Format("Combat.Phase", phase, b.Hp);

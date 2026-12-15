@@ -43,27 +43,11 @@ namespace Vysota
             layout.Validate();
             var w=new WorldState { Seed=seed,Layout=layout };
             w.Cars.Add(new ParkedCar {Pos=layout.Bays[0].Pos,Yaw=layout.Bays[0].Yaw});
-            // The closest wood and iron stay fixed so every seed is viable. Each
-            // extra pair occupies its own strip away from the walk back to the well.
-            var rnd=new System.Random(seed);
-            for(int side=-1; side<=1; side+=2)
-            {
-                Add(w, SiteKind.Stump,new Vector3(side*11,0,-3));
-                Add(w, SiteKind.Scrap,new Vector3(side*11,0,-8));
-                for(int i=0; i<4; i++)
-                {
-                    int x=(2+i*3+rnd.Next(2))*side;
-                    int z=-(13+rnd.Next(3)+((i&1)==1 ? 2 : 0));
-                    if(x*x+z*z>400) z=-15;
-                    var point=new Vector3(x,0,z);
-                    if(!layout.Reserved(point,0))
-                        Add(w,(i%2==0)==(side<0)?SiteKind.Stump:SiteKind.Scrap,point);
-                }
-            }
             Production.CreateHomeTables(w);
             Forestry.SeedGrove(w,grove);
             Forestry.OuterGrove(w);
             Meadow.Seed(w);
+            FieldSupplies.Seed(w);
             FarmObject.Spawn(w);
             w.DispatchDepot=w.Objects[layout.Slots<RailwayStation>()[0]].Id;
             return w;
@@ -197,6 +181,7 @@ namespace Vysota
                 Fieldwork.Tick(w,step);
                 Trails.Tick(w,previousTime);
                 Meadow.Tick(w,previousTime);
+                FieldSupplies.Tick(w,step);
                 CapyVisits.Tick(w,step);
                 Hauling.Tick(w,step);
                 Milling.Tick(w,step);

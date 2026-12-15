@@ -71,6 +71,12 @@ namespace Vysota
             if(!hit||b!=null)art.HidePreview();
             if(!hit)return "";
             if(b!=null&&cmd.tool!=Tool.Sickle)return PackInventory.Need(p.Pack,ItemId.Sickle);
+            if(b?.Kind==BeastKind.Vacuum)
+            {
+                if(VacuumCombat.Guarded(b))return Loc.Get("Combat.FilterGuard");
+                var hitPreview=FarmCommands.Evaluate(w,p.Id,Requests.Attack(b.Id,default));
+                return hitPreview.Allowed?$"{Binding(Control.Primary)}   {hitPreview.Hint}":"";
+            }
             if(b!=null)return $"{Binding(Control.Primary)}   {FarmCommands.Name(b.Kind)}   {b.Hp}{Loc.Get("Simple.Of")}{b.MaxHp}";
             if(s?.Kind==SiteKind.Workbench){art.HidePreview();return WorkshopControls.TableHint(w,p,s);}
             if(s==null&&!PackInventory.Placeable(cmd.tool))

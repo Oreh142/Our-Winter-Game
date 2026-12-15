@@ -26,6 +26,16 @@ MonoBehaviour:
   BellHealth: 260
   LeviathanHealth: 470
   ReaperHealth: 350
+  VacuumHealth: 510
+  VacuumPull: 2.6
+  VacuumStop: 2.15
+  VacuumCone: 27.0
+  VacuumWave: 1.35
+  VacuumHeight: 0.38
+  VacuumBand: 0.44
+  VacuumSpin: 3.4
+  VacuumJet: 20.0
+  VacuumBonus: 2
   ExtraPlayerHealth: 0.45
   SickleDamage: 18
   SickleUpgradeDamage: 9
@@ -208,6 +218,44 @@ MonoBehaviour:
     ManeuverDistanceSq: 10
     Retreat: -0.5
     Advance: 0.48
+  - Id: 5
+    Early:
+      Range: 6.5
+      Speed: 4.2
+      Radius: 8.5
+      Windup: 1.65
+      Recovery: 1.9
+      ManeuverWindow: 0
+      ManeuverSpeed: 0
+    Late:
+      Range: 6
+      Speed: 5
+      Radius: 8
+      Windup: 1.4
+      Recovery: 3
+      ManeuverWindow: 0
+      ManeuverSpeed: 0
+    Damage: 24
+    RushDamage: 18
+    Experience: 26
+    Money: 35
+    Iron: 8
+    Fertilizer: 6
+    Moon: 0
+    Rhythm: 0.12
+    Side: 0
+    ManeuverSide: 0
+    ManeuverDistanceSq: 0
+    Retreat: 0
+    Advance: 0
+  VacuumBlast:
+    Range: 6.5
+    Speed: 4.55
+    Radius: 9
+    Windup: 1.1
+    Recovery: 1.85
+    ManeuverWindow: 0
+    ManeuverSpeed: 0
   SickleCooldown: 0.55
   HurtTime: 0.18
   Invulnerability: 0.9

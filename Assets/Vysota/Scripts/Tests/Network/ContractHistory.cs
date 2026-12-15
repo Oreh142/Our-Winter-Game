@@ -3,6 +3,7 @@ namespace Vysota
     // Append a new version on schema changes. Old names and IDs remain reserved.
     internal static class ContractHistory
     {
+        public const string AddedV19 = "3150e248 field/WorldState/SupplyReturns global::System.Collections.Generic.List<global::Vysota.Site>";
         public const string AddedV18 = @"61e99049 field/WorldState/CapyClock float
 66c36a11 field/Worker/Emote byte
 ab4873d1 field/WorldState/CapySpot global::UnityEngine.Vector3

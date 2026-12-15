@@ -71,6 +71,11 @@ namespace Vysota
             if(w?.Layout==null || w.BusRuns==null || w.Sites==null || w.Workers==null || w.Cars==null)
                 throw new System.IO.InvalidDataException("Missing homestead layout");
             if(w.Trade==null)throw new System.IO.InvalidDataException("Missing trade ledger");
+            if(w.SupplyReturns==null||w.SupplyReturns.Count>256)throw new System.IO.InvalidDataException("Invalid resource queue");
+            foreach(var s in w.SupplyReturns)
+                if(s==null||!FieldSupplies.Resource(s)||s.Id<=0||s.Id>w.NextId||!Farm.Finite(s.Cooldown)||s.Cooldown<0||
+                    !Farm.Finite(s.Pos.sqrMagnitude)||WorldQuery.FindSite(w,s.Id)!=null)
+                    throw new System.IO.InvalidDataException("Invalid resource timer");
             w.Trade.Validate();
             WorksValidation.Check(w);
             var layout=w.Layout;

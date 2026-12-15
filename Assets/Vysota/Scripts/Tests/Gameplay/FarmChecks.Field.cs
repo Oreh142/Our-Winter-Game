@@ -88,7 +88,8 @@ namespace Vysota
             p.Pos=wood.Pos;
             Act(w,p,Requests.Use(wood.Id, default, default));
             FarmCommands.Apply(w,p.Id,Requests.Use(wood.Id, default, default));
-            Check(p.Pack[ItemId.Wood]==3 && wood.Cooldown>0,"renewal cooldown");
+            Check(p.Pack[ItemId.Wood]==3&&WorldQuery.FindSite(w,wood.Id)==null&&w.SupplyReturns.Contains(wood),
+                "single harvest removes the stump");
             p.Pos=iron.Pos;
             Act(w,p,Requests.Use(iron.Id, default, default));
             var moreWood=w.Sites.Find(s=>s.Kind==SiteKind.Stump&&s!=wood);
@@ -105,7 +106,8 @@ namespace Vysota
             Farm.Tick(w,60f);
             Check(wood.Cooldown>0&&iron.Cooldown>0,"longer resource rotation");
             Farm.Tick(w,116f);
-            Check(wood.Cooldown==0 && iron.Cooldown==0,"resource renewal");
+            Check(w.SupplyReturns.Count==0&&WorldQuery.FindSite(w,wood.Id)==null&&WorldQuery.FindSite(w,iron.Id)==null,
+                "resource renewal uses new IDs");
             w.Money=2;
             p.Pack.SetStock(ItemId.Beet,1);
             Act(w,p,Requests.Craft(Tool.Fertilizer));

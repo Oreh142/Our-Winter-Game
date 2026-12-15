@@ -21,6 +21,7 @@ namespace Vysota
             public float angular, wait, impulse, adjust, born;
             public BeastKind kind;
             public SpiderRig walker;
+            public VacuumRig vacuum;
             public StormRig storm;
             public CrewHead headgear;
             public WorkerRig worker;

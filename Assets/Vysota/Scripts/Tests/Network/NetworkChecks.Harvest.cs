@@ -60,6 +60,15 @@ namespace Vysota
             Check(WorldQuery.Player(b.World,a.LocalId).Emote==6,"guest dance");
             a.Me.Pos-=Vector3.right*.8f;Pump();
             Check(WorldQuery.Player(b.World,a.LocalId).Emote==0&&a.Me.Emote==0,"host stops dance on guest displacement");
+            var scrap=w.Sites.First(s=>s.Kind==SiteKind.Scrap);
+            a.Me.Pos=scrap.Pos+Vector3.left;b.Me.Pos=scrap.Pos+Vector3.right;Pump();
+            int stock=a.Me.Pack[ItemId.Iron]+b.Me.Pack[ItemId.Iron];
+            int gain=Progression.Yield(w,false);
+            var collect=Requests.Use(scrap.Id,Tool.Empty,scrap.Pos);
+            a.Do(collect);b.Do(collect);Pump();
+            Check(a.Me.Pack[ItemId.Iron]+b.Me.Pack[ItemId.Iron]==stock+gain&&
+                new[]{w,a.World,b.World}.All(state=>WorldQuery.FindSite(state,scrap.Id)==null&&
+                    state.SupplyReturns.Single().Id==scrap.Id),"one scrap award, removed on both clients");
             // Same pose, different steering. The passenger must see the driver's input even at rest.
             var car=w.Cars[0];
             a.Me.Pos=car.Pos+Vector3.left*2.3f;
@@ -151,6 +160,13 @@ namespace Vysota
                 c=g3.Resolve<Session>();
                 Join(c,profile);
                 previous=c.LocalId;
+                Check(WorldQuery.FindSite(c.World,scrap.Id)==null&&c.World.SupplyReturns.Single().Id==scrap.Id,
+                    "no depleted model on late join");
+                w.SupplyReturns.Single().Cooldown=.16f;
+                Pump();
+                var fresh=w.Sites.Last(s=>s.Kind==SiteKind.Scrap);
+                Check(fresh.Id>scrap.Id&&fresh.Pos!=scrap.Pos&&new[]{a.World,b.World,c.World}.All(state=>
+                    state.SupplyReturns.Count==0&&WorldQuery.FindSite(state,fresh.Id)?.Pos==fresh.Pos),"same new pile on all guests");
                 Check(c.World.CapySpot==w.CapySpot&&WorldQuery.Player(c.World,host.LocalId).Emote==1,"visitors and gesture on join");
                 Check(Trails.Worn(c.World,track),"shared path on late join");
                 Check(c.World.Works.Find(first.Id).Turn==1&&c.World.Trade.Stored(ItemId.Rye)==4&&
@@ -247,7 +263,34 @@ namespace Vysota
                     $"stock {player.World.Trade.Stored(ItemId.Wood)}, seats {player.World.Trade.Raiders}/{w.Trade.Raiders}, "+
                     $"dispatch {player.World.Dispatch}, plot {WorldQuery.FindSite(player.World,plot.Id)?.Kind}, "+
                     string.Join(", ",player.World.Beasts.Select(x=>$"{x.Intent} {x.Pos}")));
-            Debug.Log("Vysota Harvest TCP passed | four players, contention, late join, freight, car passenger, steering, guest plough, refit, mid-raid rejoin and departure");
+            // Connect another observer during a moving pattern, without the windup.
+            host.Me.Pos=new Vector3(-8,0,7);
+            w.Trade.Raiders=0;
+            w.Trade.EmptyTrip=false;
+            w.Dispatch=0;
+            w.Orders=3;
+            w.Orders=TrainIncursions.NextInfected(w);
+            w.BossOrder=w.Orders-1;
+            w.Dispatch=.05f;
+            Pump(42);
+            var vacuum=w.Beasts.Single(x=>x.Kind==BeastKind.Vacuum);
+            Check(a.World.Beasts.Any(x=>x.Kind==BeastKind.Vacuum&&x.Intent==Intent.Windup),"client sees suction");
+            vacuum.Hp=vacuum.MaxHp/3;
+            vacuum.Intent=Intent.Hunt;
+            vacuum.Timer=0;
+            Pump(56);
+            using var visitor=Session.Build(Mode.Socket,identity);
+            var late=visitor.Resolve<Session>();
+            late.Start(false,address,profile:Guid.NewGuid().ToString("N"));
+            Check(SpinWait.SpinUntil(()=>{Tick(0);late.Tick(0);return late.Me!=null;},5000),"late arrival during cyclone");
+            var resumed=WorldQuery.FindBeast(late.World,vacuum.Id);
+            Check(resumed!=null&&resumed.Intent==Intent.Windup&&VacuumCombat.Phase(resumed)==3&&
+                VacuumCombat.Warning(resumed)==0&&VacuumCombat.JetYaw(resumed)==VacuumCombat.JetYaw(vacuum),
+                "late guest resumes cyclone");
+            for(int i=0;i<83;i++){Tick(.04f);late.Tick(.04f);}
+            foreach(var peer in new[]{host,a,b,c,late})
+                Check(VacuumCombat.Overheated(WorldQuery.FindBeast(peer.World,vacuum.Id)),"shared filter cooldown");
+            Debug.Log("Vysota Harvest TCP passed | five players, contention, late join, freight, car passenger, steering, guest plough, refit, mid-raid rejoin, departure and late cyclone guest");
         }
     }
 }

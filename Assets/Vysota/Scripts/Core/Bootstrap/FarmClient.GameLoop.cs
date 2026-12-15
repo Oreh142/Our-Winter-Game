@@ -126,7 +126,7 @@ namespace Vysota
             fall=Max(-GameRules.Current.Workers.FallCap,fall-GameRules.Current.Workers.Gravity*dt);
             var old=body.transform.position;
             stride=Vector3.MoveTowards(stride,dir,dt*(action?44:dir.sqrMagnitude<.1f?26:17));
-            body.Move((stride+Vector3.up*fall)*dt);
+            body.Move((stride+Vector3.up*fall)*dt+VacuumCombat.Pull(session.World,p,dt));
             if(body.isGrounded&&fall< -4.6f)visual.Impulse(Min(.92f,-fall*.084f));
             var pos=body.transform.position;
             if(IslandPlots.IslandAt(pos)<0||pos.y< -1){

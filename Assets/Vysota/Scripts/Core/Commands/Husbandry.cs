@@ -19,7 +19,8 @@ namespace Vysota
         };
         public static string Name(BeastKind k) => k switch {
             BeastKind.Mite => Loc.Get("Enemy.Mite"), BeastKind.Wisp => Loc.Get("Enemy.Wisp"),
-            BeastKind.Bell => Loc.Get("Enemy.Bell"), BeastKind.Reaper => Loc.Get("Enemy.Reaper"), BeastKind.Leviathan => Loc.Get("Enemy.Leviathan"), _ => "?"
+            BeastKind.Bell => Loc.Get("Enemy.Bell"), BeastKind.Reaper => Loc.Get("Enemy.Reaper"), BeastKind.Leviathan => Loc.Get("Enemy.Leviathan"),
+            BeastKind.Vacuum => Loc.Get("Enemy.Vacuum"), _ => "?"
         };
 
         public static RpcResult Evaluate(WorldState w, ulong id, IServerCall request)
@@ -213,7 +214,6 @@ namespace Vysota
                     return IrrigationTanks.FillTank(p,s,act,out ok);
                 case SiteKind.Scrap:
                 case SiteKind.Stump:
-                    if(s.Cooldown>0) return Loc.Get("Field.RespawnIn")+Mathf.CeilToInt(s.Cooldown)+Loc.Get("Units.Seconds");
                     bool wood=s.Kind==SiteKind.Stump;
                     if(wood&&p.Pack.Held.Id!=ItemId.Axe)return PackInventory.Need(p.Pack,ItemId.Axe);
                     int yieldCount=Progression.Yield(w,wood);
@@ -222,7 +222,7 @@ namespace Vysota
                     },act,out int extra))return Loc.Get("Pack.FreeSlot");
                     ok=true;
                     if(!act) return wood?Loc.Get("Field.GatherWood"):Loc.Get("Field.GatherScrap");
-                    s.Cooldown=(wood?GameRules.Current.Cultivation.StumpRegrowth:GameRules.Current.Cultivation.ScrapRegrowth)/(1+GameRules.Current.Progression.RegrowthBonus*Progression.Mastery(w,Discipline.Works));
+                    FieldSupplies.Harvest(w,s);
                     Progression.Earn(w,Discipline.Works,GameRules.Current.Cultivation.CollectExperience,p);
                     return (wood?Loc.Get("Field.WoodGain"):Loc.Get("Field.IronGain"))+yieldCount+PackEconomy.Overflow(extra);
 

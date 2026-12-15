@@ -229,6 +229,7 @@ namespace Vysota.Net
             }
             foreach(var f in Fields(t))
             {
+                if(legacy is >=14 and <=24&&t==typeof(WorldState)&&Name(f)==nameof(WorldState.SupplyReturns))continue;
                 if(legacy is >=14 and <=22&&(
                     t==typeof(FarmWorks)&&Name(f)==nameof(FarmWorks.Livery)||
                     t==typeof(Beast)&&Name(f) is nameof(Beast.RaidTarget) or nameof(Beast.Loot)||

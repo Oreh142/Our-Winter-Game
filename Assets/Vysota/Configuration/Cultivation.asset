@@ -26,6 +26,9 @@ MonoBehaviour:
   FieldMasteryBonus: 0.35
   BeaconDamage: 10
   BeaconCooldown: 2.25
+  StumpCount: 6
+  ScrapCount: 6
+  SupplySpacing: 5
   StumpRegrowth: 135.0
   ScrapRegrowth: 175.0
   FertilizedGrowth: 0.5

@@ -25,11 +25,17 @@ namespace Vysota
             return arrival==2+4*block+(int)((hash^(hash>>16))&1);
         }
 
-        public static int NextLeviathan(WorldState w)
+        public static int NextInfected(WorldState w)
         {
             int trip=w.Dispatch>0&&!w.Trade.EmptyTrip?w.Orders:w.Orders+1;
-            if(trip<=3) return 3;
             while(!Infected(w,trip)) trip++;
+            return trip;
+        }
+
+        public static int NextLeviathan(WorldState w)
+        {
+            int trip=Mathf.Max(3,NextInfected(w));
+            while(!Infected(w,trip)||Passenger(trip)!=BeastKind.Leviathan)trip++;
             return trip;
         }
 
@@ -39,7 +45,8 @@ namespace Vysota
         internal static bool TrainBusy(WorldState w) => w.Incursion>0 || Approaching(w);
         public static bool Incoming(WorldState w) => Approaching(w) && !w.Trade.EmptyTrip && Infected(w,w.Orders);
         static BeastKind Passenger(int arrival) => arrival==1?BeastKind.Bell:
-            arrival==2?BeastKind.Reaper:BeastKind.Leviathan;
+            arrival==2?BeastKind.Reaper:
+            ((arrival-2)/4)%2==1?BeastKind.Vacuum:BeastKind.Leviathan;
 
         internal static Beast Leader(WorldState w)
         {

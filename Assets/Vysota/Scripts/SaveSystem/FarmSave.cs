@@ -8,7 +8,7 @@ namespace Vysota.Net
     public static partial class FarmSave
     {
         const int PreviousFormat = 0x5659530E;
-        public const int CurrentFormat = 0x56595318;
+        public const int CurrentFormat = 0x56595319;
 
         // Offline bags and reconnect keys never enter the replicated world.
         sealed class SaveData
@@ -184,6 +184,7 @@ namespace Vysota.Net
             else if(format==0x56595313&&(w.Works==null||w.Works.Equipment>31||w.Works.Tool>Implement.Tank))
                 throw new InvalidDataException(incompatible);
             FarmLayout.CheckWorld(w);
+            if(format<0x56595319)FieldSupplies.Import(w);
             return w;
         }
     }

@@ -8,6 +8,7 @@ namespace Vysota
     {
         Puppet MakeBeast(Beast b)
         {
+            if(b.Kind==BeastKind.Vacuum)return MakeVacuum(b);
             if(b.Kind==BeastKind.Leviathan)
             {
                 var walker=MakeLeviathan(b);
@@ -81,7 +82,7 @@ namespace Vysota
         void Telegraph(Puppet v,Beast b)
         {
             bool raiding=b.Intent is Intent.Ravage or Intent.Plunder;
-            bool imminent=b.Intent==Intent.Windup||raiding&&b.Timer>0;
+            bool imminent=(v.vacuum==null&&b.Intent==Intent.Windup)||(raiding&&b.Timer>0);
             if(imminent && !v.winding)
             {
                 v.windStart=b.Pos;
@@ -154,6 +155,7 @@ namespace Vysota
                     m.Box(V(0,0,-.258f),V(.063f,.111f,.023f),Vermilion);
                 }),b.Kind switch
                 {
+                    BeastKind.Vacuum=>V(.91f,2.94f,-.56f),
                     BeastKind.Leviathan=>V(1.18f,.78f,-1.41f),
                     BeastKind.Bell=>V(.62f,.62f,-.706f),
                     BeastKind.Reaper=>V(.52f,.74f,-.54f),
@@ -162,6 +164,7 @@ namespace Vysota
                 if(WorldQuery.Boss(b.Kind))v.loot.localScale=Vector3.one*1.46f;
             }
             Telegraph(v,b);
+            if(v.vacuum!=null){AnimateVacuum(v,b);return;}
             if(v.walker!=null) { AnimateLeviathan(v,b); return; }
             float dt=Mathf.Min(.1f,Time.deltaTime);
             float idle=clock*2.21f+b.Id*.367f;

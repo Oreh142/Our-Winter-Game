@@ -20,7 +20,8 @@ namespace Vysota
         GameObject group;
         AudioSource song,day,night,pulse,engine,rail,ballast,shuttle;
         AudioClip motor,wheels,buzz,horn;
-        AudioSource visitors;
+        AudioSource visitors,turbine;
+        bool blowing;
         float islandMix;
         int lastHorn;
         float lost,fallTime;
@@ -58,6 +59,20 @@ namespace Vysota
             horn=AudioClip.Create("Car horn",notes.Length,1,rate,false);
             horn.SetData(notes,0);
             clips.Add(horn.name,horn);
+            // Seamless brush motor with a beating harmonic and filtered air.
+            turbine=Bus("Cyclone");
+            var air=new float[rate];
+            var noise=new System.Random(761);
+            float low=0;
+            for(int i=0;i<rate;i++)
+            {
+                float t=2*Mathf.PI*i/rate;
+                low=Mathf.Lerp(low,(float)noise.NextDouble()*2-1,.39f);
+                air[i]=low*.55f+.19f*Mathf.Sin(86*t)+.09f*Mathf.Sin(257*t+.72f*Mathf.Sin(6*t));
+            }
+            turbine.clip=AudioClip.Create("Suction",rate,1,rate,false);
+            turbine.clip.SetData(air,0);
+            turbine.loop=true;turbine.volume=0;turbine.Play();
             float[] motorPcm=new float[rate*2];
             var random=new System.Random(1948);
             for(int i=0;i<motorPcm.Length;i++){
@@ -244,7 +259,8 @@ namespace Vysota
             bool same=active && playing && seed==w.Seed && worker==p.Id;
             playing=active;
             bool boss=false, windup=false;
-            float dusk=0;
+            float dusk=0,pressure=0;
+            bool exhaust=false;
             ripe.Clear();
             if(active)
             {
@@ -269,6 +285,14 @@ namespace Vysota
                     {
                         boss=true;
                         windup|=b.Intent==Intent.Windup;
+                        if(b.Kind==BeastKind.Vacuum&&b.Intent==Intent.Windup)
+                        {
+                            float charge=VacuumCombat.Charge(b);
+                            exhaust=VacuumCombat.Warning(b)<=0;
+                            pressure=(.28f+.6f*charge)*Mathf.InverseLerp(26,5,(b.Pos-p.Pos).magnitude);
+                            turbine.pitch=.64f+.78f*charge+.12f*VacuumCombat.Phase(b);
+                            if(same&&exhaust&&!blowing)Play("Swing",pressure*.77f,.56f);
+                        }
                         if(b.Storm!=null) StormAudio(b.Storm,same);
                     }
                     if(b.Id>highWater) arrived=true;
@@ -317,6 +341,8 @@ namespace Vysota
                 if(same&&heavy&&!leviathan)Play("Intruder",.67f,.41f);
                 leviathan=heavy;
             }
+            blowing=exhaust;
+            turbine.volume=Mathf.MoveTowards(turbine.volume,pressure*sound,dt*4);
             if(!active)rail.volume=0;
             float nearby=0;
             if(active&&!boss&&CapyVisits.Visiting(w))
@@ -368,6 +394,7 @@ namespace Vysota
             if(wheels)Object.Destroy(wheels);
             if(buzz)Object.Destroy(buzz);
             if(horn)Object.Destroy(horn);
+            if(turbine&&turbine.clip)Object.Destroy(turbine.clip);
             group=null;
             playing=false;
             fade=bossMix=nightMix=swingWait=burstWait=0;

@@ -212,7 +212,7 @@ namespace Vysota
             Check(File.ReadAllBytes(path).SequenceEqual(bytes),"13 open read only");
             FarmSave.Save(w,path);
             var loaded=FarmSave.Load(path);
-            Check(File.ReadAllBytes(path).Length==bytes.Length+(sizeof(short)+sizeof(byte)+sizeof(float))*w.Workers.Count+4*sizeof(float)+sizeof(int)+2*(sizeof(bool)+sizeof(ushort))
+            Check(File.ReadAllBytes(path).Length==bytes.Length+(sizeof(short)+sizeof(byte)+sizeof(float))*w.Workers.Count+4*sizeof(float)+sizeof(int)+3*(sizeof(bool)+sizeof(ushort))
                 +sizeof(int)+sizeof(bool)+sizeof(ulong)+sizeof(uint)+2*sizeof(int)*w.Beasts.Count&&
                 Wire.Encode(loaded).SequenceEqual(Wire.Encode(w))&&
                 loaded.Workers.Select(p=>p.Profile).SequenceEqual(w.Workers.Select(p=>p.Profile)),"13 world and inventory preserved");
@@ -332,6 +332,51 @@ namespace Vysota
         }
 
         // Last release's test slot created during an isolated arrival.
+        static void Upgrade18(string path)
+        {
+            const string sample=
+                "H4sIAAAAAAACCu2ZeVAUVx7Hu4cZhkFUQI4RBZUQPFC8MOA5PSKnGhFhEIJcCoJGASFR1LijgIC7RDxQMR5oAA9iFaJGTMo4YIyWOYBsXI1XPMpr10qsRUkq"+
+                "m012fr+eabthfoB/7f6xXQXTPd9P/957v+O9N93qebG6IKU+IXHw4MhH9XnzP1yodv/50wV/ufrH/cxynUe/aTNuLWdZlhEO4zlr/41cgxfF8AWe6YuaGNEh"+
+                "EMJdCqarowuZkLq6g2VYQqoz8J+VBpa82/T5J/M520W3Ozbcx/gnY9BfnK3ruY4sy/cORYl/ZKY/NvRunRa+uLt6JH4m5GXsRIvyWalpuWwno6wiMmNxOgoS"+
+                "g2lpNRoWbo67dvaoMYAqRgiizEc5tVPHRCMx2tEbxB3rKHLmC6uXIt4h6YFcJHJD6r6ViAqxeP7FJU321MvCwKwtiMLdSrEIbcZvHif01saCKPRWxY+1slHc"+
+                "kYQPSv8F+cIqgjNy0sdYiLXe6EcjlN9w+SIrBPfah2OwR/6b1o/vFFyjeM4knpAEd/z4G9jVQYUlxuD6BXYIrtSo33khuFKDfuclwcU2WXFqo/dX7uiLgzFo"+
+                "WDiv8N6ayOJAhYFVaiykZ6XZl+i24qj5JawpmeB8+OW7uVDKgpX2YfGdrcBY/ca3navKmqq5s/q55uncVRxr9gH8i2z4XSMWZeZc4kXrRrFoZc4lEJ/OnSER"+
+                "5eZcetmFYqyb6oWPdKwpfHBeVaQe+6pVYOC6qAKDwUIV4B1UFRgMXVSBwdAx0a07ilmiElGKRT7RV3AWqkAQDR2qgJ9lgHjlKpCZEo4zFRJfUJYTjvdrT0Hz"+
+                "tNO9RaanFrmeWtT2EOS6BaULI9MhdSQ5Z1wuVsPny4l6DV4K881ascqw78Gl0KF1cCWUJa5XQqrrxXZk7HrJjRskV/mSqwLJVaHkaqPkqkh8xefzGTuGzeuw"+
+                "Kpoqf4wpCTgDsXqaJgEzxzQSnJWJNdlJojg5z5rrVE9xCt6evUnPojhraf9Ie0rTeLXdjNfGZE/bzXhVPMdx3fTPlm/XPGkVU1wvkw+13dizk46D5HrzY+Ea"+
+                "O8lSrg/P2TeKA26B68tz0vm1E6fX2IOvV3z3N7S35HElx1jmHIAb/6QVub5f+TQSnCNwG499hbrbPZbi+gGXtYTnyns5aQnOCTjZgLPIbasZTdlzBm5o8RnU"+
+                "J7o2U+NwAa538sfI3fecTLXrClx+6ynk9gf8mWpXDdztfdWo+zTOo7j+wNk824u6Ia+I4tyAs037AHX/EC+KGwCc6mIJ6qlDNlLcQOAGFa5BfXeFghqvO88l"+
+                "IleVdYHynwdwm5uGo53Qu76UvUHAPZ2bpOXbjdUQ3GDgdlcka/kdXSBlbwhwwU7bUb/AHKTG64l5emIfcrqp6ynuNeAiWg8jd+fKUIrzAq71Ac+dbn9M+eV1"+
+                "4FwfnEBO7ZJO2fMGzj+nGbmL/b+l7A3FvLedhNyLj+OnE9ww4L6xPYN2fvs1huKGA1e1VIv2zm+dRXEjgKt99zZyR5ZNbiI4H+D21r9Azq1XCMWNBK700ffI"+
+                "PWkeTnGjgDvY62vkkrWBFOcL3Ee/TETdYVkklS+jgcvdGoBceLArxY0Brj1pNnIjRmdT3Fjgxs55D+OamDGN6t844DaUrkLuE59oioPfO0rH7fz6t7l4HMX5"+
+                "AXcsnp9XTsWEUdwEjMetDfy8kfcrNY43gMt4cgi5gR4MlQf+wE0p4uf5Y1dsKC4AuVF+qJdOuWcguInAqe+MQm6HQyHFTQJupXcQcte3t1HcZOCix8nRH/67"+
+                "LlH1NgU45+beyM1cd4bi4FeMcl2gI3IrPNspbhpw4fU3sN7an/pSfoH5Trn8YS1yigqO4kBXJspqMV63npP1AbrSPYjnDoX2ozhoR9nwkP/55vt8EsUFAjf7"+
+                "4Unknn/tQXEzgFuYORX1QXPJfAkC7p17o5FTH7KjuGBcF17wdZmUfpXK0xDg6pYGIbdSaUvZCwXuBz8d6otkKZS9MOCeeEQid9vVi+LCgXuwNgXjn71tIOWX"+
+                "mcDlKMqQyzznTHGzgPM4okRuUoIjxc0G7mgMvz+YI/OkuDdxnWkqwbrY1G5P+WUOcD9fK0CuzMmd4iKAq8w9hFxfdhjFzQXu00oV9s/GzoriIoFrm6NFveiZ"+
+                "FTWOecB9/+AN5J61qCkuCjj9Isxrplb1I1WX0biPcElFO4Vvfkmtqzrglm1bi/G/H/4jlQcxuI9t24m669WbFDcf55e8maiHfEnmaSxwi0L4/XV0tS813jjc"+
+                "/z1Kwnjkp4RT3Fu4LpSNRP3BhV+o/sUDV6IZipzu4D2KWwBcTcJ87P++4/nUvJsAXJ9d/H78zqmbVDwSsX6DtqF+a9ANiksCzq20CnX7L2TUeJOBm/HXTei/"+
+                "f3y2kPJzCnA7wp8iVxQQTnELgdvV/Hf0h3fzaKrdRcB5hvPr+GdNoyj/pWK9zY5A7nT0Hir/0oCzc5+A/fq8ipwnFwNntX8E6nt+e061mw7cP8vckPvpFmkv"+
+                "A/PvhTfq2872pbglwP2k/w7jsaEhlPLLUuDqQz9CbmkOR3FvA/d+QQtyajcdxS0Dblb9UeSSJrxF9W85cP/eshs5uz/I+Gbi7zf3qOn877cCKv+ygDuVPA85"+
+                "j63+FJcN3ILrEcg5D62luBXAuaQFInfw98UUlwNc9Vp+Hee2/0DVWy5w5W38PuexYyvFvYPzeLYDckebh1DtvgvcFpeDmE9fKHtR/luJ88uqCuQKVrhS3Cqc"+
+                "x69fRO7918g8zQMuef1x1GMKRPsIfMvFWn4nVMeJn8aLNb9A/q3SYOZ/4QhY4xxIabntm6Z3Gt1/v9v/74IoSfFdp1z0AuoV7xcdiwiFtW/Z0qpvaWg50VLX"+
+                "crKloVUvPN32chBoR+HMWTjzEM5U+LiTf0wpFx5Emp8A2gvfyYWnfYqeD4U4IrTrj55s2p9/VhvaVt/Uo1us8f+e6SzLyi15zMK3xj2gqdTNTzb9Al/V8xa+"+
+                "ZoVlmGMiyg7Io8udbE7XxDFsqvh1FxdRvXeHbX/38J37kpYcyC6vvsQej1VkODszjIxNqjwcH+Y9PLo8LFVxxXgHvA9LTa040D+jRmetUrkcTr/29o4LqrhS"+
+                "try3wycqGafl2NZ7HBd9qMRZPUw9ojIi1OvKkahV1jIHhcrLaFKvYLiwlCsZaTW61AGeDnJjx1gmIsKJiTPuYcPKjB4/ZmzF2PGdIVaMNQY3KjrqWuHi2JhI"+
+                "t2CdS1rkvJSbcUesIqvdzJGHTXz/Ao6Jji0fU8/ulpe7yHoUd9aKfPdvhU+k+5ieJJtrRJ6emZNrtPwfjGr7U/AgAAA=";
+            using var stream=new MemoryStream(Convert.FromBase64String(sample));
+            using var gzip=new System.IO.Compression.GZipStream(stream,System.IO.Compression.CompressionMode.Decompress);
+            using var output=new MemoryStream();
+            gzip.CopyTo(output);
+            var bytes=output.ToArray();
+            File.WriteAllBytes(path,bytes);
+            var w=FarmSave.Load(path);
+            Check(w.Sites.Any(FieldSupplies.Resource)&&w.Sites.Where(FieldSupplies.Resource).All(s=>
+                s.Cooldown==0&&s.Pos==WorldQuery.Snap(s.Pos))&&w.SupplyReturns.Count==0,"18 supplies scattered");
+            FarmSave.Save(w,path);
+            Check(File.ReadAllBytes(path+".pre-18.bak").SequenceEqual(bytes)&&
+                Wire.Encode(w).SequenceEqual(Wire.Encode(FarmSave.Load(path))),"18 world upgrade");
+        }
+
         static void Upgrade17(string path)
         {
             const string sample=
@@ -484,8 +529,9 @@ namespace Vysota
                 Upgrade15(path);
                 Upgrade16(path);
                 Upgrade17(path);
+                Upgrade18(path);
                 DeleteSlots();
-                foreach(string version in new[]{"0E","0F","10","11","12","13","14","15","16","17"})
+                foreach(string version in new[]{"0E","0F","10","11","12","13","14","15","16","17","18"})
                     Check(File.Exists(path+".pre-"+version+".bak"),"versioned migration backup "+version);
                 var world=Farm.Create(1978);
                 var worker=Farm.Join(world,1,"A");
@@ -531,7 +577,7 @@ namespace Vysota
             {
                 File.Delete(FarmSave.PhotoPath(path));File.Delete(FarmSave.PhotoPath(path)+".new");
                 File.Delete(path);File.Delete(path+".bak");File.Delete(path+".new");
-                foreach(string version in new[]{"0E","0F","10","11","12","13","14","15","16","17"})File.Delete(path+".pre-"+version+".bak");
+                foreach(string version in new[]{"0E","0F","10","11","12","13","14","15","16","17","18"})File.Delete(path+".pre-"+version+".bak");
             }
         }
     }

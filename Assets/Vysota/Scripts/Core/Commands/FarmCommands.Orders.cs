@@ -45,6 +45,8 @@ namespace Vysota
             {
                 var b=TrainIncursions.Leader(w);
                 if(b==null || w.Incursion<=TrainIncursions.RetreatTime) return Loc.Get("Goals.AwaitPlatform");
+                if(b.Kind==BeastKind.Vacuum&&(b.Intent==Intent.Windup||VacuumCombat.Overheated(b)))
+                    return VacuumCombat.Hint(b);
                 if(b.Intent==Intent.Windup)
                     return (b.Aim-b.Pos).sqrMagnitude>.1f?Loc.Get("Goals.Dash"):Loc.Get("Goals.Impact");
                 return Loc.Get("Goals.StopMachines");

@@ -38,6 +38,17 @@ namespace Vysota
         public int BellHealth { get; }
         public int LeviathanHealth { get; }
         public int ReaperHealth { get; }
+        public int VacuumHealth { get; }
+        public float VacuumPull { get; }
+        public float VacuumStop { get; }
+        public float VacuumCone { get; }
+        public float VacuumWave { get; }
+        public float VacuumHeight { get; }
+        public float VacuumBand { get; }
+        public float VacuumSpin { get; }
+        public float VacuumJet { get; }
+        public int VacuumBonus { get; }
+        public EnemyPhase VacuumBlast { get; }
         public float ExtraPlayerHealth { get; }
         public int SickleDamage { get; }
         public int SickleUpgradeDamage { get; }
@@ -70,7 +81,7 @@ namespace Vysota
             LateStompTime = GameRules.Positive(source.LateStompTime, nameof(CombatConfig.LateStompTime), canonical);
             CrowdRadius = GameRules.Positive(source.CrowdRadius, nameof(CombatConfig.CrowdRadius), canonical);
             CrowdForce = GameRules.Positive(source.CrowdForce, nameof(CombatConfig.CrowdForce), canonical);
-            if (source.Enemies == null || source.Enemies.Length != 5) throw new InvalidDataException("Combat.Enemies");
+            if (source.Enemies == null || source.Enemies.Length != 6) throw new InvalidDataException("Combat.Enemies");
             enemies = (EnemyDefinition[])source.Enemies.Clone();
             foreach (var row in enemies)
             {
@@ -111,6 +122,21 @@ namespace Vysota
             BellHealth = GameRules.Positive(source.BellHealth, nameof(CombatConfig.BellHealth), canonical);
             LeviathanHealth = GameRules.Positive(source.LeviathanHealth, nameof(CombatConfig.LeviathanHealth), canonical);
             ReaperHealth = GameRules.Positive(source.ReaperHealth, nameof(CombatConfig.ReaperHealth), canonical);
+            VacuumHealth = GameRules.Positive(source.VacuumHealth, nameof(CombatConfig.VacuumHealth), canonical);
+            VacuumPull = GameRules.Positive(source.VacuumPull, nameof(CombatConfig.VacuumPull), canonical);
+            VacuumStop = GameRules.Positive(source.VacuumStop, nameof(CombatConfig.VacuumStop), canonical);
+            VacuumCone = GameRules.Positive(source.VacuumCone, nameof(CombatConfig.VacuumCone), canonical);
+            VacuumWave = GameRules.Positive(source.VacuumWave, nameof(CombatConfig.VacuumWave), canonical);
+            VacuumHeight = GameRules.Positive(source.VacuumHeight, nameof(CombatConfig.VacuumHeight), canonical);
+            VacuumBand = GameRules.Positive(source.VacuumBand, nameof(CombatConfig.VacuumBand), canonical);
+            VacuumSpin = GameRules.Positive(source.VacuumSpin, nameof(CombatConfig.VacuumSpin), canonical);
+            VacuumJet = GameRules.Positive(source.VacuumJet, nameof(CombatConfig.VacuumJet), canonical);
+            VacuumBonus = GameRules.Positive(source.VacuumBonus, nameof(CombatConfig.VacuumBonus), canonical);
+            VacuumBlast = source.VacuumBlast;
+            VacuumBlast.Write(canonical);
+            if (VacuumCone >= 90 || VacuumJet >= 90 || VacuumHealth < 3 ||
+                VacuumStop >= enemies[5].Early.Radius || VacuumBand >= VacuumBlast.Radius)
+                throw new InvalidDataException("Vacuum geometry");
             ExtraPlayerHealth = GameRules.Positive(source.ExtraPlayerHealth, nameof(CombatConfig.ExtraPlayerHealth), canonical);
             SickleDamage = GameRules.Positive(source.SickleDamage, nameof(CombatConfig.SickleDamage), canonical);
             SickleUpgradeDamage = GameRules.Positive(source.SickleUpgradeDamage, nameof(CombatConfig.SickleUpgradeDamage), canonical);

@@ -42,6 +42,6 @@ namespace Vysota
             foreach (var b in w.Beasts) if(b.Id==id) return b;
             return null;
         }
-        public static bool Boss(BeastKind kind) => kind==BeastKind.Bell || kind==BeastKind.Reaper || kind==BeastKind.Leviathan;
+        public static bool Boss(BeastKind kind) => kind==BeastKind.Bell || kind==BeastKind.Reaper || kind==BeastKind.Leviathan || kind==BeastKind.Vacuum;
     }
 }

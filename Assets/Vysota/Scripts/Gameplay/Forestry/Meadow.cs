@@ -39,7 +39,7 @@ namespace Vysota
             words[i>>4]=(words[i>>4]&~(3<<shift))|((int)cover<<shift);
         }
 
-        public static bool ClearGround(WorldState w,Vector3 at)
+        public static bool ClearGround(WorldState w,Vector3 at,float laneMargin=0)
         {
             if(Trails.Worn(w,at)||!Farm.Near(at,Vector3.zero,IslandPlots.Radius-1.78f)||w.Layout.OnTrack(at,2.7f)||
                 w.Layout.Reserved(at,Spread)||Farm.Near(at,IslandPlan.HomeMill,4.2f)||
@@ -48,7 +48,7 @@ namespace Vysota
                 BusPier.Reserved(at,Vector2.one*Spread)||
                 IslandPlan.Blocked(w,at,Spread)||FishBreeding.PenBlocked(w,at))return false;
             // Keep the well approach, the platform road and the vehicle lanes readable.
-            if(Abs(at.x)<2.4f&&at.z is >-18 and <14||Abs(at.z+24.7f)<1.9f&&Abs(at.x)<14)return false;
+            if(Abs(at.x)<2.4f+laneMargin&&at.z is >-18 and <14||Abs(at.z+24.7f)<1.9f+laneMargin&&Abs(at.x)<14)return false;
             foreach(var s in w.Sites)
             {
                 float size=s.Kind==SiteKind.Workbench?1.05f:.75f;
@@ -71,6 +71,16 @@ namespace Vysota
             }
         }
         static int Index(float v)=>Clamp(FloorToInt((v+IslandPlots.Radius)/Pitch),0,Side-1);
+        internal static bool HasTallCover(WorldState w,Vector3 at)
+        {
+            for(int z=Index(at.z-Spread);z<=Index(at.z+Spread);z++)
+                for(int x=Index(at.x-Spread);x<=Index(at.x+Spread);x++)
+                {
+                    int i=Patch(x,z);
+                    if(At(w,i) is Cover.Flowers or Cover.Bush&&Farm.Near(Point(w.Seed,i),at,Spread))return true;
+                }
+            return false;
+        }
         internal static void WearDown(WorldState w,Vector3 at)
         {
             int i=Patch(Index(at.x),Index(at.z));

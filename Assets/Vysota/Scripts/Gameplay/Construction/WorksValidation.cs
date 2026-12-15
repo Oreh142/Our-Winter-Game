@@ -27,7 +27,7 @@ namespace Vysota
             var fish=w.Fishery;
             if(w.Trade==null||w.Beasts==null||(uint)w.Trade.Raiders>65535)throw new InvalidDataException("Invalid riders");
             for(int i=0;i<4;i++)
-                if((w.Trade.Passenger(i)&7)>5||w.Trade.Passenger(i)==8)throw new InvalidDataException("Invalid rider");
+                if((w.Trade.Passenger(i)&7)>(int)BeastKind.Vacuum+1||w.Trade.Passenger(i)==8)throw new InvalidDataException("Invalid rider");
             foreach(var beast in w.Beasts)
                 if(beast==null||beast.Intent>Intent.Board||beast.RaidTarget<FarmRaid.WarehouseTarget||
                     beast.Intent is Intent.Withdraw or Intent.Board&&(uint)beast.RaidTarget>3||beast.Loot< -GameRules.Current.Combat.RaidCash||
@@ -74,7 +74,7 @@ namespace Vysota
             foreach(var pen in w.Nursery.Pens)ids.Add(pen.Id);
             if(w.Trade==null||w.Beasts==null||(uint)w.Trade.Raiders>65535)throw new InvalidDataException("Invalid riders");
             for(int i=0;i<4;i++)
-                if((w.Trade.Passenger(i)&7)>5||w.Trade.Passenger(i)==8)throw new InvalidDataException("Invalid rider");
+                if((w.Trade.Passenger(i)&7)>(int)BeastKind.Vacuum+1||w.Trade.Passenger(i)==8)throw new InvalidDataException("Invalid rider");
             foreach(var beast in w.Beasts)ids.Add(beast.Id);
             foreach(var bus in w.BusRuns)ids.Add(bus.Id);
             int barns=0;

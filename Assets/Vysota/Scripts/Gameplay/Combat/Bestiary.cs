@@ -8,6 +8,7 @@ namespace Vysota
         {
             int baseHp=k switch {
                 BeastKind.Mite=>GameRules.Current.Combat.MiteHealth, BeastKind.Wisp=>GameRules.Current.Combat.WispHealth, BeastKind.Bell=>GameRules.Current.Combat.BellHealth,
+                BeastKind.Vacuum=>GameRules.Current.Combat.VacuumHealth,
                 BeastKind.Leviathan=>GameRules.Current.Combat.LeviathanHealth, _=>GameRules.Current.Combat.ReaperHealth
             };
             float party=1+GameRules.Current.Combat.ExtraPlayerHealth*Mathf.Max(0,w.Workers.Count-1);
@@ -19,9 +20,16 @@ namespace Vysota
 
         internal static int Damage(WorldState w,Beast b,int amount,Worker earner=null)
         {
-            int floor=StormCombat.StormFloor(b);
+            bool vacuum=b.Kind==BeastKind.Vacuum;
+            int floor=vacuum?VacuumCombat.FloorHp(b):StormCombat.StormFloor(b);
+            if(vacuum&&VacuumCombat.Overheated(b))amount*=GameRules.Current.Combat.VacuumBonus;
             if(b.Hp==floor)return 0;
             b.Hp=Mathf.Max(floor,b.Hp-amount);
+            if(vacuum&&b.Intent==Intent.Recover&&b.Hp==floor&&floor>0)
+            {
+                b.Timer=0;
+                b.Intent=Intent.Hunt;
+            }
             b.Hurt=GameRules.Current.Combat.HurtTime;
             if(b.Hp>0) return 0;
             w.Beasts.Remove(b);
@@ -92,10 +100,13 @@ namespace Vysota
             int before=target.Hp;
             int extra=Damage(w,target,Power(p.Pack),p);
             int n=before-target.Hp;
-            if(n==0)return Loc.Get("Combat.Shield");
+            if(n==0)return target.Kind==BeastKind.Vacuum?Loc.Get("Combat.FilterGuard"):Loc.Get("Combat.Shield");
             if(target.Hp>0) return name+"  −"+n;
             return name+Loc.Get("Combat.Stopped")+(WorldQuery.Boss(target.Kind)?"":target.Kind==BeastKind.Mite?Loc.Get("Combat.Iron"):Loc.Get("Combat.Moon"))+PackEconomy.Overflow(extra);
         }
+
+        internal static bool Exposed(Worker p)=>p.Hp>0&&!p.OnBus&&!p.Flying&&!p.Tractor&&
+            p.RailSeat==0&&!RescueLines.Guided(p);
 
         internal static void Behave(WorldState w,Beast b,float dt)
         {
@@ -108,7 +119,8 @@ namespace Vysota
             b.Timer=Mathf.Max(0,b.Timer-dt);
             if(b.Intent==Intent.Windup)
             {
-                if(b.Timer<=0) Impact(w,b);
+                if(b.Kind==BeastKind.Vacuum) VacuumCombat.Tick(w,b,dt);
+                else if(b.Timer<=0) Impact(w,b);
                 return;
             }
             if(b.Kind==BeastKind.Leviathan && StormCombat.ContinueStorm(w,b,dt)) return;
@@ -116,7 +128,7 @@ namespace Vysota
             float d=float.MaxValue;
             foreach(var p in w.Workers)
             {
-                if(p.Hp<=0 || p.OnBus || p.Flying || p.Tractor || p.RailSeat!=0 || RescueLines.Guided(p)) continue;
+                if(!Exposed(p)) continue;
                 float sq=Farm.DistanceSq(b.Pos,p.Pos);
                 if(sq>=d||w.Incursion>0&&!FarmRaid.Visible(w,b.Pos,p.Pos,sq)) continue;
                 d=sq;
@@ -140,7 +152,7 @@ namespace Vysota
             b.Yaw=Mathf.Atan2(delta.x,delta.z)*Mathf.Rad2Deg;
             bool late=b.Hp*2<=b.MaxHp;
             var kind = GameRules.Current.Combat.Enemy((int)b.Kind);
-            var phase = late ? kind.Late : kind.Early;
+            var phase = b.Kind==BeastKind.Vacuum ? VacuumCombat.Pattern(b) : late ? kind.Late : kind.Early;
             if(b.Kind==BeastKind.Leviathan && b.Storm.Pending && b.Timer<=GameRules.Current.Combat.StormReady &&
                 d<=GameRules.Current.Combat.StormReach*GameRules.Current.Combat.StormReach && Route(b.Pos,approach)==approach)
             {
@@ -169,6 +181,10 @@ namespace Vysota
             b.Timer = phase.Windup;
             switch(b.Kind)
             {
+                case BeastKind.Vacuum:
+                    b.Aim=b.Pos;
+                    b.Timer+=VacuumCombat.Duration(b);
+                    break;
                 case BeastKind.Bell:
                     b.Aim=b.Pos;
                     break;
@@ -269,7 +285,7 @@ namespace Vysota
             int damage = rush ? kind.RushDamage : kind.Damage;
             foreach(var p in w.Workers)
             {
-                if(p.Hp<=0 || p.HurtCd>0 || p.OnBus || p.Flying || p.Tractor || p.RailSeat!=0 || RescueLines.Guided(p)) continue;
+                if(!Exposed(p) || p.HurtCd>0) continue;
                 var at=b.Aim;
                 if(rush)
                 {
